@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import net from "node:net";
+
+function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.listen(0, "127.0.0.1", () => {
+      const { port } = srv.address();
+      srv.close(() => resolve(port));
+    });
+    srv.on("error", reject);
+  });
+}
+
+async function waitForServer(port, timeoutMs = 4000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/health`);
+      if (res.status === 200) return;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 80));
+  }
+  throw new Error(`Server on port ${port} did not become ready`);
+}
+
+function startServer(env) {
+  return spawn(process.execPath, ["serve.mjs"], {
+    env: { ...process.env, ...env },
+    stdio: "ignore",
+  });
+}
+
+async function run() {
+  // 1. Validate manifest.json
+  const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+  assert.ok(manifest.name && manifest.start_url, "manifest.json missing required fields");
+
+  // 2. Validate inline JS in index.html
+  const html = fs.readFileSync("index.html", "utf8");
+  const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(scriptMatch, "index.html missing <script>");
+  new Function(scriptMatch[1]);
+  assert.ok(!scriptMatch[1].includes("fetch("), "index.html must remain serverless (no fetch calls)");
+
+  // 3. Validate serve.mjs fail-closed behavior (no AUTH_USER / AUTH_PASS -> 503)
+  const portClosed = await getFreePort();
+  const procClosed = startServer({ PORT: String(portClosed), AUTH_USER: "", AUTH_PASS: "" });
+  try {
+    await waitForServer(portClosed);
+    const res = await fetch(`http://127.0.0.1:${portClosed}/`);
+    assert.equal(res.status, 503, "Expected 503 when AUTH_USER/AUTH_PASS unset");
+  } finally {
+    procClosed.kill();
+  }
+
+  // 4. Validate Basic Auth protection and static routes
+  const portAuth = await getFreePort();
+  const procAuth = startServer({ PORT: String(portAuth), AUTH_USER: "ciuser", AUTH_PASS: "cipass" });
+  try {
+    await waitForServer(portAuth);
+    const noAuth = await fetch(`http://127.0.0.1:${portAuth}/`);
+    assert.equal(noAuth.status, 401, "Expected 401 without credentials");
+
+    const badAuth = await fetch(`http://127.0.0.1:${portAuth}/`, {
+      headers: { Authorization: "Basic " + Buffer.from("ciuser:wrong").toString("base64") },
+    });
+    assert.equal(badAuth.status, 401, "Expected 401 with wrong credentials");
+
+    const goodHeaders = { Authorization: "Basic " + Buffer.from("ciuser:cipass").toString("base64") };
+    for (const p of ["/", "/index.html", "/manifest.json", "/icon.svg", "/sw.js"]) {
+      const ok = await fetch(`http://127.0.0.1:${portAuth}${p}`, { headers: goodHeaders });
+      assert.equal(ok.status, 200, `Expected 200 for ${p}`);
+    }
+    const notFound = await fetch(`http://127.0.0.1:${portAuth}/does-not-exist`, { headers: goodHeaders });
+    assert.equal(notFound.status, 404, "Expected 404 for unknown route");
+  } finally {
+    procAuth.kill();
+  }
+
+  console.log("ALL CI TESTS PASSED!");
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
