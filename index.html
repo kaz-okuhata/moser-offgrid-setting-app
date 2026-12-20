@@ -525,11 +525,12 @@
           throw new Error("このブラウザは Web Bluetooth 非対応です。iPhone は「Bluefy」、Android / PC は「Chrome」で開いてください。");
         }
         if (!this.device) {
-          setStatus("1/4: Bluetoothデバイスを選択してください...", "busy");
-          this.device = await navigator.bluetooth.requestDevice({
-            filters: [{ namePrefix: "MOSER" }, { services: [SERVICE_UUID] }],
-            optionalServices: [SERVICE_UUID, BATTERY_SERVICE_UUID],
-          });
+          setStatus("1/4: Bluetoothデバイス (MOSER 2) を選択してください...", "busy");
+          const isIOS = /iPhone|iPad|iPod|Bluefy/i.test(navigator.userAgent);
+          const reqOpts = isIOS
+            ? { acceptAllDevices: true, optionalServices: [SERVICE_UUID, BATTERY_SERVICE_UUID] }
+            : { filters: [{ namePrefix: "MOSER" }], optionalServices: [SERVICE_UUID, BATTERY_SERVICE_UUID] };
+          this.device = await navigator.bluetooth.requestDevice(reqOpts);
           this.device.addEventListener("gattserverdisconnected", () => {
             this.authed = false;
             this.chars = {};
