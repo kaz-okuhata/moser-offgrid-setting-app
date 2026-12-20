@@ -9,7 +9,7 @@ const PORT = Number(process.env.PORT || 8080);
 const AUTH_USER = process.env.AUTH_USER || "";
 const AUTH_PASS = process.env.AUTH_PASS || "";
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
-const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
+const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-6-luna";
 
 const ROUTES = {
   "/": { file: "index.html", type: "text/html; charset=utf-8", cache: "no-cache" },
@@ -142,7 +142,6 @@ async function handleAiParse(req, res) {
       },
       body: JSON.stringify({
         model: OPENAI_MODEL,
-        temperature: 0,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: AI_SYSTEM_PROMPT },
