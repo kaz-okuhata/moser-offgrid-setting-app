@@ -1,4 +1,4 @@
-const CACHE_NAME = "moser-offgrid-v1.7";
+const CACHE_NAME = "moser-offgrid-v1.8";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -30,6 +30,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/")) return;
 
   // Network-first: always get fresh app when online, fall back to cache when offline
   event.respondWith(

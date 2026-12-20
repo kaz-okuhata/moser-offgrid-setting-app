@@ -43,7 +43,14 @@ async function run() {
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(scriptMatch, "index.html missing <script>");
   new Function(scriptMatch[1]);
-  assert.ok(!scriptMatch[1].includes("fetch("), "index.html must remain serverless (no fetch calls)");
+  // Only same-origin optional AI endpoints may be called via fetch()
+  const fetchMatches = [...scriptMatch[1].matchAll(/fetch\(([^)]+)\)/g)].map((m) => m[1]);
+  for (const arg of fetchMatches) {
+    assert.ok(
+      arg.includes("/api/ai-status") || arg.includes("/api/ai-parse"),
+      `Unexpected fetch() target in index.html: ${arg}`
+    );
+  }
 
   // 3. Validate serve.mjs fail-closed behavior (no AUTH_USER / AUTH_PASS -> 503)
   const portClosed = await getFreePort();
@@ -76,6 +83,22 @@ async function run() {
     }
     const notFound = await fetch(`http://127.0.0.1:${portAuth}/does-not-exist`, { headers: goodHeaders });
     assert.equal(notFound.status, 404, "Expected 404 for unknown route");
+
+    // 5. Validate AI endpoints (protected by Basic Auth, graceful 501 when OPENAI_API_KEY unset)
+    const aiNoAuth = await fetch(`http://127.0.0.1:${portAuth}/api/ai-status`);
+    assert.equal(aiNoAuth.status, 401, "Expected 401 for /api/ai-status without auth");
+
+    const aiStatus = await fetch(`http://127.0.0.1:${portAuth}/api/ai-status`, { headers: goodHeaders });
+    assert.equal(aiStatus.status, 200);
+    const aiStatusJson = await aiStatus.json();
+    assert.equal(aiStatusJson.enabled, false, "Expected ai disabled when OPENAI_API_KEY unset");
+
+    const aiParse = await fetch(`http://127.0.0.1:${portAuth}/api/ai-parse`, {
+      method: "POST",
+      headers: { ...goodHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "20分後" }),
+    });
+    assert.equal(aiParse.status, 501, "Expected 501 fallback when OPENAI_API_KEY unset");
   } finally {
     procAuth.kill();
   }

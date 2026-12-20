@@ -8,6 +8,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
 const AUTH_USER = process.env.AUTH_USER || "";
 const AUTH_PASS = process.env.AUTH_PASS || "";
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
+const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
 
 const ROUTES = {
   "/": { file: "index.html", type: "text/html; charset=utf-8", cache: "no-cache" },
@@ -16,6 +18,39 @@ const ROUTES = {
   "/icon.svg": { file: "icon.svg", type: "image/svg+xml", cache: "public, max-age=3600" },
   "/sw.js": { file: "sw.js", type: "application/javascript; charset=utf-8", cache: "no-cache" },
 };
+
+const CITY_LIST_PROMPT = [
+  "0:HAWAII, 1:ANCHORAGE, 2:LOS ANGELES, 3:DENVER, 4:MEXICO CITY, 5:CHICAGO, 6:BOGOTA,",
+  "7:NEW YORK, 8:TORONTO, 9:LA PAZ, 10:SAO PAULO, 11:S. GEORGIA, 12:AZORES, 13:LONDON,",
+  "14:SCHAFFHAUSEN, 15:PARIS, 16:BERLIN, 17:MILAN, 18:MADRID, 19:CAIRO, 20:ISTANBUL,",
+  "21:MOSCOW, 22:DUBAI, 23:KARACHI, 24:DELHI, 25:DHAKA, 26:BANGKOK, 27:SINGAPORE,",
+  "28:HONG KONG, 29:TAIPEI, 30:BEIJING, 31:TOKYO, 32:SEOUL, 33:SYDNEY, 34:NOUMEA, 35:AUCKLAND, 36:APIA",
+].join(" ");
+
+const AI_SYSTEM_PROMPT = `You are a command parser for an H. Moser & Cie. Off-Grid hybrid watch.
+Convert the user's natural language request (Japanese or English) into a JSON object with:
+{
+  "summary": "short Japanese confirmation of what will be done",
+  "actions": [ ...one or more action objects... ]
+}
+
+Allowed action objects:
+1. {"action": "alarm_in", "slot": 1 or 2 (default 2), "minutes": integer 1..1440}
+   - Use for relative timers/alarms like "8分後", "パスタ茹でるから7分", "1時間半後に起こして".
+2. {"action": "alarm_set", "slot": 1 or 2 (default 2), "hour": 0..23, "minute": 0..59, "repeat_mask": integer 1..127 (default 127), "enabled": true}
+   - repeat_mask bits: Sun=1, Mon=2, Tue=4, Wed=8, Thu=16, Fri=32, Sat=64. Everyday=127, Weekdays=62, Weekends=65.
+   - Use for absolute times like "明日6時半にアラーム1", "平日7時に起こして".
+3. {"action": "alarm_disable", "slot": 1 or 2 (default 2)}
+   - Use for turning off an alarm.
+4. {"action": "set_home_city", "city_index": integer 0..36}
+   - Cities: ${CITY_LIST_PROMPT}
+5. {"action": "set_pref", "time_format_24h": boolean (optional), "dst_enabled": boolean (optional)}
+   - Use for 24h/12h format or Auto DST toggles.
+6. {"action": "sync_time"}
+   - Use for syncing the watch RTC clock.
+
+If the request cannot be mapped to any watch action, return {"summary": "理由(日本語)", "actions": []}.
+Always return valid JSON only.`;
 
 function safeEqual(a, b) {
   const ha = crypto.createHash("sha256").update(a).digest();
@@ -39,7 +74,108 @@ function isAuthorized(req) {
   return safeEqual(user, AUTH_USER) && safeEqual(pass, AUTH_PASS);
 }
 
-const server = http.createServer((req, res) => {
+function sendJson(res, status, obj) {
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  });
+  res.end(JSON.stringify(obj));
+}
+
+function readJsonBody(req, maxBytes = 4096) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on("data", (chunk) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        reject(new Error("Request body too large"));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"));
+      } catch {
+        reject(new Error("Invalid JSON body"));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+async function handleAiParse(req, res) {
+  if (!OPENAI_API_KEY) {
+    return sendJson(res, 501, {
+      error: "OPENAI_API_KEY is not configured on Railway.",
+      fallback: true,
+    });
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch (err) {
+    return sendJson(res, 400, { error: err.message });
+  }
+
+  const text = typeof body.text === "string" ? body.text.trim() : "";
+  if (!text) {
+    return sendJson(res, 400, { error: "text is required" });
+  }
+
+  const contextLines = [
+    body.now_iso ? `Current watch local time: ${body.now_iso}` : "",
+    body.active_city ? `Active watch city: ${body.active_city}` : "",
+    `User request: ${text}`,
+  ].filter(Boolean).join("\n");
+
+  try {
+    const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${OPENAI_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: OPENAI_MODEL,
+        temperature: 0,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: AI_SYSTEM_PROMPT },
+          { role: "user", content: contextLines },
+        ],
+      }),
+    });
+
+    if (!resp.ok) {
+      const errTxt = await resp.text();
+      return sendJson(res, 502, {
+        error: `OpenAI API error (${resp.status}): ${errTxt.slice(0, 200)}`,
+        fallback: true,
+      });
+    }
+
+    const data = await resp.json();
+    const content = data?.choices?.[0]?.message?.content || "{}";
+    const parsed = JSON.parse(content);
+    if (!Array.isArray(parsed.actions)) {
+      return sendJson(res, 502, { error: "AI returned invalid actions format", fallback: true });
+    }
+    return sendJson(res, 200, {
+      model: OPENAI_MODEL,
+      summary: typeof parsed.summary === "string" ? parsed.summary : "",
+      actions: parsed.actions,
+    });
+  } catch (err) {
+    return sendJson(res, 502, { error: `AI request failed: ${err.message}`, fallback: true });
+  }
+}
+
+const server = http.createServer(async (req, res) => {
   const urlPath = (req.url || "/").split("?")[0];
 
   // Healthcheck endpoint for Railway (returns only ok, no app content)
@@ -63,6 +199,14 @@ const server = http.createServer((req, res) => {
     });
     res.end("Authentication required.");
     return;
+  }
+
+  if (urlPath === "/api/ai-status" && req.method === "GET") {
+    return sendJson(res, 200, { enabled: Boolean(OPENAI_API_KEY), model: OPENAI_MODEL });
+  }
+
+  if (urlPath === "/api/ai-parse" && req.method === "POST") {
+    return await handleAiParse(req, res);
   }
 
   const route = ROUTES[urlPath];
@@ -89,5 +233,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Moser Off-Grid private server listening on :${PORT} (auth=${AUTH_USER && AUTH_PASS ? "enabled" : "MISSING"})`);
+  console.log(
+    `Moser Off-Grid private server listening on :${PORT} (auth=${AUTH_USER && AUTH_PASS ? "enabled" : "MISSING"}, openai=${OPENAI_API_KEY ? OPENAI_MODEL : "off"})`
+  );
 });

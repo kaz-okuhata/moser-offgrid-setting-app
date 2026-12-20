@@ -226,7 +226,7 @@
     <div class="topbar">
       <div class="brand">
         <h1>H. Moser &amp; Cie.</h1>
-        <span>Off-Grid Control · Direct BLE v1.7 (Offline Ready)</span>
+        <span>Off-Grid Control · Direct BLE v1.8 (Offline + AI)</span>
       </div>
       <div class="row">
         <button class="cyan sm" id="connectBtn" onclick="connectAndRead()">BLE接続</button>
@@ -324,9 +324,12 @@
       </div>
 
       <div class="card">
-        <div class="card-hd"><span>自然言語コマンド</span></div>
+        <div class="card-hd">
+          <span>自然言語コマンド</span>
+          <span class="tag" id="aiModeBadge">⚡ ローカル解析</span>
+        </div>
         <form class="row" onsubmit="event.preventDefault(); sendNL();">
-          <input id="nlInput" type="text" placeholder="例: 25分後 / 07:30 / アラーム2オフ" />
+          <input id="nlInput" type="text" placeholder="例: パスタ茹でるから8分後 / 東京をホーム / アラーム2オフ" />
           <button class="primary" type="submit">実行</button>
         </form>
       </div>
@@ -751,6 +754,8 @@
     let editEnabled = true;
     let prefState = { time_format_24h: true, dst_enabled: false };
     let pendingDeepLink = null;
+    let aiEnabled = false;
+    let aiModel = "";
 
     function decodeWeekdays(mask) {
       if (mask === 0x7F) return "Every day";
@@ -1088,24 +1093,116 @@
       throw new Error(`解釈できませんでした: "${text}"`);
     }
 
+    async function executeWatchAction(act) {
+      if (act.action === "alarm_disable") {
+        await disableAlarm(act.slot === 1 ? 1 : 2);
+      } else if (act.action === "alarm_in") {
+        await setInMinutes(Math.max(1, Math.min(1440, parseInt(act.minutes, 10) || 1)));
+      } else if (act.action === "alarm_set") {
+        const slot = act.slot === 1 ? 1 : 2;
+        const h = Math.max(0, Math.min(23, parseInt(act.hour, 10) || 0));
+        const m = Math.max(0, Math.min(59, parseInt(act.minute, 10) || 0));
+        const mask = act.repeat_mask ? (act.repeat_mask & 0x7F) : 0x7F;
+        const enabled = act.enabled !== false;
+        const hhmm = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+        step(`Alarm ${slot} を ${hhmm} にセット中...`);
+        await ble.ensureConnected(userId);
+        const alarms = await ble.writeAlarm(slot, h, m, mask, enabled);
+        applyAlarms(alarms);
+        setStatus(`Alarm ${slot} を ${hhmm} (${enabled ? "ON" : "OFF"}) にセットしました！`, "ok");
+      } else if (act.action === "set_home_city") {
+        const idx = parseInt(act.city_index, 10);
+        if (!CITY_BY_INDEX[idx]) throw new Error(`不明な都市インデックス: ${idx}`);
+        watchCityIndices = [idx, ...watchCityIndices.filter(i => i !== idx)].slice(0, 6);
+        renderCitiesEditor();
+        await saveCities();
+      } else if (act.action === "set_pref") {
+        await ble.ensureConnected(userId);
+        let wt = null;
+        if (typeof act.time_format_24h === "boolean") wt = await ble.writePref("24h", act.time_format_24h);
+        if (typeof act.dst_enabled === "boolean") wt = await ble.writePref("dst", act.dst_enabled);
+        if (wt) applyWatchTime(wt);
+        setStatus("基本設定を更新しました！", "ok");
+      } else if (act.action === "sync_time") {
+        await syncTime();
+      } else {
+        throw new Error(`未対応のアクション: ${act.action}`);
+      }
+    }
+
     async function sendNL(overrideText = null) {
       const text = (overrideText ?? document.getElementById("nlInput").value).trim();
       if (!text) return;
       try {
-        const p = parseNL(text);
-        if (p.action === "disable") await disableAlarm(p.slot);
-        else if (p.action === "in") await setInMinutes(p.minutes);
-        else {
-          setStatus(`Alarm ${p.slot} を ${String(p.hour).padStart(2,"0")}:${String(p.minute).padStart(2,"0")} にセット中...`, "busy");
-          await ble.ensureConnected(userId);
-          const alarms = await ble.writeAlarm(p.slot, p.hour, p.minute, 0x7F, true);
-          applyAlarms(alarms);
-          setStatus(`Alarm ${p.slot} を ${String(p.hour).padStart(2,"0")}:${String(p.minute).padStart(2,"0")} にセットしました！`, "ok");
+        let actions = null;
+        let summary = "";
+
+        // Try ChatGPT (OpenAI API via Railway) when online & enabled; fall back to offline parser
+        if (aiEnabled && navigator.onLine) {
+          step(`ChatGPT (${aiModel}) で解析中...`);
+          try {
+            const resp = await fetch("/api/ai-parse", {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                text,
+                now_iso: new Date().toISOString(),
+                active_city: document.getElementById("activeCityTag").textContent,
+              }),
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              summary = data.summary || "";
+              actions = Array.isArray(data.actions) ? data.actions : [];
+            }
+          } catch {}
+        }
+
+        if (actions !== null) {
+          if (!actions.length) {
+            setStatus(summary || "時計の操作として解釈できませんでした。", "err");
+            return;
+          }
+          for (const act of actions) {
+            await executeWatchAction(act);
+          }
+          if (summary) setStatus(`✨ ${summary}`, "ok");
+        } else {
+          // Offline / local fallback parser
+          const p = parseNL(text);
+          if (p.action === "disable") await executeWatchAction({ action: "alarm_disable", slot: p.slot });
+          else if (p.action === "in") await executeWatchAction({ action: "alarm_in", slot: p.slot, minutes: p.minutes });
+          else await executeWatchAction({ action: "alarm_set", slot: p.slot, hour: p.hour, minute: p.minute, repeat_mask: 0x7F, enabled: true });
         }
         document.getElementById("nlInput").value = "";
       } catch (e) {
         setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
       }
+    }
+
+    async function checkAiStatus() {
+      const badge = document.getElementById("aiModeBadge");
+      if (!navigator.onLine) {
+        aiEnabled = false;
+        badge.textContent = "⚡ オフライン解析";
+        badge.className = "tag";
+        return;
+      }
+      try {
+        const res = await fetch("/api/ai-status", { credentials: "same-origin" });
+        if (res.ok) {
+          const data = await res.json();
+          aiEnabled = !!data.enabled;
+          aiModel = data.model || "gpt-4o-mini";
+          badge.textContent = aiEnabled ? `✨ ChatGPT (${aiModel})` : "⚡ ローカル解析";
+          badge.className = aiEnabled ? "tag home" : "tag";
+          return;
+        }
+      } catch {}
+      aiEnabled = false;
+      badge.textContent = "⚡ ローカル解析";
+      badge.className = "tag";
     }
 
     function saveLocalConfig() {
@@ -1140,6 +1237,9 @@
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
+    checkAiStatus();
+    window.addEventListener("online", checkAiStatus);
+    window.addEventListener("offline", checkAiStatus);
   </script>
 </body>
 </html>
