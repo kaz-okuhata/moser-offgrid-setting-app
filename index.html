@@ -66,6 +66,22 @@
       0%, 100% { filter: drop-shadow(0 0 8px rgba(56,189,248,0.35)); }
       50% { filter: drop-shadow(0 0 22px rgba(56,189,248,0.85)); }
     }
+    .success-flash {
+      position: fixed; inset: 0; pointer-events: none; z-index: 999; opacity: 0;
+      background: radial-gradient(circle at 50% 28%, rgba(56, 189, 248, 0.34) 0%, rgba(34, 197, 94, 0.16) 42%, rgba(8, 11, 16, 0) 78%);
+    }
+    .success-flash.active { animation: confirmBloom 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes confirmBloom {
+      0% { opacity: 0; transform: scale(0.96); }
+      22% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.04); }
+    }
+    .hero.confirmed { animation: heroShimmer 0.72s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes heroShimmer {
+      0% { border-color: var(--border); box-shadow: 0 0 0 0 rgba(56,189,248,0); }
+      25% { border-color: rgba(56,189,248,0.9); box-shadow: 0 0 32px rgba(56,189,248,0.35), inset 0 0 18px rgba(56,189,248,0.16); }
+      100% { border-color: var(--border); box-shadow: 0 0 0 0 rgba(56,189,248,0); }
+    }
     .hero-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
     .city-pill {
       display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%;
@@ -222,11 +238,12 @@
   </style>
 </head>
 <body>
+  <div class="success-flash" id="successFlash"></div>
   <div class="app">
     <div class="topbar">
       <div class="brand">
         <h1>H. Moser &amp; Cie.</h1>
-        <span>Off-Grid Control · Direct BLE v1.9 (Offline + AI)</span>
+        <span>Off-Grid Control · Direct BLE v1.10 (Offline + AI)</span>
       </div>
       <div class="row">
         <button class="cyan sm" id="connectBtn" onclick="connectAndRead()">BLE接続</button>
@@ -235,7 +252,7 @@
     </div>
 
     <!-- Minimalist Analog Fumé Dial + Digital Readout -->
-    <div class="hero">
+    <div class="hero" id="heroCard">
       <svg class="watch-svg" id="watchSvg" viewBox="0 0 120 120">
         <defs>
           <radialGradient id="fumeDial" cx="50%" cy="42%" r="56%">
@@ -856,13 +873,23 @@
       if (!connected) document.getElementById("heroCityPill").textContent = "● 未接続";
     }
 
-    function setStatus(msg, cls = "") {
+    function triggerSuccessFeedback() {
+      playBeep("ok");
+      const flash = document.getElementById("successFlash");
+      const hero = document.getElementById("heroCard");
+      flash.classList.remove("active");
+      hero.classList.remove("confirmed");
+      void flash.offsetWidth;
+      flash.classList.add("active");
+      hero.classList.add("confirmed");
+    }
+
+    function setStatus(msg, cls = "", celebrate = false) {
       const el = document.getElementById("statusBox");
       el.textContent = msg;
       el.className = "status-bar " + cls;
       document.getElementById("watchSvg").classList.toggle("syncing", cls === "busy");
-      if (cls === "ok") playBeep("ok");
-      else if (cls === "err") playBeep("err");
+      if (celebrate) triggerSuccessFeedback();
     }
 
     function updateLiveWatchFace() {
@@ -1065,7 +1092,7 @@
         const target = getTimeInTz(activeTzName, minutes, wt.watchUtc || new Date());
         const alarms = await ble.writeAlarm(2, target.h, target.m, 0x7F, true);
         applyAlarms(alarms);
-        setStatus(`Alarm 2 を ${target.str} (+${minutes}分後) にセットしました！`, "ok");
+        setStatus(`Alarm 2 を ${target.str} (+${minutes}分後) にセットしました！`, "ok", true);
       } catch (e) {
         setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
       }
@@ -1080,7 +1107,7 @@
         await ble.ensureConnected(userId);
         const alarms = await ble.writeAlarm(selectedSlot, h, m, editMask, editEnabled);
         applyAlarms(alarms);
-        setStatus(`Alarm ${selectedSlot} を ${val} (${editEnabled ? "ON" : "OFF"}) に保存しました！`, "ok");
+        setStatus(`Alarm ${selectedSlot} を ${val} (${editEnabled ? "ON" : "OFF"}) に保存しました！`, "ok", true);
       } catch (e) {
         setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
       }
@@ -1093,7 +1120,7 @@
         const cur = alarmsState[slot - 1] || { hour: 7, minute: 0, repeat_mask: 0x7F };
         const alarms = await ble.writeAlarm(slot, cur.hour, cur.minute, cur.repeat_mask || 0x7F, false);
         applyAlarms(alarms);
-        setStatus(`Alarm ${slot} をOFFにしました`, "ok");
+        setStatus(`Alarm ${slot} をOFFにしました`, "ok", true);
       } catch (e) {
         setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
       }
@@ -1105,7 +1132,7 @@
         await ble.ensureConnected(userId);
         const wt = await ble.writeCities(watchCityIndices);
         applyWatchTime(wt);
-        setStatus("GMT都市を時計へ保存しました！", "ok");
+        setStatus("GMT都市を時計へ保存しました！", "ok", true);
       } catch (e) {
         setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
       }
@@ -1118,7 +1145,7 @@
         await ble.ensureConnected(userId);
         const wt = await ble.writePref(kind, nextVal);
         applyWatchTime(wt);
-        setStatus("基本設定を更新しました！", "ok");
+        setStatus("基本設定を更新しました！", "ok", true);
       } catch (e) {
         setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
       }
@@ -1130,7 +1157,7 @@
         await ble.ensureConnected(userId);
         const wt = await ble.syncRtc();
         applyWatchTime(wt);
-        setStatus("時刻同期が完了しました！", "ok");
+        setStatus("時刻同期が完了しました！", "ok", true);
       } catch (e) {
         setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
       }
@@ -1168,7 +1195,7 @@
         await ble.ensureConnected(userId);
         const alarms = await ble.writeAlarm(slot, h, m, mask, enabled);
         applyAlarms(alarms);
-        setStatus(`Alarm ${slot} を ${hhmm} (${enabled ? "ON" : "OFF"}) にセットしました！`, "ok");
+        setStatus(`Alarm ${slot} を ${hhmm} (${enabled ? "ON" : "OFF"}) にセットしました！`, "ok", true);
       } else if (act.action === "set_home_city") {
         const idx = parseInt(act.city_index, 10);
         if (!CITY_BY_INDEX[idx]) throw new Error(`不明な都市インデックス: ${idx}`);
@@ -1181,7 +1208,7 @@
         if (typeof act.time_format_24h === "boolean") wt = await ble.writePref("24h", act.time_format_24h);
         if (typeof act.dst_enabled === "boolean") wt = await ble.writePref("dst", act.dst_enabled);
         if (wt) applyWatchTime(wt);
-        setStatus("基本設定を更新しました！", "ok");
+        setStatus("基本設定を更新しました！", "ok", true);
       } else if (act.action === "sync_time") {
         await syncTime();
       } else {
