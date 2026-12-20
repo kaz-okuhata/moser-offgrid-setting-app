@@ -437,8 +437,8 @@
     const ALARM_CHAR_UUID = "9b898526-b17d-4048-96d8-a1fd40bcecd9";
     const HANDSHAKE_CHAR_UUID = "9b898526-b17d-4048-96d8-a1fd40bcecda";
     const INFO_CHAR_UUID = "9b898526-b17d-4048-96d8-a1fd40bcecdd";
-    const BATTERY_SERVICE_UUID = 0x180F;
-    const BATTERY_CHAR_UUID = 0x2A19;
+    const BATTERY_SERVICE_UUID = "0000180f-0000-1000-8000-00805f9b34fb";
+    const BATTERY_CHAR_UUID = "00002a19-0000-1000-8000-00805f9b34fb";
 
     const GMT_CITIES = [
       { index: 0, name: "HAWAII", tz: "Pacific/Honolulu" },
@@ -485,7 +485,27 @@
     const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-    const toHex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    const toHex = (buf) => {
+      const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf.buffer || buf);
+      return [...u8].map(b => b.toString(16).padStart(2, "0")).join("");
+    };
+    const formatErr = (e) => {
+      if (!e) return "不明なBLEエラー (Bluefy/OSから空のエラー)";
+      if (typeof e === "string") return e;
+      if (e.message) return e.message;
+      try { return JSON.stringify(e); } catch { return String(e); }
+    };
+    async function writeChar(ch, bytes) {
+      if (typeof ch.writeValueWithResponse === "function") {
+        try {
+          return await ch.writeValueWithResponse(bytes);
+        } catch (err) {
+          if (typeof ch.writeValue === "function") return await ch.writeValue(bytes);
+          throw err;
+        }
+      }
+      return await ch.writeValue(bytes);
+    }
 
     // ===== Standalone Web Bluetooth Driver =====
     class MoserBLE {
@@ -505,8 +525,9 @@
           throw new Error("このブラウザは Web Bluetooth 非対応です。iPhone は「Bluefy」、Android / PC は「Chrome」で開いてください。");
         }
         if (!this.device) {
+          setStatus("1/4: Bluetoothデバイスを選択してください...", "busy");
           this.device = await navigator.bluetooth.requestDevice({
-            filters: [{ namePrefix: "MOSER" }],
+            filters: [{ namePrefix: "MOSER" }, { services: [SERVICE_UUID] }],
             optionalServices: [SERVICE_UUID, BATTERY_SERVICE_UUID],
           });
           this.device.addEventListener("gattserverdisconnected", () => {
@@ -516,7 +537,9 @@
           });
         }
         if (!this.device.gatt.connected) {
+          setStatus("2/4: GATTサーバーへ接続中...", "busy");
           this.server = await this.device.gatt.connect();
+          setStatus("3/4: Moserサービスを取得中...", "busy");
           const svc = await this.server.getPrimaryService(SERVICE_UUID);
           this.chars = {
             rtc: await svc.getCharacteristic(RTC_CHAR_UUID),
@@ -528,6 +551,7 @@
           this.authed = false;
         }
         if (!this.authed) {
+          setStatus(`4/4: ハンドシェイク認証中 (ID=${userId})...`, "busy");
           await this.handshake(userId);
           this.authed = true;
         }
@@ -542,7 +566,7 @@
           const handler = (e) => {
             clearTimeout(timer);
             ch.removeEventListener("characteristicvaluechanged", handler);
-            resolve(toHex(e.target.value.buffer));
+            resolve(toHex(e.target.value));
           };
           ch.addEventListener("characteristicvaluechanged", handler);
         });
@@ -553,7 +577,7 @@
         } else {
           new DataView(buf.buffer).setUint32(1, userId, false);
         }
-        await ch.writeValueWithResponse(buf);
+        await writeChar(ch, buf);
         const code = await respPromise;
         try { await ch.stopNotifications(); } catch {}
         if (code !== "aa") {
@@ -575,8 +599,8 @@
       async readWatchTime() {
         let watchUtc = null;
         try {
-          await this.chars.info.writeValueWithResponse(new Uint8Array([0x20]));
-          await sleep(60);
+          await writeChar(this.chars.info, new Uint8Array([0x20]));
+          await sleep(80);
           const r20 = new Uint8Array((await this.chars.info.readValue()).buffer);
           if (r20.length >= 8 && r20[0] === 0x20) {
             watchUtc = new Date(Date.UTC(2000 + r20[2], r20[3] - 1, r20[4], r20[5], r20[6], r20[7]));
@@ -585,8 +609,8 @@
 
         let activeCity = null, timeFormat24h = null, dstEnabled = null;
         try {
-          await this.chars.info.writeValueWithResponse(new Uint8Array([0x21]));
-          await sleep(60);
+          await writeChar(this.chars.info, new Uint8Array([0x21]));
+          await sleep(80);
           const r21 = new Uint8Array((await this.chars.info.readValue()).buffer);
           if (r21.length >= 10 && r21[0] === 0x21) {
             timeFormat24h = !!r21[8];
@@ -599,8 +623,8 @@
 
         let homeCity = null, cities = [];
         try {
-          await this.chars.city.writeValueWithResponse(new Uint8Array([0x05]));
-          await sleep(60);
+          await writeChar(this.chars.city, new Uint8Array([0x05]));
+          await sleep(80);
           const rc = new Uint8Array((await this.chars.city.readValue()).buffer);
           if (rc.length >= 6 && rc[0] === 0x15) {
             for (let i = 5; i < Math.min(11, rc.length); i++) {
@@ -616,8 +640,8 @@
       }
 
       async readAlarms() {
-        await this.chars.alarm.writeValueWithResponse(new Uint8Array([0xA0]));
-        await sleep(60);
+        await writeChar(this.chars.alarm, new Uint8Array([0xA0]));
+        await sleep(80);
         const raw = new Uint8Array((await this.chars.alarm.readValue()).buffer);
         const alarms = [];
         for (let i = 0; i < raw.length; i += 6) {
@@ -646,11 +670,11 @@
           const handler = (e) => {
             clearTimeout(timer);
             ch.removeEventListener("characteristicvaluechanged", handler);
-            resolve(toHex(e.target.value.buffer));
+            resolve(toHex(e.target.value));
           };
           ch.addEventListener("characteristicvaluechanged", handler);
         });
-        await ch.writeValueWithResponse(payload);
+        await writeChar(ch, payload);
         await ackP;
         try { await ch.stopNotifications(); } catch {}
         await sleep(100);
@@ -667,14 +691,14 @@
         payload[0] = 0x15;
         new DataView(payload.buffer).setUint32(1, Math.floor(Date.now() / 1000), false);
         payload.set(cleaned, 5);
-        await this.chars.city.writeValueWithResponse(payload);
+        await writeChar(this.chars.city, payload);
         await sleep(150);
         return await this.readWatchTime();
       }
 
       async writePref(kind, val) {
         const cmd = kind === "24h" ? 0x24 : 0x25;
-        await this.chars.rtc.writeValueWithResponse(new Uint8Array([cmd, val ? 1 : 0]));
+        await writeChar(this.chars.rtc, new Uint8Array([cmd, val ? 1 : 0]));
         await sleep(100);
         return await this.readWatchTime();
       }
@@ -689,7 +713,7 @@
           now.getUTCMinutes(),
           now.getUTCSeconds(),
         ]);
-        await this.chars.rtc.writeValueWithResponse(payload);
+        await writeChar(this.chars.rtc, payload);
         await sleep(120);
         return await this.readWatchTime();
       }
@@ -939,16 +963,15 @@
       setStatus("BLEで時計を検索・接続中...", "busy");
       try {
         await ble.ensureConnected(userId);
-        const [bat, wt, alarms] = await Promise.all([
-          ble.readBattery(),
-          ble.readWatchTime(),
-          ble.readAlarms(),
-        ]);
+        // Sequential reads (safer on Bluefy / CoreBluetooth than Promise.all)
+        const bat = await ble.readBattery();
+        const wt = await ble.readWatchTime();
+        const alarms = await ble.readAlarms();
         applyWatchTime(wt);
         applyAlarms(alarms, bat);
         setStatus(`接続・読み取り完了 (${ble.device.name || "MOSER"})`, "ok");
       } catch (e) {
-        setStatus(`エラー: ${e.message}`, "err");
+        setStatus(`エラー: ${formatErr(e)}`, "err");
       }
     }
 
@@ -968,7 +991,7 @@
         applyAlarms(alarms);
         setStatus(`Alarm 2 を ${target.str} (+${minutes}分後) にセットしました！`, "ok");
       } catch (e) {
-        setStatus(`エラー: ${e.message}`, "err");
+        setStatus(`エラー: ${formatErr(e)}`, "err");
       }
     }
 
@@ -983,7 +1006,7 @@
         applyAlarms(alarms);
         setStatus(`Alarm ${selectedSlot} を ${val} (${editEnabled ? "ON" : "OFF"}) に保存しました！`, "ok");
       } catch (e) {
-        setStatus(`エラー: ${e.message}`, "err");
+        setStatus(`エラー: ${formatErr(e)}`, "err");
       }
     }
 
@@ -996,7 +1019,7 @@
         applyAlarms(alarms);
         setStatus(`Alarm ${slot} をOFFにしました`, "ok");
       } catch (e) {
-        setStatus(`エラー: ${e.message}`, "err");
+        setStatus(`エラー: ${formatErr(e)}`, "err");
       }
     }
 
@@ -1008,7 +1031,7 @@
         applyWatchTime(wt);
         setStatus("GMT都市を時計へ保存しました！", "ok");
       } catch (e) {
-        setStatus(`エラー: ${e.message}`, "err");
+        setStatus(`エラー: ${formatErr(e)}`, "err");
       }
     }
 
@@ -1021,7 +1044,7 @@
         applyWatchTime(wt);
         setStatus("基本設定を更新しました！", "ok");
       } catch (e) {
-        setStatus(`エラー: ${e.message}`, "err");
+        setStatus(`エラー: ${formatErr(e)}`, "err");
       }
     }
 
@@ -1033,7 +1056,7 @@
         applyWatchTime(wt);
         setStatus("時刻同期が完了しました！", "ok");
       } catch (e) {
-        setStatus(`エラー: ${e.message}`, "err");
+        setStatus(`エラー: ${formatErr(e)}`, "err");
       }
     }
 
@@ -1069,7 +1092,7 @@
         }
         document.getElementById("nlInput").value = "";
       } catch (e) {
-        setStatus(`エラー: ${e.message}`, "err");
+        setStatus(`エラー: ${formatErr(e)}`, "err");
       }
     }
 
