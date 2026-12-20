@@ -226,7 +226,7 @@
     <div class="topbar">
       <div class="brand">
         <h1>H. Moser &amp; Cie.</h1>
-        <span>Streamliner Off-Grid · Direct BLE v1.4 (Offline Ready)</span>
+        <span>Streamliner Off-Grid · Direct BLE v1.5 (Offline Ready)</span>
       </div>
       <div class="row">
         <button class="cyan sm" id="connectBtn" onclick="connectAndRead()">BLE接続</button>
@@ -523,14 +523,13 @@
         return !!(this.device && this.device.gatt && this.device.gatt.connected && this.authed);
       }
 
-      async ensureConnected(userId) {
+      async ensureConnected(userId, allowAll = false) {
         if (!navigator.bluetooth) {
           throw new Error("このブラウザは Web Bluetooth 非対応です。iPhone は「Bluefy」、Android / PC は「Chrome」で開いてください。");
         }
         if (!this.device) {
-          step("1/5: デバイス選択 (MOSER 2)");
-          const isBluefyOrIOS = /iPhone|iPad|iPod|Bluefy/i.test(navigator.userAgent) || typeof navigator.bluetooth.getAvailability !== "function";
-          const reqOpts = isBluefyOrIOS
+          step("1/5: MOSER デバイスを選択...");
+          const reqOpts = allowAll
             ? { acceptAllDevices: true, optionalServices: [SERVICE_UUID, BATTERY_SERVICE_UUID] }
             : { filters: [{ namePrefix: "MOSER" }], optionalServices: [SERVICE_UUID, BATTERY_SERVICE_UUID] };
           this.device = await navigator.bluetooth.requestDevice(reqOpts);
