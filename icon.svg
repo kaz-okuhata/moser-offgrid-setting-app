@@ -1,17 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
   <defs>
-    <radialGradient id="fume" cx="50%" cy="40%" r="58%">
+    <radialGradient id="fume" cx="50%" cy="42%" r="56%">
       <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="52%" stop-color="#0d4a6e"/>
-      <stop offset="100%" stop-color="#05080f"/>
+      <stop offset="48%" stop-color="#0d4a6e"/>
+      <stop offset="100%" stop-color="#04070c"/>
     </radialGradient>
   </defs>
   <rect width="192" height="192" rx="44" fill="#080b10"/>
-  <path d="M96 14 C144 14 166 38 166 96 C166 154 144 178 96 178 C48 178 26 154 26 96 C26 38 48 14 96 14 Z" fill="#18202c" stroke="#475569" stroke-width="4"/>
-  <circle cx="96" cy="70" r="32" fill="url(#fume)" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.8"/>
-  <path d="M96 70 C93.5 63 94 55 96 49 C98 55 98.5 63 96 70 Z" fill="#f8fafc"/>
-  <path d="M96 70 C103 68 109 68.5 116 70 C109 71.5 103 72 96 70 Z" fill="#7dd3fc"/>
-  <circle cx="96" cy="70" r="3" fill="#f8fafc"/>
-  <rect x="54" y="114" width="84" height="36" rx="4" fill="#030508" stroke="#334155" stroke-width="2"/>
-  <text x="96" y="138" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" font-weight="800">06:00</text>
+  <circle cx="96" cy="96" r="72" fill="url(#fume)" stroke="#334155" stroke-width="3"/>
+  <line x1="96" y1="34" x2="96" y2="44" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="158" y1="96" x2="148" y2="96" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+  <line x1="96" y1="158" x2="96" y2="148" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+  <line x1="34" y1="96" x2="44" y2="96" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M96 96 C92 84 92.8 70 96 56 C99.2 70 100 84 96 96 Z" fill="#f8fafc"/>
+  <path d="M96 96 C109 92.8 122 93.4 136 96 C122 98.6 109 99.2 96 96 Z" fill="#7dd3fc"/>
+  <circle cx="96" cy="96" r="5" fill="#f8fafc"/>
 </svg>
