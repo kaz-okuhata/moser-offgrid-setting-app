@@ -14,6 +14,7 @@ const ROUTES = {
   "/index.html": { file: "index.html", type: "text/html; charset=utf-8", cache: "no-cache" },
   "/manifest.json": { file: "manifest.json", type: "application/manifest+json; charset=utf-8", cache: "public, max-age=3600" },
   "/icon.svg": { file: "icon.svg", type: "image/svg+xml", cache: "public, max-age=3600" },
+  "/sw.js": { file: "sw.js", type: "application/javascript; charset=utf-8", cache: "no-cache" },
 };
 
 function safeEqual(a, b) {
