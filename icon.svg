@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
   <defs>
-    <radialGradient id="fume" cx="50%" cy="40%" r="60%">
+    <radialGradient id="fume" cx="50%" cy="40%" r="58%">
       <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="55%" stop-color="#0f3d5e"/>
-      <stop offset="100%" stop-color="#070a0f"/>
+      <stop offset="52%" stop-color="#0d4a6e"/>
+      <stop offset="100%" stop-color="#05080f"/>
     </radialGradient>
   </defs>
-  <rect width="192" height="192" rx="44" fill="#0b0f17"/>
-  <rect x="26" y="22" width="140" height="148" rx="46" fill="#161d29" stroke="#334155" stroke-width="5"/>
-  <circle cx="96" cy="70" r="32" fill="url(#fume)" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="2"/>
-  <line x1="96" y1="70" x2="96" y2="48" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
-  <line x1="96" y1="70" x2="114" y2="70" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="96" cy="70" r="3.5" fill="#f8fafc"/>
-  <rect x="52" y="114" width="88" height="34" rx="8" fill="#06090e" stroke="#334155" stroke-width="2"/>
-  <text x="96" y="137" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" font-weight="700">06:00</text>
+  <rect width="192" height="192" rx="44" fill="#080b10"/>
+  <path d="M96 14 C144 14 166 38 166 96 C166 154 144 178 96 178 C48 178 26 154 26 96 C26 38 48 14 96 14 Z" fill="#18202c" stroke="#475569" stroke-width="4"/>
+  <circle cx="96" cy="70" r="32" fill="url(#fume)" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.8"/>
+  <path d="M96 70 C93.5 63 94 55 96 49 C98 55 98.5 63 96 70 Z" fill="#f8fafc"/>
+  <path d="M96 70 C103 68 109 68.5 116 70 C109 71.5 103 72 96 70 Z" fill="#7dd3fc"/>
+  <circle cx="96" cy="70" r="3" fill="#f8fafc"/>
+  <rect x="54" y="114" width="84" height="36" rx="4" fill="#030508" stroke="#334155" stroke-width="2"/>
+  <text x="96" y="138" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" font-weight="800">06:00</text>
 </svg>
