@@ -1,0 +1,9 @@
+# Personal / local bridge files (never publish to GitHub)
+config.json
+ble_scan.json
+gatt_dump.json
+*.py
+static/
+__pycache__/
+.env
+.DS_Store

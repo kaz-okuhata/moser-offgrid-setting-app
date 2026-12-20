@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#080b10" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Moser Off-Grid Control (Standalone BLE)</title>
+  <style>
+    :root {
+      --bg: #080b10;
+      --surface: #121722;
+      --surface-2: #192130;
+      --border: #263147;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --blue: #3b82f6;
+      --emerald: #22c55e;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+      background: radial-gradient(ellipse at top, #162235 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+    }
+    .app { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; flex-direction: column; }
+    .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.14em; font-weight: 700; text-transform: uppercase; }
+    .brand span { font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+
+    /* Watch Hero */
+    .hero {
+      background: linear-gradient(145deg, #141b28 0%, #0d121c 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 144px 1fr;
+      gap: 14px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute; inset: -40% -20% auto auto; width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(56,189,248,0.14) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .watch-svg { width: 144px; height: 156px; display: block; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.55)); }
+    .watch-svg.syncing { animation: pulseGlow 1.1s ease-in-out infinite; }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(56,189,248,0.35)); }
+      50% { filter: drop-shadow(0 0 22px rgba(56,189,248,0.85)); }
+    }
+    .hero-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .city-pill {
+      display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(148, 163, 184, 0.14); border: 1px solid var(--border); color: var(--muted);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .city-pill.connected {
+      background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.45); color: #86efac;
+    }
+    .hero-clock { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.02em; }
+    .hero-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .bat-bar { display: inline-flex; align-items: center; gap: 5px; }
+    .bat-shell { width: 24px; height: 11px; border: 1.5px solid var(--muted); border-radius: 3px; padding: 1px; display: inline-flex; }
+    .bat-fill { height: 100%; background: var(--emerald); border-radius: 1.5px; transition: width 0.3s; }
+    .hero-actions { display: flex; gap: 6px; margin-top: 2px; }
+
+    /* Banners */
+    .warn-banner {
+      display: none; font-size: 13px; padding: 11px 14px; border-radius: 14px;
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a;
+    }
+    .warn-banner.show { display: block; }
+    .deeplink-banner {
+      display: none; padding: 12px 14px; border-radius: 14px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45);
+      justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .deeplink-banner.show { display: flex; }
+    .status-bar {
+      font-size: 13px; padding: 10px 14px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      display: flex; align-items: center; gap: 8px; min-height: 40px;
+    }
+    .status-bar.ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; background: rgba(34, 197, 94, 0.08); }
+    .status-bar.err { border-color: rgba(244, 63, 94, 0.45); color: #fda4af; background: rgba(244, 63, 94, 0.08); }
+    .status-bar.busy { border-color: rgba(56, 189, 248, 0.5); color: #7dd3fc; }
+
+    /* Tabs */
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: var(--surface); border: 1px solid var(--border); padding: 5px; border-radius: 16px;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted); border-radius: 12px;
+      padding: 10px 4px; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; transition: 0.15s;
+    }
+    .tab-btn .ico { font-size: 17px; line-height: 1; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--blue), #2563eb);
+      color: #fff; box-shadow: 0 4px 14px rgba(59,130,246,0.35);
+    }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+    }
+    .card-hd {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+    }
+    button {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 14px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: 0.15s; white-space: nowrap;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary { background: linear-gradient(135deg, var(--blue), #2563eb); border-color: transparent; color: #fff; }
+    button.cyan { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+    button.danger { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.35); color: #fda4af; }
+    button.sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    input[type="text"], input[type="number"], input[type="time"], select {
+      flex: 1; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 11px 13px; font-size: 15px; outline: none; min-width: 0;
+    }
+    input:focus, select:focus { border-color: var(--cyan); }
+
+    /* Slider Dial */
+    .dial-preview {
+      display: flex; justify-content: space-between; align-items: baseline;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    .dial-mins { font-size: 28px; font-weight: 800; color: var(--cyan); font-variant-numeric: tabular-nums; }
+    .dial-target { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .dial-label { font-size: 11px; color: var(--muted); display: block; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); height: 8px; margin: 4px 0 14px; cursor: pointer; }
+
+    /* Preset Tiles */
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .preset-tile {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 13px 4px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .preset-tile:hover { border-color: var(--cyan); }
+    .preset-tile .pm { font-size: 16px; font-weight: 800; color: var(--text); }
+    .preset-tile .pt { font-size: 12px; font-weight: 600; color: var(--cyan); margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    /* Alarm Cards */
+    .alarm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .alarm-card {
+      background: var(--surface-2); border: 2px solid var(--border); border-radius: 16px;
+      padding: 14px; cursor: pointer; transition: 0.15s;
+    }
+    .alarm-card.selected { border-color: var(--cyan); background: rgba(56, 189, 248, 0.08); }
+    .alarm-card .atime { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 6px 0 4px; }
+    .alarm-card .ameta { font-size: 12px; color: var(--muted); }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: #475569; }
+    .dot.on { background: var(--emerald); box-shadow: 0 0 10px rgba(34,197,94,0.8); }
+    .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 12px 0; }
+    .day-chip {
+      padding: 10px 0; border-radius: 10px; font-size: 13px; font-weight: 700; text-align: center;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .day-chip.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    /* World Clock Cities */
+    .city-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+    }
+    .city-card.home-card { border-color: rgba(56, 189, 248, 0.5); }
+    .city-top { display: flex; justify-content: space-between; align-items: center; }
+    .city-clock { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--cyan); }
+    .tag {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: rgba(148,163,184,0.14); color: var(--muted);
+    }
+    .tag.home { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+
+    /* Toggles */
+    .pref-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .pref-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .toggle {
+      position: relative; width: 52px; height: 30px; background: #263147;
+      border-radius: 999px; cursor: pointer; transition: 0.2s; flex-shrink: 0;
+    }
+    .toggle.on { background: var(--emerald); }
+    .toggle::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+      border-radius: 50%; background: #fff; transition: 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .toggle.on::after { transform: translateX(22px); }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>H. Moser &amp; Cie.</h1>
+        <span>Streamliner Off-Grid · Direct BLE (Serverless)</span>
+      </div>
+      <div class="row">
+        <button class="cyan sm" id="connectBtn" onclick="connectAndRead()">BLE接続</button>
+        <button class="danger sm" id="disconnectBtn" style="display:none" onclick="disconnectWatch()">切断</button>
+      </div>
+    </div>
+
+    <!-- Visual Streamliner Off-Grid Watch Hero -->
+    <div class="hero">
+      <svg class="watch-svg" id="watchSvg" viewBox="0 0 180 196">
+        <defs>
+          <linearGradient id="caseMetal" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#334155"/>
+            <stop offset="50%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+          <radialGradient id="fumeDial" cx="50%" cy="38%" r="62%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="52%" stop-color="#0c4a6e"/>
+            <stop offset="100%" stop-color="#05080f"/>
+          </radialGradient>
+        </defs>
+        <rect x="6" y="84" width="12" height="28" rx="4" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+        <rect x="162" y="48" width="12" height="22" rx="4" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+        <rect x="162" y="85" width="13" height="26" rx="4" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="162" y="126" width="12" height="22" rx="4" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+        <rect x="16" y="10" width="148" height="176" rx="50" fill="url(#caseMetal)" stroke="#475569" stroke-width="2.5"/>
+        <rect x="26" y="20" width="128" height="156" rx="42" fill="#090d14" stroke="#1e293b" stroke-width="1.5"/>
+        <circle cx="90" cy="68" r="36" fill="url(#fumeDial)" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.8"/>
+        <circle cx="90" cy="36" r="1.6" fill="#e2e8f0"/><circle cx="122" cy="68" r="1.6" fill="#e2e8f0"/>
+        <circle cx="90" cy="100" r="1.6" fill="#e2e8f0"/><circle cx="58" cy="68" r="1.6" fill="#e2e8f0"/>
+        <line id="handHour" x1="90" y1="68" x2="90" y2="48" stroke="#f8fafc" stroke-width="3.6" stroke-linecap="round"/>
+        <line id="handMin" x1="90" y1="68" x2="90" y2="39" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="90" cy="68" r="3.2" fill="#f8fafc"/>
+        <rect x="44" y="114" width="92" height="44" rx="8" fill="#04060a" stroke="#334155" stroke-width="1.5"/>
+        <text id="svgCity" x="90" y="128" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="9" font-weight="700">OFF-GRID</text>
+        <text id="svgDigital" x="90" y="148" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="18" font-weight="800">--:--</text>
+      </svg>
+
+      <div class="hero-info">
+        <div class="city-pill" id="heroCityPill">● 未接続</div>
+        <div class="hero-clock" id="heroClock">--:--</div>
+        <div class="hero-meta">
+          <span class="bat-bar">
+            <span class="bat-shell"><span class="bat-fill" id="batFill" style="width:0%"></span></span>
+            <span id="batText">--%</span>
+          </span>
+          <span id="heroAlarmSummary">A1 --:-- · A2 --:--</span>
+        </div>
+        <div class="hero-actions">
+          <button class="primary sm" style="flex:1" onclick="setInMinutes(15)">+15分 A2</button>
+          <button class="sm" onclick="syncTime()">時刻同期</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="deeplink-banner" id="deeplinkBanner">
+      <span id="deeplinkText" style="font-size:13px; font-weight:700; color:#7dd3fc;"></span>
+      <button class="primary sm" onclick="runPendingDeepLink()">今すぐ実行</button>
+    </div>
+    <div class="warn-banner" id="warnBanner"></div>
+    <div class="status-bar" id="statusBox">準備完了。「BLE接続」または「+N分」をタップして時計と直接通信します（サーバー不要）。</div>
+
+    <!-- 4 Graphical Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="quick" onclick="switchTab('quick')"><span class="ico">⏱</span>クイック</button>
+      <button class="tab-btn" data-tab="alarms" onclick="switchTab('alarms')"><span class="ico">⏰</span>アラーム</button>
+      <button class="tab-btn" data-tab="cities" onclick="switchTab('cities')"><span class="ico">🌍</span>GMT都市</button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙️</span>設定</button>
+    </div>
+
+    <!-- PANEL 1: QUICK ALARM 2 -->
+    <div class="panel active" id="panel-quick">
+      <div class="card">
+        <div class="card-hd">
+          <span>スライダーで Alarm 2 を直感セット</span>
+          <span id="nowClock">--:--</span>
+        </div>
+        <div class="dial-preview">
+          <div>
+            <span class="dial-label">今から</span>
+            <span class="dial-mins" id="sliderMinsText">+20分</span>
+          </div>
+          <div style="text-align:right">
+            <span class="dial-label">鳴動予定</span>
+            <span class="dial-target" id="sliderTargetText">--:--</span>
+          </div>
+        </div>
+        <input id="minSlider" type="range" min="1" max="120" value="20" oninput="updateSliderPreview()" />
+        <div class="row">
+          <button class="primary" style="flex:1" onclick="setInMinutes(parseInt(document.getElementById('minSlider').value,10))">この時間で Alarm 2 をセット</button>
+          <button class="danger" onclick="disableAlarm(2)">OFF</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>ワンタップ・プリセット</span><span>Alarm 2</span></div>
+        <div class="presets" id="presets"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>自然言語コマンド</span></div>
+        <form class="row" onsubmit="event.preventDefault(); sendNL();">
+          <input id="nlInput" type="text" placeholder="例: 25分後 / 07:30 / アラーム2オフ" />
+          <button class="primary" type="submit">実行</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- PANEL 2: ALARM 1 & 2 FULL EDITOR -->
+    <div class="panel" id="panel-alarms">
+      <div class="card">
+        <div class="card-hd"><span>アラーム 1 &amp; 2（タップして編集）</span></div>
+        <div class="alarm-grid">
+          <div class="alarm-card selected" id="alarmCard1" onclick="selectAlarmSlot(1)">
+            <div class="ameta"><span class="dot" id="dot1"></span>Alarm 1 (固定)</div>
+            <div class="atime" id="time1">--:--</div>
+            <div class="ameta" id="rep1">未取得</div>
+          </div>
+          <div class="alarm-card" id="alarmCard2" onclick="selectAlarmSlot(2)">
+            <div class="ameta"><span class="dot" id="dot2"></span>Alarm 2 (クイック)</div>
+            <div class="atime" id="time2">--:--</div>
+            <div class="ameta" id="rep2">未取得</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span id="editSlotLabel">Alarm 1 を編集</span>
+          <div class="toggle on" id="editEnabledToggle" onclick="toggleEditEnabled()"></div>
+        </div>
+        <input id="editTime" type="time" value="06:00" style="width:100%; font-size:24px; font-weight:700; text-align:center;" />
+        <div class="days-grid" id="daysGrid"></div>
+        <div class="row-between">
+          <div class="row">
+            <button class="sm" onclick="setDayPreset(0x7f)">毎日</button>
+            <button class="sm" onclick="setDayPreset(0x3e)">平日</button>
+            <button class="sm" onclick="setDayPreset(0x41)">週末</button>
+          </div>
+          <button class="primary" onclick="saveSelectedAlarm()">時計へ保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: GMT / TIMEZONE CITIES -->
+    <div class="panel" id="panel-cities">
+      <div class="card">
+        <div class="card-hd">
+          <span>ワールドタイム / GMT都市（最大6つ）</span>
+          <span class="tag home" id="activeCityTag">表示中: --</span>
+        </div>
+        <div id="citiesContainer"></div>
+        <div class="row-between" style="margin-top: 8px;">
+          <button class="sm" onclick="addCitySlot()">＋ 都市を追加</button>
+          <button class="primary" onclick="saveCities()">時計へ保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 4: WATCH SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <div class="card">
+        <div class="card-hd"><span>時計の基本設定</span></div>
+        <div class="pref-item">
+          <div>
+            <div style="font-weight:700;">24時間表示</div>
+            <div style="font-size:12px; color:var(--muted);">OFF で 12時間 (AM/PM) 表示</div>
+          </div>
+          <div class="toggle" id="pref24h" onclick="togglePref('24h')"></div>
+        </div>
+        <div class="pref-item">
+          <div>
+            <div style="font-weight:700;">サマータイム自動調整 (Auto DST)</div>
+            <div style="font-size:12px; color:var(--muted);">夏時間地域の自動切替</div>
+          </div>
+          <div class="toggle" id="prefDst" onclick="togglePref('dst')"></div>
+        </div>
+        <div class="pref-item">
+          <div>
+            <div style="font-weight:700;">内部時刻 (RTC) 同期</div>
+            <div style="font-size:12px; color:var(--muted);" id="rtcDriftText">UTC時刻をスマホ/PCに合わせる</div>
+          </div>
+          <button class="cyan sm" onclick="syncTime()">今すぐ同期</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>アカウント認証設定（ローカル保存）</span></div>
+        <div style="display:grid; gap:10px;">
+          <input id="cfgUserId" type="number" min="0" placeholder="m1_user_id (0 = ゲスト)" />
+          <button onclick="saveLocalConfig()">m1_user_id を保存</button>
+          <div class="hint">
+            ※サーバー不要・完全スタンドアロン動作です。<br>
+            ・<b>Android / Mac / Windows</b>: Chrome・Edge でそのまま動作<br>
+            ・<b>iPhone</b>: 無料ブラウザアプリ <b>Bluefy</b>（App Store）でこのページを開くと Mac なしで直接BLE接続できます
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Moser Off-Grid BLE Protocol Constants =====
+    const SERVICE_UUID = "9b898526-b17d-4048-96d8-a84da9733dd1";
+    const RTC_CHAR_UUID = "9b898526-b17d-4048-96d8-a1fd40bcecd5";
+    const CITY_CHAR_UUID = "9b898526-b17d-4048-96d8-a1fd40bcecd8";
+    const ALARM_CHAR_UUID = "9b898526-b17d-4048-96d8-a1fd40bcecd9";
+    const HANDSHAKE_CHAR_UUID = "9b898526-b17d-4048-96d8-a1fd40bcecda";
+    const INFO_CHAR_UUID = "9b898526-b17d-4048-96d8-a1fd40bcecdd";
+    const BATTERY_SERVICE_UUID = 0x180F;
+    const BATTERY_CHAR_UUID = 0x2A19;
+
+    const GMT_CITIES = [
+      { index: 0, name: "HAWAII", tz: "Pacific/Honolulu" },
+      { index: 1, name: "ANCHORAGE", tz: "America/Anchorage" },
+      { index: 2, name: "LOS ANGELES", tz: "America/Los_Angeles" },
+      { index: 3, name: "DENVER", tz: "America/Denver" },
+      { index: 4, name: "MEXICO CITY", tz: "America/Mexico_City" },
+      { index: 5, name: "CHICAGO", tz: "America/Chicago" },
+      { index: 6, name: "BOGOTA", tz: "America/Bogota" },
+      { index: 7, name: "NEW YORK", tz: "America/New_York" },
+      { index: 8, name: "TORONTO", tz: "America/Toronto" },
+      { index: 9, name: "LA PAZ", tz: "America/La_Paz" },
+      { index: 10, name: "SAO PAULO", tz: "America/Sao_Paulo" },
+      { index: 11, name: "S. GEORGIA", tz: "Atlantic/South_Georgia" },
+      { index: 12, name: "AZORES", tz: "Atlantic/Azores" },
+      { index: 13, name: "LONDON", tz: "Europe/London" },
+      { index: 14, name: "SCHAFFHAUSEN", tz: "Europe/Zurich" },
+      { index: 15, name: "PARIS", tz: "Europe/Paris" },
+      { index: 16, name: "BERLIN", tz: "Europe/Berlin" },
+      { index: 17, name: "MILAN", tz: "Europe/Rome" },
+      { index: 18, name: "MADRID", tz: "Europe/Madrid" },
+      { index: 19, name: "CAIRO", tz: "Africa/Cairo" },
+      { index: 20, name: "ISTANBUL", tz: "Europe/Istanbul" },
+      { index: 21, name: "MOSCOW", tz: "Europe/Moscow" },
+      { index: 22, name: "DUBAI", tz: "Asia/Dubai" },
+      { index: 23, name: "KARACHI", tz: "Asia/Karachi" },
+      { index: 24, name: "DELHI", tz: "Asia/Kolkata" },
+      { index: 25, name: "DHAKA", tz: "Asia/Dhaka" },
+      { index: 26, name: "BANGKOK", tz: "Asia/Bangkok" },
+      { index: 27, name: "SINGAPORE", tz: "Asia/Singapore" },
+      { index: 28, name: "HONG KONG", tz: "Asia/Hong_Kong" },
+      { index: 29, name: "TAIPEI", tz: "Asia/Taipei" },
+      { index: 30, name: "BEIJING", tz: "Asia/Shanghai" },
+      { index: 31, name: "TOKYO", tz: "Asia/Tokyo" },
+      { index: 32, name: "SEOUL", tz: "Asia/Seoul" },
+      { index: 33, name: "SYDNEY", tz: "Australia/Sydney" },
+      { index: 34, name: "NOUMEA", tz: "Pacific/Noumea" },
+      { index: 35, name: "AUCKLAND", tz: "Pacific/Auckland" },
+      { index: 36, name: "APIA", tz: "Pacific/Apia" },
+    ];
+    const CITY_BY_INDEX = Object.fromEntries(GMT_CITIES.map(c => [c.index, c]));
+    const PRESETS = [5, 10, 15, 20, 30, 45, 60, 90];
+    const DAY_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
+    const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const toHex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+
+    // ===== Standalone Web Bluetooth Driver =====
+    class MoserBLE {
+      constructor() {
+        this.device = null;
+        this.server = null;
+        this.chars = {};
+        this.authed = false;
+      }
+
+      get isConnected() {
+        return !!(this.device && this.device.gatt && this.device.gatt.connected && this.authed);
+      }
+
+      async ensureConnected(userId) {
+        if (!navigator.bluetooth) {
+          throw new Error("このブラウザは Web Bluetooth 非対応です。iPhone は「Bluefy」、Android / PC は「Chrome」で開いてください。");
+        }
+        if (!this.device) {
+          this.device = await navigator.bluetooth.requestDevice({
+            filters: [{ namePrefix: "MOSER" }],
+            optionalServices: [SERVICE_UUID, BATTERY_SERVICE_UUID],
+          });
+          this.device.addEventListener("gattserverdisconnected", () => {
+            this.authed = false;
+            this.chars = {};
+            updateConnButtons(false);
+          });
+        }
+        if (!this.device.gatt.connected) {
+          this.server = await this.device.gatt.connect();
+          const svc = await this.server.getPrimaryService(SERVICE_UUID);
+          this.chars = {
+            rtc: await svc.getCharacteristic(RTC_CHAR_UUID),
+            city: await svc.getCharacteristic(CITY_CHAR_UUID),
+            alarm: await svc.getCharacteristic(ALARM_CHAR_UUID),
+            handshake: await svc.getCharacteristic(HANDSHAKE_CHAR_UUID),
+            info: await svc.getCharacteristic(INFO_CHAR_UUID),
+          };
+          this.authed = false;
+        }
+        if (!this.authed) {
+          await this.handshake(userId);
+          this.authed = true;
+        }
+        updateConnButtons(true);
+      }
+
+      async handshake(userId) {
+        const ch = this.chars.handshake;
+        await ch.startNotifications();
+        const respPromise = new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("ハンドシェイクがタイムアウトしました")), 5000);
+          const handler = (e) => {
+            clearTimeout(timer);
+            ch.removeEventListener("characteristicvaluechanged", handler);
+            resolve(toHex(e.target.value.buffer));
+          };
+          ch.addEventListener("characteristicvaluechanged", handler);
+        });
+        const buf = new Uint8Array(5);
+        buf[0] = 0xBD;
+        if (!userId) {
+          buf.set([0xFF, 0xFF, 0xFF, 0xFE], 1);
+        } else {
+          new DataView(buf.buffer).setUint32(1, userId, false);
+        }
+        await ch.writeValueWithResponse(buf);
+        const code = await respPromise;
+        try { await ch.stopNotifications(); } catch {}
+        if (code !== "aa") {
+          throw new Error(`認証エラー (0x${code})。設定タブの m1_user_id (${userId}) を確認してください。`);
+        }
+      }
+
+      async readBattery() {
+        try {
+          const bsvc = await this.server.getPrimaryService(BATTERY_SERVICE_UUID);
+          const bch = await bsvc.getCharacteristic(BATTERY_CHAR_UUID);
+          const dv = await bch.readValue();
+          return dv.getUint8(0);
+        } catch {
+          return null;
+        }
+      }
+
+      async readWatchTime() {
+        let watchUtc = null;
+        try {
+          await this.chars.info.writeValueWithResponse(new Uint8Array([0x20]));
+          await sleep(60);
+          const r20 = new Uint8Array((await this.chars.info.readValue()).buffer);
+          if (r20.length >= 8 && r20[0] === 0x20) {
+            watchUtc = new Date(Date.UTC(2000 + r20[2], r20[3] - 1, r20[4], r20[5], r20[6], r20[7]));
+          }
+        } catch {}
+
+        let activeCity = null, timeFormat24h = null, dstEnabled = null;
+        try {
+          await this.chars.info.writeValueWithResponse(new Uint8Array([0x21]));
+          await sleep(60);
+          const r21 = new Uint8Array((await this.chars.info.readValue()).buffer);
+          if (r21.length >= 10 && r21[0] === 0x21) {
+            timeFormat24h = !!r21[8];
+            dstEnabled = !!r21[9];
+          }
+          if (r21.length >= 18 && r21[0] === 0x21 && CITY_BY_INDEX[r21[17]]) {
+            activeCity = CITY_BY_INDEX[r21[17]];
+          }
+        } catch {}
+
+        let homeCity = null, cities = [];
+        try {
+          await this.chars.city.writeValueWithResponse(new Uint8Array([0x05]));
+          await sleep(60);
+          const rc = new Uint8Array((await this.chars.city.readValue()).buffer);
+          if (rc.length >= 6 && rc[0] === 0x15) {
+            for (let i = 5; i < Math.min(11, rc.length); i++) {
+              if (CITY_BY_INDEX[rc[i]]) cities.push(CITY_BY_INDEX[rc[i]]);
+            }
+            if (CITY_BY_INDEX[rc[5]]) homeCity = CITY_BY_INDEX[rc[5]];
+          }
+        } catch {}
+
+        const effective = activeCity || homeCity;
+        const rtcDriftSec = watchUtc ? Math.round((watchUtc.getTime() - Date.now()) / 1000) : null;
+        return { watchUtc, activeCity, homeCity, effective, cities, timeFormat24h, dstEnabled, rtcDriftSec };
+      }
+
+      async readAlarms() {
+        await this.chars.alarm.writeValueWithResponse(new Uint8Array([0xA0]));
+        await sleep(60);
+        const raw = new Uint8Array((await this.chars.alarm.readValue()).buffer);
+        const alarms = [];
+        for (let i = 0; i < raw.length; i += 6) {
+          if (i + 5 > raw.length) break;
+          const [index, hour, minute, mask, en] = [raw[i], raw[i+1], raw[i+2], raw[i+3], raw[i+4]];
+          alarms.push({
+            slot: alarms.length + 1,
+            index, hour, minute,
+            time: `${String(hour).padStart(2,"0")}:${String(minute).padStart(2,"0")}`,
+            repeat_mask: mask,
+            repeat_label: decodeWeekdays(mask),
+            enabled: !!en,
+          });
+        }
+        return alarms;
+      }
+
+      async writeAlarm(slot, hour, minute, mask, enabled) {
+        const existing = await this.readAlarms();
+        const indexByte = existing[slot - 1] ? existing[slot - 1].index : (slot - 1);
+        const payload = new Uint8Array([indexByte, hour, minute, mask, (enabled && mask > 0) ? 1 : 0]);
+        const ch = this.chars.alarm;
+        await ch.startNotifications();
+        const ackP = new Promise((resolve) => {
+          const timer = setTimeout(() => resolve(null), 2500);
+          const handler = (e) => {
+            clearTimeout(timer);
+            ch.removeEventListener("characteristicvaluechanged", handler);
+            resolve(toHex(e.target.value.buffer));
+          };
+          ch.addEventListener("characteristicvaluechanged", handler);
+        });
+        await ch.writeValueWithResponse(payload);
+        await ackP;
+        try { await ch.stopNotifications(); } catch {}
+        await sleep(100);
+        return await this.readAlarms();
+      }
+
+      async writeCities(indices) {
+        const cleaned = [];
+        for (const idx of indices.slice(0, 6)) {
+          if (CITY_BY_INDEX[idx] && !cleaned.includes(idx)) cleaned.push(idx);
+        }
+        while (cleaned.length < 6) cleaned.push(0xFF);
+        const payload = new Uint8Array(11);
+        payload[0] = 0x15;
+        new DataView(payload.buffer).setUint32(1, Math.floor(Date.now() / 1000), false);
+        payload.set(cleaned, 5);
+        await this.chars.city.writeValueWithResponse(payload);
+        await sleep(150);
+        return await this.readWatchTime();
+      }
+
+      async writePref(kind, val) {
+        const cmd = kind === "24h" ? 0x24 : 0x25;
+        await this.chars.rtc.writeValueWithResponse(new Uint8Array([cmd, val ? 1 : 0]));
+        await sleep(100);
+        return await this.readWatchTime();
+      }
+
+      async syncRtc() {
+        const now = new Date();
+        const payload = new Uint8Array([
+          (now.getUTCFullYear() - 2000) & 0xFF,
+          now.getUTCMonth() + 1,
+          now.getUTCDate(),
+          now.getUTCHours(),
+          now.getUTCMinutes(),
+          now.getUTCSeconds(),
+        ]);
+        await this.chars.rtc.writeValueWithResponse(payload);
+        await sleep(120);
+        return await this.readWatchTime();
+      }
+
+      disconnect() {
+        if (this.device && this.device.gatt && this.device.gatt.connected) {
+          this.device.gatt.disconnect();
+        }
+        this.authed = false;
+        updateConnButtons(false);
+      }
+    }
+
+    const ble = new MoserBLE();
+
+    // ===== App State =====
+    let userId = parseInt(localStorage.getItem("moser_m1_user_id") || "0", 10);
+    let watchCityIndices = [31];
+    let activeTzName = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    let alarmsState = [
+      { slot: 1, index: 0, hour: 6, minute: 0, time: "06:00", repeat_mask: 0x3e, repeat_label: "Weekdays", enabled: true },
+      { slot: 2, index: 1, hour: 7, minute: 30, time: "07:30", repeat_mask: 0x7f, repeat_label: "Every day", enabled: false },
+    ];
+    let selectedSlot = 1;
+    let editMask = 0x3e;
+    let editEnabled = true;
+    let prefState = { time_format_24h: true, dst_enabled: false };
+    let pendingDeepLink = null;
+
+    function decodeWeekdays(mask) {
+      if (mask === 0x7F) return "Every day";
+      if (mask === 0x3E) return "Weekdays";
+      if (mask === 0x41) return "Weekends";
+      const days = WEEKDAYS_EN.filter((_, i) => (mask >> i) & 1);
+      return days.length ? days.join(", ") : "None";
+    }
+
+    function getTimeInTz(tz, addMinutes = 0, baseDate = null) {
+      const d = new Date((baseDate ? baseDate.getTime() : Date.now()) + addMinutes * 60000);
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false
+        }).formatToParts(d);
+        const h = parseInt(parts.find(p => p.type === "hour").value, 10) % 24;
+        const m = parseInt(parts.find(p => p.type === "minute").value, 10);
+        return { h, m, str: `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}` };
+      } catch {
+        return { h: d.getHours(), m: d.getMinutes(), str: d.toTimeString().slice(0, 5) };
+      }
+    }
+
+    function getUtcOffsetLabel(tz) {
+      try {
+        const s = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "shortOffset" })
+          .formatToParts(new Date()).find(p => p.type === "timeZoneName")?.value || "UTC";
+        return s.replace("GMT", "UTC");
+      } catch { return "UTC"; }
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${name}`));
+    }
+
+    function updateConnButtons(connected) {
+      document.getElementById("connectBtn").textContent = connected ? "↻ 再読込" : "BLE接続";
+      document.getElementById("disconnectBtn").style.display = connected ? "inline-block" : "none";
+      document.getElementById("heroCityPill").classList.toggle("connected", connected);
+      if (!connected) document.getElementById("heroCityPill").textContent = "● 未接続";
+    }
+
+    function setStatus(msg, cls = "") {
+      const el = document.getElementById("statusBox");
+      el.textContent = msg;
+      el.className = "status-bar " + cls;
+      document.getElementById("watchSvg").classList.toggle("syncing", cls === "busy");
+    }
+
+    function updateLiveWatchFace() {
+      const t = getTimeInTz(activeTzName, 0);
+      document.getElementById("heroClock").textContent = t.str;
+      document.getElementById("svgDigital").textContent = t.str;
+      document.getElementById("nowClock").textContent = `時計基準 ${t.str}`;
+
+      const hAng = ((t.h % 12) + t.m / 60) * 30;
+      const mAng = t.m * 6;
+      const toXY = (deg, len) => {
+        const rad = (deg - 90) * Math.PI / 180;
+        return [90 + Math.cos(rad) * len, 68 + Math.sin(rad) * len];
+      };
+      const [hx, hy] = toXY(hAng, 19);
+      const [mx, my] = toXY(mAng, 28);
+      document.getElementById("handHour").setAttribute("x2", hx.toFixed(1));
+      document.getElementById("handHour").setAttribute("y2", hy.toFixed(1));
+      document.getElementById("handMin").setAttribute("x2", mx.toFixed(1));
+      document.getElementById("handMin").setAttribute("y2", my.toFixed(1));
+
+      updateSliderPreview();
+      renderPresets();
+      renderCitiesEditor();
+    }
+
+    function updateSliderPreview() {
+      const mins = parseInt(document.getElementById("minSlider").value, 10);
+      const target = getTimeInTz(activeTzName, mins);
+      document.getElementById("sliderMinsText").textContent = `+${mins}分`;
+      document.getElementById("sliderTargetText").textContent = target.str;
+    }
+
+    function renderPresets() {
+      document.getElementById("presets").innerHTML = PRESETS.map(m => {
+        const t = getTimeInTz(activeTzName, m);
+        return `
+          <button class="preset-tile" onclick="setInMinutes(${m})">
+            <span class="pm">+${m}分</span>
+            <span class="pt">${t.str}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderDaysEditor() {
+      document.getElementById("daysGrid").innerHTML = DAY_LABELS.map((lbl, i) => {
+        const active = (editMask >> i) & 1;
+        return `<button type="button" class="day-chip ${active ? "active" : ""}" onclick="toggleDay(${i})">${lbl}</button>`;
+      }).join("");
+      document.getElementById("editEnabledToggle").classList.toggle("on", editEnabled);
+    }
+
+    function selectAlarmSlot(slot) {
+      selectedSlot = slot;
+      document.getElementById("alarmCard1").classList.toggle("selected", slot === 1);
+      document.getElementById("alarmCard2").classList.toggle("selected", slot === 2);
+      document.getElementById("editSlotLabel").textContent = `Alarm ${slot} を編集`;
+      const a = alarmsState[slot - 1];
+      if (a) {
+        document.getElementById("editTime").value = a.time;
+        editMask = a.repeat_mask || 0x7f;
+        editEnabled = !!a.enabled;
+      }
+      renderDaysEditor();
+    }
+
+    function toggleDay(i) { editMask ^= (1 << i); renderDaysEditor(); }
+    function setDayPreset(mask) { editMask = mask; renderDaysEditor(); }
+    function toggleEditEnabled() { editEnabled = !editEnabled; renderDaysEditor(); }
+
+    function renderCitiesEditor() {
+      const wrap = document.getElementById("citiesContainer");
+      wrap.innerHTML = watchCityIndices.map((cityIdx, slotIdx) => {
+        const info = CITY_BY_INDEX[cityIdx] || GMT_CITIES[31];
+        const t = getTimeInTz(info.tz, 0);
+        const dayIcon = (t.h >= 6 && t.h < 18) ? "☀️" : "🌙";
+        const offsetLbl = getUtcOffsetLabel(info.tz);
+        const opts = GMT_CITIES.map(c =>
+          `<option value="${c.index}" ${c.index === cityIdx ? "selected" : ""}>${c.name} (${getUtcOffsetLabel(c.tz)})</option>`
+        ).join("");
+        const tag = slotIdx === 0 ? `<span class="tag home">Home</span>` : `<span class="tag">GMT ${slotIdx}</span>`;
+        const actions = slotIdx === 0 ? "" : `<button class="sm" onclick="makeHome(${slotIdx})">↑Home</button><button class="sm danger" onclick="removeCitySlot(${slotIdx})">×</button>`;
+        return `
+          <div class="city-card ${slotIdx === 0 ? "home-card" : ""}">
+            <div class="city-top">
+              <div class="row">${tag} <span style="font-size:13px; color:var(--muted)">${dayIcon} ${offsetLbl}</span></div>
+              <span class="city-clock">${t.str}</span>
+            </div>
+            <div class="row">
+              <select onchange="changeCitySlot(${slotIdx}, parseInt(this.value, 10))">${opts}</select>
+              ${actions}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeCitySlot(slotIdx, cityIdx) { watchCityIndices[slotIdx] = cityIdx; renderCitiesEditor(); }
+    function makeHome(slotIdx) { const [p] = watchCityIndices.splice(slotIdx, 1); watchCityIndices.unshift(p); renderCitiesEditor(); }
+    function addCitySlot() {
+      if (watchCityIndices.length >= 6) return setStatus("都市は最大6つまで設定できます", "err");
+      const next = GMT_CITIES.find(c => !watchCityIndices.includes(c.index));
+      if (next) { watchCityIndices.push(next.index); renderCitiesEditor(); }
+    }
+    function removeCitySlot(slotIdx) {
+      if (watchCityIndices.length <= 1) return;
+      watchCityIndices.splice(slotIdx, 1); renderCitiesEditor();
+    }
+
+    function applyWatchTime(wt) {
+      if (!wt) return;
+      const eff = wt.effective;
+      const activeName = eff ? eff.name : "MOSER";
+      if (eff) activeTzName = eff.tz;
+      const homeNote = wt.homeCity && wt.activeCity && wt.homeCity.index !== wt.activeCity.index
+        ? ` · Home: ${wt.homeCity.name}` : "";
+      document.getElementById("heroCityPill").textContent = `● ${activeName}${homeNote}`;
+      document.getElementById("svgCity").textContent = activeName;
+      document.getElementById("activeCityTag").textContent = `表示中: ${activeName}`;
+
+      if (wt.rtcDriftSec !== null) {
+        document.getElementById("rtcDriftText").textContent =
+          `現在ズレ: ${wt.rtcDriftSec >= 0 ? "+" : ""}${wt.rtcDriftSec}秒`;
+      }
+      if (wt.timeFormat24h !== null) {
+        prefState.time_format_24h = wt.timeFormat24h;
+        document.getElementById("pref24h").classList.toggle("on", prefState.time_format_24h);
+      }
+      if (wt.dstEnabled !== null) {
+        prefState.dst_enabled = wt.dstEnabled;
+        document.getElementById("prefDst").classList.toggle("on", prefState.dst_enabled);
+      }
+      if (wt.cities && wt.cities.length) {
+        watchCityIndices = wt.cities.map(c => c.index);
+        renderCitiesEditor();
+      }
+      const banner = document.getElementById("warnBanner");
+      if (wt.rtcDriftSec !== null && Math.abs(wt.rtcDriftSec) >= 30) {
+        banner.textContent = `⚠️ 時計の内部時刻が ${wt.rtcDriftSec >= 0 ? "+" : ""}${wt.rtcDriftSec}秒 ズレています（「時刻同期」で補正できます）`;
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+      updateLiveWatchFace();
+    }
+
+    function applyAlarms(alarms, battery = null) {
+      if (battery !== null) {
+        document.getElementById("batText").textContent = `${battery}%`;
+        document.getElementById("batFill").style.width = `${Math.max(0, Math.min(100, battery))}%`;
+      }
+      if (alarms && alarms.length) {
+        alarmsState = alarms;
+        [1, 2].forEach(slot => {
+          const a = alarms[slot - 1];
+          if (!a) return;
+          document.getElementById(`time${slot}`).textContent = a.time;
+          document.getElementById(`rep${slot}`).textContent = `${a.enabled ? "ON" : "OFF"} · ${a.repeat_label}`;
+          document.getElementById(`dot${slot}`).classList.toggle("on", !!a.enabled);
+        });
+        const a1 = alarms[0], a2 = alarms[1];
+        document.getElementById("heroAlarmSummary").textContent =
+          `A1 ${a1?.enabled ? a1.time : "OFF"} · A2 ${a2?.enabled ? a2.time : "OFF"}`;
+        selectAlarmSlot(selectedSlot);
+      }
+    }
+
+    // ===== Actions =====
+    async function connectAndRead() {
+      setStatus("BLEで時計を検索・接続中...", "busy");
+      try {
+        await ble.ensureConnected(userId);
+        const [bat, wt, alarms] = await Promise.all([
+          ble.readBattery(),
+          ble.readWatchTime(),
+          ble.readAlarms(),
+        ]);
+        applyWatchTime(wt);
+        applyAlarms(alarms, bat);
+        setStatus(`接続・読み取り完了 (${ble.device.name || "MOSER"})`, "ok");
+      } catch (e) {
+        setStatus(`エラー: ${e.message}`, "err");
+      }
+    }
+
+    function disconnectWatch() {
+      ble.disconnect();
+      setStatus("時計とのBLE接続を切断しました。");
+    }
+
+    async function setInMinutes(minutes) {
+      setStatus(`Alarm 2 を +${minutes}分後 にセット中...`, "busy");
+      try {
+        await ble.ensureConnected(userId);
+        const wt = await ble.readWatchTime();
+        applyWatchTime(wt);
+        const target = getTimeInTz(activeTzName, minutes, wt.watchUtc || new Date());
+        const alarms = await ble.writeAlarm(2, target.h, target.m, 0x7F, true);
+        applyAlarms(alarms);
+        setStatus(`Alarm 2 を ${target.str} (+${minutes}分後) にセットしました！`, "ok");
+      } catch (e) {
+        setStatus(`エラー: ${e.message}`, "err");
+      }
+    }
+
+    async function saveSelectedAlarm() {
+      const val = document.getElementById("editTime").value;
+      if (!val) return setStatus("時刻を選択してください", "err");
+      const [h, m] = val.split(":").map(Number);
+      setStatus(`Alarm ${selectedSlot} を ${val} に書き込み中...`, "busy");
+      try {
+        await ble.ensureConnected(userId);
+        const alarms = await ble.writeAlarm(selectedSlot, h, m, editMask, editEnabled);
+        applyAlarms(alarms);
+        setStatus(`Alarm ${selectedSlot} を ${val} (${editEnabled ? "ON" : "OFF"}) に保存しました！`, "ok");
+      } catch (e) {
+        setStatus(`エラー: ${e.message}`, "err");
+      }
+    }
+
+    async function disableAlarm(slot) {
+      setStatus(`Alarm ${slot} をOFFにしています...`, "busy");
+      try {
+        await ble.ensureConnected(userId);
+        const cur = alarmsState[slot - 1] || { hour: 7, minute: 0, repeat_mask: 0x7F };
+        const alarms = await ble.writeAlarm(slot, cur.hour, cur.minute, cur.repeat_mask || 0x7F, false);
+        applyAlarms(alarms);
+        setStatus(`Alarm ${slot} をOFFにしました`, "ok");
+      } catch (e) {
+        setStatus(`エラー: ${e.message}`, "err");
+      }
+    }
+
+    async function saveCities() {
+      setStatus("GMT都市を時計へ書き込み中...", "busy");
+      try {
+        await ble.ensureConnected(userId);
+        const wt = await ble.writeCities(watchCityIndices);
+        applyWatchTime(wt);
+        setStatus("GMT都市を時計へ保存しました！", "ok");
+      } catch (e) {
+        setStatus(`エラー: ${e.message}`, "err");
+      }
+    }
+
+    async function togglePref(kind) {
+      const nextVal = kind === "24h" ? !prefState.time_format_24h : !prefState.dst_enabled;
+      setStatus("基本設定を時計へ書き込み中...", "busy");
+      try {
+        await ble.ensureConnected(userId);
+        const wt = await ble.writePref(kind, nextVal);
+        applyWatchTime(wt);
+        setStatus("基本設定を更新しました！", "ok");
+      } catch (e) {
+        setStatus(`エラー: ${e.message}`, "err");
+      }
+    }
+
+    async function syncTime() {
+      setStatus("内部時刻 (RTC) を同期中...", "busy");
+      try {
+        await ble.ensureConnected(userId);
+        const wt = await ble.syncRtc();
+        applyWatchTime(wt);
+        setStatus("時刻同期が完了しました！", "ok");
+      } catch (e) {
+        setStatus(`エラー: ${e.message}`, "err");
+      }
+    }
+
+    function parseNL(text) {
+      const s = text.trim();
+      let slot = 2;
+      if (/(アラーム\s*1|alarm\s*1)/i.test(s)) slot = 1;
+      if (/(オフ|off|消し|止め|解除|disable)/i.test(s)) return { action: "disable", slot };
+      const hm = s.match(/(\d+)\s*(?:時間|h|hr|hour)\s*(\d+)\s*(?:分|m|min)/i);
+      if (hm) return { action: "in", slot, minutes: parseInt(hm[1],10) * 60 + parseInt(hm[2],10) };
+      const hr = s.match(/(\d+)\s*(?:時間後|時間|h|hr|hours?)\b/i);
+      if (hr) return { action: "in", slot, minutes: parseInt(hr[1],10) * 60 };
+      const mn = s.match(/\+?(\d+)\s*(?:分後|分|m|min|mins|minutes?)/i);
+      if (mn) return { action: "in", slot, minutes: parseInt(mn[1],10) };
+      const tm = s.match(/(\d{1,2})\s*[:：時]\s*(\d{1,2})?/);
+      if (tm) return { action: "set", slot, hour: parseInt(tm[1],10), minute: tm[2] ? parseInt(tm[2],10) : 0 };
+      throw new Error(`解釈できませんでした: "${text}"`);
+    }
+
+    async function sendNL(overrideText = null) {
+      const text = (overrideText ?? document.getElementById("nlInput").value).trim();
+      if (!text) return;
+      try {
+        const p = parseNL(text);
+        if (p.action === "disable") await disableAlarm(p.slot);
+        else if (p.action === "in") await setInMinutes(p.minutes);
+        else {
+          setStatus(`Alarm ${p.slot} を ${String(p.hour).padStart(2,"0")}:${String(p.minute).padStart(2,"0")} にセット中...`, "busy");
+          await ble.ensureConnected(userId);
+          const alarms = await ble.writeAlarm(p.slot, p.hour, p.minute, 0x7F, true);
+          applyAlarms(alarms);
+          setStatus(`Alarm ${p.slot} を ${String(p.hour).padStart(2,"0")}:${String(p.minute).padStart(2,"0")} にセットしました！`, "ok");
+        }
+        document.getElementById("nlInput").value = "";
+      } catch (e) {
+        setStatus(`エラー: ${e.message}`, "err");
+      }
+    }
+
+    function saveLocalConfig() {
+      userId = parseInt(document.getElementById("cfgUserId").value || "0", 10);
+      localStorage.setItem("moser_m1_user_id", String(userId));
+      setStatus(`m1_user_id = ${userId} をブラウザに保存しました`, "ok");
+    }
+
+    function runPendingDeepLink() {
+      if (!pendingDeepLink) return;
+      const q = pendingDeepLink;
+      document.getElementById("deeplinkBanner").classList.remove("show");
+      sendNL(q);
+    }
+
+    // ===== Init =====
+    document.getElementById("cfgUserId").value = userId;
+    renderDaysEditor();
+    updateLiveWatchFace();
+    setInterval(updateLiveWatchFace, 15000);
+
+    const params = new URLSearchParams(window.location.search);
+    const qParam = params.get("q") || (params.get("in") ? `${params.get("in")}分後` : null);
+    if (qParam) {
+      pendingDeepLink = qParam;
+      document.getElementById("deeplinkText").textContent = `コマンド待機中: 「${qParam}」`;
+      document.getElementById("deeplinkBanner").classList.add("show");
+    }
+    if (!navigator.bluetooth) {
+      setStatus("このブラウザは Web Bluetooth 非対応です。iPhone は「Bluefy」、Android / PC は「Chrome」で開いてください。", "err");
+    }
+  </script>
+</body>
+</html>
