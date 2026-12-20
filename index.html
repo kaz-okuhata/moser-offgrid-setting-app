@@ -226,7 +226,7 @@
     <div class="topbar">
       <div class="brand">
         <h1>H. Moser &amp; Cie.</h1>
-        <span>Off-Grid Control · Direct BLE v1.8 (Offline + AI)</span>
+        <span>Off-Grid Control · Direct BLE v1.9 (Offline + AI)</span>
       </div>
       <div class="row">
         <button class="cyan sm" id="connectBtn" onclick="connectAndRead()">BLE接続</button>
@@ -409,6 +409,13 @@
             <div style="font-size:12px; color:var(--muted);">夏時間地域の自動切替</div>
           </div>
           <div class="toggle" id="prefDst" onclick="togglePref('dst')"></div>
+        </div>
+        <div class="pref-item">
+          <div>
+            <div style="font-weight:700;">完了音（ピッ）</div>
+            <div style="font-size:12px; color:var(--muted);">時計への送信完了時にアプリから確認音を鳴らす</div>
+          </div>
+          <div class="toggle on" id="prefSound" onclick="toggleSoundPref()"></div>
         </div>
         <div class="pref-item">
           <div>
@@ -753,9 +760,59 @@
     let editMask = 0x3e;
     let editEnabled = true;
     let prefState = { time_format_24h: true, dst_enabled: false };
+    let soundEnabled = localStorage.getItem("moser_sound_enabled") !== "0";
+    let audioCtx = null;
     let pendingDeepLink = null;
     let aiEnabled = false;
     let aiModel = "";
+
+    // Unlock Web Audio API synchronously on user tap (required for iOS / Bluefy)
+    function unlockAudio() {
+      if (!soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch {}
+    }
+
+    function playBeep(kind = "ok") {
+      if (!soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const notes = kind === "ok"
+          ? [{ f: 1046.5, t: 0, d: 0.08, g: 0.18 }, { f: 1568.0, t: 0.09, d: 0.14, g: 0.2 }]
+          : [{ f: 240, t: 0, d: 0.18, g: 0.18 }];
+
+        for (const n of notes) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = kind === "ok" ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.001, now + n.t);
+          gain.gain.exponentialRampToValueAtTime(n.g, now + n.t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.02);
+        }
+        if (navigator.vibrate) navigator.vibrate(kind === "ok" ? 40 : [60, 40, 60]);
+      } catch {}
+    }
+
+    function toggleSoundPref() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("moser_sound_enabled", soundEnabled ? "1" : "0");
+      document.getElementById("prefSound").classList.toggle("on", soundEnabled);
+      if (soundEnabled) { unlockAudio(); playBeep("ok"); }
+    }
 
     function decodeWeekdays(mask) {
       if (mask === 0x7F) return "Every day";
@@ -804,6 +861,8 @@
       el.textContent = msg;
       el.className = "status-bar " + cls;
       document.getElementById("watchSvg").classList.toggle("syncing", cls === "busy");
+      if (cls === "ok") playBeep("ok");
+      else if (cls === "err") playBeep("err");
     }
 
     function updateLiveWatchFace() {
@@ -1220,6 +1279,8 @@
 
     // ===== Init =====
     document.getElementById("cfgUserId").value = userId;
+    document.getElementById("prefSound").classList.toggle("on", soundEnabled);
+    document.addEventListener("pointerdown", unlockAudio, { passive: true });
     renderDaysEditor();
     updateLiveWatchFace();
     setInterval(updateLiveWatchFace, 15000);
