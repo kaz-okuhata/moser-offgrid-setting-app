@@ -27,7 +27,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   int _tabIndex = 0;
   bool _gmtEditMode = false;
   AiProvider _draftAiProvider = AiProvider.none;
-  bool _obscureApiKey = true;
   bool _aiDraftLoaded = false;
   final TextEditingController _nlController = TextEditingController();
   final TextEditingController _uidController = TextEditingController();
@@ -61,8 +60,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void _syncAiDraftFromVm() {
     final cfg = widget.vm.aiConfig;
     _draftAiProvider = cfg.provider;
-    _aiModelController.text = cfg.effectiveModel;
-    _aiKeyController.text = cfg.apiKey;
+    final options = cfg.provider.modelOptions;
+    if (options.isNotEmpty) {
+      final matched = options.any((o) => o.id == cfg.effectiveModel);
+      _aiModelController.text = matched ? cfg.effectiveModel : cfg.provider.defaultModel;
+    } else {
+      _aiModelController.text = cfg.effectiveModel;
+    }
+    // Never pre-fill saved API key into the text field (write-only security)
+    _aiKeyController.clear();
     _aiBaseUrlController.text = cfg.customBaseUrl;
     _aiDraftLoaded = true;
   }
@@ -1873,6 +1879,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildAiSettingsCard(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    final hasSavedKeyForProvider =
+        vm.aiConfig.apiKey.isNotEmpty && vm.aiConfig.provider == _draftAiProvider;
+    final modelOptions = _draftAiProvider.modelOptions;
+    final selectedDropdownModel = modelOptions.isNotEmpty
+        ? (modelOptions.any((o) => o.id == _aiModelController.text.trim())
+            ? _aiModelController.text.trim()
+            : _draftAiProvider.defaultModel)
+        : null;
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -1909,6 +1924,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 setState(() {
                   _draftAiProvider = v;
                   _aiModelController.text = v.defaultModel;
+                  _aiKeyController.clear();
                 });
               },
             ),
@@ -1916,26 +1932,47 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               const SizedBox(height: 12),
               Text(s.aiModelLbl, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted)),
               const SizedBox(height: 6),
-              if (_draftAiProvider.presetModels.isNotEmpty) ...[
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: _draftAiProvider.presetModels
-                      .map((m) => _chipBtn(m, () => setState(() => _aiModelController.text = m)))
+              if (modelOptions.isNotEmpty)
+                DropdownButtonFormField<String>(
+                  key: ValueKey('model-${_draftAiProvider.id}-$selectedDropdownModel'),
+                  initialValue: selectedDropdownModel,
+                  isExpanded: true,
+                  dropdownColor: MoserPalette.card2,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: true,
+                    fillColor: MoserPalette.bg,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: MoserPalette.border)),
+                  ),
+                  items: modelOptions
+                      .map(
+                        (opt) => DropdownMenuItem<String>(
+                          value: opt.id,
+                          child: Text(
+                            opt.label,
+                            style: const TextStyle(fontSize: 13),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
                       .toList(),
+                  onChanged: (v) {
+                    if (v == null) return;
+                    setState(() => _aiModelController.text = v);
+                  },
+                )
+              else
+                TextField(
+                  controller: _aiModelController,
+                  decoration: InputDecoration(
+                    hintText: _draftAiProvider.defaultModel,
+                    filled: true,
+                    fillColor: MoserPalette.bg,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: MoserPalette.border)),
+                  ),
                 ),
-                const SizedBox(height: 8),
-              ],
-              TextField(
-                controller: _aiModelController,
-                decoration: InputDecoration(
-                  hintText: _draftAiProvider.defaultModel,
-                  filled: true,
-                  fillColor: MoserPalette.bg,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: MoserPalette.border)),
-                ),
-              ),
               if (_draftAiProvider == AiProvider.custom) ...[
                 const SizedBox(height: 12),
                 Text(s.aiBaseUrlLbl, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted)),
@@ -1952,21 +1989,68 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ],
               const SizedBox(height: 12),
-              Text(s.aiApiKeyLbl, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(s.aiApiKeyLbl, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted)),
+                  if (hasSavedKeyForProvider)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: MoserPalette.emerald.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: MoserPalette.emerald.withValues(alpha: 0.35)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.lock_rounded, size: 11, color: MoserPalette.emerald),
+                              const SizedBox(width: 4),
+                              Text(
+                                s.aiKeySavedBadge,
+                                style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: MoserPalette.emerald),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        GestureDetector(
+                          onTap: () {
+                            _aiKeyController.clear();
+                            vm.saveAiConfig(
+                              AiConfig(
+                                provider: _draftAiProvider,
+                                apiKey: '',
+                                model: selectedDropdownModel ?? _aiModelController.text.trim(),
+                                customBaseUrl: _aiBaseUrlController.text.trim(),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            s.clearBtn,
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: MoserPalette.danger),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
               const SizedBox(height: 6),
               TextField(
                 controller: _aiKeyController,
-                obscureText: _obscureApiKey,
+                obscureText: true,
+                enableSuggestions: false,
+                autocorrect: false,
                 decoration: InputDecoration(
-                  hintText: 'sk-... / AIza... / sk-ant-...',
+                  hintText: hasSavedKeyForProvider ? s.aiKeyReplaceHint : 'sk-... / AIza... / sk-ant-...',
+                  hintStyle: const TextStyle(fontSize: 12.5, color: MoserPalette.muted),
                   filled: true,
                   fillColor: MoserPalette.bg,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: MoserPalette.border)),
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscureApiKey ? Icons.visibility_off : Icons.visibility, size: 18, color: MoserPalette.muted),
-                    onPressed: () => setState(() => _obscureApiKey = !_obscureApiKey),
-                  ),
                 ),
               ),
             ],
@@ -1980,14 +2064,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
               onPressed: () {
                 FocusManager.instance.primaryFocus?.unfocus();
+                final enteredKey = _aiKeyController.text.trim();
+                final effectiveKey = enteredKey.isNotEmpty
+                    ? enteredKey
+                    : (hasSavedKeyForProvider ? vm.aiConfig.apiKey : '');
+                final effectiveModel = selectedDropdownModel ?? _aiModelController.text.trim();
                 vm.saveAiConfig(
                   AiConfig(
                     provider: _draftAiProvider,
-                    apiKey: _aiKeyController.text.trim(),
-                    model: _aiModelController.text.trim(),
+                    apiKey: effectiveKey,
+                    model: effectiveModel,
                     customBaseUrl: _aiBaseUrlController.text.trim(),
                   ),
                 );
+                // Immediately wipe key input from UI memory after saving
+                _aiKeyController.clear();
               },
               child: Text(s.aiSaveBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
             ),

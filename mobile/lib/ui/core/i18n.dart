@@ -98,6 +98,8 @@ class AppStrings {
     required this.voiceListening,
     required this.devInfoTitle,
     required this.devConnectHint,
+    required this.aiKeySavedBadge,
+    required this.aiKeyReplaceHint,
   });
 
   final String code;
@@ -195,6 +197,8 @@ class AppStrings {
   final String voiceListening;
   final String devInfoTitle;
   final String devConnectHint;
+  final String aiKeySavedBadge;
+  final String aiKeyReplaceHint;
 
   String msgAiParsing(String provider, String model) => switch (code) {
         'ja' => '$provider ($model) で解析中...',
@@ -453,6 +457,8 @@ class AppStrings {
       voiceListening: '聞いています…話しかけてください',
       devInfoTitle: '時計の端末情報',
       devConnectHint: '時計に Bluetooth 接続すると、ファームウェア・ハードウェア・シリアル番号などを表示します。',
+      aiKeySavedBadge: '設定済み（非表示）',
+      aiKeyReplaceHint: '変更する場合のみ新しいキーを入力',
     ),
     'en': AppStrings(
       code: 'en',
@@ -550,6 +556,8 @@ class AppStrings {
       voiceListening: 'Listening... speak now',
       devInfoTitle: 'Watch Device Info',
       devConnectHint: 'Connect to your watch via Bluetooth to read firmware, hardware, and serial details.',
+      aiKeySavedBadge: 'Saved (Hidden)',
+      aiKeyReplaceHint: 'Enter new API key only to replace',
     ),
     'fr': AppStrings(
       code: 'fr',
@@ -647,6 +655,8 @@ class AppStrings {
       voiceListening: 'Écoute en cours...',
       devInfoTitle: 'Infos de la montre',
       devConnectHint: 'Connectez la montre en Bluetooth pour lire firmware, matériel et numéro de série.',
+      aiKeySavedBadge: 'Enregistrée (masquée)',
+      aiKeyReplaceHint: 'Saisir une nouvelle clé pour remplacer',
     ),
     'de': AppStrings(
       code: 'de',
@@ -744,6 +754,8 @@ class AppStrings {
       voiceListening: 'Höre zu... bitte sprechen',
       devInfoTitle: 'Uhr-Geräteinfo',
       devConnectHint: 'Per Bluetooth verbinden, um Firmware-, Hardware- und Seriennummer anzuzeigen.',
+      aiKeySavedBadge: 'Gespeichert (verborgen)',
+      aiKeyReplaceHint: 'Neuen Schlüssel nur zum Ersetzen eingeben',
     ),
     'it': AppStrings(
       code: 'it',
@@ -841,6 +853,8 @@ class AppStrings {
       voiceListening: 'In ascolto... parla ora',
       devInfoTitle: 'Info dispositivo',
       devConnectHint: 'Connetti l’orologio via Bluetooth per leggere firmware, hardware e numero di serie.',
+      aiKeySavedBadge: 'Salvata (nascosta)',
+      aiKeyReplaceHint: 'Inserisci una nuova chiave solo per sostituire',
     ),
     'es': AppStrings(
       code: 'es',
@@ -938,6 +952,8 @@ class AppStrings {
       voiceListening: 'Escuchando... habla ahora',
       devInfoTitle: 'Info del reloj',
       devConnectHint: 'Conecta el reloj por Bluetooth para leer firmware, hardware y número de serie.',
+      aiKeySavedBadge: 'Guardada (oculta)',
+      aiKeyReplaceHint: 'Ingresa una nueva clave solo para reemplazar',
     ),
   };
 }

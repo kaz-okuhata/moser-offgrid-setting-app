@@ -4,18 +4,40 @@ import 'package:http/http.dart' as http;
 
 import '../../domain/models/watch_models.dart';
 
+class AiModelOption {
+  const AiModelOption(this.id, this.label);
+  final String id;
+  final String label;
+}
+
 enum AiProvider {
   none('none', 'Offline (Local)', '', []),
-  openai('openai', 'OpenAI (ChatGPT)', 'gpt-6-luna', ['gpt-6-luna', 'gpt-5-mini', 'gpt-4o-mini']),
-  gemini('gemini', 'Google Gemini', 'gemini-2.5-flash', ['gemini-2.5-flash', 'gemini-2.5-pro']),
-  claude('claude', 'Anthropic Claude', 'claude-sonnet-4-6', ['claude-sonnet-4-6', 'claude-haiku-4-5']),
-  custom('custom', 'Custom (OpenAI-Compatible)', 'gpt-4o-mini', []);
+  openai('openai', 'OpenAI (ChatGPT)', 'gpt-6-luna', [
+    AiModelOption('gpt-6.3-astra', 'GPT-6.3 Astra — Flagship'),
+    AiModelOption('gpt-6.2-sol', 'GPT-6.2 Sol — Balanced'),
+    AiModelOption('gpt-6.1-terra', 'GPT-6.1 Terra — Fast'),
+    AiModelOption('gpt-6-luna', 'GPT-6 Luna — Ultra-Fast'),
+  ]),
+  gemini('gemini', 'Google Gemini', 'gemini-3.8-flash', [
+    AiModelOption('gemini-4-carbon', 'Gemini 4 Carbon — Flagship'),
+    AiModelOption('gemini-4-neon', 'Gemini 4 Neon — High Speed'),
+    AiModelOption('gemini-3.8-flash', 'Gemini 3.8 Flash — Balanced'),
+    AiModelOption('gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite — Ultra-Fast'),
+  ]),
+  claude('claude', 'Anthropic Claude', 'claude-sonnet-5-6', [
+    AiModelOption('claude-opus-5-6', 'Claude Opus 5.6 — Flagship'),
+    AiModelOption('claude-sonnet-5-6', 'Claude Sonnet 5.6 — Balanced'),
+    AiModelOption('claude-haiku-5-5', 'Claude Haiku 5.5 — Ultra-Fast'),
+  ]),
+  custom('custom', 'Custom (OpenAI-Compatible)', 'gpt-6-luna', []);
 
-  const AiProvider(this.id, this.label, this.defaultModel, this.presetModels);
+  const AiProvider(this.id, this.label, this.defaultModel, this.modelOptions);
   final String id;
   final String label;
   final String defaultModel;
-  final List<String> presetModels;
+  final List<AiModelOption> modelOptions;
+
+  List<String> get presetModels => modelOptions.map((m) => m.id).toList();
 
   static AiProvider fromId(String? id) {
     return AiProvider.values.firstWhere((p) => p.id == id, orElse: () => AiProvider.none);
