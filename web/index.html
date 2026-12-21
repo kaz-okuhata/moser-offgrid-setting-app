@@ -71,15 +71,15 @@
       background: var(--accent-soft); border: 1px solid rgba(255, 255, 255, 0.12);
     }
     .ble-pill.connected {
-      background: rgba(52, 211, 153, 0.12);
-      border-color: rgba(52, 211, 153, 0.35);
+      background: var(--accent-soft);
+      border-color: var(--accent);
     }
     .ble-pill-btn {
       border: none; border-radius: 0; background: transparent; box-shadow: none;
       padding: 8px 12px; font-size: 12px; font-weight: 700;
       color: var(--accent); display: inline-flex; align-items: center; gap: 6px;
     }
-    .ble-pill.connected .ble-pill-btn { color: #6ee7b7; }
+    .ble-pill.connected .ble-pill-btn { color: var(--accent); }
     .ble-pill-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.12); display: none; }
     .ble-pill.connected .ble-pill-sep { display: block; }
     .ble-pill-disc {
@@ -88,7 +88,7 @@
     }
     .ble-pill.connected .ble-pill-disc { display: inline-flex; }
     .ble-pill-disc:active { color: var(--rose); }
-    .ble-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px rgba(52, 211, 153, 0.85); }
+    .ble-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent-soft); }
     .lang-wrap {
       display: inline-flex; align-items: center; gap: 5px; padding: 0 8px 0 9px;
       border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
@@ -200,13 +200,13 @@
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .city-pill.connected {
-      background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7;
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
     }
     .hero-clock { font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.03em; }
     .hero-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .bat-bar { display: inline-flex; align-items: center; gap: 5px; }
     .bat-shell { width: 24px; height: 11px; border: 1.5px solid var(--muted); border-radius: 3px; padding: 1px; display: inline-flex; }
-    .bat-fill { height: 100%; background: var(--emerald); border-radius: 1.5px; transition: width 0.3s; }
+    .bat-fill { height: 100%; background: var(--accent); border-radius: 1.5px; transition: width 0.3s; }
     .hero-actions { display: flex; gap: 8px; margin-top: 2px; }
 
     /* Banners */
@@ -234,7 +234,7 @@
       transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-    .toast.ok { border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+    .toast.ok { border-color: var(--accent); color: var(--text); }
     .toast.err { border-color: rgba(251, 113, 133, 0.55); color: #fda4af; }
     .toast.busy { border-color: var(--accent); color: var(--accent); }
     .toast-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
@@ -330,7 +330,7 @@
       padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .ai-log-q { font-size: 13.5px; font-weight: 700; color: var(--text); }
-    .ai-log-r { font-size: 11.5px; color: #6ee7b7; margin-top: 2px; }
+    .ai-log-r { font-size: 11.5px; color: var(--accent); margin-top: 2px; }
     .ai-log-r.err { color: #fda4af; }
     .ai-rerun {
       flex-shrink: 0; width: 34px; height: 34px; padding: 0; border-radius: 10px;
@@ -494,7 +494,7 @@
     .alarm-card .atime { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 6px 0 4px; }
     .alarm-card .ameta { font-size: 12px; color: var(--muted); }
     .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: #475569; }
-    .dot.on { background: var(--emerald); box-shadow: 0 0 10px rgba(52,211,153,0.85); }
+    .dot.on { background: var(--accent); box-shadow: 0 0 10px var(--accent-soft); }
     .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 12px 0; }
     .day-chip {
       padding: 10px 0; border-radius: 11px; font-size: 13px; font-weight: 700; text-align: center;
@@ -526,7 +526,7 @@
       position: relative; width: 52px; height: 30px; background: #263147;
       border-radius: 999px; cursor: pointer; transition: 0.2s; flex-shrink: 0;
     }
-    .toggle.on { background: var(--emerald); }
+    .toggle.on { background: var(--accent); }
     .toggle::after {
       content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
       border-radius: 50%; background: #fff; transition: 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
@@ -2447,12 +2447,13 @@
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, w, h);
         const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#38bdf8";
+        const accent2 = getComputedStyle(document.documentElement).getPropertyValue("--accent-2").trim() || accent;
         voiceWavePhase += 0.085;
         voiceWaveBoost += (0.42 + Math.sin(voiceWavePhase * 0.7) * 0.16 - voiceWaveBoost) * 0.08;
         const midY = h / 2;
         const maxAmp = h * 0.40 * voiceWaveBoost;
         const layers = [
-          { freq: 2.1, speed: 0.85, off: 1.4, amp: 0.72, color: "rgba(52,211,153,0.42)", lw: 2.4 },
+          { freq: 2.1, speed: 0.85, off: 1.4, amp: 0.72, color: accent2, alpha: 0.42, lw: 2.4 },
           { freq: 2.8, speed: -1.15, off: 2.7, amp: 0.88, color: accent, alpha: 0.55, lw: 2.1 },
           { freq: 3.4, speed: 1.35, off: 0.0, amp: 1.0, color: accent, alpha: 1.0, lw: 2.5, glow: true },
         ];

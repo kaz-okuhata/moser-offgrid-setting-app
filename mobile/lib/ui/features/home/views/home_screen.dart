@@ -191,7 +191,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       Text(s.editSlot(vm.selectedAlarmSlot), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                       Switch(
                         value: vm.editEnabled,
-                        activeThumbColor: MoserPalette.emerald,
+                        activeThumbColor: p.accent,
+                        activeTrackColor: p.accentSoft,
                         onChanged: vm.setEditEnabled,
                       ),
                     ],
@@ -411,10 +412,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildFloatingToast(WatchViewModel vm) {
+    final p = MoserPalette.of(vm.theme);
     final (borderColor, textColor, dotColor) = switch (vm.statusKind) {
-      StatusKind.ok => (MoserPalette.emerald.withValues(alpha: 0.55), const Color(0xFF86EFAC), MoserPalette.emerald),
+      StatusKind.ok => (p.accent.withValues(alpha: 0.55), MoserPalette.text, p.accent),
       StatusKind.error => (MoserPalette.danger.withValues(alpha: 0.55), const Color(0xFFFCA5A5), MoserPalette.danger),
-      StatusKind.busy => (MoserPalette.of(vm.theme).accent.withValues(alpha: 0.65), const Color(0xFFBAE6FD), MoserPalette.of(vm.theme).accent),
+      StatusKind.busy => (p.accent.withValues(alpha: 0.65), MoserPalette.text, p.accent),
       StatusKind.idle => (MoserPalette.border, MoserPalette.muted, MoserPalette.muted),
     };
     return GestureDetector(
@@ -534,12 +536,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
         Container(
           decoration: BoxDecoration(
-            color: vm.isConnected ? MoserPalette.emerald.withValues(alpha: 0.12) : p.accentSoft,
+            color: p.accentSoft,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: vm.isConnected
-                  ? MoserPalette.emerald.withValues(alpha: 0.38)
-                  : p.accent.withValues(alpha: 0.35),
+              color: p.accent.withValues(alpha: vm.isConnected ? 0.48 : 0.35),
             ),
           ),
           child: Row(
@@ -562,10 +562,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           height: 7,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: MoserPalette.emerald,
+                            color: p.accent,
                             boxShadow: [
                               BoxShadow(
-                                color: MoserPalette.emerald.withValues(alpha: 0.75),
+                                color: p.accent.withValues(alpha: 0.75),
                                 blurRadius: 6,
                               ),
                             ],
@@ -576,7 +576,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       MoserIcon(
                         vm.isConnected ? MoserSvgs.refresh : MoserSvgs.ble,
                         size: 14,
-                        color: vm.isConnected ? const Color(0xFF6EE7B7) : p.accent,
+                        color: p.accent,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -584,7 +584,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: vm.isConnected ? const Color(0xFF6EE7B7) : p.accent,
+                          color: p.accent,
                         ),
                       ),
                     ],
@@ -612,8 +612,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _buildBatteryBadge(int battery, {double fontSize = 12}) {
-    final fillColor = battery <= 20 ? MoserPalette.warn : MoserPalette.emerald;
+  Widget _buildBatteryBadge(int battery, Color accentColor, {double fontSize = 12}) {
+    final fillColor = battery <= 20 ? MoserPalette.warn : accentColor;
     final pct = (battery.clamp(0, 100)) / 100.0;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -684,7 +684,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: vm.isConnected ? MoserPalette.emerald : MoserPalette.muted,
+                    color: vm.isConnected ? p.accent : MoserPalette.muted,
                   ),
                 ),
                 Row(
@@ -699,7 +699,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                     if (vm.battery != null) ...[
                       const SizedBox(width: 8),
-                      _buildBatteryBadge(vm.battery!, fontSize: 12),
+                      _buildBatteryBadge(vm.battery!, p.accent, fontSize: 12),
                     ],
                   ],
                 ),
@@ -756,7 +756,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
-                    color: vm.isConnected ? MoserPalette.emerald.withValues(alpha: 0.16) : MoserPalette.card2,
+                    color: vm.isConnected ? p.accentSoft : MoserPalette.card2,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -764,7 +764,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: vm.isConnected ? MoserPalette.emerald : MoserPalette.muted,
+                      color: vm.isConnected ? p.accent : MoserPalette.muted,
                     ),
                   ),
                 ),
@@ -784,7 +784,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     if (vm.battery != null) ...[
-                      _buildBatteryBadge(vm.battery!, fontSize: 12),
+                      _buildBatteryBadge(vm.battery!, p.accent, fontSize: 12),
                       const Text('·', style: TextStyle(fontSize: 12, color: MoserPalette.muted)),
                     ],
                     Text(
@@ -1077,7 +1077,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         VoiceWaveVisualizer(
                           level: vm.voiceLevel,
                           primaryColor: p.accent,
-                          secondaryColor: MoserPalette.emerald,
+                          secondaryColor: p.accent2,
                           height: 46,
                         ),
                         const SizedBox(height: 6),
@@ -1277,7 +1277,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   item.result,
                                   style: TextStyle(
                                     fontSize: 11.5,
-                                    color: item.isError ? const Color(0xFFFCA5A5) : const Color(0xFF86EFAC),
+                                    color: item.isError ? const Color(0xFFFCA5A5) : p.accent,
                                   ),
                                 ),
                               ],
@@ -1354,7 +1354,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   height: 8,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: vm.alarms[i].enabled ? MoserPalette.emerald : const Color(0xFF475569),
+                                    color: vm.alarms[i].enabled ? p.accent : const Color(0xFF475569),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -1382,7 +1382,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       Switch(
                         value: vm.alarms[i].enabled,
-                        activeThumbColor: MoserPalette.emerald,
+                        activeThumbColor: p.accent,
+                        activeTrackColor: p.accentSoft,
                         onChanged: (_) => vm.quickToggleAlarm(i + 1, picker: _pickWatchDialog),
                       ),
                     ],
@@ -1683,7 +1684,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   p: p,
                   trailing: Switch(
                     value: vm.is24h,
-                    activeThumbColor: MoserPalette.emerald,
+                    activeThumbColor: p.accent,
+                    activeTrackColor: p.accentSoft,
                     onChanged: (_) => vm.togglePref(is24hPref: true, picker: _pickWatchDialog),
                   ),
                 ),
@@ -1695,7 +1697,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   p: p,
                   trailing: Switch(
                     value: vm.isDst,
-                    activeThumbColor: MoserPalette.emerald,
+                    activeThumbColor: p.accent,
+                    activeTrackColor: p.accentSoft,
                     onChanged: (_) => vm.togglePref(is24hPref: false, picker: _pickWatchDialog),
                   ),
                 ),
@@ -1707,7 +1710,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   p: p,
                   trailing: Switch(
                     value: vm.soundEnabled,
-                    activeThumbColor: MoserPalette.emerald,
+                    activeThumbColor: p.accent,
+                    activeTrackColor: p.accentSoft,
                     onChanged: vm.setSoundEnabled,
                   ),
                 ),
@@ -1822,7 +1826,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         Icon(
                           vm.userId > 0 ? Icons.verified_user_rounded : Icons.person_outline_rounded,
                           size: 16,
-                          color: vm.userId > 0 ? MoserPalette.emerald : MoserPalette.muted,
+                          color: vm.userId > 0 ? p.accent : MoserPalette.muted,
                         ),
                         const SizedBox(width: 9),
                         const Text(
@@ -2088,11 +2092,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   decoration: BoxDecoration(
                     color: MoserPalette.bg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: MoserPalette.emerald.withValues(alpha: 0.35)),
+                    border: Border.all(color: p.accent.withValues(alpha: 0.35)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.lock_rounded, size: 15, color: MoserPalette.emerald),
+                      Icon(Icons.lock_rounded, size: 15, color: p.accent),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
@@ -2104,7 +2108,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                             Text(
                               s.aiKeySavedBadge,
-                              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: MoserPalette.emerald),
+                              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: p.accent),
                             ),
                           ],
                         ),
