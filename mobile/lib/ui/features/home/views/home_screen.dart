@@ -856,6 +856,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ],
                 ),
+                const SizedBox(height: 9),
+                Text(s.nlGuide, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.45)),
               ],
             ),
           ),

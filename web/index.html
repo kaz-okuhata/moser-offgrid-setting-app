@@ -491,6 +491,7 @@
           <input id="nlInput" type="text" />
           <button class="primary" type="submit" data-i18n="send">送信</button>
         </form>
+        <div class="hint" style="margin-top: 9px;" data-i18n="nl_guide">そのまま言葉で入力するだけで、アラームや都市・基本設定をまとめてセットできます。</div>
       </div>
     </div>
 
@@ -783,7 +784,7 @@
         tab_quick: "クイック", tab_alarms: "アラーム", tab_cities: "GMT都市", tab_settings: "設定",
         quick_title: "Alarm 2 · タイマー感覚でセット", from_now: "今から", ring_at: "鳴動予定", now: "現在",
         min_unit: "分", set_a2: "Alarm 2 をセット",
-        nl_title: "自然言語で操作", nl_ph: "例: パスタ茹でるから8分後 / 東京をホーム / アラーム2オフ", send: "送信",
+        nl_title: "ことばでセット（アラーム・都市）", nl_ph: "例:「パスタ8分後」「アラーム1を6:30」「東京をホーム」", nl_guide: "そのまま言葉で入力するだけで、アラームや都市・基本設定をまとめてセットできます。", send: "送信",
         ai_local: "ローカル解析", ai_offline: "オフライン解析",
         alarms_title: "アラーム 1 & 2（タップして編集）", alarm1_label: "Alarm 1 (固定)", alarm2_label: "Alarm 2 (クイック)",
         edit_slot: (s) => `Alarm ${s} を編集`, everyday: "毎日", weekdays: "平日", weekends: "週末", none: "なし",
@@ -844,7 +845,7 @@
         tab_quick: "Quick", tab_alarms: "Alarms", tab_cities: "GMT", tab_settings: "Settings",
         quick_title: "Alarm 2 · Quick Timer Mode", from_now: "In", ring_at: "Rings at", now: "Now",
         min_unit: " min", set_a2: "Set Alarm 2",
-        nl_title: "Natural Language", nl_ph: "e.g. 8 min for pasta / Set Tokyo as Home / Alarm 2 off", send: "Send",
+        nl_title: "Type to Set (Alarm · GMT)", nl_ph: 'e.g. "8 min for pasta", "Alarm 1 at 6:30", "Tokyo as Home"', nl_guide: "Just type naturally to set alarms, change your Home city, or toggle watch settings.", send: "Send",
         ai_local: "Local Parser", ai_offline: "Offline Parser",
         alarms_title: "Alarms 1 & 2 (Tap to edit)", alarm1_label: "Alarm 1 (Fixed)", alarm2_label: "Alarm 2 (Quick)",
         edit_slot: (s) => `Edit Alarm ${s}`, everyday: "Every day", weekdays: "Weekdays", weekends: "Weekends", none: "None",
@@ -905,7 +906,7 @@
         tab_quick: "Rapide", tab_alarms: "Alarmes", tab_cities: "GMT", tab_settings: "Réglages",
         quick_title: "Alarme 2 · Mode Minuteur", from_now: "Dans", ring_at: "Sonne à", now: "Actuel",
         min_unit: " min", set_a2: "Régler Alarme 2",
-        nl_title: "Commande Naturelle", nl_ph: "ex: 8 min pour les pâtes / Tokyo en Home / Alarme 2 off", send: "Envoyer",
+        nl_title: "Saisir un ordre (Alarme · GMT)", nl_ph: "ex : « 8 min pâtes », « Alarme 1 à 6:30 », « Tokyo en Home »", nl_guide: "Écrivez simplement pour régler vos alarmes, votre ville Home ou vos préférences.", send: "Envoyer",
         ai_local: "Analyse locale", ai_offline: "Hors-ligne",
         alarms_title: "Alarmes 1 & 2 (Toucher pour éditer)", alarm1_label: "Alarme 1 (Fixe)", alarm2_label: "Alarme 2 (Rapide)",
         edit_slot: (s) => `Modifier Alarme ${s}`, everyday: "Tous les jours", weekdays: "Semaine", weekends: "Week-end", none: "Aucun",
@@ -966,7 +967,7 @@
         tab_quick: "Schnell", tab_alarms: "Wecker", tab_cities: "GMT", tab_settings: "Setup",
         quick_title: "Alarm 2 · Timer-Modus", from_now: "In", ring_at: "Klingelt um", now: "Jetzt",
         min_unit: " Min", set_a2: "Alarm 2 setzen",
-        nl_title: "Natürliche Sprache", nl_ph: "z.B. 8 Min Pasta / Tokio als Home / Alarm 2 aus", send: "Senden",
+        nl_title: "Per Text stellen (Alarm · GMT)", nl_ph: "z.B. „8 Min Pasta“, „Alarm 1 um 6:30“, „Tokio als Home“", nl_guide: "Einfach natürlich eintippen, um Wecker, Home-Stadt oder Einstellungen zu ändern.", send: "Senden",
         ai_local: "Lokal", ai_offline: "Offline",
         alarms_title: "Alarm 1 & 2 (Tippen zum Bearbeiten)", alarm1_label: "Alarm 1 (Fest)", alarm2_label: "Alarm 2 (Schnell)",
         edit_slot: (s) => `Alarm ${s} bearbeiten`, everyday: "Täglich", weekdays: "Werktags", weekends: "Wochenende", none: "Keine",
@@ -1027,7 +1028,7 @@
         tab_quick: "Rapido", tab_alarms: "Sveglie", tab_cities: "GMT", tab_settings: "Impost.",
         quick_title: "Sveglia 2 · Modalità Timer", from_now: "Tra", ring_at: "Suona alle", now: "Ora",
         min_unit: " min", set_a2: "Imposta Sveglia 2",
-        nl_title: "Linguaggio Naturale", nl_ph: "es: 8 min per la pasta / Tokyo come Home / Sveglia 2 off", send: "Invia",
+        nl_title: "Scrivi per impostare (Sveglia · GMT)", nl_ph: 'es: "8 min pasta", "Sveglia 1 alle 6:30", "Tokyo come Home"', nl_guide: "Scrivi liberamente per impostare sveglie, città Home o preferenze dell'orologio.", send: "Invia",
         ai_local: "Locale", ai_offline: "Offline",
         alarms_title: "Sveglie 1 & 2 (Tocca per modificare)", alarm1_label: "Sveglia 1 (Fissa)", alarm2_label: "Sveglia 2 (Rapida)",
         edit_slot: (s) => `Modifica Sveglia ${s}`, everyday: "Ogni giorno", weekdays: "Feriali", weekends: "Weekend", none: "Nessuno",
@@ -1088,7 +1089,7 @@
         tab_quick: "Rápido", tab_alarms: "Alarmas", tab_cities: "GMT", tab_settings: "Ajustes",
         quick_title: "Alarma 2 · Modo Temporizador", from_now: "En", ring_at: "Suena a las", now: "Ahora",
         min_unit: " min", set_a2: "Fijar Alarma 2",
-        nl_title: "Lenguaje Natural", nl_ph: "ej: 8 min para pasta / Tokio en Home / Alarma 2 off", send: "Enviar",
+        nl_title: "Escribe para ajustar (Alarma · GMT)", nl_ph: 'ej: "8 min pasta", "Alarma 1 a las 6:30", "Tokio en Home"', nl_guide: "Escribe con normalidad para configurar alarmas, ciudad Home o ajustes del reloj.", send: "Enviar",
         ai_local: "Local", ai_offline: "Sin conexión",
         alarms_title: "Alarmas 1 y 2 (Toca para editar)", alarm1_label: "Alarma 1 (Fija)", alarm2_label: "Alarma 2 (Rápida)",
         edit_slot: (s) => `Editar Alarma ${s}`, everyday: "Todos los días", weekdays: "Laborables", weekends: "Fin de semana", none: "Ninguno",
