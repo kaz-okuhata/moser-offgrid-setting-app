@@ -363,7 +363,33 @@ class WatchViewModel extends ChangeNotifier {
       if (!await _ensureConnected(picker)) return;
       _battery = await _ble.readBattery();
       _applyStatus(await _ble.readWatchStatus());
-      _applyAlarms(await _ble.readAlarms());
+      var alarms = await _ble.readAlarms();
+      _applyAlarms(alarms);
+      // Auto-OFF expired one-shot quick Alarm 2 on reconnect
+      final meta = await _prefs.getQuickOneShotMeta();
+      if (meta != null && alarms.length >= 2) {
+        final a2 = alarms[1];
+        final expiresAtMs = meta['expiresAtMs'] ?? 0;
+        if (DateTime.now().millisecondsSinceEpoch >= expiresAtMs) {
+          if (a2.enabled &&
+              a2.hour == meta['hour'] &&
+              a2.minute == meta['minute'] &&
+              a2.repeatMask == meta['mask']) {
+            alarms = await _ble.writeAlarm(
+              slot: 2,
+              hour: a2.hour,
+              minute: a2.minute,
+              repeatMask: a2.repeatMask == 0 ? MoserProtocol.everydayMask : a2.repeatMask,
+              enabled: false,
+            );
+            _applyAlarms(alarms);
+            await _prefs.setQuickOneShotMeta(null);
+            _setStatus(strings.msgQuickAutoOff, StatusKind.ok);
+            return;
+          }
+          await _prefs.setQuickOneShotMeta(null);
+        }
+      }
       _setStatus(strings.msgConnected(_ble.deviceName), StatusKind.ok);
     } catch (e) {
       _isConnected = _ble.isConnected;
@@ -387,14 +413,21 @@ class WatchViewModel extends ChangeNotifier {
       final wt = await _ble.readWatchStatus();
       _applyStatus(wt);
       final target = activeCity.nowInCity(baseUtc: wt.watchUtc ?? DateTime.now().toUtc(), addMinutes: minutes);
+      final oneDayMask = MoserProtocol.weekdayMaskForDateTime(target);
       final alarms = await _ble.writeAlarm(
         slot: 2,
         hour: target.hour,
         minute: target.minute,
-        repeatMask: MoserProtocol.everydayMask,
+        repeatMask: oneDayMask,
         enabled: true,
       );
       _applyAlarms(alarms);
+      await _prefs.setQuickOneShotMeta({
+        'hour': target.hour,
+        'minute': target.minute,
+        'mask': oneDayMask,
+        'expiresAtMs': DateTime.now().millisecondsSinceEpoch + (minutes + 1) * 60000,
+      });
       final hhmm = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
       _setStatus(strings.msgAlarmInOk(hhmm, minutes), StatusKind.ok, celebrate: true);
     } catch (e) {
@@ -415,6 +448,7 @@ class WatchViewModel extends ChangeNotifier {
         enabled: _editEnabled,
       );
       _applyAlarms(alarms);
+      if (_selectedAlarmSlot == 2) await _prefs.setQuickOneShotMeta(null);
       _setStatus(strings.msgAlarmSaveOk(_selectedAlarmSlot, hhmm, _editEnabled), StatusKind.ok, celebrate: true);
     } catch (e) {
       _setStatus('${strings.errPrefix}: $e', StatusKind.error);
@@ -462,6 +496,7 @@ class WatchViewModel extends ChangeNotifier {
         enabled: false,
       );
       _applyAlarms(alarms);
+      if (slot == 2) await _prefs.setQuickOneShotMeta(null);
       _setStatus(strings.msgAlarmOffOk(slot), StatusKind.ok, celebrate: true);
     } catch (e) {
       _setStatus('${strings.errPrefix}: $e', StatusKind.error);

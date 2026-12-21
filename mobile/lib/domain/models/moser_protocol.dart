@@ -17,6 +17,9 @@ class MoserProtocol {
   static const int weekdaysMask = 0x3E;
   static const int weekendsMask = 0x41;
 
+  /// Single-day weekday bitmask (Sun=bit0 .. Sat=bit6) for one-shot quick alarms.
+  static int weekdayMaskForDateTime(DateTime localDt) => 1 << (localDt.weekday % 7);
+
   /// Build 5-byte handshake payload: [0xBD, u32_be(m1_user_id)] (0 => 0xFFFFFFFE guest).
   static Uint8List buildHandshakePayload(int userId) {
     final data = ByteData(5);

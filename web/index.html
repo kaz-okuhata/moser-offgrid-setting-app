@@ -838,6 +838,7 @@
         msg_deeplink_wait: (q) => `コマンド待機中: 「${q}」`,
         edit_btn: "編集", done_btn: "完了", tap_to_edit: "タップで編集",
         pref_lang: "言語 / Language", pref_lang_sub: "表示言語を切り替え",
+        msg_quick_auto_off: "鳴動済みのクイック Alarm 2 を自動でOFFにしました",
       },
       en: {
         connect: "Connect BLE", reload: "Refresh", disconnect: "Disconnect", disconnected: "● Disconnected",
@@ -899,6 +900,7 @@
         msg_deeplink_wait: (q) => `Pending command: "${q}"`,
         edit_btn: "Edit", done_btn: "Done", tap_to_edit: "Tap to edit",
         pref_lang: "Language", pref_lang_sub: "Switch app display language",
+        msg_quick_auto_off: "Auto-disabled expired quick Alarm 2",
       },
       fr: {
         connect: "Connexion BLE", reload: "Lire", disconnect: "Déconnecter", disconnected: "● Déconnecté",
@@ -960,6 +962,7 @@
         msg_deeplink_wait: (q) => `Commande en attente : « ${q} »`,
         edit_btn: "Modifier", done_btn: "Terminé", tap_to_edit: "Toucher pour éditer",
         pref_lang: "Langue", pref_lang_sub: "Changer la langue d'affichage",
+        msg_quick_auto_off: "Alarme rapide 2 expirée désactivée automatiquement",
       },
       de: {
         connect: "BLE verbinden", reload: "Laden", disconnect: "Trennen", disconnected: "● Getrennt",
@@ -1021,6 +1024,7 @@
         msg_deeplink_wait: (q) => `Befehl bereit: „${q}“`,
         edit_btn: "Bearbeiten", done_btn: "Fertig", tap_to_edit: "Tippen zum Bearbeiten",
         pref_lang: "Sprache", pref_lang_sub: "Anzeigesprache wechseln",
+        msg_quick_auto_off: "Abgelaufener Schnell-Alarm 2 automatisch ausgeschaltet",
       },
       it: {
         connect: "Connetti BLE", reload: "Leggi", disconnect: "Disconnetti", disconnected: "● Disconnesso",
@@ -1082,6 +1086,7 @@
         msg_deeplink_wait: (q) => `Comando in attesa: "${q}"`,
         edit_btn: "Modifica", done_btn: "Fine", tap_to_edit: "Tocca per modificare",
         pref_lang: "Lingua", pref_lang_sub: "Cambia lingua dell'app",
+        msg_quick_auto_off: "Sveglia rapida 2 scaduta spenta automaticamente",
       },
       es: {
         connect: "Conectar BLE", reload: "Leer", disconnect: "Desconectar", disconnected: "● Desconectado",
@@ -1143,6 +1148,7 @@
         msg_deeplink_wait: (q) => `Comando pendiente: "${q}"`,
         edit_btn: "Editar", done_btn: "Listo", tap_to_edit: "Toca para editar",
         pref_lang: "Idioma", pref_lang_sub: "Cambiar idioma de la app",
+        msg_quick_auto_off: "Alarma rápida 2 expirada apagada automáticamente",
       },
     };
     const SUPPORTED_LANGS = Object.keys(I18N);
@@ -1559,16 +1565,27 @@
 
     function getTimeInTz(tz, addMinutes = 0, baseDate = null) {
       const d = new Date((baseDate ? baseDate.getTime() : Date.now()) + addMinutes * 60000);
+      const wdNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
       try {
-        const parts = new Intl.DateTimeFormat("en-GB", {
-          timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
         }).formatToParts(d);
         const h = parseInt(parts.find(p => p.type === "hour").value, 10) % 24;
         const m = parseInt(parts.find(p => p.type === "minute").value, 10);
-        return { h, m, str: `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}` };
+        const wdStr = parts.find(p => p.type === "weekday")?.value || "Sun";
+        const weekday = Math.max(0, wdNames.indexOf(wdStr));
+        return { h, m, weekday, str: `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}` };
       } catch {
-        return { h: d.getHours(), m: d.getMinutes(), str: d.toTimeString().slice(0, 5) };
+        return { h: d.getHours(), m: d.getMinutes(), weekday: d.getDay(), str: d.toTimeString().slice(0, 5) };
       }
+    }
+
+    function saveQuickOneShotMeta(meta) {
+      if (!meta) localStorage.removeItem("moser_quick_a2_oneshot");
+      else localStorage.setItem("moser_quick_a2_oneshot", JSON.stringify(meta));
+    }
+    function loadQuickOneShotMeta() {
+      try { return JSON.parse(localStorage.getItem("moser_quick_a2_oneshot") || "null"); } catch { return null; }
     }
 
     function getUtcOffsetLabel(tz) {
@@ -1844,9 +1861,22 @@
         await ble.ensureConnected(userId);
         const bat = await ble.readBattery();
         const wt = await ble.readWatchTime();
-        const alarms = await ble.readAlarms();
+        let alarms = await ble.readAlarms();
         applyWatchTime(wt);
         applyAlarms(alarms, bat);
+        // Auto-OFF expired one-shot quick Alarm 2 on reconnect
+        const meta = loadQuickOneShotMeta();
+        const a2 = alarms && alarms[1];
+        if (meta && a2 && Date.now() >= meta.expiresAtMs) {
+          if (a2.enabled && a2.hour === meta.hour && a2.minute === meta.minute && a2.repeat_mask === meta.mask) {
+            alarms = await ble.writeAlarm(2, a2.hour, a2.minute, a2.repeat_mask || 0x7F, false);
+            applyAlarms(alarms);
+            saveQuickOneShotMeta(null);
+            setStatus(tr("msg_quick_auto_off"), "ok");
+            return;
+          }
+          saveQuickOneShotMeta(null);
+        }
         setStatus(tr("msg_connected")(ble.device.name || "MOSER"), "ok");
       } catch (e) {
         setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
@@ -1864,9 +1894,17 @@
         await ble.ensureConnected(userId);
         const wt = await ble.readWatchTime();
         applyWatchTime(wt);
-        const target = getTimeInTz(activeTzName, minutes, wt.watchUtc || new Date());
-        const alarms = await ble.writeAlarm(2, target.h, target.m, 0x7F, true);
+        const baseDate = wt.watchUtc || new Date();
+        const target = getTimeInTz(activeTzName, minutes, baseDate);
+        const oneDayMask = 1 << target.weekday;
+        const alarms = await ble.writeAlarm(2, target.h, target.m, oneDayMask, true);
         applyAlarms(alarms);
+        saveQuickOneShotMeta({
+          hour: target.h,
+          minute: target.m,
+          mask: oneDayMask,
+          expiresAtMs: Date.now() + (minutes + 1) * 60000,
+        });
         setStatus(tr("msg_alarm_in_ok")(target.str, minutes), "ok", true);
       } catch (e) {
         setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
@@ -1882,6 +1920,7 @@
         await ble.ensureConnected(userId);
         const alarms = await ble.writeAlarm(selectedSlot, h, m, editMask, editEnabled);
         applyAlarms(alarms);
+        if (selectedSlot === 2) saveQuickOneShotMeta(null);
         closeAlarmSheet();
         setStatus(tr("msg_alarm_save_ok")(selectedSlot, val, editEnabled ? "ON" : "OFF"), "ok", true);
       } catch (e) {
@@ -1896,6 +1935,7 @@
         const cur = alarmsState[slot - 1] || { hour: 7, minute: 0, repeat_mask: 0x7F };
         const alarms = await ble.writeAlarm(slot, cur.hour, cur.minute, cur.repeat_mask || 0x7F, false);
         applyAlarms(alarms);
+        if (slot === 2) saveQuickOneShotMeta(null);
         setStatus(tr("msg_alarm_off_ok")(slot), "ok", true);
       } catch (e) {
         setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");

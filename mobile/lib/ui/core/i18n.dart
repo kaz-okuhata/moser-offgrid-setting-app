@@ -86,6 +86,7 @@ class AppStrings {
     required this.aiHint,
     required this.aiLocalBadge,
     required this.errAiNoAction,
+    required this.msgQuickAutoOff,
   });
 
   final String code;
@@ -171,6 +172,7 @@ class AppStrings {
   final String aiHint;
   final String aiLocalBadge;
   final String errAiNoAction;
+  final String msgQuickAutoOff;
 
   String msgAiParsing(String provider, String model) => switch (code) {
         'ja' => '$provider ($model) で解析中...',
@@ -416,6 +418,7 @@ class AppStrings {
       aiHint: '※APIキーは iOS Keychain / Android Keystore に暗号化保存され、選択したAIプロバイダへ直接送信されます。オフライン時やエラー時は自動でローカル解析へ切り替わります。',
       aiLocalBadge: 'ローカル解析',
       errAiNoAction: '時計の操作として解釈できませんでした。',
+      msgQuickAutoOff: '鳴動済みのクイック Alarm 2 を自動でOFFにしました',
     ),
     'en': AppStrings(
       code: 'en',
@@ -501,6 +504,7 @@ class AppStrings {
       aiHint: 'Your API key is encrypted in iOS Keychain / Android Keystore and sent directly to your chosen provider. Automatically falls back to the offline local parser if unavailable.',
       aiLocalBadge: 'Local Parser',
       errAiNoAction: 'Could not interpret as a watch command.',
+      msgQuickAutoOff: 'Auto-disabled expired quick Alarm 2',
     ),
     'fr': AppStrings(
       code: 'fr',
@@ -586,6 +590,7 @@ class AppStrings {
       aiHint: 'Votre clé API est chiffrée dans Keychain / Keystore et envoyée directement au fournisseur. Retour automatique en mode local hors-ligne.',
       aiLocalBadge: 'Local',
       errAiNoAction: 'Impossible d\'interpréter comme commande de montre.',
+      msgQuickAutoOff: 'Alarme rapide 2 expirée désactivée automatiquement',
     ),
     'de': AppStrings(
       code: 'de',
@@ -671,6 +676,7 @@ class AppStrings {
       aiHint: 'Dein API-Key wird in Keychain / Keystore verschlüsselt und direkt an den Anbieter gesendet. Offline wird automatisch lokal geparst.',
       aiLocalBadge: 'Lokal',
       errAiNoAction: 'Konnte nicht als Uhr-Befehl gedeutet werden.',
+      msgQuickAutoOff: 'Abgelaufener Schnell-Alarm 2 automatisch ausgeschaltet',
     ),
     'it': AppStrings(
       code: 'it',
@@ -756,6 +762,7 @@ class AppStrings {
       aiHint: 'La chiave API è crittografata in Keychain / Keystore e inviata direttamente al provider. Fallback automatico locale offline.',
       aiLocalBadge: 'Locale',
       errAiNoAction: 'Impossibile interpretare come comando dell\'orologio.',
+      msgQuickAutoOff: 'Sveglia rapida 2 scaduta spenta automaticamente',
     ),
     'es': AppStrings(
       code: 'es',
@@ -841,6 +848,7 @@ class AppStrings {
       aiHint: 'Tu clave API se cifra en Keychain / Keystore y se envía directo al proveedor. Respaldo automático al modo local sin conexión.',
       aiLocalBadge: 'Local',
       errAiNoAction: 'No se pudo interpretar como comando del reloj.',
+      msgQuickAutoOff: 'Alarma rápida 2 expirada apagada automáticamente',
     ),
   };
 }

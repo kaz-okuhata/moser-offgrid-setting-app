@@ -46,6 +46,11 @@ void main() {
         enabled: true,
       );
       expect(zeroMask[4], 0);
+
+      // One-shot single-day weekday bitmask (Sun=bit0 .. Sat=bit6)
+      expect(MoserProtocol.weekdayMaskForDateTime(DateTime(2026, 12, 20)), 0x01); // Sun
+      expect(MoserProtocol.weekdayMaskForDateTime(DateTime(2026, 12, 21)), 0x02); // Mon
+      expect(MoserProtocol.weekdayMaskForDateTime(DateTime(2026, 12, 26)), 0x40); // Sat
     });
 
     test('buildCitiesWritePayload pads unused slots with 0xFF and deduplicates', () {

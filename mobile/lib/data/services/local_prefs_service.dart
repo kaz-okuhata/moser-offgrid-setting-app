@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,6 +22,7 @@ class LocalPrefsService {
   static const _kAiApiKey = 'moser_ai_api_key';
   static const _kAiModel = 'moser_ai_model';
   static const _kAiBaseUrl = 'moser_ai_base_url';
+  static const _kQuickOneShot = 'moser_quick_a2_oneshot';
 
   Future<int> getUserId() async {
     final prefs = await SharedPreferences.getInstance();
@@ -92,5 +95,27 @@ class LocalPrefsService {
         await _secure.write(key: _kAiApiKey, value: config.apiKey.trim());
       }
     } catch (_) {}
+  }
+
+  Future<Map<String, int>?> getQuickOneShotMeta() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kQuickOneShot);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> setQuickOneShotMeta(Map<String, int>? meta) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (meta == null) {
+      await prefs.remove(_kQuickOneShot);
+    } else {
+      await prefs.setString(_kQuickOneShot, jsonEncode(meta));
+    }
   }
 }
