@@ -238,10 +238,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ],
                   ),
                   const SizedBox(height: 14),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: p.accent,
-                      foregroundColor: const Color(0xFF04131D),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: p.accent.withValues(alpha: 0.18),
+                      foregroundColor: p.accent,
+                      side: BorderSide(color: p.accent.withValues(alpha: 0.55), width: 1.2),
                       padding: const EdgeInsets.symmetric(vertical: 15),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
@@ -962,15 +963,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 Row(
                   children: [
                     Expanded(
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: p.accent,
-                          foregroundColor: const Color(0xFF04131D),
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: p.accent.withValues(alpha: 0.18),
+                          foregroundColor: p.accent,
+                          side: BorderSide(color: p.accent.withValues(alpha: 0.55), width: 1.2),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () => vm.setAlarm2InMinutes(vm.sliderMinutes, picker: _pickWatchDialog),
-                        icon: const MoserIcon(MoserSvgs.spark, size: 16, color: Color(0xFF04131D)),
+                        icon: MoserIcon(MoserSvgs.alarmTab, size: 17, color: p.accent, fillColor: p.accent),
                         label: Text(s.setA2, style: const TextStyle(fontWeight: FontWeight.w800)),
                       ),
                     ),
@@ -1459,10 +1461,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _chipBtn(s.addCity, vm.addCitySlot),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: p.accent,
-                      foregroundColor: const Color(0xFF04131D),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: p.accent.withValues(alpha: 0.18),
+                      foregroundColor: p.accent,
+                      side: BorderSide(color: p.accent.withValues(alpha: 0.55), width: 1.2),
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -2055,10 +2058,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ],
             const SizedBox(height: 12),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: p.accent,
-                foregroundColor: const Color(0xFF04131D),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: p.accent.withValues(alpha: 0.18),
+                foregroundColor: p.accent,
+                side: BorderSide(color: p.accent.withValues(alpha: 0.55), width: 1.2),
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -2080,7 +2084,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 // Immediately wipe key input from UI memory after saving
                 _aiKeyController.clear();
               },
-              child: Text(s.aiSaveBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
+              icon: MoserIcon(MoserSvgs.spark, size: 16, color: p.accent, fillColor: p.accent),
+              label: Text(s.aiSaveBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
             ),
             const SizedBox(height: 10),
             Text(s.aiHint, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.5)),

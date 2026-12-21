@@ -436,8 +436,10 @@
     }
     button:active { transform: scale(0.95); }
     button.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      border-color: transparent; color: #fff; box-shadow: 0 6px 18px var(--accent-soft);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
     }
     button.soft { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
     button.danger { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.38); color: #fda4af; }
@@ -975,6 +977,7 @@
 
     // Option C Hybrid SVG Icon Set (Fine Horology UI icons + Playful Duotone Mood icons)
     const SVG = {
+      alarm: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2Z" fill="var(--accent-soft)"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/></svg>`,
       ble: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/></svg>`,
       refresh: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M16 16h5v5"/></svg>`,
       sync: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
@@ -1728,7 +1731,7 @@
       });
       document.getElementById("watchSvg").setAttribute("title", tr("dial_tap_title"));
       document.getElementById("heroSyncBtn").innerHTML = `${SVG.sync}<span>${tr("sync_btn")}</span>`;
-      document.getElementById("setAlarm2Btn").innerHTML = `${SVG.spark}<span>${tr("set_a2")}</span>`;
+      document.getElementById("setAlarm2Btn").innerHTML = `${SVG.alarm}<span>${tr("set_a2")}</span>`;
       document.getElementById("localHomeBtn").innerHTML = `${SVG.pin}<span>${tr("use_local_home")}</span>`;
       renderNlExamples();
       renderDeviceInfo();
