@@ -1437,10 +1437,12 @@
 
       async readWatchTime() {
         let watchUtc = null;
+        let rtcReadAtMs = null;
         try {
           await writeChar(this.chars.info, new Uint8Array([0x20]));
           await sleep(80);
           const r20 = new Uint8Array((await this.chars.info.readValue()).buffer);
+          rtcReadAtMs = Date.now();
           if (r20.length >= 8 && r20[0] === 0x20) {
             watchUtc = new Date(Date.UTC(2000 + r20[2], r20[3] - 1, r20[4], r20[5], r20[6], r20[7]));
           }
@@ -1474,7 +1476,9 @@
         } catch {}
 
         const effective = activeCity || homeCity;
-        const rtcDriftSec = watchUtc ? Math.round((watchUtc.getTime() - Date.now()) / 1000) : null;
+        const rtcDriftSec = (watchUtc && rtcReadAtMs !== null)
+          ? Math.floor(watchUtc.getTime() / 1000) - Math.floor(rtcReadAtMs / 1000)
+          : null;
         return { watchUtc, activeCity, homeCity, effective, cities, timeFormat24h, dstEnabled, rtcDriftSec };
       }
 
@@ -1543,14 +1547,23 @@
       }
 
       async syncRtc() {
-        const now = new Date();
+        // Align write to the exact next whole-second boundary (minus ~35ms BLE write latency)
+        const nowMs = Date.now();
+        let nextSecMs = (Math.floor(nowMs / 1000) + 1) * 1000;
+        let waitMs = nextSecMs - nowMs - 35;
+        if (waitMs < 50) {
+          nextSecMs += 1000;
+          waitMs += 1000;
+        }
+        await sleep(waitMs);
+        const target = new Date(nextSecMs);
         const payload = new Uint8Array([
-          (now.getUTCFullYear() - 2000) & 0xFF,
-          now.getUTCMonth() + 1,
-          now.getUTCDate(),
-          now.getUTCHours(),
-          now.getUTCMinutes(),
-          now.getUTCSeconds(),
+          (target.getUTCFullYear() - 2000) & 0xFF,
+          target.getUTCMonth() + 1,
+          target.getUTCDate(),
+          target.getUTCHours(),
+          target.getUTCMinutes(),
+          target.getUTCSeconds(),
         ]);
         await writeChar(this.chars.rtc, payload);
         await sleep(120);

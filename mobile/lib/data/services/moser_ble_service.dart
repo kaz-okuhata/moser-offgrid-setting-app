@@ -251,10 +251,13 @@ class MoserBleService {
 
   Future<WatchStatus> readWatchStatus() async {
     DateTime? watchUtc;
+    int? rtcReadAtMs;
     try {
       await _infoChar!.write([0x20], withoutResponse: false);
       await Future<void>.delayed(const Duration(milliseconds: 80));
-      watchUtc = MoserProtocol.parseRtcResponse(await _infoChar!.read());
+      final raw20 = await _infoChar!.read();
+      rtcReadAtMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+      watchUtc = MoserProtocol.parseRtcResponse(raw20);
     } catch (_) {}
 
     bool? is24h;
@@ -277,8 +280,8 @@ class MoserBleService {
     } catch (_) {}
 
     final homeCity = cities.isNotEmpty ? cities.first : null;
-    final drift = watchUtc != null
-        ? ((watchUtc.millisecondsSinceEpoch - DateTime.now().toUtc().millisecondsSinceEpoch) / 1000).round()
+    final drift = (watchUtc != null && rtcReadAtMs != null)
+        ? (watchUtc.millisecondsSinceEpoch ~/ 1000) - (rtcReadAtMs ~/ 1000)
         : null;
 
     return WatchStatus(
@@ -349,8 +352,18 @@ class MoserBleService {
   }
 
   Future<WatchStatus> syncRtc() async {
+    // Align write to the exact next whole-second boundary (minus ~35ms BLE write latency)
+    final nowMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    var nextSecMs = ((nowMs ~/ 1000) + 1) * 1000;
+    var waitMs = nextSecMs - nowMs - 35;
+    if (waitMs < 50) {
+      nextSecMs += 1000;
+      waitMs += 1000;
+    }
+    await Future<void>.delayed(Duration(milliseconds: waitMs));
+    final targetUtc = DateTime.fromMillisecondsSinceEpoch(nextSecMs, isUtc: true);
     await _rtcChar!.write(
-      MoserProtocol.buildRtcSyncPayload(DateTime.now().toUtc()),
+      MoserProtocol.buildRtcSyncPayload(targetUtc),
       withoutResponse: false,
     );
     await Future<void>.delayed(const Duration(milliseconds: 120));
