@@ -35,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   final TextEditingController _aiModelController = TextEditingController();
   final TextEditingController _aiKeyController = TextEditingController();
   final TextEditingController _aiBaseUrlController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   late final AnimationController _flashController;
   int _lastCelebration = 0;
 
@@ -84,7 +85,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _aiModelController.dispose();
     _aiKeyController.dispose();
     _aiBaseUrlController.dispose();
+    _scrollController.dispose();
     super.dispose();
+  }
+
+  void _switchTab(int index) {
+    if (_tabIndex == index) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _tabIndex = index);
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
   }
 
   Future<BluetoothDevice?> _pickWatchDialog(List<BluetoothDevice> devices) async {
@@ -314,6 +325,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                     Expanded(
                       child: SingleChildScrollView(
+                        controller: _scrollController,
                         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                         padding: EdgeInsets.fromLTRB(16, 4, 16, keyboardOpen ? 24 : 118),
                         child: Center(
@@ -332,20 +344,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   _buildWarnBanner(s.rtcDriftWarn(vm.watchStatus!.rtcDriftSec!)),
                                 ],
                                 const SizedBox(height: 14),
-                                AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 220),
-                                  switchInCurve: Curves.easeOutCubic,
-                                  child: KeyedSubtree(
-                                    key: ValueKey(_tabIndex),
-                                    child: switch (_tabIndex) {
-                                      0 => _buildQuickTab(vm, s, p),
-                                      1 => _buildAiTab(vm, s, p),
-                                      2 => _buildAlarmsTab(vm, s, p),
-                                      3 => _buildCitiesTab(vm, s, p),
-                                      _ => _buildSettingsTab(vm, s, p),
-                                    },
-                                  ),
-                                ),
+                                switch (_tabIndex) {
+                                  0 => _buildQuickTab(vm, s, p),
+                                  1 => _buildAiTab(vm, s, p),
+                                  2 => _buildAlarmsTab(vm, s, p),
+                                  3 => _buildCitiesTab(vm, s, p),
+                                  _ => _buildSettingsTab(vm, s, p),
+                                },
                               ],
                             ),
                           ),
@@ -468,10 +473,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       return Expanded(
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            FocusManager.instance.primaryFocus?.unfocus();
-                            setState(() => _tabIndex = i);
-                          },
+                          onTap: () => _switchTab(i),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 180),
                             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1018,7 +1020,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                     const SizedBox(width: 8),
                     GestureDetector(
-                      onTap: () => setState(() => _tabIndex = 4),
+                      onTap: () => _switchTab(4),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
