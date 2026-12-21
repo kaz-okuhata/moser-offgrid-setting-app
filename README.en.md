@@ -18,6 +18,21 @@ An offline-first **Native iOS & Android App (Flutter)** and **Standalone Web Blu
 
 ---
 
+## Why I Built Off-Grid+
+
+I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giving up the effortless everyday convenience of a smartwatch**—so I built **Off-Grid+** for my own daily life.
+
+- **One-Shot Everyday Timers, Not Just Repeating Wake-Up Alarms**  
+  What I actually reach for most on a smartwatch isn't a repeating alarm clock—it's a quick one-off timer: *7 minutes for pasta, 10 minutes before a meeting, 20 minutes for a power nap*. Instead of toggling recurring weekday alarms on and off every time, Off-Grid+ introduces a tactile horological gauge that sets a **true single-shot "+N min" alarm** in one gesture and cleans itself up automatically afterward.
+- **Natural Voice & Language Control**  
+  Rather than tapping through menus, I wanted to simply speak—*"Set Alarm 2 in 15 minutes"*, *"Weekdays at 7 AM"*, *"Set London as Home"*—and let my watch respond like a quiet personal assistant.
+- **Effortless GMT & Precision Sync for Frequent Travelers**  
+  Crossing time zones shouldn't feel like a chore. One tap promotes your current city to Home, manages up to 6 GMT cities, and aligns the watch's RTC to the exact whole-second boundary (`±0s`).
+- **Truly "Off-Grid" Freedom & Horological Aesthetics**  
+  Works completely offline in Airplane Mode with zero dependency on proprietary cloud accounts, supports Bring-Your-Own-Key (BYOK) across the latest AI models stored write-only on-device, and wraps everything in a dark luminous glass & Fumé dial aesthetic worthy of the watch on your wrist.
+
+---
+
 ## Key Features (iOS / Android / Web Parity `v0.5`)
 
 <p align="center">
@@ -228,7 +243,8 @@ xcrun devicectl device install app --device <YOUR_IPHONE_UDID> \
 
 ---
 
-## License & Privacy Policy
+## Support, Privacy Policy & License
 
+- **Support Page**: [SUPPORT.md](./SUPPORT.md) (ready to use directly as the App Store Connect Support URL)
+- **Privacy Policy**: [PRIVACY.md](./PRIVACY.md) (ready to use directly as the App Store Connect Privacy Policy URL; includes iOS `PrivacyInfo.xcprivacy` and `ITSAppUsesNonExemptEncryption = NO`)
 - **License**: [MIT License](./LICENSE) — Free for personal use, modification, and redistribution, provided **AS IS** without warranty, entirely at your own risk.
-- **Privacy Policy**: [PRIVACY.md](./PRIVACY.md) (ready to use directly as the App Store Connect Privacy Policy URL; includes iOS `PrivacyInfo.xcprivacy` and `ITSAppUsesNonExemptEncryption = NO`).
