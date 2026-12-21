@@ -173,29 +173,33 @@ sequenceDiagram
 
 ### 4. Critical Implementation Invariants & Gotchas
 
-1. **Alarm Weekday Bitmask (`repeat_mask`)**
+1. **Why the Official App's 4-Digit Watch Code Is Not Needed (vs. `m1_user_id`)**
+   - The 4-character hex code displayed on the watch during official-app pairing is **not a Bluetooth PIN or cryptographic key**—it is simply the **last 4 hex digits of the watch's BLE MAC address** (advertised in the last 6 bytes of Manufacturer ID `0x61C2`).
+   - The official app only asked for that 4-digit code to auto-filter the user's watch during background scanning without showing an OS device picker.
+   - **The only authentication the watch hardware (Calibre D10) actually enforces over BLE is `m1_user_id`** via the `0xBD` handshake on `...ecda`. Because this Web App uses the browser's Web Bluetooth picker (`namePrefix: "MOSER"`), no 4-digit watch code is required—entering `m1_user_id` (or `0` for guest/unbound watches) is sufficient to connect to any Moser Off-Grid unit.
+2. **Alarm Weekday Bitmask (`repeat_mask`)**
    - `Sun=bit0 .. Sat=bit6` (`0x7F` = every day, `0x3E` = weekdays, `0x41` = weekends).
    - If `repeat_mask == 0`, the watch forces `enabled = 0`. Always write `0x7F` for quick relative alarms (`+N min`).
-2. **Active Displayed City vs. Home City**
+3. **Active Displayed City vs. Home City**
    - `...ecd8 (0x05)` `byte[5]` is the **Home city**, whereas `...ecdd (0x21)` `byte[17]` is the **currently displayed active city**.
    - There is **no BLE command** to switch the active displayed city without changing Home (watch hardware pusher only).
    - Relative alarms (`+N min`) **must** be computed from `active_city` (`byte[17]`) + watch UTC RTC (`0x20`), never from `home_city`, otherwise alarms misfire when traveling.
-3. **Bluefy (iOS) Web Bluetooth Compatibility Rules**
+4. **Bluefy (iOS) Web Bluetooth Compatibility Rules**
    - Always use `writeChar(ch, bytes)` to fall back from `writeValueWithResponse()` to `writeValue()`.
    - Never use `Promise.all` on GATT operations—CoreBluetooth requires strictly sequential `await` calls with 250–400ms delays between `connect()`, `getPrimaryService()`, and `getCharacteristic()`.
    - Use 128-bit lowercase UUID strings (`"0000180f-0000-1000-8000-00805f9b34fb"`) instead of numeric `0x180F`.
    - Keep `formatErr(e)` and `[${currentStep}]` because Bluefy sometimes rejects with raw numbers/strings instead of `Error` objects.
-4. **OpenAI `gpt-6-luna` Compatibility**
+5. **OpenAI `gpt-6-luna` Compatibility**
    - `/api/ai-parse` in `serve.mjs` **must omit `temperature`** (rejected by `gpt-6-luna` / reasoning models).
    - Pass `body.lang` so `summary` is returned in the user's currently selected UI language.
-5. **UI / UX Design Invariants (Intentional Decisions — Do Not Revert)**
+6. **UI / UX Design Invariants (Intentional Decisions — Do Not Revert)**
    - Keep the hero dial minimalist (circular fumé dial + hands + digital readout only; no Apple Watch case/straps/pushers).
    - Do not re-add the `+5/+10/...` preset button grid (Quick tab uses slider + natural language only).
    - Keep fumé theme swatches inside the **Settings** tab (not the topbar, where colored dots were mistaken for BLE connection status).
    - Keep **zero system emojis** in `index.html`; use Option C custom inline SVGs only.
    - Trigger the Web Audio chime + luminescence flash + SVG sparkles **only after a confirmed watch write**.
    - Keep the version footer subtle at the bottom of the Settings tab.
-6. **Offline Cache Rule**
+7. **Offline Cache Rule**
    - Whenever `index.html` changes, always increment `CACHE_NAME` in `sw.js` (currently `moser-offgrid-v2.2`).
 
 ---
