@@ -521,7 +521,7 @@
         <div class="city-pill" id="heroCityPill">● 未接続</div>
         <div class="hero-clock" id="heroClock">--:--</div>
         <div class="hero-meta">
-          <span class="bat-bar">
+          <span class="bat-bar" id="batBar" style="display:none">
             <span class="bat-shell"><span class="bat-fill" id="batFill" style="width:0%"></span></span>
             <span id="batText">--%</span>
           </span>
@@ -1732,7 +1732,11 @@
         ? `<span class="ble-live-dot"></span>${SVG.refresh}<span>${tr("reload")}</span>`
         : `${SVG.ble}<span>${tr("connect")}</span>`;
       document.getElementById("heroCityPill").classList.toggle("connected", connected);
-      if (!connected) document.getElementById("heroCityPill").textContent = tr("disconnected");
+      if (!connected) {
+        document.getElementById("heroCityPill").textContent = tr("disconnected");
+        const bb = document.getElementById("batBar");
+        if (bb) bb.style.display = "none";
+      }
     }
 
     function hideToast() {
@@ -1797,6 +1801,19 @@
       document.getElementById("alarmSheet").classList.remove("show");
     }
 
+    async function ensureConnectedAndHydrate() {
+      const wasConnected = !!(ble.device?.gatt?.connected && ble.authed);
+      await ble.ensureConnected(userId);
+      if (!wasConnected) {
+        try {
+          const bat = await ble.readBattery();
+          applyAlarms(null, bat);
+        } catch {}
+        try { applyWatchTime(await ble.readWatchTime()); } catch {}
+        try { applyAlarms(await ble.readAlarms()); } catch {}
+      }
+    }
+
     async function quickToggleAlarm(slot) {
       const cur = alarmsState[slot - 1] || { hour: 7, minute: 0, repeat_mask: 0x00, enabled: false };
       const nextEnabled = !cur.enabled;
@@ -1804,7 +1821,7 @@
       const hhmm = cur.time || `${String(cur.hour).padStart(2,"0")}:${String(cur.minute).padStart(2,"0")}`;
       setStatus(nextEnabled ? tr("msg_alarm_save_busy")(slot, hhmm) : tr("msg_alarm_off_busy")(slot), "busy");
       try {
-        await ble.ensureConnected(userId);
+        await ensureConnectedAndHydrate();
         const alarms = await ble.writeAlarm(slot, cur.hour, cur.minute, mask, nextEnabled);
         applyAlarms(alarms);
         setStatus(
@@ -1956,6 +1973,8 @@
 
     function applyAlarms(alarms, battery = null) {
       if (battery !== null) {
+        const bb = document.getElementById("batBar");
+        if (bb) bb.style.display = "inline-flex";
         document.getElementById("batText").textContent = `${battery}%`;
         document.getElementById("batFill").style.width = `${Math.max(0, Math.min(100, battery))}%`;
       }
@@ -2014,7 +2033,7 @@
     async function setInMinutes(minutes) {
       setStatus(tr("msg_alarm_in_busy")(minutes), "busy");
       try {
-        await ble.ensureConnected(userId);
+        await ensureConnectedAndHydrate();
         const wt = await ble.readWatchTime();
         applyWatchTime(wt);
         const baseDate = wt.watchUtc || new Date();
@@ -2048,7 +2067,7 @@
       const [h, m] = val.split(":").map(Number);
       setStatus(tr("msg_alarm_save_busy")(selectedSlot, val), "busy");
       try {
-        await ble.ensureConnected(userId);
+        await ensureConnectedAndHydrate();
         const alarms = await ble.writeAlarm(selectedSlot, h, m, editMask, editEnabled);
         applyAlarms(alarms);
         if (selectedSlot === 2) saveQuickOneShotMeta(null);
@@ -2062,7 +2081,7 @@
     async function disableAlarm(slot) {
       setStatus(tr("msg_alarm_off_busy")(slot), "busy");
       try {
-        await ble.ensureConnected(userId);
+        await ensureConnectedAndHydrate();
         const cur = alarmsState[slot - 1] || { hour: 7, minute: 0, repeat_mask: 0x7F };
         const alarms = await ble.writeAlarm(slot, cur.hour, cur.minute, cur.repeat_mask ?? 0x00, false);
         applyAlarms(alarms);
@@ -2076,7 +2095,7 @@
     async function saveCities() {
       setStatus(tr("msg_cities_busy"), "busy");
       try {
-        await ble.ensureConnected(userId);
+        await ensureConnectedAndHydrate();
         const wt = await ble.writeCities(watchCityIndices);
         applyWatchTime(wt);
         if (gmtEditMode) toggleGmtEditMode();
@@ -2090,7 +2109,7 @@
       const nextVal = kind === "24h" ? !prefState.time_format_24h : !prefState.dst_enabled;
       setStatus(tr("msg_prefs_busy"), "busy");
       try {
-        await ble.ensureConnected(userId);
+        await ensureConnectedAndHydrate();
         const wt = await ble.writePref(kind, nextVal);
         applyWatchTime(wt);
         setStatus(tr("msg_prefs_ok"), "ok", true);
@@ -2102,7 +2121,7 @@
     async function syncTime() {
       setStatus(tr("msg_rtc_busy"), "busy");
       try {
-        await ble.ensureConnected(userId);
+        await ensureConnectedAndHydrate();
         const wt = await ble.syncRtc();
         applyWatchTime(wt);
         setStatus(tr("msg_rtc_ok"), "ok", true);
@@ -2140,7 +2159,7 @@
         const enabled = act.enabled !== false;
         const hhmm = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
         step(tr("msg_nl_set_busy")(slot, hhmm));
-        await ble.ensureConnected(userId);
+        await ensureConnectedAndHydrate();
         const alarms = await ble.writeAlarm(slot, h, m, mask, enabled);
         applyAlarms(alarms);
         setStatus(tr("msg_nl_set_ok")(slot, hhmm, enabled ? "ON" : "OFF"), "ok", true);
@@ -2151,7 +2170,7 @@
         renderCitiesEditor();
         await saveCities();
       } else if (act.action === "set_pref") {
-        await ble.ensureConnected(userId);
+        await ensureConnectedAndHydrate();
         let wt = null;
         if (typeof act.time_format_24h === "boolean") wt = await ble.writePref("24h", act.time_format_24h);
         if (typeof act.dst_enabled === "boolean") wt = await ble.writePref("dst", act.dst_enabled);

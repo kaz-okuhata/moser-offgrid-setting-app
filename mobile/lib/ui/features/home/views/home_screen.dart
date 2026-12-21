@@ -600,6 +600,55 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  Widget _buildBatteryBadge(int battery, {double fontSize = 12}) {
+    final fillColor = battery <= 20 ? MoserPalette.warn : MoserPalette.emerald;
+    final pct = (battery.clamp(0, 100)) / 100.0;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 20,
+          height: 11,
+          padding: const EdgeInsets.all(1.5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(color: MoserPalette.muted.withValues(alpha: 0.7), width: 1.2),
+          ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: pct,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: fillColor,
+                  borderRadius: BorderRadius.circular(1.5),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Container(
+          width: 2,
+          height: 5,
+          margin: const EdgeInsets.only(right: 4),
+          decoration: BoxDecoration(
+            color: MoserPalette.muted.withValues(alpha: 0.7),
+            borderRadius: const BorderRadius.horizontal(right: Radius.circular(1)),
+          ),
+        ),
+        Text(
+          '$battery%',
+          style: TextStyle(
+            fontSize: fontSize,
+            fontWeight: FontWeight.w700,
+            color: MoserPalette.muted,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildCompactWatchStrip(WatchViewModel vm, AppStrings s, MoserPalette p) {
     final dt = vm.currentWatchTime;
     final hhmm = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
@@ -626,9 +675,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     color: vm.isConnected ? MoserPalette.emerald : MoserPalette.muted,
                   ),
                 ),
-                Text(
-                  '$hhmm · ${vm.battery != null ? '${vm.battery}%' : '--%'}',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                Row(
+                  children: [
+                    Text(
+                      hhmm,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    if (vm.battery != null) ...[
+                      const SizedBox(width: 8),
+                      _buildBatteryBadge(vm.battery!, fontSize: 12),
+                    ],
+                  ],
                 ),
               ],
             ),
@@ -702,9 +763,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
-                Text(
-                  '${vm.battery != null ? '${vm.battery}%' : '--%'} · A1 ${a1.enabled ? a1.formattedTime : 'OFF'} · A2 ${a2.enabled ? a2.formattedTime : 'OFF'}',
-                  style: const TextStyle(fontSize: 12, color: MoserPalette.muted),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (vm.battery != null) ...[
+                      _buildBatteryBadge(vm.battery!, fontSize: 12),
+                      const Text('·', style: TextStyle(fontSize: 12, color: MoserPalette.muted)),
+                    ],
+                    Text(
+                      'A1 ${a1.enabled ? a1.formattedTime : 'OFF'} · A2 ${a2.enabled ? a2.formattedTime : 'OFF'}',
+                      style: const TextStyle(fontSize: 12, color: MoserPalette.muted),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
@@ -1047,8 +1119,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ),
                         onSubmitted: (v) async {
                           FocusManager.instance.primaryFocus?.unfocus();
-                          await vm.executeNaturalLanguage(v, picker: _pickWatchDialog);
-                          _nlController.clear();
+                          final ok = await vm.executeNaturalLanguage(v, picker: _pickWatchDialog);
+                          if (ok) _nlController.clear();
                         },
                       ),
                     ),
@@ -1062,6 +1134,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             _nlController.text = spoken;
                             _nlController.selection = TextSelection.collapsed(offset: spoken.length);
                           },
+                          onExecutedSuccess: () => _nlController.clear(),
                         );
                       },
                       child: AnimatedContainer(
@@ -1089,8 +1162,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       onPressed: () async {
                         FocusManager.instance.primaryFocus?.unfocus();
-                        await vm.executeNaturalLanguage(_nlController.text, picker: _pickWatchDialog);
-                        _nlController.clear();
+                        final ok = await vm.executeNaturalLanguage(_nlController.text, picker: _pickWatchDialog);
+                        if (ok) _nlController.clear();
                       },
                       child: Text(s.send, style: const TextStyle(fontWeight: FontWeight.w800)),
                     ),

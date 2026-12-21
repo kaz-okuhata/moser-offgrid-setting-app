@@ -338,7 +338,10 @@ class WatchViewModel extends ChangeNotifier {
     MoserChimePlayer.playSuccessChime();
   }
 
-  Future<bool> _ensureConnected(Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker) async {
+  Future<bool> _ensureConnected(
+    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker, {
+    bool hydrate = true,
+  }) async {
     if (_ble.isConnected) return true;
     _setStatus(strings.step1, StatusKind.busy);
     final devices = await _ble.findMoserWatches();
@@ -375,6 +378,17 @@ class WatchViewModel extends ChangeNotifier {
       authErrBuilder: strings.errAuth,
     );
     _isConnected = true;
+    if (hydrate) {
+      try {
+        _battery = await _ble.readBattery();
+      } catch (_) {}
+      try {
+        _applyStatus(await _ble.readWatchStatus());
+      } catch (_) {}
+      try {
+        _applyAlarms(await _ble.readAlarms());
+      } catch (_) {}
+    }
     notifyListeners();
     return true;
   }
@@ -402,7 +416,7 @@ class WatchViewModel extends ChangeNotifier {
   Future<void> connectAndRead({Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
     _setStatus(strings.msgConnecting, StatusKind.busy);
     try {
-      if (!await _ensureConnected(picker)) return;
+      if (!await _ensureConnected(picker, hydrate: false)) return;
       _battery = await _ble.readBattery();
       _applyStatus(await _ble.readWatchStatus());
       var alarms = await _ble.readAlarms();
@@ -442,6 +456,7 @@ class WatchViewModel extends ChangeNotifier {
   Future<void> disconnect() async {
     await _ble.disconnect();
     _isConnected = false;
+    _battery = null;
     _setStatus(strings.msgDisconnected, StatusKind.idle);
   }
 
@@ -605,6 +620,7 @@ class WatchViewModel extends ChangeNotifier {
   Future<void> toggleVoiceListening({
     Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
     void Function(String spoken)? onTranscribed,
+    VoidCallback? onExecutedSuccess,
   }) async {
     if (_isListening) {
       await _voice.stop();
@@ -641,7 +657,8 @@ class WatchViewModel extends ChangeNotifier {
         return;
       }
       onTranscribed?.call(spoken);
-      await executeNaturalLanguage(spoken, picker: picker);
+      final ok = await executeNaturalLanguage(spoken, picker: picker);
+      if (ok) onExecutedSuccess?.call();
     } catch (e) {
       _isListening = false;
       _liveTranscript = '';
@@ -650,12 +667,12 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> executeNaturalLanguage(
+  Future<bool> executeNaturalLanguage(
     String text, {
     Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
   }) async {
     final trimmed = text.trim();
-    if (trimmed.isEmpty) return;
+    if (trimmed.isEmpty) return false;
 
     if (_aiConfig.isConfigured) {
       _setStatus(
@@ -674,17 +691,21 @@ class WatchViewModel extends ChangeNotifier {
           final msg = result.summary.isNotEmpty ? result.summary : strings.errAiNoAction;
           _setStatus(msg, StatusKind.error);
           await _recordAiHistory(trimmed, msg, isError: true);
-          return;
+          return false;
         }
         for (final act in result.actions) {
           await _executeAiAction(act, picker: picker);
+          if (_statusKind == StatusKind.error) {
+            await _recordAiHistory(trimmed, _statusMessage, isError: true);
+            return false;
+          }
         }
         final doneMsg = result.summary.isNotEmpty ? result.summary : _statusMessage;
         if (result.summary.isNotEmpty) {
           _setStatus(result.summary, StatusKind.ok);
         }
-        await _recordAiHistory(trimmed, doneMsg, isError: _statusKind == StatusKind.error);
-        return;
+        await _recordAiHistory(trimmed, doneMsg, isError: false);
+        return true;
       } catch (_) {
         // Automatic fallback to offline local parser when offline or API fails
       }
@@ -695,7 +716,7 @@ class WatchViewModel extends ChangeNotifier {
       final err = strings.errNlParse(trimmed);
       _setStatus(err, StatusKind.error);
       await _recordAiHistory(trimmed, err, isError: true);
-      return;
+      return false;
     }
     switch (cmd.type) {
       case NaturalCommandType.alarmDisable:
@@ -710,7 +731,9 @@ class WatchViewModel extends ChangeNotifier {
         _editEnabled = true;
         await saveSelectedAlarm(picker: picker);
     }
-    await _recordAiHistory(trimmed, _statusMessage, isError: _statusKind == StatusKind.error);
+    final isErr = _statusKind == StatusKind.error;
+    await _recordAiHistory(trimmed, _statusMessage, isError: isErr);
+    return !isErr;
   }
 
   Future<void> _executeAiAction(
