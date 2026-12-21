@@ -1101,73 +1101,114 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
                 ],
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _nlController,
-                        decoration: InputDecoration(
-                          hintText: vm.aiConfig.isConfigured ? s.nlHint : s.nlHintLocal,
-                          hintStyle: const TextStyle(fontSize: 13, color: MoserPalette.muted),
-                          filled: true,
-                          fillColor: MoserPalette.bg,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: MoserPalette.border),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _nlController,
+                  builder: (_, val, _) {
+                    final hasText = val.text.trim().isNotEmpty;
+                    final isListening = vm.isListening;
+                    final Color btnBg = isListening
+                        ? MoserPalette.danger.withValues(alpha: 0.22)
+                        : hasText
+                            ? p.accent
+                            : p.accentSoft;
+                    final Color btnBorder = isListening
+                        ? MoserPalette.danger
+                        : hasText
+                            ? p.accent
+                            : p.accent.withValues(alpha: 0.35);
+
+                    return Container(
+                      padding: const EdgeInsets.fromLTRB(14, 4, 5, 4),
+                      decoration: BoxDecoration(
+                        color: MoserPalette.bg,
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(
+                          color: isListening ? p.accent.withValues(alpha: 0.6) : MoserPalette.border,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _nlController,
+                              decoration: InputDecoration(
+                                hintText: vm.aiConfig.isConfigured ? s.nlHint : s.nlHintLocal,
+                                hintStyle: const TextStyle(fontSize: 13, color: MoserPalette.muted),
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                              ),
+                              onSubmitted: (v) async {
+                                FocusManager.instance.primaryFocus?.unfocus();
+                                final ok = await vm.executeNaturalLanguage(v, picker: _pickWatchDialog);
+                                if (ok) _nlController.clear();
+                              },
+                            ),
                           ),
-                        ),
-                        onSubmitted: (v) async {
-                          FocusManager.instance.primaryFocus?.unfocus();
-                          final ok = await vm.executeNaturalLanguage(v, picker: _pickWatchDialog);
-                          if (ok) _nlController.clear();
-                        },
+                          const SizedBox(width: 6),
+                          GestureDetector(
+                            onTap: () async {
+                              FocusManager.instance.primaryFocus?.unfocus();
+                              if (isListening || !hasText) {
+                                vm.toggleVoiceListening(
+                                  picker: _pickWatchDialog,
+                                  onTranscribed: (spoken) {
+                                    _nlController.text = spoken;
+                                    _nlController.selection = TextSelection.collapsed(offset: spoken.length);
+                                  },
+                                  onExecutedSuccess: () => _nlController.clear(),
+                                );
+                              } else {
+                                final ok = await vm.executeNaturalLanguage(
+                                  _nlController.text,
+                                  picker: _pickWatchDialog,
+                                );
+                                if (ok) _nlController.clear();
+                              }
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              width: 38,
+                              height: 38,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: btnBg,
+                                border: Border.all(color: btnBorder),
+                              ),
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 150),
+                                transitionBuilder: (child, anim) => ScaleTransition(
+                                  scale: anim,
+                                  child: FadeTransition(opacity: anim, child: child),
+                                ),
+                                child: isListening
+                                    ? const Icon(
+                                        Icons.stop_rounded,
+                                        key: ValueKey('stop'),
+                                        size: 20,
+                                        color: MoserPalette.danger,
+                                      )
+                                    : hasText
+                                        ? const Icon(
+                                            Icons.arrow_upward_rounded,
+                                            key: ValueKey('send'),
+                                            size: 20,
+                                            color: Color(0xFF04131D),
+                                          )
+                                        : MoserIcon(
+                                            MoserSvgs.mic,
+                                            key: const ValueKey('mic'),
+                                            size: 18,
+                                            color: p.accent,
+                                          ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    GestureDetector(
-                      onTap: () {
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        vm.toggleVoiceListening(
-                          picker: _pickWatchDialog,
-                          onTranscribed: (spoken) {
-                            _nlController.text = spoken;
-                            _nlController.selection = TextSelection.collapsed(offset: spoken.length);
-                          },
-                          onExecutedSuccess: () => _nlController.clear(),
-                        );
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        width: 44,
-                        height: 44,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: vm.isListening ? MoserPalette.danger.withValues(alpha: 0.2) : MoserPalette.card2,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: vm.isListening ? MoserPalette.danger : MoserPalette.border),
-                        ),
-                        child: vm.isListening
-                            ? const Icon(Icons.stop_rounded, size: 20, color: MoserPalette.danger)
-                            : const MoserIcon(MoserSvgs.mic, size: 18, color: MoserPalette.muted),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: p.accent,
-                        foregroundColor: const Color(0xFF04131D),
-                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      onPressed: () async {
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        final ok = await vm.executeNaturalLanguage(_nlController.text, picker: _pickWatchDialog);
-                        if (ok) _nlController.clear();
-                      },
-                      child: Text(s.send, style: const TextStyle(fontWeight: FontWeight.w800)),
-                    ),
-                  ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 10),
                 SingleChildScrollView(
