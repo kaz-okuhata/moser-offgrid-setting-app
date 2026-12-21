@@ -743,6 +743,16 @@
       <div class="card">
         <div class="card-hd">
           <span class="btn-ico">
+            <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span data-i18n="dev_info_title">時計の端末情報</span>
+          </span>
+        </div>
+        <div id="deviceInfoList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span class="btn-ico">
             <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4" fill="var(--accent-soft)"/><path d="M11 11l8-8M16 6l2 2M19 3l2 2"/></svg>
             <span data-i18n="auth_title">時計アカウント認証（端末内のみ保存）</span>
           </span>
@@ -822,6 +832,15 @@
     const INFO_CHAR_UUID = "9b898526-b17d-4048-96d8-a1fd40bcecdd";
     const BATTERY_SERVICE_UUID = "0000180f-0000-1000-8000-00805f9b34fb";
     const BATTERY_CHAR_UUID = "00002a19-0000-1000-8000-00805f9b34fb";
+    const DEVICE_INFO_SERVICE_UUID = "0000180a-0000-1000-8000-00805f9b34fb";
+    const DEV_INFO_CHARS = [
+      ["Manufacturer", "00002a29-0000-1000-8000-00805f9b34fb"],
+      ["Model", "00002a24-0000-1000-8000-00805f9b34fb"],
+      ["Firmware", "00002a26-0000-1000-8000-00805f9b34fb"],
+      ["Hardware", "00002a27-0000-1000-8000-00805f9b34fb"],
+      ["Software", "00002a28-0000-1000-8000-00805f9b34fb"],
+      ["Serial", "00002a25-0000-1000-8000-00805f9b34fb"],
+    ];
 
     const GMT_CITIES = [
       { index: 0, name: "HAWAII", tz: "Pacific/Honolulu" },
@@ -950,6 +969,7 @@
         pref_lang: "言語 / Language", pref_lang_sub: "表示言語を切り替え",
         msg_quick_auto_off: "鳴動済みのクイック Alarm 2 を自動でOFFにしました",
         mode_once: "1回だけ", tab_ai: "AI", ai_history_title: "最近の操作（タップで再実行）", clear_btn: "クリア", voice_listening: "聞いています…話しかけてください", voice_unsupported: "このブラウザは音声入力に非対応です",
+        dev_info_title: "時計の端末情報", dev_connect_hint: "時計に Bluetooth 接続すると、ファームウェア・ハードウェア・シリアル番号などを表示します。",
       },
       en: {
         connect: "Connect BLE", reload: "Refresh", disconnect: "Disconnect", disconnected: "● Disconnected",
@@ -1013,6 +1033,7 @@
         pref_lang: "Language", pref_lang_sub: "Switch app display language",
         msg_quick_auto_off: "Auto-disabled expired quick Alarm 2",
         mode_once: "Once", tab_ai: "AI", ai_history_title: "Recent Commands (Tap to re-run)", clear_btn: "Clear", voice_listening: "Listening... speak now", voice_unsupported: "Voice input is not supported in this browser",
+        dev_info_title: "Watch Device Info", dev_connect_hint: "Connect to your watch via Bluetooth to read firmware, hardware, and serial details.",
       },
       fr: {
         connect: "Connexion BLE", reload: "Lire", disconnect: "Déconnecter", disconnected: "● Déconnecté",
@@ -1076,6 +1097,7 @@
         pref_lang: "Langue", pref_lang_sub: "Changer la langue d'affichage",
         msg_quick_auto_off: "Alarme rapide 2 expirée désactivée automatiquement",
         mode_once: "1 fois", tab_ai: "IA", ai_history_title: "Historique (Toucher pour relancer)", clear_btn: "Effacer", voice_listening: "Écoute en cours...", voice_unsupported: "Entrée vocale non prise en charge",
+        dev_info_title: "Infos de la montre", dev_connect_hint: "Connectez la montre en Bluetooth pour lire firmware, matériel et numéro de série.",
       },
       de: {
         connect: "BLE verbinden", reload: "Laden", disconnect: "Trennen", disconnected: "● Getrennt",
@@ -1139,6 +1161,7 @@
         pref_lang: "Sprache", pref_lang_sub: "Anzeigesprache wechseln",
         msg_quick_auto_off: "Abgelaufener Schnell-Alarm 2 automatisch ausgeschaltet",
         mode_once: "Einmal", tab_ai: "KI", ai_history_title: "Verlauf (Tippen zum Wiederholen)", clear_btn: "Löschen", voice_listening: "Höre zu... bitte sprechen", voice_unsupported: "Spracheingabe wird nicht unterstützt",
+        dev_info_title: "Uhr-Geräteinfo", dev_connect_hint: "Per Bluetooth verbinden, um Firmware-, Hardware- und Seriennummer anzuzeigen.",
       },
       it: {
         connect: "Connetti BLE", reload: "Leggi", disconnect: "Disconnetti", disconnected: "● Disconnesso",
@@ -1202,6 +1225,7 @@
         pref_lang: "Lingua", pref_lang_sub: "Cambia lingua dell'app",
         msg_quick_auto_off: "Sveglia rapida 2 scaduta spenta automaticamente",
         mode_once: "1 volta", tab_ai: "IA", ai_history_title: "Cronologia (Tocca per rieseguire)", clear_btn: "Cancella", voice_listening: "In ascolto... parla ora", voice_unsupported: "Input vocale non supportato",
+        dev_info_title: "Info dispositivo", dev_connect_hint: "Connetti l'orologio via Bluetooth per leggere firmware, hardware e numero di serie.",
       },
       es: {
         connect: "Conectar BLE", reload: "Leer", disconnect: "Desconectar", disconnected: "● Desconectado",
@@ -1265,6 +1289,7 @@
         pref_lang: "Idioma", pref_lang_sub: "Cambiar idioma de la app",
         msg_quick_auto_off: "Alarma rápida 2 expirada apagada automáticamente",
         mode_once: "1 vez", tab_ai: "IA", ai_history_title: "Recientes (Toca para repetir)", clear_btn: "Limpiar", voice_listening: "Escuchando... habla ahora", voice_unsupported: "Entrada de voz no compatible",
+        dev_info_title: "Info del reloj", dev_connect_hint: "Conecta el reloj por Bluetooth para leer firmware, hardware y número de serie.",
       },
     };
     const SUPPORTED_LANGS = Object.keys(I18N);
@@ -1324,7 +1349,7 @@
           step(tr("step_1"));
           this.device = await navigator.bluetooth.requestDevice({
             filters: [{ namePrefix: "MOSER" }],
-            optionalServices: [SERVICE_UUID, BATTERY_SERVICE_UUID],
+            optionalServices: [SERVICE_UUID, BATTERY_SERVICE_UUID, DEVICE_INFO_SERVICE_UUID],
           });
           this.device.addEventListener("gattserverdisconnected", () => {
             this.authed = false;
@@ -1391,6 +1416,23 @@
         } catch {
           return null;
         }
+      }
+
+      async readDeviceInfo() {
+        const rows = [];
+        try {
+          const dsvc = await this.server.getPrimaryService(DEVICE_INFO_SERVICE_UUID);
+          const dec = new TextDecoder("utf-8");
+          for (const [label, uuid] of DEV_INFO_CHARS) {
+            try {
+              const ch = await dsvc.getCharacteristic(uuid);
+              const dv = await ch.readValue();
+              const val = dec.decode(dv).replace(/\0/g, "").trim();
+              if (val) rows.push([label, val]);
+            } catch {}
+          }
+        } catch {}
+        return rows;
       }
 
       async readWatchTime() {
@@ -1587,6 +1629,7 @@
       document.getElementById("setAlarm2Btn").innerHTML = `${SVG.spark}<span>${tr("set_a2")}</span>`;
       document.getElementById("localHomeBtn").innerHTML = `${SVG.pin}<span>${tr("use_local_home")}</span>`;
       renderNlExamples();
+      renderDeviceInfo();
       document.getElementById("disconnectBtn").setAttribute("title", tr("disconnect"));
       document.getElementById("disconnectBtn").setAttribute("aria-label", tr("disconnect"));
       if (pendingDeepLink) {
@@ -1736,6 +1779,7 @@
         document.getElementById("heroCityPill").textContent = tr("disconnected");
         const bb = document.getElementById("batBar");
         if (bb) bb.style.display = "none";
+        renderDeviceInfo([]);
       }
     }
 
@@ -1801,6 +1845,25 @@
       document.getElementById("alarmSheet").classList.remove("show");
     }
 
+    let lastDeviceInfoRows = [];
+    function renderDeviceInfo(rows) {
+      if (rows) lastDeviceInfoRows = rows;
+      const el = document.getElementById("deviceInfoList");
+      if (!el) return;
+      if (!lastDeviceInfoRows.length) {
+        el.innerHTML = `<div class="hint">${tr("dev_connect_hint")}</div>`;
+        return;
+      }
+      el.innerHTML = lastDeviceInfoRows.map(([k, v], idx) => `
+        <div style="display:flex; justify-content:space-between; gap:12px; padding:7px 0; ${idx < lastDeviceInfoRows.length - 1 ? "border-bottom:1px solid var(--border);" : ""}">
+          <span style="font-size:12.5px; color:var(--muted);">${k}</span>
+          <span style="font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; text-align:right;"></span>
+        </div>
+      `).join("");
+      const vals = el.querySelectorAll("span:last-child");
+      lastDeviceInfoRows.forEach(([, v], idx) => { if (vals[idx]) vals[idx].textContent = v; });
+    }
+
     async function ensureConnectedAndHydrate() {
       const wasConnected = !!(ble.device?.gatt?.connected && ble.authed);
       await ble.ensureConnected(userId);
@@ -1811,6 +1874,7 @@
         } catch {}
         try { applyWatchTime(await ble.readWatchTime()); } catch {}
         try { applyAlarms(await ble.readAlarms()); } catch {}
+        try { renderDeviceInfo(await ble.readDeviceInfo()); } catch {}
       }
     }
 
@@ -2006,6 +2070,7 @@
         let alarms = await ble.readAlarms();
         applyWatchTime(wt);
         applyAlarms(alarms, bat);
+        try { renderDeviceInfo(await ble.readDeviceInfo()); } catch {}
         // Auto-OFF expired one-shot quick Alarm 2 on reconnect
         const meta = loadQuickOneShotMeta();
         const a2 = alarms && alarms[1];
@@ -2421,6 +2486,7 @@
         badge.innerHTML = `${SVG.bolt}<span>${tr("ai_offline")}</span>`;
         badge.className = "tag btn-ico";
         renderNlExamples();
+      renderDeviceInfo();
         return;
       }
       try {
@@ -2434,6 +2500,7 @@
             : `${SVG.bolt}<span>${tr("ai_local")}</span>`;
           badge.className = aiEnabled ? "tag home btn-ico" : "tag btn-ico";
           renderNlExamples();
+      renderDeviceInfo();
           return;
         }
       } catch {}
@@ -2441,6 +2508,7 @@
       badge.innerHTML = `${SVG.bolt}<span>${tr("ai_local")}</span>`;
       badge.className = "tag btn-ico";
       renderNlExamples();
+      renderDeviceInfo();
     }
 
     function saveLocalConfig() {
@@ -2469,6 +2537,7 @@
     }
     setLang(currentLang);
     renderAiHistory();
+    renderDeviceInfo([]);
     setInterval(updateLiveWatchFace, 15000);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});

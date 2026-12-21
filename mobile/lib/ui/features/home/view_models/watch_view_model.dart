@@ -65,6 +65,7 @@ class WatchViewModel extends ChangeNotifier {
 
   bool _isConnected = false;
   int? _battery;
+  WatchDeviceInfo? _deviceInfo;
   WatchStatus? _watchStatus;
   List<int> _cityIndices = [31]; // Default TOKYO
   List<AlarmItem> _alarms = const [
@@ -100,6 +101,7 @@ class WatchViewModel extends ChangeNotifier {
   AiConfig get aiConfig => _aiConfig;
   bool get isConnected => _isConnected;
   int? get battery => _battery;
+  WatchDeviceInfo? get deviceInfo => _deviceInfo;
   WatchStatus? get watchStatus => _watchStatus;
   List<int> get cityIndices => List.unmodifiable(_cityIndices);
   List<AlarmItem> get alarms => List.unmodifiable(_alarms);
@@ -388,6 +390,9 @@ class WatchViewModel extends ChangeNotifier {
       try {
         _applyAlarms(await _ble.readAlarms());
       } catch (_) {}
+      try {
+        _deviceInfo = await _ble.readDeviceInfo();
+      } catch (_) {}
     }
     notifyListeners();
     return true;
@@ -421,6 +426,9 @@ class WatchViewModel extends ChangeNotifier {
       _applyStatus(await _ble.readWatchStatus());
       var alarms = await _ble.readAlarms();
       _applyAlarms(alarms);
+      try {
+        _deviceInfo = await _ble.readDeviceInfo();
+      } catch (_) {}
       // Auto-OFF expired one-shot quick Alarm 2 on reconnect
       final meta = await _prefs.getQuickOneShotMeta();
       if (meta != null && alarms.length >= 2) {
@@ -457,6 +465,7 @@ class WatchViewModel extends ChangeNotifier {
     await _ble.disconnect();
     _isConnected = false;
     _battery = null;
+    _deviceInfo = null;
     _setStatus(strings.msgDisconnected, StatusKind.idle);
   }
 

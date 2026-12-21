@@ -12,6 +12,13 @@ class MoserProtocol {
   static const String infoCharUuid = '9b898526-b17d-4048-96d8-a1fd40bcecdd';
   static const String batteryServiceUuid = '0000180f-0000-1000-8000-00805f9b34fb';
   static const String batteryCharUuid = '00002a19-0000-1000-8000-00805f9b34fb';
+  static const String deviceInfoServiceUuid = '0000180a-0000-1000-8000-00805f9b34fb';
+  static const String manufacturerCharUuid = '00002a29-0000-1000-8000-00805f9b34fb';
+  static const String modelCharUuid = '00002a24-0000-1000-8000-00805f9b34fb';
+  static const String serialCharUuid = '00002a25-0000-1000-8000-00805f9b34fb';
+  static const String firmwareCharUuid = '00002a26-0000-1000-8000-00805f9b34fb';
+  static const String hardwareCharUuid = '00002a27-0000-1000-8000-00805f9b34fb';
+  static const String softwareCharUuid = '00002a28-0000-1000-8000-00805f9b34fb';
 
   static const int everydayMask = 0x7F;
   static const int weekdaysMask = 0x3E;

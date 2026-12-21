@@ -158,6 +158,32 @@ class WatchStatus {
   GmtCity? get effectiveCity => activeCity ?? homeCity;
 }
 
+class WatchDeviceInfo {
+  const WatchDeviceInfo({
+    this.manufacturer,
+    this.model,
+    this.serial,
+    this.firmware,
+    this.hardware,
+    this.software,
+  });
+
+  final String? manufacturer;
+  final String? model;
+  final String? serial;
+  final String? firmware;
+  final String? hardware;
+  final String? software;
+
+  bool get isEmpty =>
+      (manufacturer == null || manufacturer!.isEmpty) &&
+      (model == null || model!.isEmpty) &&
+      (serial == null || serial!.isEmpty) &&
+      (firmware == null || firmware!.isEmpty) &&
+      (hardware == null || hardware!.isEmpty) &&
+      (software == null || software!.isEmpty);
+}
+
 enum NaturalCommandType { alarmIn, alarmSet, alarmDisable }
 
 class NaturalCommand {

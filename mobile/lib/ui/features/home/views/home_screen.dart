@@ -1734,6 +1734,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         const SizedBox(height: 12),
         _buildAiSettingsCard(vm, s, p),
         const SizedBox(height: 12),
+        _buildDeviceInfoCard(vm, s, p),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(18),
@@ -1785,6 +1787,66 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
         ),
       ],
+    );
+  }
+
+  Widget _buildDeviceInfoCard(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    final info = vm.deviceInfo;
+    final rows = <(String, String)>[
+      if (info?.manufacturer != null && info!.manufacturer!.isNotEmpty) ('Manufacturer', info.manufacturer!),
+      if (info?.model != null && info!.model!.isNotEmpty) ('Model', info.model!),
+      if (info?.firmware != null && info!.firmware!.isNotEmpty) ('Firmware', info.firmware!),
+      if (info?.hardware != null && info!.hardware!.isNotEmpty) ('Hardware', info.hardware!),
+      if (info?.software != null && info!.software!.isNotEmpty) ('Software', info.software!),
+      if (info?.serial != null && info!.serial!.isNotEmpty) ('Serial', info.serial!),
+    ];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                MoserIcon(MoserSvgs.clock, size: 15, color: p.accent),
+                const SizedBox(width: 6),
+                Text(s.devInfoTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (rows.isEmpty)
+              Text(
+                s.devConnectHint,
+                style: const TextStyle(fontSize: 12, color: MoserPalette.muted, height: 1.45),
+              )
+            else
+              for (var i = 0; i < rows.length; i++) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(rows[i].$1, style: const TextStyle(fontSize: 12.5, color: MoserPalette.muted)),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: Text(
+                          rows[i].$2,
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (i < rows.length - 1) const Divider(height: 1, color: MoserPalette.border),
+              ],
+          ],
+        ),
+      ),
     );
   }
 

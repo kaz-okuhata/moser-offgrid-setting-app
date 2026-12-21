@@ -96,6 +96,8 @@ class AppStrings {
     required this.aiHistoryTitle,
     required this.clearBtn,
     required this.voiceListening,
+    required this.devInfoTitle,
+    required this.devConnectHint,
   });
 
   final String code;
@@ -191,6 +193,8 @@ class AppStrings {
   final String aiHistoryTitle;
   final String clearBtn;
   final String voiceListening;
+  final String devInfoTitle;
+  final String devConnectHint;
 
   String msgAiParsing(String provider, String model) => switch (code) {
         'ja' => '$provider ($model) で解析中...',
@@ -447,6 +451,8 @@ class AppStrings {
       aiHistoryTitle: '最近の操作（タップで再実行）',
       clearBtn: 'クリア',
       voiceListening: '聞いています…話しかけてください',
+      devInfoTitle: '時計の端末情報',
+      devConnectHint: '時計に Bluetooth 接続すると、ファームウェア・ハードウェア・シリアル番号などを表示します。',
     ),
     'en': AppStrings(
       code: 'en',
@@ -542,6 +548,8 @@ class AppStrings {
       aiHistoryTitle: 'Recent Commands (Tap to re-run)',
       clearBtn: 'Clear',
       voiceListening: 'Listening... speak now',
+      devInfoTitle: 'Watch Device Info',
+      devConnectHint: 'Connect to your watch via Bluetooth to read firmware, hardware, and serial details.',
     ),
     'fr': AppStrings(
       code: 'fr',
@@ -637,6 +645,8 @@ class AppStrings {
       aiHistoryTitle: 'Historique (Toucher pour relancer)',
       clearBtn: 'Effacer',
       voiceListening: 'Écoute en cours...',
+      devInfoTitle: 'Infos de la montre',
+      devConnectHint: 'Connectez la montre en Bluetooth pour lire firmware, matériel et numéro de série.',
     ),
     'de': AppStrings(
       code: 'de',
@@ -732,6 +742,8 @@ class AppStrings {
       aiHistoryTitle: 'Verlauf (Tippen zum Wiederholen)',
       clearBtn: 'Löschen',
       voiceListening: 'Höre zu... bitte sprechen',
+      devInfoTitle: 'Uhr-Geräteinfo',
+      devConnectHint: 'Per Bluetooth verbinden, um Firmware-, Hardware- und Seriennummer anzuzeigen.',
     ),
     'it': AppStrings(
       code: 'it',
@@ -827,6 +839,8 @@ class AppStrings {
       aiHistoryTitle: 'Cronologia (Tocca per rieseguire)',
       clearBtn: 'Cancella',
       voiceListening: 'In ascolto... parla ora',
+      devInfoTitle: 'Info dispositivo',
+      devConnectHint: 'Connetti l’orologio via Bluetooth per leggere firmware, hardware e numero di serie.',
     ),
     'es': AppStrings(
       code: 'es',
@@ -922,6 +936,8 @@ class AppStrings {
       aiHistoryTitle: 'Recientes (Toca para repetir)',
       clearBtn: 'Limpiar',
       voiceListening: 'Escuchando... habla ahora',
+      devInfoTitle: 'Info del reloj',
+      devConnectHint: 'Conecta el reloj por Bluetooth para leer firmware, hardware y número de serie.',
     ),
   };
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
@@ -14,6 +15,7 @@ class MoserBleService {
   BluetoothCharacteristic? _handshakeChar;
   BluetoothCharacteristic? _infoChar;
   BluetoothCharacteristic? _batteryChar;
+  final Map<String, BluetoothCharacteristic> _deviceInfoChars = {};
   bool _authed = false;
 
   bool get isConnected => _device != null && _device!.isConnected && _authed;
@@ -149,6 +151,24 @@ class MoserBleService {
             _batteryChar = ch;
           }
         }
+      } else if (su == MoserProtocol.deviceInfoServiceUuid || su == '180a') {
+        _deviceInfoChars.clear();
+        for (final ch in svc.characteristics) {
+          final cu = ch.uuid.str.toLowerCase();
+          if (cu == MoserProtocol.manufacturerCharUuid || cu == '2a29') {
+            _deviceInfoChars['manufacturer'] = ch;
+          } else if (cu == MoserProtocol.modelCharUuid || cu == '2a24') {
+            _deviceInfoChars['model'] = ch;
+          } else if (cu == MoserProtocol.serialCharUuid || cu == '2a25') {
+            _deviceInfoChars['serial'] = ch;
+          } else if (cu == MoserProtocol.firmwareCharUuid || cu == '2a26') {
+            _deviceInfoChars['firmware'] = ch;
+          } else if (cu == MoserProtocol.hardwareCharUuid || cu == '2a27') {
+            _deviceInfoChars['hardware'] = ch;
+          } else if (cu == MoserProtocol.softwareCharUuid || cu == '2a28') {
+            _deviceInfoChars['software'] = ch;
+          }
+        }
       }
     }
 
@@ -195,6 +215,38 @@ class MoserBleService {
     } catch (_) {
       return null;
     }
+  }
+
+  Future<String?> _readUtf8Char(String key) async {
+    final ch = _deviceInfoChars[key];
+    if (ch == null) return null;
+    try {
+      final bytes = await ch.read();
+      final cleaned = bytes.where((b) => b != 0).toList();
+      if (cleaned.isEmpty) return null;
+      return utf8.decode(cleaned, allowMalformed: true).trim();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<WatchDeviceInfo?> readDeviceInfo() async {
+    if (_deviceInfoChars.isEmpty) return null;
+    final manufacturer = await _readUtf8Char('manufacturer');
+    final model = await _readUtf8Char('model');
+    final firmware = await _readUtf8Char('firmware');
+    final hardware = await _readUtf8Char('hardware');
+    final software = await _readUtf8Char('software');
+    final serial = await _readUtf8Char('serial');
+    final info = WatchDeviceInfo(
+      manufacturer: manufacturer,
+      model: model,
+      firmware: firmware,
+      hardware: hardware,
+      software: software,
+      serial: serial,
+    );
+    return info.isEmpty ? null : info;
   }
 
   Future<WatchStatus> readWatchStatus() async {
