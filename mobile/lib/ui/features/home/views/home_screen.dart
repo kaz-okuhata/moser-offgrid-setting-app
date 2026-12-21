@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -189,10 +190,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(s.editSlot(vm.selectedAlarmSlot), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                      Switch(
+                      _buildMoserSwitch(
                         value: vm.editEnabled,
-                        activeThumbColor: p.accent,
-                        activeTrackColor: p.accentSoft,
+                        accent: p.accent,
                         onChanged: vm.setEditEnabled,
                       ),
                     ],
@@ -1380,10 +1380,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ],
                         ),
                       ),
-                      Switch(
+                      _buildMoserSwitch(
                         value: vm.alarms[i].enabled,
-                        activeThumbColor: p.accent,
-                        activeTrackColor: p.accentSoft,
+                        accent: p.accent,
                         onChanged: (_) => vm.quickToggleAlarm(i + 1, picker: _pickWatchDialog),
                       ),
                     ],
@@ -1682,11 +1681,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   title: s.pref24h,
                   subtitle: s.pref24hSub,
                   p: p,
-                  trailing: Switch(
+                  trailing: _buildMoserSwitch(
+                    key: const ValueKey('pref-24h-switch'),
                     value: vm.is24h,
-                    activeThumbColor: p.accent,
-                    activeTrackColor: p.accentSoft,
-                    onChanged: (_) => vm.togglePref(is24hPref: true, picker: _pickWatchDialog),
+                    accent: p.accent,
+                    onChanged: (v) => vm.togglePref(is24hPref: true, targetValue: v, picker: _pickWatchDialog),
                   ),
                 ),
                 const Divider(color: MoserPalette.border),
@@ -1695,11 +1694,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   title: s.prefDst,
                   subtitle: s.prefDstSub,
                   p: p,
-                  trailing: Switch(
+                  trailing: _buildMoserSwitch(
+                    key: const ValueKey('pref-dst-switch'),
                     value: vm.isDst,
-                    activeThumbColor: p.accent,
-                    activeTrackColor: p.accentSoft,
-                    onChanged: (_) => vm.togglePref(is24hPref: false, picker: _pickWatchDialog),
+                    accent: p.accent,
+                    onChanged: (v) => vm.togglePref(is24hPref: false, targetValue: v, picker: _pickWatchDialog),
                   ),
                 ),
                 const Divider(color: MoserPalette.border),
@@ -1708,10 +1707,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   title: s.prefSound,
                   subtitle: s.prefSoundSub,
                   p: p,
-                  trailing: Switch(
+                  trailing: _buildMoserSwitch(
+                    key: const ValueKey('pref-sound-switch'),
                     value: vm.soundEnabled,
-                    activeThumbColor: p.accent,
-                    activeTrackColor: p.accentSoft,
+                    accent: p.accent,
                     onChanged: vm.setSoundEnabled,
                   ),
                 ),
@@ -2200,6 +2199,60 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             const SizedBox(height: 10),
             Text(s.aiHint, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.5)),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMoserSwitch({
+    Key? key,
+    required bool value,
+    required Color accent,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return GestureDetector(
+      key: key,
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onChanged(!value);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          width: 50,
+          height: 30,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            color: value ? accent : const Color(0xFF263147),
+            border: Border.all(
+              color: value ? accent.withValues(alpha: 0.7) : Colors.white12,
+              width: 1,
+            ),
+          ),
+          child: AnimatedAlign(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.32),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1.5),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

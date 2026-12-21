@@ -100,6 +100,10 @@ class MoserBleService {
       onStep(2);
       await device.connect(timeout: const Duration(seconds: 12), autoConnect: false);
       await Future<void>.delayed(const Duration(milliseconds: 350));
+      _authed = false;
+    }
+
+    if (_handshakeChar == null || _rtcChar == null || _infoChar == null || _alarmChar == null || _cityChar == null) {
       onStep(3);
       final services = await device.discoverServices();
       await Future<void>.delayed(const Duration(milliseconds: 200));
@@ -347,7 +351,7 @@ class MoserBleService {
       MoserProtocol.buildPrefPayload(is24hPref: is24hPref, enabled: enabled),
       withoutResponse: false,
     );
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(milliseconds: 220));
     return readWatchStatus();
   }
 

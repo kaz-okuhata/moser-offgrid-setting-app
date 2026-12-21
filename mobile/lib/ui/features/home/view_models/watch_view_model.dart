@@ -590,15 +590,36 @@ class WatchViewModel extends ChangeNotifier {
 
   Future<void> togglePref({
     required bool is24hPref,
+    bool? targetValue,
     Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
   }) async {
-    final nextVal = is24hPref ? !_is24h : !_isDst;
+    final prevVal = is24hPref ? _is24h : _isDst;
+    final nextVal = targetValue ?? !prevVal;
+    if (is24hPref) {
+      _is24h = nextVal;
+    } else {
+      _isDst = nextVal;
+    }
     _setStatus(strings.msgPrefsBusy, StatusKind.busy);
     try {
-      if (!await _ensureConnected(picker)) return;
-      _applyStatus(await _ble.writePref(is24hPref: is24hPref, enabled: nextVal));
+      if (!await _ensureConnected(picker)) {
+        if (is24hPref) {
+          _is24h = prevVal;
+        } else {
+          _isDst = prevVal;
+        }
+        notifyListeners();
+        return;
+      }
+      final status = await _ble.writePref(is24hPref: is24hPref, enabled: nextVal);
+      _applyStatus(status);
       _setStatus(strings.msgPrefsOk, StatusKind.ok, celebrate: true);
     } catch (e) {
+      if (is24hPref) {
+        _is24h = prevVal;
+      } else {
+        _isDst = prevVal;
+      }
       _setStatus('${strings.errPrefix}: $e', StatusKind.error);
     }
   }

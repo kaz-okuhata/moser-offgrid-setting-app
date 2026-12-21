@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moser_offgrid_mobile/data/services/ai_watch_parser_service.dart';
 import 'package:moser_offgrid_mobile/domain/models/moser_protocol.dart';
@@ -162,11 +163,19 @@ void main() {
     });
   });
 
-  testWidgets('MoserOffGridApp renders minimalist Fumé UI cleanly', (tester) async {
+  testWidgets('MoserOffGridApp renders minimalist Fumé UI cleanly and toggles Settings switch', (tester) async {
     await tester.pumpWidget(const MoserOffGridApp());
     await tester.pumpAndSettle();
 
     expect(find.text('H. MOSER & CIE.'), findsOneWidget);
     expect(find.text('Streamliner Off-Grid'), findsOneWidget);
+
+    // Switch to Settings tab and verify Sound toggle responds reliably
+    await tester.tap(find.text('設定'));
+    await tester.pumpAndSettle();
+    final soundSwitch = find.byKey(const ValueKey('pref-sound-switch'));
+    expect(soundSwitch, findsOneWidget);
+    await tester.tap(soundSwitch);
+    await tester.pumpAndSettle();
   });
 }
