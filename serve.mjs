@@ -8,8 +8,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
 const AUTH_USER = process.env.AUTH_USER || "";
 const AUTH_PASS = process.env.AUTH_PASS || "";
+const PUBLIC_MODE = process.env.PUBLIC_MODE === "true";
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
 const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-6-luna";
+const HAS_AUTH = Boolean(AUTH_USER && AUTH_PASS);
 
 const ROUTES = {
   "/": { file: "index.html", type: "text/html; charset=utf-8", cache: "no-cache" },
@@ -184,14 +186,14 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Fail closed: never serve app if AUTH_USER / AUTH_PASS are missing
-  if (!AUTH_USER || !AUTH_PASS) {
+  // Fail closed: require Basic Auth unless PUBLIC_MODE=true is explicitly opted in
+  if (!HAS_AUTH && !PUBLIC_MODE) {
     res.writeHead(503, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Service locked: set AUTH_USER and AUTH_PASS environment variables in Railway.");
+    res.end("Service locked: set AUTH_USER and AUTH_PASS (or PUBLIC_MODE=true for public static hosting).");
     return;
   }
 
-  if (!isAuthorized(req)) {
+  if (HAS_AUTH && !isAuthorized(req)) {
     res.writeHead(401, {
       "WWW-Authenticate": 'Basic realm="Moser Off-Grid", charset="UTF-8"',
       "Content-Type": "text/plain; charset=utf-8",
@@ -200,11 +202,17 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Never expose server-side OPENAI_API_KEY to unauthenticated public traffic
+  const aiAllowed = Boolean(OPENAI_API_KEY && HAS_AUTH);
+
   if (urlPath === "/api/ai-status" && req.method === "GET") {
-    return sendJson(res, 200, { enabled: Boolean(OPENAI_API_KEY), model: OPENAI_MODEL });
+    return sendJson(res, 200, { enabled: aiAllowed, model: OPENAI_MODEL });
   }
 
   if (urlPath === "/api/ai-parse" && req.method === "POST") {
+    if (!aiAllowed) {
+      return sendJson(res, 501, { error: "AI endpoint requires Basic Auth + OPENAI_API_KEY.", fallback: true });
+    }
     return await handleAiParse(req, res);
   }
 
@@ -232,7 +240,8 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
+  const modeLabel = HAS_AUTH ? "basic-auth" : PUBLIC_MODE ? "public" : "LOCKED";
   console.log(
-    `Moser Off-Grid private server listening on :${PORT} (auth=${AUTH_USER && AUTH_PASS ? "enabled" : "MISSING"}, openai=${OPENAI_API_KEY ? OPENAI_MODEL : "off"})`
+    `Moser Off-Grid server listening on :${PORT} (mode=${modeLabel}, openai=${OPENAI_API_KEY && HAS_AUTH ? OPENAI_MODEL : "off"})`
   );
 });

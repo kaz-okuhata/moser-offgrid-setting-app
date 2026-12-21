@@ -103,6 +103,31 @@ async function run() {
     procAuth.kill();
   }
 
+  // 6. Validate PUBLIC_MODE=true (serves static app publicly, but NEVER exposes OPENAI_API_KEY without Basic Auth)
+  const portPub = await getFreePort();
+  const procPub = startServer({
+    PORT: String(portPub),
+    AUTH_USER: "",
+    AUTH_PASS: "",
+    PUBLIC_MODE: "true",
+    OPENAI_API_KEY: "dummy-key-should-not-be-exposed",
+  });
+  try {
+    await waitForServer(portPub);
+    const pubHome = await fetch(`http://127.0.0.1:${portPub}/`);
+    assert.equal(pubHome.status, 200, "Expected 200 for / in PUBLIC_MODE=true");
+    const pubAi = await fetch(`http://127.0.0.1:${portPub}/api/ai-status`);
+    assert.equal((await pubAi.json()).enabled, false, "AI must stay disabled in unauthenticated PUBLIC_MODE");
+    const pubParse = await fetch(`http://127.0.0.1:${portPub}/api/ai-parse`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "10分後" }),
+    });
+    assert.equal(pubParse.status, 501, "Expected 501 for /api/ai-parse in unauthenticated PUBLIC_MODE");
+  } finally {
+    procPub.kill();
+  }
+
   console.log("ALL CI TESTS PASSED!");
 }
 

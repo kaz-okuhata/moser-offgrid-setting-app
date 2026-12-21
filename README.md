@@ -12,7 +12,8 @@
 
 | カテゴリ | できること |
 | :--- | :--- |
-| **⏱ クイック Alarm 2** | 1〜120分スライダー・ワンタッププリセット（`+5分`〜`+90分`）・**ChatGPT（OpenAI API）自然言語コマンド**（`パスタ茹でるから8分後`, `東京をホームにして`, `時刻同期` 等・オフライン時はローカル解析へ自動フォールバック）・URLディープリンク（`?in=15` / `?q=20分後`） |
+| **⏱ クイック Alarm 2** | 1〜120分のムード付きスライダー（コーヒー・パスタ・パワーナップ・集中タイム）・**ChatGPT（OpenAI API）自然言語コマンド**（オフライン時はローカル解析へ自動フォールバック）・URLディープリンク（`?in=15` / `?q=20分後`） |
+| **🎨 楽しげな UI / 演出** | モーザー伝統のフュメカラー切替（**Funky Blue / Cosmic Green / Fiery Red**・文字盤タップでも切替）・設定成功時の**完了音（ピピッ♪）＋画面全体の光＋スパークル演出** |
 | **⏰ アラーム 1 & 2 詳細** | Alarm 1・2 の時刻（`HH:MM`）、繰り返し曜日（日〜土／毎日／平日／週末）、ON/OFF の読み取り＆書き込み |
 | **🌍 GMT / タイムゾーン** | 全37都市対応。Home（基準都市）＋ GMT 1〜5 の最大6都市の読み取り・編集・`↑Home` 入替・**「スマホの現在都市をHomeに設定」** |
 | **⚙️ 時計の基本設定** | 24時間表示（12H/24H）切替、Auto DST（サマータイム自動調整）切替、内部時刻（UTC RTC）同期、バッテリー残量確認 |
@@ -77,11 +78,11 @@ bluefy://open?url=https://<your-railway-domain>/?in=15
 ## 🚀 Railway へのプライベートデプロイ手順
 
 1. **Railway** で `New Project` → `Deploy from GitHub Repo` → 本リポジトリを選択
-2. **Variables** タブで以下を設定（`AUTH_USER`/`AUTH_PASS` 未設定の間は `503` でロックされます）：
-   - `AUTH_USER`: 任意のログインID（必須）
-   - `AUTH_PASS`: 任意の強いパスワード（必須）
-   - `OPENAI_API_KEY`: OpenAI API キー（任意・設定すると自然言語欄が **✨ ChatGPT** モードになり、あいまいな日本語や複数操作を一括実行可能。未設定・オフライン時はローカル解析へ自動フォールバック）
-   - `OPENAI_MODEL`: 使用モデル（任意・デフォルト `gpt-4o-mini`）
+2. **Variables** タブで以下を設定（未設定のままでは `503` でロックされる安全設計）：
+   - **プライベート運用（推奨）**: `AUTH_USER` / `AUTH_PASS` を設定（Basic認証保護）
+   - **公開運用したい場合**: `PUBLIC_MODE=true` を設定（Basic認証なしで静的アプリを公開。安全のため、公開モードではサーバー側の `OPENAI_API_KEY` は自動的に無効化され、ローカル解析のみで動作します）
+   - `OPENAI_API_KEY`: OpenAI API キー（任意・Basic認証有効時のみ動作。自然言語欄が **✨ ChatGPT** モードに）
+   - `OPENAI_MODEL`: 使用モデル（任意・デフォルト `gpt-6-luna`）
 3. **Settings → Networking → Generate Domain** で HTTPS ドメインを発行
 4. **Settings → Source / Deploy → Wait for CI** を **ON** にする（GitHub Actions の `CI` が成功したコミットのみ自動デプロイされます）
 
