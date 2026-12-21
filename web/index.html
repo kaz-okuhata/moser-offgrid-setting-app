@@ -847,12 +847,17 @@
             <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4" fill="var(--accent-soft)"/><path d="M11 11l8-8M16 6l2 2M19 3l2 2"/></svg>
             <span data-i18n="auth_title">時計アカウント認証（端末内のみ保存）</span>
           </span>
+          <button type="button" class="sm" id="uidEditToggleBtn" onclick="toggleUidEditMode()" data-i18n="edit_btn">編集</button>
         </div>
-        <div style="display:grid; gap:10px;">
+        <div id="uidViewBox" style="display:flex; justify-content:space-between; align-items:center; background:var(--surface-2); border:1px solid var(--border); border-radius:13px; padding:12px 14px;">
+          <span style="font-size:12.5px; color:var(--muted);">m1_user_id</span>
+          <span id="uidDisplayVal" style="font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums;">Guest (0)</span>
+        </div>
+        <div id="uidEditBox" style="display:none; gap:10px; margin-top:2px;">
           <input id="cfgUserId" type="number" min="0" placeholder="m1_user_id (0 = Guest)" />
-          <button onclick="saveLocalConfig()" data-i18n="save_uid">m1_user_id を保存</button>
-          <div class="hint" data-i18n="auth_hint"></div>
+          <button class="primary" onclick="saveLocalConfig()" data-i18n="save_uid">m1_user_id を保存</button>
         </div>
+        <div class="hint" style="margin-top:10px;" data-i18n="auth_hint"></div>
       </div>
       <div style="text-align:center; font-size:11px; color:#64748b; padding: 4px 0 8px;">
         Moser Off-Grid Setting App (Web) · v0.5
@@ -2667,9 +2672,35 @@
       renderDeviceInfo();
     }
 
+    let uidEditMode = false;
+    function renderUidBox() {
+      const view = document.getElementById("uidViewBox");
+      const edit = document.getElementById("uidEditBox");
+      const btn = document.getElementById("uidEditToggleBtn");
+      const val = document.getElementById("uidDisplayVal");
+      if (!view || !edit) return;
+      view.style.display = uidEditMode ? "none" : "flex";
+      edit.style.display = uidEditMode ? "grid" : "none";
+      if (btn) btn.textContent = uidEditMode ? tr("done_btn") : tr("edit_btn");
+      if (val) {
+        if (!userId || userId <= 0) val.textContent = "Guest (0)";
+        else {
+          const s = String(userId);
+          val.textContent = s.length > 2 ? `••••${s.slice(-2)}` : "••••";
+        }
+      }
+    }
+    function toggleUidEditMode() {
+      uidEditMode = !uidEditMode;
+      document.getElementById("cfgUserId").value = userId;
+      renderUidBox();
+    }
+
     function saveLocalConfig() {
       userId = parseInt(document.getElementById("cfgUserId").value || "0", 10);
       localStorage.setItem("moser_m1_user_id", String(userId));
+      uidEditMode = false;
+      renderUidBox();
       setStatus(tr("msg_uid_saved")(userId), "ok");
     }
 
@@ -2683,6 +2714,7 @@
     // ===== Init =====
     setTheme(currentTheme);
     document.getElementById("cfgUserId").value = userId;
+    renderUidBox();
     document.getElementById("prefSound").classList.toggle("on", soundEnabled);
     document.addEventListener("pointerdown", unlockAudio, { passive: true });
     const params = new URLSearchParams(window.location.search);

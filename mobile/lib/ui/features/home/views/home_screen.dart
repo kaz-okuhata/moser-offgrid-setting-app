@@ -26,6 +26,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   int _tabIndex = 0;
   bool _gmtEditMode = false;
+  bool _editingUid = false;
+  bool _editingApiKey = false;
   AiProvider _draftAiProvider = AiProvider.none;
   bool _aiDraftLoaded = false;
   final TextEditingController _nlController = TextEditingController();
@@ -1774,38 +1776,104 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    MoserIcon(MoserSvgs.key, size: 15, color: p.accent, fillColor: p.accent),
-                    const SizedBox(width: 6),
-                    Text(s.authTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted)),
+                    Flexible(
+                      child: Row(
+                        children: [
+                          MoserIcon(MoserSvgs.key, size: 15, color: p.accent, fillColor: p.accent),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              s.authTitle,
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _chipBtn(
+                      _editingUid ? s.cancel : s.editBtn,
+                      () {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        setState(() {
+                          _editingUid = !_editingUid;
+                          _uidController.text = vm.userId.toString();
+                        });
+                      },
+                    ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _uidController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    hintText: 'm1_user_id (0 = Guest)',
-                    filled: true,
-                    fillColor: MoserPalette.bg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: MoserPalette.border)),
+                const SizedBox(height: 12),
+                if (!_editingUid)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: MoserPalette.bg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: MoserPalette.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          vm.userId > 0 ? Icons.verified_user_rounded : Icons.person_outline_rounded,
+                          size: 16,
+                          color: vm.userId > 0 ? MoserPalette.emerald : MoserPalette.muted,
+                        ),
+                        const SizedBox(width: 9),
+                        const Text(
+                          'm1_user_id',
+                          style: TextStyle(fontSize: 12.5, color: MoserPalette.muted),
+                        ),
+                        const Spacer(),
+                        Text(
+                          vm.userId <= 0
+                              ? 'Guest (0)'
+                              : () {
+                                  final raw = vm.userId.toString();
+                                  return raw.length > 2
+                                      ? '••••${raw.substring(raw.length - 2)}'
+                                      : '••••';
+                                }(),
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else ...[
+                  TextField(
+                    controller: _uidController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      hintText: 'm1_user_id (0 = Guest)',
+                      filled: true,
+                      fillColor: MoserPalette.bg,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: MoserPalette.border)),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: MoserPalette.card2,
-                    foregroundColor: MoserPalette.text,
-                    side: const BorderSide(color: MoserPalette.border),
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: p.accent.withValues(alpha: 0.18),
+                      foregroundColor: p.accent,
+                      side: BorderSide(color: p.accent.withValues(alpha: 0.55), width: 1.2),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: () {
+                      FocusManager.instance.primaryFocus?.unfocus();
+                      vm.saveUserId(int.tryParse(_uidController.text.trim()) ?? 0);
+                      setState(() => _editingUid = false);
+                    },
+                    child: Text(s.saveUid, style: const TextStyle(fontWeight: FontWeight.w800)),
                   ),
-                  onPressed: () {
-                    FocusManager.instance.primaryFocus?.unfocus();
-                    vm.saveUserId(int.tryParse(_uidController.text.trim()) ?? 0);
-                  },
-                  child: Text(s.saveUid, style: const TextStyle(fontWeight: FontWeight.w700)),
-                ),
+                ],
                 const SizedBox(height: 10),
                 Text(s.authHint, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.5)),
               ],
@@ -1928,6 +1996,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   _draftAiProvider = v;
                   _aiModelController.text = v.defaultModel;
                   _aiKeyController.clear();
+                  _editingApiKey = false;
                 });
               },
             ),
@@ -1996,66 +2065,100 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(s.aiApiKeyLbl, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted)),
-                  if (hasSavedKeyForProvider)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: MoserPalette.emerald.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: MoserPalette.emerald.withValues(alpha: 0.35)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.lock_rounded, size: 11, color: MoserPalette.emerald),
-                              const SizedBox(width: 4),
-                              Text(
-                                s.aiKeySavedBadge,
-                                style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: MoserPalette.emerald),
-                              ),
-                            ],
-                          ),
+                  if (hasSavedKeyForProvider && _editingApiKey)
+                    GestureDetector(
+                      onTap: () {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        _aiKeyController.clear();
+                        setState(() => _editingApiKey = false);
+                      },
+                      child: Text(
+                        s.cancel,
+                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: MoserPalette.muted),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              if (hasSavedKeyForProvider && !_editingApiKey)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+                  decoration: BoxDecoration(
+                    color: MoserPalette.bg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: MoserPalette.emerald.withValues(alpha: 0.35)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.lock_rounded, size: 15, color: MoserPalette.emerald),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              '••••••••••••••••',
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 1.2),
+                            ),
+                            Text(
+                              s.aiKeySavedBadge,
+                              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: MoserPalette.emerald),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 6),
-                        GestureDetector(
-                          onTap: () {
-                            _aiKeyController.clear();
-                            vm.saveAiConfig(
-                              AiConfig(
-                                provider: _draftAiProvider,
-                                apiKey: '',
-                                model: selectedDropdownModel ?? _aiModelController.text.trim(),
-                                customBaseUrl: _aiBaseUrlController.text.trim(),
-                              ),
-                            );
-                          },
+                      ),
+                      _chipBtn(
+                        s.editBtn,
+                        () => setState(() {
+                          _aiKeyController.clear();
+                          _editingApiKey = true;
+                        }),
+                      ),
+                      const SizedBox(width: 6),
+                      GestureDetector(
+                        onTap: () {
+                          _aiKeyController.clear();
+                          setState(() => _editingApiKey = false);
+                          vm.saveAiConfig(
+                            AiConfig(
+                              provider: _draftAiProvider,
+                              apiKey: '',
+                              model: selectedDropdownModel ?? _aiModelController.text.trim(),
+                              customBaseUrl: _aiBaseUrlController.text.trim(),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: MoserPalette.danger.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(color: MoserPalette.danger.withValues(alpha: 0.3)),
+                          ),
                           child: Text(
                             s.clearBtn,
                             style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: MoserPalette.danger),
                           ),
                         ),
-                      ],
-                    ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              TextField(
-                controller: _aiKeyController,
-                obscureText: true,
-                enableSuggestions: false,
-                autocorrect: false,
-                decoration: InputDecoration(
-                  hintText: hasSavedKeyForProvider ? s.aiKeyReplaceHint : 'sk-... / AIza... / sk-ant-...',
-                  hintStyle: const TextStyle(fontSize: 12.5, color: MoserPalette.muted),
-                  filled: true,
-                  fillColor: MoserPalette.bg,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: MoserPalette.border)),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                TextField(
+                  controller: _aiKeyController,
+                  obscureText: true,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    hintText: hasSavedKeyForProvider ? s.aiKeyReplaceHint : 'sk-... / AIza... / sk-ant-...',
+                    hintStyle: const TextStyle(fontSize: 12.5, color: MoserPalette.muted),
+                    filled: true,
+                    fillColor: MoserPalette.bg,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: MoserPalette.border)),
+                  ),
                 ),
-              ),
             ],
             const SizedBox(height: 12),
             OutlinedButton.icon(
@@ -2081,8 +2184,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     customBaseUrl: _aiBaseUrlController.text.trim(),
                   ),
                 );
-                // Immediately wipe key input from UI memory after saving
+                // Immediately wipe key input from UI memory and lock view after saving
                 _aiKeyController.clear();
+                setState(() => _editingApiKey = false);
               },
               icon: MoserIcon(MoserSvgs.spark, size: 16, color: p.accent, fillColor: p.accent),
               label: Text(s.aiSaveBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
