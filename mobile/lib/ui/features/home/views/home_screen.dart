@@ -840,32 +840,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     );
                   }),
                 ),
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                const SizedBox(height: 12),
+                Row(
                   children: [
-                    Wrap(
-                      spacing: 6,
-                      children: [
-                        _chipBtn(s.everyday, () => vm.setEditDayMask(MoserProtocol.everydayMask)),
-                        _chipBtn(s.weekdays, () => vm.setEditDayMask(MoserProtocol.weekdaysMask)),
-                        _chipBtn(s.weekends, () => vm.setEditDayMask(MoserProtocol.weekendsMask)),
-                      ],
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: p.accent,
-                        foregroundColor: const Color(0xFF04131D),
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      onPressed: () => vm.saveSelectedAlarm(picker: _pickWatchDialog),
-                      child: Text(s.saveWatch, style: const TextStyle(fontWeight: FontWeight.w800)),
-                    ),
+                    Expanded(child: _chipBtn(s.everyday, () => vm.setEditDayMask(MoserProtocol.everydayMask))),
+                    const SizedBox(width: 6),
+                    Expanded(child: _chipBtn(s.weekdays, () => vm.setEditDayMask(MoserProtocol.weekdaysMask))),
+                    const SizedBox(width: 6),
+                    Expanded(child: _chipBtn(s.weekends, () => vm.setEditDayMask(MoserProtocol.weekendsMask))),
                   ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: p.accent,
+                      foregroundColor: const Color(0xFF04131D),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    onPressed: () => vm.saveSelectedAlarm(picker: _pickWatchDialog),
+                    child: Text(s.saveWatch, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  ),
                 ),
               ],
             ),

@@ -256,7 +256,9 @@
     button.danger { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.38); color: #fda4af; }
     button.sm { padding: 8px 12px; font-size: 12px; border-radius: 11px; }
     .row { display: flex; gap: 8px; align-items: center; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .preset-row button { width: 100%; padding: 9px 6px; overflow: hidden; text-overflow: ellipsis; }
     input[type="text"], input[type="number"], input[type="time"], select {
       flex: 1; background: var(--surface-2); border: 1px solid var(--border);
       color: var(--text); border-radius: 14px; padding: 12px 14px; font-size: 15px; outline: none; min-width: 0;
@@ -467,14 +469,12 @@
         </div>
         <input id="editTime" type="time" value="06:00" style="width:100%; font-size:26px; font-weight:800; text-align:center;" />
         <div class="days-grid" id="daysGrid"></div>
-        <div class="row-between">
-          <div class="row">
-            <button class="sm" onclick="setDayPreset(0x7f)" data-i18n="everyday">毎日</button>
-            <button class="sm" onclick="setDayPreset(0x3e)" data-i18n="weekdays">平日</button>
-            <button class="sm" onclick="setDayPreset(0x41)" data-i18n="weekends">週末</button>
-          </div>
-          <button class="primary" onclick="saveSelectedAlarm()" data-i18n="save_watch">時計へ保存</button>
+        <div class="preset-row">
+          <button class="sm" onclick="setDayPreset(0x7f)" data-i18n="everyday">毎日</button>
+          <button class="sm" onclick="setDayPreset(0x3e)" data-i18n="weekdays">平日</button>
+          <button class="sm" onclick="setDayPreset(0x41)" data-i18n="weekends">週末</button>
         </div>
+        <button class="primary" style="width:100%;" onclick="saveSelectedAlarm()" data-i18n="save_watch">時計へ保存</button>
       </div>
     </div>
 
