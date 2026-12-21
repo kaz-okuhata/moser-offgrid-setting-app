@@ -2227,29 +2227,31 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
-            color: value ? accent : const Color(0xFF263147),
+            color: value ? accent.withValues(alpha: 0.20) : MoserPalette.bg,
             border: Border.all(
-              color: value ? accent.withValues(alpha: 0.7) : Colors.white12,
-              width: 1,
+              color: value ? accent.withValues(alpha: 0.62) : Colors.white.withValues(alpha: 0.14),
+              width: 1.2,
             ),
           ),
           child: AnimatedAlign(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
             alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              width: 22,
-              height: 22,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 20,
+              height: 20,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.32),
-                    blurRadius: 4,
-                    offset: const Offset(0, 1.5),
-                  ),
-                ],
+                color: value ? accent : const Color(0xFF64748B),
+                boxShadow: value
+                    ? [
+                        BoxShadow(
+                          color: accent.withValues(alpha: 0.50),
+                          blurRadius: 8,
+                        ),
+                      ]
+                    : null,
               ),
             ),
           ),
