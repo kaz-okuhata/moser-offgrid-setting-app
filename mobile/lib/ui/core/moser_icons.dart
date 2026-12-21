@@ -80,6 +80,9 @@ abstract final class MoserSvgs {
   static const warn =
       '<svg viewBox="0 0 24 24" fill="none" stroke="CURRENT_STROKE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>';
 
+  static const power =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="CURRENT_STROKE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>';
+
   static const List<String> moods = [
     // 0: Quick Break (cup)
     '<svg viewBox="0 0 24 24" fill="ACCENT_FILL" fill-opacity="0.22" stroke="CURRENT_STROKE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h10v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V9Z"/><path d="M15 10h2.5a2.5 2.5 0 0 1 0 5H15"/><path d="M8 5c0-1 .8-1.5.8-2.5M12 5c0-1 .8-1.5.8-2.5"/></svg>',

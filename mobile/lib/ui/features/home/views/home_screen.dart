@@ -517,34 +517,81 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ],
         ),
-        Row(
-          children: [
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                backgroundColor: p.accentSoft,
-                foregroundColor: p.accent,
-                side: BorderSide(color: p.accent.withValues(alpha: 0.45)),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-              ),
-              onPressed: () => vm.connectAndRead(picker: _pickWatchDialog),
-              icon: MoserIcon(vm.isConnected ? MoserSvgs.refresh : MoserSvgs.ble, size: 15, color: p.accent),
-              label: Text(vm.isConnected ? s.reload : s.connect, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        Container(
+          decoration: BoxDecoration(
+            color: vm.isConnected ? MoserPalette.emerald.withValues(alpha: 0.12) : p.accentSoft,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: vm.isConnected
+                  ? MoserPalette.emerald.withValues(alpha: 0.38)
+                  : p.accent.withValues(alpha: 0.35),
             ),
-            if (vm.isConnected) ...[
-              const SizedBox(width: 6),
-              IconButton(
-                style: IconButton.styleFrom(
-                  backgroundColor: MoserPalette.danger.withValues(alpha: 0.14),
-                  foregroundColor: MoserPalette.danger,
-                  shape: const CircleBorder(),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.horizontal(
+                  left: const Radius.circular(999),
+                  right: Radius.circular(vm.isConnected ? 0 : 999),
                 ),
-                onPressed: vm.disconnect,
-                tooltip: s.disconnect,
-                icon: const Icon(Icons.close, size: 16),
+                onTap: () => vm.connectAndRead(picker: _pickWatchDialog),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (vm.isConnected) ...[
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: MoserPalette.emerald,
+                            boxShadow: [
+                              BoxShadow(
+                                color: MoserPalette.emerald.withValues(alpha: 0.75),
+                                blurRadius: 6,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      MoserIcon(
+                        vm.isConnected ? MoserSvgs.refresh : MoserSvgs.ble,
+                        size: 14,
+                        color: vm.isConnected ? const Color(0xFF6EE7B7) : p.accent,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        vm.isConnected ? s.reload : s.connect,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: vm.isConnected ? const Color(0xFF6EE7B7) : p.accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
+              if (vm.isConnected) ...[
+                Container(width: 1, height: 16, color: Colors.white12),
+                Tooltip(
+                  message: s.disconnect,
+                  child: InkWell(
+                    borderRadius: const BorderRadius.horizontal(right: Radius.circular(999)),
+                    onTap: vm.disconnect,
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      child: MoserIcon(MoserSvgs.power, size: 14, color: MoserPalette.muted),
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ],
     );

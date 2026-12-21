@@ -321,6 +321,7 @@ class AppStrings {
       };
 
   String decodeWeekdays(int mask) {
+    if (mask == 0) return modeOnce;
     if (mask == MoserProtocol.everydayMask) return everyday;
     if (mask == MoserProtocol.weekdaysMask) return weekdays;
     if (mask == MoserProtocol.weekendsMask) return weekends;
@@ -328,7 +329,7 @@ class AppStrings {
     for (var i = 0; i < 7; i++) {
       if (((mask >> i) & 1) != 0) list.add(days[i]);
     }
-    return list.isEmpty ? none : list.join(', ');
+    return list.isEmpty ? modeOnce : list.join(', ');
   }
 
   static const List<String> supportedCodes = ['ja', 'en', 'fr', 'de', 'it', 'es'];

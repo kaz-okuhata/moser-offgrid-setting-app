@@ -37,7 +37,7 @@ void main() {
       );
       expect(payload, [1, 8, 15, 0x7F, 1]);
 
-      // repeatMask == 0 must force enabled = 0 per Moser firmware rule
+      // Hardware-verified: mask=0x00 with enabled=1 is accepted (0xAA) and rings as non-repeating Once
       final zeroMask = MoserProtocol.buildAlarmWritePayload(
         indexByte: 1,
         hour: 8,
@@ -45,7 +45,7 @@ void main() {
         repeatMask: 0,
         enabled: true,
       );
-      expect(zeroMask[4], 0);
+      expect(zeroMask, [1, 8, 15, 0, 1]);
 
       // One-shot single-day weekday bitmask (Sun=bit0 .. Sat=bit6)
       expect(MoserProtocol.weekdayMaskForDateTime(DateTime(2026, 12, 20)), 0x01); // Sun

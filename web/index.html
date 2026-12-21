@@ -65,6 +65,30 @@
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.12em; font-weight: 800; text-transform: uppercase; }
     .brand span { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; }
+    .ble-pill {
+      display: inline-flex; align-items: center; gap: 0;
+      border-radius: 999px; overflow: hidden;
+      background: var(--accent-soft); border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .ble-pill.connected {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .ble-pill-btn {
+      border: none; border-radius: 0; background: transparent; box-shadow: none;
+      padding: 8px 12px; font-size: 12px; font-weight: 700;
+      color: var(--accent); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .ble-pill.connected .ble-pill-btn { color: #6ee7b7; }
+    .ble-pill-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.12); display: none; }
+    .ble-pill.connected .ble-pill-sep { display: block; }
+    .ble-pill-disc {
+      border: none; border-radius: 0; background: transparent; box-shadow: none;
+      padding: 8px 10px; color: var(--muted); display: none; align-items: center; justify-content: center;
+    }
+    .ble-pill.connected .ble-pill-disc { display: inline-flex; }
+    .ble-pill-disc:active { color: var(--rose); }
+    .ble-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px rgba(52, 211, 153, 0.85); }
     .lang-wrap {
       display: inline-flex; align-items: center; gap: 5px; padding: 0 8px 0 9px;
       border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
@@ -415,9 +439,12 @@
         <h1>H. Moser &amp; Cie.</h1>
         <span>Streamliner Off-Grid</span>
       </div>
-      <div class="row">
-        <button class="soft sm btn-ico" id="connectBtn" onclick="connectAndRead()"></button>
-        <button class="danger sm" id="disconnectBtn" style="display:none" onclick="disconnectWatch()"></button>
+      <div class="ble-pill" id="blePill">
+        <button class="ble-pill-btn" id="connectBtn" onclick="connectAndRead()"></button>
+        <span class="ble-pill-sep"></span>
+        <button class="ble-pill-disc" id="disconnectBtn" onclick="disconnectWatch()" aria-label="Disconnect" title="Disconnect">
+          <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+        </button>
       </div>
     </div>
 
@@ -1366,7 +1393,7 @@
       async writeAlarm(slot, hour, minute, mask, enabled) {
         const existing = await this.readAlarms();
         const indexByte = existing[slot - 1] ? existing[slot - 1].index : (slot - 1);
-        const payload = new Uint8Array([indexByte, hour, minute, mask, (enabled && mask > 0) ? 1 : 0]);
+        const payload = new Uint8Array([indexByte, hour, minute, mask & 0x7F, enabled ? 1 : 0]);
         const ch = this.chars.alarm;
         await ch.startNotifications();
         const ackP = new Promise((resolve) => {
@@ -1494,7 +1521,8 @@
       document.getElementById("setAlarm2Btn").innerHTML = `${SVG.spark}<span>${tr("set_a2")}</span>`;
       document.getElementById("localHomeBtn").innerHTML = `${SVG.pin}<span>${tr("use_local_home")}</span>`;
       document.getElementById("nlInput").placeholder = tr("nl_ph");
-      document.getElementById("disconnectBtn").textContent = tr("disconnect");
+      document.getElementById("disconnectBtn").setAttribute("title", tr("disconnect"));
+      document.getElementById("disconnectBtn").setAttribute("aria-label", tr("disconnect"));
       if (pendingDeepLink) {
         document.getElementById("deeplinkText").textContent = tr("msg_deeplink_wait")(pendingDeepLink);
       }
@@ -1583,12 +1611,13 @@
     }
 
     function decodeWeekdays(mask) {
+      if (mask === 0) return tr("mode_once");
       if (mask === 0x7F) return tr("everyday");
       if (mask === 0x3E) return tr("weekdays");
       if (mask === 0x41) return tr("weekends");
       const labels = tr("days");
       const days = labels.filter((_, i) => (mask >> i) & 1);
-      return days.length ? days.join(", ") : tr("none");
+      return days.length ? days.join(", ") : tr("mode_once");
     }
 
     function getTimeInTz(tz, addMinutes = 0, baseDate = null) {
@@ -1632,10 +1661,10 @@
     }
 
     function updateConnButtons(connected) {
+      document.getElementById("blePill").classList.toggle("connected", connected);
       document.getElementById("connectBtn").innerHTML = connected
-        ? `${SVG.refresh}<span>${tr("reload")}</span>`
+        ? `<span class="ble-live-dot"></span>${SVG.refresh}<span>${tr("reload")}</span>`
         : `${SVG.ble}<span>${tr("connect")}</span>`;
-      document.getElementById("disconnectBtn").style.display = connected ? "inline-block" : "none";
       document.getElementById("heroCityPill").classList.toggle("connected", connected);
       if (!connected) document.getElementById("heroCityPill").textContent = tr("disconnected");
     }
@@ -1703,9 +1732,9 @@
     }
 
     async function quickToggleAlarm(slot) {
-      const cur = alarmsState[slot - 1] || { hour: 7, minute: 0, repeat_mask: 0x7F, enabled: false };
+      const cur = alarmsState[slot - 1] || { hour: 7, minute: 0, repeat_mask: 0x00, enabled: false };
       const nextEnabled = !cur.enabled;
-      const mask = cur.repeat_mask || 0x7F;
+      const mask = cur.repeat_mask ?? 0x00;
       const hhmm = cur.time || `${String(cur.hour).padStart(2,"0")}:${String(cur.minute).padStart(2,"0")}`;
       setStatus(nextEnabled ? tr("msg_alarm_save_busy")(slot, hhmm) : tr("msg_alarm_off_busy")(slot), "busy");
       try {
@@ -1738,7 +1767,7 @@
       const a = alarmsState[slot - 1];
       if (a) {
         document.getElementById("editTime").value = a.time;
-        editMask = a.repeat_mask || 0x7f;
+        editMask = a.repeat_mask ?? 0;
         editEnabled = !!a.enabled;
       }
       renderDaysEditor();
@@ -1897,7 +1926,7 @@
         const a2 = alarms && alarms[1];
         if (meta && a2 && Date.now() >= meta.expiresAtMs) {
           if (a2.enabled && a2.hour === meta.hour && a2.minute === meta.minute && a2.repeat_mask === meta.mask) {
-            alarms = await ble.writeAlarm(2, a2.hour, a2.minute, a2.repeat_mask || 0x7F, false);
+            alarms = await ble.writeAlarm(2, a2.hour, a2.minute, a2.repeat_mask ?? 0x00, false);
             applyAlarms(alarms);
             saveQuickOneShotMeta(null);
             setStatus(tr("msg_quick_auto_off"), "ok");
@@ -1928,7 +1957,7 @@
           ? 0x7F
           : quickRepeatMode === "weekdays"
             ? 0x3E
-            : (1 << target.weekday);
+            : 0x00;
         const alarms = await ble.writeAlarm(2, target.h, target.m, mask, true);
         applyAlarms(alarms);
         if (quickRepeatMode === "once") {
@@ -1969,7 +1998,7 @@
       try {
         await ble.ensureConnected(userId);
         const cur = alarmsState[slot - 1] || { hour: 7, minute: 0, repeat_mask: 0x7F };
-        const alarms = await ble.writeAlarm(slot, cur.hour, cur.minute, cur.repeat_mask || 0x7F, false);
+        const alarms = await ble.writeAlarm(slot, cur.hour, cur.minute, cur.repeat_mask ?? 0x00, false);
         applyAlarms(alarms);
         if (slot === 2) saveQuickOneShotMeta(null);
         setStatus(tr("msg_alarm_off_ok")(slot), "ok", true);

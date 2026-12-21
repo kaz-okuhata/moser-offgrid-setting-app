@@ -205,7 +205,7 @@ class WatchViewModel extends ChangeNotifier {
     final a = _alarms[_selectedAlarmSlot - 1];
     _editHour = a.hour;
     _editMinute = a.minute;
-    _editMask = a.repeatMask == 0 ? MoserProtocol.everydayMask : a.repeatMask;
+    _editMask = a.repeatMask;
     _editEnabled = a.enabled;
     notifyListeners();
   }
@@ -365,7 +365,7 @@ class WatchViewModel extends ChangeNotifier {
       final cur = _alarms[_selectedAlarmSlot - 1];
       _editHour = cur.hour;
       _editMinute = cur.minute;
-      _editMask = cur.repeatMask == 0 ? MoserProtocol.everydayMask : cur.repeatMask;
+      _editMask = cur.repeatMask;
       _editEnabled = cur.enabled;
     }
   }
@@ -392,7 +392,7 @@ class WatchViewModel extends ChangeNotifier {
               slot: 2,
               hour: a2.hour,
               minute: a2.minute,
-              repeatMask: a2.repeatMask == 0 ? MoserProtocol.everydayMask : a2.repeatMask,
+              repeatMask: a2.repeatMask,
               enabled: false,
             );
             _applyAlarms(alarms);
@@ -429,7 +429,7 @@ class WatchViewModel extends ChangeNotifier {
       final mask = switch (_quickRepeatMode) {
         QuickRepeatMode.everyday => MoserProtocol.everydayMask,
         QuickRepeatMode.weekdays => MoserProtocol.weekdaysMask,
-        QuickRepeatMode.once => MoserProtocol.weekdayMaskForDateTime(target),
+        QuickRepeatMode.once => 0x00,
       };
       final alarms = await _ble.writeAlarm(
         slot: 2,
@@ -479,7 +479,7 @@ class WatchViewModel extends ChangeNotifier {
   Future<void> quickToggleAlarm(int slot, {Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
     final cur = _alarms[slot - 1];
     final nextEnabled = !cur.enabled;
-    final mask = cur.repeatMask == 0 ? MoserProtocol.everydayMask : cur.repeatMask;
+    final mask = cur.repeatMask;
     _setStatus(
       nextEnabled ? strings.msgAlarmSaveBusy(slot, cur.formattedTime) : strings.msgAlarmOffBusy(slot),
       StatusKind.busy,
@@ -513,7 +513,7 @@ class WatchViewModel extends ChangeNotifier {
         slot: slot,
         hour: cur.hour,
         minute: cur.minute,
-        repeatMask: cur.repeatMask == 0 ? MoserProtocol.everydayMask : cur.repeatMask,
+        repeatMask: cur.repeatMask,
         enabled: false,
       );
       _applyAlarms(alarms);

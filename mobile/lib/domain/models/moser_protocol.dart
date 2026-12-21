@@ -51,6 +51,7 @@ class MoserProtocol {
   }
 
   /// Build 5-byte alarm write payload: [index, hour, minute, repeat_mask, enabled].
+  /// Hardware-verified: mask=0x00 with enabled=1 is accepted (0xAA) and rings as a non-repeating alarm.
   static Uint8List buildAlarmWritePayload({
     required int indexByte,
     required int hour,
@@ -59,13 +60,12 @@ class MoserProtocol {
     required bool enabled,
   }) {
     final mask = repeatMask & 0x7F;
-    final en = (enabled && mask > 0) ? 1 : 0;
     return Uint8List.fromList([
       indexByte & 0xFF,
       hour.clamp(0, 23),
       minute.clamp(0, 59),
       mask,
-      en,
+      enabled ? 1 : 0,
     ]);
   }
 
