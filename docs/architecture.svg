@@ -1,110 +1,122 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 370" width="920" height="370">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b111c"/>
-      <stop offset="100%" stop-color="#070a10"/>
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="50%" stop-color="#0b1322"/>
+      <stop offset="100%" stop-color="#07090f"/>
     </linearGradient>
-    <radialGradient id="fume" cx="50%" cy="42%" r="56%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="50%" stop-color="#0d4a6e"/>
-      <stop offset="100%" stop-color="#04070c"/>
+    <radialGradient id="glowBlue" cx="50%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#07090f" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#3b82f6"/>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#131b2c"/>
+      <stop offset="100%" stop-color="#0d1320"/>
     </linearGradient>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
     </marker>
     <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
     </marker>
-    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
-    </marker>
   </defs>
 
-  <rect width="920" height="370" rx="20" fill="url(#bg)" stroke="#1e293b" stroke-width="1.5"/>
+  <rect width="1120" height="560" rx="22" fill="url(#bg)"/>
+  <rect width="1120" height="560" rx="22" fill="url(#glowBlue)"/>
+  <rect x="1" y="1" width="1118" height="558" rx="21" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
 
   <!-- Header -->
-  <text x="32" y="38" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" letter-spacing="1.6">MOSER OFF-GRID SETTING APP (Web v0.5) — SERVERLESS WEB BLE ARCHITECTURE</text>
-  <text x="32" y="57" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12">Offline-first PWA · Direct Web Bluetooth · 6-Language Custom SVG UI · Optional GPT-6 Luna AI</text>
+  <text x="36" y="44" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="20" font-weight="800" letter-spacing="1.2">OFF-GRID+ · SYSTEM ARCHITECTURE (v0.5)</text>
+  <text x="36" y="66" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5">Unofficial Companion for H. Moser &amp; Cie. Off-Grid (Calibre D10) — Native iOS / Android (Flutter) &amp; Offline-First Web PWA</text>
 
-  <!-- Box 1: Hosting & Optional AI -->
-  <rect x="32" y="84" width="236" height="252" rx="16" fill="#121722" stroke="#263147" stroke-width="1.5"/>
-  <text x="50" y="110" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">1. HOSTING &amp; OPTIONAL AI</text>
-  <text x="50" y="132" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="15" font-weight="700">Railway + GitHub CI</text>
+  <!-- Column 1: CI / Cloud / BYOK AI -->
+  <rect x="34" y="92" width="300" height="432" rx="18" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.08)"/>
+  <text x="54" y="122" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1">1. CI / DELIVERY &amp; OPTIONAL AI</text>
 
-  <rect x="50" y="146" width="200" height="30" rx="8" fill="#192130" stroke="#334155"/>
-  <text x="62" y="165" fill="#86efac" font-family="ui-monospace, monospace" font-size="11">Fail-Closed Basic Auth</text>
+  <rect x="52" y="138" width="264" height="106" rx="13" fill="#090e18" stroke="rgba(56,189,248,0.28)"/>
+  <text x="68" y="162" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="700">GitHub Actions CI &amp; Releases</text>
+  <text x="68" y="182" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• ci-deploy.yml: Web tests + Flutter analyze/test</text>
+  <text x="68" y="199" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• release.yml (v* tag): Android .apk Release</text>
+  <text x="68" y="216" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• iOS: 100% SwiftPM (0 CocoaPods) via Xcode</text>
+  <text x="68" y="233" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10.5">Privacy: No personal IDs / MAC / Team ID in Git</text>
 
-  <rect x="50" y="184" width="200" height="30" rx="8" fill="#192130" stroke="#334155"/>
-  <text x="62" y="203" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">web/index.html + sw.js (v0.5)</text>
+  <rect x="52" y="260" width="264" height="104" rx="13" fill="#090e18" stroke="rgba(255,255,255,0.1)"/>
+  <text x="68" y="284" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="700">Railway Static + AI Proxy (Web)</text>
+  <text x="68" y="304" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• web/serve.mjs (Zero-dependency Node.js)</text>
+  <text x="68" y="321" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Fail-Closed Basic Auth (503 if unset)</text>
+  <text x="68" y="338" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Optional /api/ai-parse (gpt-6-luna, no temp)</text>
+  <text x="68" y="355" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10.5">PUBLIC_MODE=true auto-disables server AI</text>
 
-  <rect x="50" y="222" width="200" height="48" rx="8" fill="#1a1812" stroke="#fbbf24" stroke-opacity="0.45"/>
-  <text x="62" y="241" fill="#fde68a" font-family="ui-monospace, monospace" font-size="11">/api/ai-parse (Optional)</text>
-  <text x="62" y="258" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">gpt-6-luna · Basic Auth only</text>
+  <rect x="52" y="380" width="264" height="126" rx="13" fill="#090e18" stroke="rgba(56,189,248,0.35)"/>
+  <text x="68" y="404" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="700">BYOK Multi-Provider AI (Mobile)</text>
+  <text x="68" y="424" fill="#e2e8f0" font-family="-apple-system, sans-serif" font-size="11">Direct Device → API (No Proxy Server)</text>
+  <text x="68" y="443" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• OpenAI: GPT-6.3 Astra / 6.2 Sol / 6.1 Terra / Luna</text>
+  <text x="68" y="460" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Gemini: 4 Carbon / 4 Neon / 3.8 Flash / 3.5 Lite</text>
+  <text x="68" y="477" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Claude: Opus 5.6 / Sonnet 5.6 / Haiku 5.5 + Custom</text>
+  <text x="68" y="494" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5">Write-Only Key in iOS Keychain / Android Keystore</text>
 
-  <rect x="50" y="278" width="200" height="42" rx="8" fill="#0d131d" stroke="#1e293b"/>
-  <text x="62" y="295" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">PUBLIC_MODE=true supported</text>
-  <text x="62" y="311" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">(AI auto-disabled without auth)</text>
+  <!-- Column 2: Clients (Mobile + Web) -->
+  <rect x="384" y="92" width="356" height="432" rx="18" fill="url(#cardGrad)" stroke="rgba(56,189,248,0.3)"/>
+  <text x="404" y="122" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1">2. CLIENT APPS (OFFLINE-FIRST)</text>
 
-  <!-- Arrows 1 <-> 2 -->
-  <line x1="274" y1="168" x2="334" y2="168" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrowMuted)"/>
-  <text x="304" y="156" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10">HTTPS</text>
-  <text x="304" y="184" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="9.5">1st load</text>
+  <rect x="402" y="138" width="320" height="218" rx="14" fill="#090e18" stroke="rgba(56,189,248,0.4)"/>
+  <text x="418" y="162" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="800">Mobile Native (mobile/ · Flutter)</text>
+  <text x="418" y="180" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="600">iOS CoreBluetooth + Android BluetoothGatt</text>
+  <text x="418" y="201" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Layered MVVM: domain / data / ui (6 Langs)</text>
+  <text x="418" y="218" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Authentic Off-Grid Dial + Horological Gauge</text>
+  <text x="418" y="235" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Native Voice (moser/voice): SFSpeechRecognizer</text>
+  <text x="418" y="252" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">  + Real-time RMS Audio-Reactive Waveform</text>
+  <text x="418" y="269" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Offline 6-Lang Regex Fallback + PCM Chime</text>
+  <text x="418" y="286" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Seamless Auto-Connect + Full State Hydration</text>
+  <text x="418" y="303" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Whole-Second Boundary RTC Sync (±0.05s)</text>
+  <text x="418" y="320" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">flutter_blue_plus · flutter_secure_storage · audioplayers</text>
+  <text x="418" y="338" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10.5">Local storage: SharedPrefs + Keychain/Keystore</text>
 
-  <line x1="334" y1="246" x2="274" y2="246" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3" marker-start="url(#arrowGold)" marker-end="url(#arrowGold)"/>
-  <text x="304" y="234" text-anchor="middle" fill="#fde68a" font-family="-apple-system, sans-serif" font-size="9.5">AI JSON</text>
-  <text x="304" y="261" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9">online only</text>
+  <rect x="402" y="372" width="320" height="134" rx="14" fill="#090e18" stroke="rgba(255,255,255,0.12)"/>
+  <text x="418" y="396" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="800">Web App PWA (web/ · Single HTML)</text>
+  <text x="418" y="414" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="600">Chrome / Edge / iOS Bluefy Web Bluetooth</text>
+  <text x="418" y="435" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Parity 5-Tab UI + Web Speech API + Canvas Wave</text>
+  <text x="418" y="452" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Service Worker (moser-offgrid-web-v0.6.15)</text>
+  <text x="418" y="469" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Web Audio Chime + Deep Link (?in=15 / ?q=...)</text>
+  <text x="418" y="486" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">• m1_user_id stored in localStorage only</text>
 
-  <!-- Box 2: Offline PWA Client -->
-  <rect x="342" y="84" width="248" height="252" rx="16" fill="#121722" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.8"/>
-  <text x="360" y="110" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">2. OFFLINE PWA (CLIENT)</text>
-  <text x="360" y="132" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="15" font-weight="700">iPhone Bluefy / Chrome</text>
+  <!-- Column 3: Watch Hardware -->
+  <rect x="790" y="92" width="296" height="432" rx="18" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.12)"/>
+  <text x="810" y="122" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1">3. WATCH HARDWARE (BLE 5.3)</text>
 
-  <rect x="360" y="146" width="212" height="30" rx="8" fill="#192130" stroke="#334155"/>
-  <text x="372" y="165" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">Service Worker Cache</text>
+  <rect x="808" y="138" width="260" height="72" rx="13" fill="#090e18" stroke="rgba(255,255,255,0.16)"/>
+  <text x="824" y="162" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="800">H. Moser &amp; Cie. Off-Grid</text>
+  <text x="824" y="180" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">Calibre D10 / Sequent Platform</text>
+  <text x="824" y="197" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5">Direct GATT (No OS Pairing Required)</text>
 
-  <rect x="360" y="184" width="212" height="30" rx="8" fill="#192130" stroke="#334155"/>
-  <text x="372" y="203" fill="#fde68a" font-family="ui-monospace, monospace" font-size="11">localStorage (ID/Lang/Theme)</text>
+  <rect x="808" y="224" width="260" height="176" rx="13" fill="#090e18" stroke="rgba(56,189,248,0.35)"/>
+  <text x="824" y="246" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700">Primary Service (9b898526-...3dd1)</text>
+  <text x="824" y="266" fill="#e2e8f0" font-family="monospace" font-size="10.5">...ecda  0xBD Handshake (u32 ID / 0)</text>
+  <text x="824" y="285" fill="#e2e8f0" font-family="monospace" font-size="10.5">...ecd9  Alarms 1&amp;2 (mask=0x00 Once!)</text>
+  <text x="824" y="304" fill="#e2e8f0" font-family="monospace" font-size="10.5">...ecd8  GMT 6 Cities (37 Cities)</text>
+  <text x="824" y="323" fill="#e2e8f0" font-family="monospace" font-size="10.5">...ecd5  UTC RTC / 24H / Auto DST</text>
+  <text x="824" y="342" fill="#e2e8f0" font-family="monospace" font-size="10.5">...ecdd  0x20 RTC / 0x21 Status+City</text>
+  <line x1="824" y1="356" x2="1052" y2="356" stroke="rgba(255,255,255,0.08)"/>
+  <text x="824" y="374" fill="#94a3b8" font-family="monospace" font-size="10.5">0x180F   Battery Level (uint8 %)</text>
+  <text x="824" y="391" fill="#94a3b8" font-family="monospace" font-size="10.5">0x180A   Device Info (FW/HW/SW/SN)</text>
 
-  <rect x="360" y="222" width="212" height="98" rx="8" fill="#0d131d" stroke="#1e293b"/>
-  <text x="372" y="241" fill="#e2e8f0" font-family="-apple-system, sans-serif" font-size="11">• 6 Languages (JA/EN/FR/DE/IT/ES)</text>
-  <text x="372" y="259" fill="#e2e8f0" font-family="-apple-system, sans-serif" font-size="11">• Custom SVG Icons (Zero Emojis)</text>
-  <text x="372" y="277" fill="#e2e8f0" font-family="-apple-system, sans-serif" font-size="11">• Offline Web Audio Chime &amp; Glow</text>
-  <text x="372" y="295" fill="#e2e8f0" font-family="-apple-system, sans-serif" font-size="11">• Local NL Parser Fallback</text>
-  <text x="372" y="311" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10">• 3 Fumé Themes · Deep Links (?in=)</text>
+  <rect x="808" y="414" width="260" height="92" rx="13" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.35)"/>
+  <text x="824" y="438" fill="#fca5a5" font-family="-apple-system, sans-serif" font-size="12" font-weight="800">SAFETY BOUNDARY</text>
+  <text x="824" y="458" fill="#cbd5e1" font-family="monospace" font-size="10.5">00002760-... Ambiq OTA Service</text>
+  <text x="824" y="476" fill="#fca5a5" font-family="-apple-system, sans-serif" font-size="11">NEVER WRITE (Brick Risk)</text>
+  <text x="824" y="493" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">All GATT ops strictly serialized</text>
 
-  <!-- Arrow 2 <-> 3 -->
-  <line x1="596" y1="208" x2="656" y2="208" stroke="url(#accent)" stroke-width="2.6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <text x="626" y="194" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="11" font-weight="700">BLE 5.3</text>
-  <text x="626" y="226" text-anchor="middle" fill="#7dd3fc" font-family="-apple-system, sans-serif" font-size="10">Direct GATT</text>
+  <!-- Arrows -->
+  <path d="M 316 440 L 400 280" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrowBlue)"/>
+  <text x="330" y="352" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">HTTPS</text>
 
-  <!-- Box 3: Moser Off-Grid Watch -->
-  <rect x="664" y="84" width="224" height="252" rx="16" fill="#121722" stroke="#263147" stroke-width="1.5"/>
-  <text x="682" y="110" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">3. HARDWARE</text>
-  <text x="682" y="132" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="15" font-weight="700">Moser Off-Grid</text>
+  <path d="M 316 314 L 400 432" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrowMuted)"/>
 
-  <!-- Mini Minimalist Fumé Dial -->
-  <circle cx="722" cy="198" r="36" fill="url(#fume)" stroke="#334155" stroke-width="1.8"/>
-  <line x1="722" y1="166" x2="722" y2="172" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>
-  <line x1="754" y1="198" x2="748" y2="198" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="722" y1="230" x2="722" y2="224" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="690" y1="198" x2="696" y2="198" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M722 198 C720 191 720.5 184 722 177 C723.5 184 724 191 722 198 Z" fill="#f8fafc"/>
-  <path d="M722 198 C730 196 738 196.5 746 198 C738 199.5 730 200 722 198 Z" fill="#7dd3fc"/>
-  <circle cx="722" cy="198" r="2.5" fill="#f8fafc"/>
-
-  <!-- Specs next to dial -->
-  <text x="770" y="176" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Calibre D10</text>
-  <text x="770" y="194" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">0xBD Auth</text>
-  <text x="770" y="210" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">0xA0/5B Alarm</text>
-  <text x="770" y="226" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">0x05/15 GMT</text>
-  <text x="770" y="242" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">0x24/25 Prefs</text>
-
-  <rect x="682" y="262" width="188" height="58" rx="8" fill="#0d131d" stroke="#1e293b"/>
-  <text x="694" y="280" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10">0x20: UTC RTC Clock</text>
-  <text x="694" y="296" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10">0x21: Active City [17]</text>
-  <text x="694" y="311" fill="#64748b" font-family="-apple-system, sans-serif" font-size="9.5">Sequent BLE · No Cloud Needed</text>
+  <path d="M 724 252 L 806 278" fill="none" stroke="url(#accentGrad)" stroke-width="2.8" marker-end="url(#arrowBlue)" marker-start="url(#arrowBlue)"/>
+  <path d="M 724 434 L 806 330" fill="none" stroke="url(#accentGrad)" stroke-width="2.4" marker-end="url(#arrowBlue)" marker-start="url(#arrowBlue)"/>
+  <text x="733" y="246" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="800">BLE GATT</text>
 </svg>

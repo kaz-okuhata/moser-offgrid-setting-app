@@ -1,117 +1,256 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620">
   <defs>
-    <linearGradient id="uibg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b111c"/>
-      <stop offset="100%" stop-color="#06090f"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="100%" stop-color="#0c1322"/>
     </linearGradient>
-    <radialGradient id="dialBlue" cx="50%" cy="40%" r="58%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="48%" stop-color="#0e4a6b"/>
-      <stop offset="85%" stop-color="#061d2e"/>
-      <stop offset="100%" stop-color="#04070c"/>
+    <radialGradient id="fumeBlue" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.65"/>
+      <stop offset="38%" stop-color="#0d4a6e" stop-opacity="0.9"/>
+      <stop offset="76%" stop-color="#061829"/>
+      <stop offset="100%" stop-color="#04060a"/>
     </radialGradient>
-    <radialGradient id="dialGreen" cx="50%" cy="40%" r="58%">
-      <stop offset="0%" stop-color="#34d399"/>
-      <stop offset="48%" stop-color="#0d523d"/>
-      <stop offset="100%" stop-color="#04070c"/>
-    </radialGradient>
-    <radialGradient id="dialRed" cx="50%" cy="40%" r="58%">
-      <stop offset="0%" stop-color="#fb7185"/>
-      <stop offset="48%" stop-color="#7f1d2d"/>
-      <stop offset="100%" stop-color="#04070c"/>
-    </radialGradient>
+    <radialGradient id="swBlue" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0369a1"/></radialGradient>
+    <radialGradient id="swGreen" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#047857"/></radialGradient>
+    <radialGradient id="swRed" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#9f1239"/></radialGradient>
+    <linearGradient id="knobMetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="60%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
   </defs>
 
-  <rect width="920" height="340" rx="20" fill="url(#uibg)" stroke="#1e293b" stroke-width="1.5"/>
+  <rect width="1120" height="620" rx="22" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1118" height="618" rx="21" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
 
-  <text x="32" y="36" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" letter-spacing="1.6">UI / UX DESIGN SYSTEM (Web v0.5) — FINE HOROLOGY + PLAYFUL INTERACTION</text>
-  <text x="32" y="54" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12">Minimalist Fumé Dial · Option C Custom SVG Icons · 6-Language Localization · Chime &amp; Luminescence Feedback</text>
+  <text x="36" y="42" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="20" font-weight="800" letter-spacing="1.2">OFF-GRID+ · UI / UX DESIGN SYSTEM (v0.5)</text>
+  <text x="36" y="64" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="12.5">Authentic Off-Grid Dial · Horological Gauge · Audio-Reactive AI Voice · Dark Luminous Glass · 5-Tab Bottom Nav</text>
 
-  <!-- Left: Phone UI Mockup -->
-  <rect x="32" y="76" width="268" height="236" rx="18" fill="#0f1520" stroke="#334155" stroke-width="1.5"/>
-  <!-- Topbar -->
-  <text x="48" y="100" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="0.8">H. MOSER &amp; CIE.</text>
-  <rect x="182" y="86" width="46" height="20" rx="7" fill="#192130" stroke="#334155"/>
-  <text x="205" y="100" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">EN</text>
-  <rect x="234" y="86" width="52" height="20" rx="7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-opacity="0.5"/>
-  <text x="260" y="100" text-anchor="middle" fill="#7dd3fc" font-family="-apple-system, sans-serif" font-size="9" font-weight="700">BLE</text>
+  <!-- PHONE 1: QUICK TAB -->
+  <g transform="translate(36, 86)">
+    <rect width="316" height="504" rx="34" fill="#07090f" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+    <!-- Top bar -->
+    <text x="20" y="34" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="800" letter-spacing="1.2">OFF-GRID+</text>
+    <text x="20" y="47" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5">Companion for Moser</text>
+    <rect x="196" y="18" width="102" height="28" rx="14" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.48)"/>
+    <circle cx="210" cy="32" r="3.2" fill="#38bdf8"/>
+    <text x="220" y="36" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">更新</text>
+    <line x1="266" y1="24" x2="266" y2="40" stroke="rgba(255,255,255,0.14)"/>
+    <circle cx="282" cy="32" r="5" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
 
-  <!-- Hero Card inside phone -->
-  <rect x="44" y="114" width="244" height="82" rx="14" fill="#131c2b" stroke="#263147"/>
-  <circle cx="84" cy="155" r="28" fill="url(#dialBlue)" stroke="rgba(255,255,255,0.2)" stroke-width="1.4"/>
-  <line x1="84" y1="131" x2="84" y2="136" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M84 155 C82.5 149 83 144 84 139 C85 144 85.5 149 84 155 Z" fill="#f8fafc"/>
-  <path d="M84 155 C90 153.5 96 154 102 155 C96 156 90 156.5 84 155 Z" fill="#e0f2fe"/>
-  <circle cx="84" cy="155" r="2.2" fill="#f8fafc"/>
+    <!-- Hero Dial Card -->
+    <rect x="16" y="60" width="284" height="134" rx="22" fill="#101623" stroke="rgba(255,255,255,0.08)"/>
+    <!-- Authentic Off-Grid Dial -->
+    <g transform="translate(76, 127)">
+      <circle r="46" fill="url(#fumeBlue)" stroke="#ffffff" stroke-width="1.7"/>
+      <line x1="-2.5" y1="-38" x2="-2.5" y2="-28" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="2.5" y1="-38" x2="2.5" y2="-28" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+      <g stroke="#fff" stroke-width="3.4" stroke-linecap="round">
+        <line x1="0" y1="-38" x2="0" y2="-30" transform="rotate(30)"/>
+        <line x1="0" y1="-38" x2="0" y2="-30" transform="rotate(60)"/>
+        <line x1="0" y1="-38" x2="0" y2="-30" transform="rotate(90)"/>
+        <line x1="0" y1="-38" x2="0" y2="-30" transform="rotate(120)"/>
+        <line x1="0" y1="-38" x2="0" y2="-30" transform="rotate(150)"/>
+        <line x1="0" y1="-38" x2="0" y2="-30" transform="rotate(180)"/>
+        <line x1="0" y1="-38" x2="0" y2="-30" transform="rotate(210)"/>
+        <line x1="0" y1="-38" x2="0" y2="-30" transform="rotate(240)"/>
+        <line x1="0" y1="-38" x2="0" y2="-30" transform="rotate(270)"/>
+        <line x1="0" y1="-38" x2="0" y2="-30" transform="rotate(300)"/>
+        <line x1="0" y1="-38" x2="0" y2="-30" transform="rotate(330)"/>
+      </g>
+      <text x="0" y="-12" text-anchor="middle" fill="rgba(255,255,255,0.9)" font-family="Georgia, serif" font-style="italic" font-size="8.5">H. Moser &amp; Cie.</text>
+      <g transform="rotate(-55)" stroke="#fff" stroke-linecap="round">
+        <line x1="0" y1="0" x2="0" y2="-17" stroke-width="5.2"/>
+        <line x1="0" y1="-16" x2="0" y2="-25" stroke-width="2.8"/>
+      </g>
+      <g transform="rotate(62)" stroke="#fff" stroke-linecap="round">
+        <line x1="0" y1="0" x2="0" y2="-25" stroke-width="4.6"/>
+        <line x1="0" y1="-24" x2="0" y2="-35" stroke-width="2.5"/>
+      </g>
+      <circle r="6" fill="#fff"/>
+      <circle r="3.2" fill="#070a0f"/>
+      <circle r="1.6" fill="#fff"/>
+    </g>
+    <rect x="136" y="74" width="66" height="18" rx="9" fill="rgba(56,189,248,0.16)"/>
+    <text x="145" y="86.5" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">● TOKYO</text>
+    <text x="136" y="126" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="32" font-weight="800">10:10</text>
+    <rect x="136" y="135" width="16" height="8" rx="2" fill="none" stroke="#94a3b8" stroke-width="1"/>
+    <rect x="138" y="137" width="11" height="4" rx="1" fill="#38bdf8"/>
+    <text x="157" y="143" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5">92% · A1 06:00 · A2 OFF</text>
+    <rect x="136" y="154" width="148" height="28" rx="10" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.4)"/>
+    <text x="210" y="172" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">時刻同期 (±0s)</text>
 
-  <rect x="124" y="126" width="76" height="16" rx="8" fill="rgba(52,211,153,0.16)"/>
-  <text x="132" y="137" fill="#6ee7b7" font-family="-apple-system, sans-serif" font-size="9" font-weight="700">● TOKYO</text>
-  <text x="124" y="164" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="22" font-weight="800">13:05</text>
-  <text x="124" y="182" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="9.5">88% · A1 06:00 · A2 OFF</text>
+    <!-- Quick Horological Card -->
+    <rect x="16" y="206" width="284" height="226" rx="20" fill="#101623" stroke="rgba(255,255,255,0.08)"/>
+    <text x="32" y="229" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">ALARM 2 · クイック</text>
+    <rect x="212" y="216" width="74" height="20" rx="10" fill="rgba(56,189,248,0.16)"/>
+    <text x="249" y="229.5" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">パワーナップ</text>
+    <text x="32" y="268" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="28" font-weight="900">+20分</text>
+    <text x="284" y="268" text-anchor="end" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="24" font-weight="800">10:30</text>
 
-  <!-- 4 Tabs -->
-  <rect x="44" y="204" width="56" height="28" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-opacity="0.5"/>
-  <text x="72" y="222" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">Quick</text>
-  <rect x="106" y="204" width="56" height="28" rx="8" fill="#151d2b" stroke="#263147"/>
-  <text x="134" y="222" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5">Alarms</text>
-  <rect x="168" y="204" width="56" height="28" rx="8" fill="#151d2b" stroke="#263147"/>
-  <text x="196" y="222" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5">GMT</text>
-  <rect x="230" y="204" width="58" height="28" rx="8" fill="#151d2b" stroke="#263147"/>
-  <text x="259" y="222" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5">Settings</text>
+    <!-- Horological Gauge Slider -->
+    <rect x="30" y="284" width="256" height="32" rx="10" fill="#080c14" stroke="rgba(255,255,255,0.08)"/>
+    <rect x="30" y="284" width="114" height="32" rx="10" fill="rgba(56,189,248,0.14)"/>
+    <g stroke="#38bdf8" stroke-linecap="round">
+      <line x1="42" y1="291" x2="42" y2="309" stroke-width="1.8"/>
+      <line x1="56" y1="295" x2="56" y2="305" stroke-width="1.1"/>
+      <line x1="70" y1="295" x2="70" y2="305" stroke-width="1.1"/>
+      <line x1="84" y1="291" x2="84" y2="309" stroke-width="1.8"/>
+      <line x1="98" y1="295" x2="98" y2="305" stroke-width="1.1"/>
+      <line x1="112" y1="295" x2="112" y2="305" stroke-width="1.1"/>
+      <line x1="126" y1="291" x2="126" y2="309" stroke-width="1.8"/>
+      <line x1="140" y1="295" x2="140" y2="305" stroke-width="1.1"/>
+    </g>
+    <g stroke="rgba(255,255,255,0.2)" stroke-linecap="round">
+      <line x1="154" y1="295" x2="154" y2="305" stroke-width="1.1"/>
+      <line x1="168" y1="291" x2="168" y2="309" stroke-width="1.6"/>
+      <line x1="182" y1="295" x2="182" y2="305" stroke-width="1.1"/>
+      <line x1="196" y1="295" x2="196" y2="305" stroke-width="1.1"/>
+      <line x1="210" y1="291" x2="210" y2="309" stroke-width="1.6"/>
+      <line x1="224" y1="295" x2="224" y2="305" stroke-width="1.1"/>
+      <line x1="238" y1="295" x2="238" y2="305" stroke-width="1.1"/>
+      <line x1="252" y1="295" x2="252" y2="305" stroke-width="1.1"/>
+      <line x1="266" y1="291" x2="266" y2="309" stroke-width="1.6"/>
+    </g>
+    <rect x="137" y="285" width="13" height="30" rx="6.5" fill="url(#knobMetal)" stroke="#fff" stroke-width="0.8"/>
+    <line x1="143.5" y1="293" x2="143.5" y2="307" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
 
-  <!-- Slider Card -->
-  <rect x="44" y="240" width="244" height="60" rx="12" fill="#131c2b" stroke="#263147"/>
-  <text x="56" y="258" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="15" font-weight="800">+20 min</text>
-  <text x="276" y="258" text-anchor="end" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="14" font-weight="700">13:25</text>
-  <rect x="56" y="274" width="220" height="6" rx="3" fill="#263147"/>
-  <rect x="56" y="274" width="70" height="6" rx="3" fill="#38bdf8"/>
-  <circle cx="126" cy="277" r="7" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
+    <!-- 3-Way Repeat Mode -->
+    <rect x="30" y="330" width="256" height="32" rx="11" fill="#172033" stroke="rgba(255,255,255,0.08)"/>
+    <rect x="34" y="334" width="82" height="24" rx="8" fill="rgba(56,189,248,0.18)"/>
+    <text x="75" y="350" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">1回だけ</text>
+    <text x="158" y="350" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">毎日</text>
+    <text x="241" y="350" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">平日</text>
 
-  <!-- Right Column: 4 Feature Cards -->
-  <!-- Card A: 3 Fumé Themes -->
-  <rect x="324" y="76" width="276" height="112" rx="14" fill="#121722" stroke="#263147"/>
-  <text x="342" y="100" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1">3 MOSER FUMÉ THEMES</text>
-  <circle cx="364" cy="138" r="18" fill="url(#dialBlue)" stroke="#38bdf8" stroke-width="1.5"/>
-  <text x="364" y="172" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10">Funky Blue</text>
-  <circle cx="462" cy="138" r="18" fill="url(#dialGreen)" stroke="#34d399" stroke-width="1.5"/>
-  <text x="462" y="172" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10">Cosmic Green</text>
-  <circle cx="560" cy="138" r="18" fill="url(#dialRed)" stroke="#fb7185" stroke-width="1.5"/>
-  <text x="560" y="172" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10">Fiery Red</text>
+    <!-- Luminous Glass CTA + OFF -->
+    <rect x="30" y="376" width="186" height="40" rx="13" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.55)" stroke-width="1.2"/>
+    <text x="123" y="400" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="12" font-weight="800">Alarm 2 にセット</text>
+    <rect x="224" y="376" width="62" height="40" rx="13" fill="rgba(248,113,113,0.14)" stroke="rgba(248,113,113,0.38)"/>
+    <text x="255" y="400" text-anchor="middle" fill="#f87171" font-family="-apple-system, sans-serif" font-size="12" font-weight="800">OFF</text>
 
-  <!-- Card B: 6-Language Localization -->
-  <rect x="616" y="76" width="272" height="112" rx="14" fill="#121722" stroke="#263147"/>
-  <text x="634" y="100" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1">6-LANGUAGE I18N (92 KEYS)</text>
-  <text x="634" y="122" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12" font-weight="700">JA · EN · FR · DE · IT · ES</text>
-  <text x="634" y="144" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Static UI labels &amp; placeholders</text>
-  <text x="634" y="162" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• BLE 1/5–5/5 progress &amp; errors</text>
-  <text x="634" y="178" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• ChatGPT reply language sync</text>
-
-  <!-- Card C: Option C SVG Icons -->
-  <rect x="324" y="200" width="276" height="112" rx="14" fill="#121722" stroke="#263147"/>
-  <text x="342" y="224" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1">OPTION C HYBRID SVG ICONS</text>
-  <!-- Mini SVG icon samples -->
-  <g transform="translate(344, 240)" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="13" r="8" fill="rgba(56,189,248,0.16)"/><path d="M12 9v4l2.8 1.8M9 2h6M12 2v3"/>
+    <!-- 5-Tab Bottom Nav -->
+    <rect x="2" y="446" width="312" height="56" rx="28" fill="rgba(11,16,28,0.94)"/>
+    <rect x="14" y="454" width="56" height="38" rx="12" fill="rgba(56,189,248,0.18)"/>
+    <text x="42" y="478" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="800">Quick</text>
+    <text x="100" y="478" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">AI</text>
+    <text x="158" y="478" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">Alarms</text>
+    <text x="216" y="478" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">GMT</text>
+    <text x="274" y="478" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">Settings</text>
   </g>
-  <g transform="translate(392, 240)" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2Z" fill="rgba(56,189,248,0.16)"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/>
-  </g>
-  <g transform="translate(440, 240)" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="12" r="9" fill="rgba(56,189,248,0.16)"/><path d="M3.5 9h17M3.5 15h17M12 3a12 12 0 0 1 0 18"/>
-  </g>
-  <g transform="translate(488, 240)" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M5 9h10v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V9Z" fill="rgba(56,189,248,0.16)"/><path d="M15 10h2.5a2.5 2.5 0 0 1 0 5H15"/>
-  </g>
-  <g transform="translate(536, 240)" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2Z" fill="rgba(56,189,248,0.16)"/>
-  </g>
-  <text x="342" y="294" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">Fine Horology (1.7px) + Playful Moods · 0 Emojis</text>
 
-  <!-- Card D: Confirmation Feedback -->
-  <rect x="616" y="200" width="272" height="112" rx="14" fill="#121722" stroke="#263147"/>
-  <text x="634" y="224" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1">WRITE CONFIRMATION FEEDBACK</text>
-  <text x="634" y="248" fill="#86efac" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700">Triggers ONLY after Watch ACK</text>
-  <text x="634" y="270" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Web Audio chime (100% offline)</text>
-  <text x="634" y="288" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Screen luminescence + SVG sparkles</text>
-  <text x="634" y="304" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">• Toggleable in Settings</text>
+  <!-- PHONE 2: AI VOICE TAB -->
+  <g transform="translate(384, 86)">
+    <rect width="316" height="504" rx="34" fill="#07090f" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+    <text x="20" y="34" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="800" letter-spacing="1.2">OFF-GRID+</text>
+    <text x="20" y="47" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5">Companion for Moser</text>
+
+    <!-- Compact Header -->
+    <rect x="16" y="60" width="284" height="54" rx="16" fill="#101623" stroke="rgba(255,255,255,0.08)"/>
+    <circle cx="44" cy="87" r="17" fill="url(#fumeBlue)" stroke="#fff" stroke-width="1.2"/>
+    <text x="72" y="81" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">● TOKYO</text>
+    <text x="72" y="99" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="800">10:10  ·  92%</text>
+    <rect x="228" y="75" width="60" height="24" rx="9" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.4)"/>
+    <text x="258" y="90.5" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">同期</text>
+
+    <!-- AI Voice Card -->
+    <rect x="16" y="126" width="284" height="214" rx="20" fill="#101623" stroke="rgba(255,255,255,0.08)"/>
+    <text x="32" y="149" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">ことばでセット</text>
+    <rect x="208" y="136" width="78" height="20" rx="10" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.4)"/>
+    <text x="247" y="149.5" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">gpt-6-luna</text>
+
+    <!-- Audio-Reactive Waveform Box -->
+    <rect x="30" y="166" width="256" height="72" rx="14" fill="rgba(56,189,248,0.10)" stroke="rgba(56,189,248,0.45)"/>
+    <path d="M 46 196 Q 82 172, 118 196 T 190 196 T 270 196" fill="none" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 46 196 Q 92 220, 138 196 T 222 196 T 270 196" fill="none" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 46 196 Q 76 168, 108 196 T 174 196 T 242 196 T 270 196" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+    <text x="158" y="228" text-anchor="middle" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="11" font-weight="700">「15分後にアラーム2をセット」</text>
+
+    <!-- Unified Morphing Chat Composer -->
+    <rect x="30" y="250" width="256" height="42" rx="21" fill="#07090f" stroke="rgba(56,189,248,0.55)"/>
+    <text x="46" y="275" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">例: 平日7時にAlarm 1...</text>
+    <circle cx="265" cy="271" r="16" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.2"/>
+    <rect x="262.5" y="264" width="5" height="9" rx="2.5" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+    <path d="M 259.5 270 A 5.5 5.5 0 0 0 270.5 270" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+
+    <!-- Example Chips -->
+    <rect x="30" y="304" width="58" height="22" rx="11" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+    <text x="59" y="318.5" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5">15分後</text>
+    <rect x="94" y="304" width="90" height="22" rx="11" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+    <text x="139" y="318.5" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5">東京をHomeに</text>
+    <rect x="190" y="304" width="76" height="22" rx="11" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+    <text x="228" y="318.5" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5">時刻を同期</text>
+
+    <!-- AI History Timeline -->
+    <rect x="16" y="352" width="284" height="80" rx="18" fill="#101623" stroke="rgba(255,255,255,0.08)"/>
+    <text x="32" y="374" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">最近の操作（タップで再実行）</text>
+    <rect x="30" y="384" width="256" height="36" rx="11" fill="#172033" stroke="rgba(255,255,255,0.08)"/>
+    <text x="42" y="399" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">15分後にアラーム2をセット</text>
+    <text x="42" y="413" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9.5">Alarm 2 を 10:25 にセットしました</text>
+
+    <!-- 5-Tab Bottom Nav -->
+    <rect x="2" y="446" width="312" height="56" rx="28" fill="rgba(11,16,28,0.94)"/>
+    <text x="42" y="478" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">Quick</text>
+    <rect x="72" y="454" width="56" height="38" rx="12" fill="rgba(56,189,248,0.18)"/>
+    <text x="100" y="478" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="800">AI</text>
+    <text x="158" y="478" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">Alarms</text>
+    <text x="216" y="478" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">GMT</text>
+    <text x="274" y="478" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">Settings</text>
+  </g>
+
+  <!-- RIGHT PANEL: DESIGN TOKENS & SECURITY UX -->
+  <g transform="translate(734, 86)">
+    <rect width="350" height="504" rx="22" fill="#101623" stroke="rgba(255,255,255,0.08)"/>
+    <text x="22" y="34" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1">DESIGN LANGUAGE &amp; SECURITY UX</text>
+
+    <!-- 3 Fume Themes -->
+    <text x="22" y="64" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">3 Signature Fumé Themes</text>
+    <g transform="translate(22, 78)">
+      <rect width="96" height="44" rx="12" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/>
+      <circle cx="20" cy="22" r="9" fill="url(#swBlue)"/>
+      <text x="36" y="26" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">Blue</text>
+
+      <rect x="105" width="96" height="44" rx="12" fill="#172033" stroke="rgba(255,255,255,0.1)"/>
+      <circle cx="125" cy="22" r="9" fill="url(#swGreen)"/>
+      <text x="141" y="26" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">Green</text>
+
+      <rect x="210" width="96" height="44" rx="12" fill="#172033" stroke="rgba(255,255,255,0.1)"/>
+      <circle cx="230" cy="22" r="9" fill="url(#swRed)"/>
+      <text x="246" y="26" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">Red</text>
+    </g>
+
+    <!-- Dark Luminous Glass Toggle & Buttons -->
+    <text x="22" y="156" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">Unified Dark Luminous Glass Controls</text>
+    <g transform="translate(22, 170)">
+      <rect width="50" height="28" rx="14" fill="rgba(56,189,248,0.20)" stroke="#38bdf8" stroke-width="1.2"/>
+      <circle cx="36" cy="14" r="9.5" fill="#38bdf8"/>
+      <rect x="64" width="50" height="28" rx="14" fill="#07090f" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+      <circle cx="78" cy="14" r="9.5" fill="#64748b"/>
+      <rect x="128" width="178" height="28" rx="10" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.55)"/>
+      <text x="217" y="18" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="800">All Toggles &amp; CTAs Match Theme</text>
+    </g>
+
+    <!-- Write-Only API Key & Locked ID -->
+    <text x="22" y="232" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">Write-Only Credentials (Settings)</text>
+    <rect x="22" y="246" width="306" height="46" rx="12" fill="#07090f" stroke="rgba(56,189,248,0.4)"/>
+    <text x="36" y="266" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="12" font-weight="700">••••••••••••••••</text>
+    <text x="36" y="282" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">Saved (Hidden) · Keychain / Keystore</text>
+    <rect x="234" y="257" width="40" height="24" rx="8" fill="#172033" stroke="rgba(255,255,255,0.1)"/>
+    <text x="254" y="273" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">編集</text>
+    <rect x="280" y="257" width="40" height="24" rx="8" fill="rgba(248,113,113,0.14)" stroke="rgba(248,113,113,0.35)"/>
+    <text x="300" y="273" text-anchor="middle" fill="#f87171" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">削除</text>
+
+    <rect x="22" y="302" width="306" height="38" rx="12" fill="#07090f" stroke="rgba(255,255,255,0.1)"/>
+    <text x="36" y="325" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">m1_user_id</text>
+    <text x="266" y="325" text-anchor="end" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="12" font-weight="800">••••89</text>
+    <rect x="278" y="309" width="42" height="24" rx="8" fill="#172033" stroke="rgba(255,255,255,0.1)"/>
+    <text x="299" y="325" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">編集</text>
+
+    <!-- Highlights -->
+    <text x="22" y="372" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">Key Engineering Invariants</text>
+    <text x="22" y="394" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Zero System Emojis (Option C Custom SVGs)</text>
+    <text x="22" y="414" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• 6 Full Languages (JA / EN / FR / DE / IT / ES)</text>
+    <text x="22" y="434" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Hardware-Verified One-Shot Alarm (mask=0x00)</text>
+    <text x="22" y="454" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Device Info Service (0x180A) in Settings</text>
+    <text x="22" y="474" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Instant Zero-Ghosting Tab Switch + Scroll Top</text>
+  </g>
 </svg>
