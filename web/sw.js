@@ -1,4 +1,4 @@
-const CACHE_NAME = "moser-offgrid-web-v0.5";
+const CACHE_NAME = "moser-offgrid-web-v0.5.1";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {

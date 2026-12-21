@@ -56,7 +56,7 @@
       background: radial-gradient(ellipse at 50% -10%, var(--bg-glow) 0%, var(--bg) 56%);
       color: var(--text);
       min-height: 100dvh;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+      padding: max(16px, env(safe-area-inset-top)) 16px calc(98px + env(safe-area-inset-bottom));
       transition: background 0.45s ease;
     }
     .app { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
@@ -112,6 +112,17 @@
       overflow: hidden;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
     }
+    .hero.compact {
+      border-radius: 18px;
+      padding: 11px 14px;
+      grid-template-columns: 46px 1fr;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .hero.compact .watch-svg { width: 46px; height: 46px; }
+    .hero.compact .hero-clock { font-size: 20px; }
+    .hero.compact .hero-actions { display: none; }
+    .hero.compact .hero-info { gap: 3px; }
     .hero::before {
       content: "";
       position: absolute; inset: -30% -15% auto auto; width: 220px; height: 220px;
@@ -194,22 +205,28 @@
     .status-bar.err { border-color: rgba(251, 113, 133, 0.45); color: #fda4af; background: rgba(251, 113, 133, 0.09); }
     .status-bar.busy { border-color: var(--accent); color: var(--accent); }
 
-    /* Pill Tabs */
+    /* Fixed Frosted-Glass Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: rgba(7, 9, 15, 0.84);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+    }
     .tabs {
+      max-width: 480px; margin: 0 auto;
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      background: var(--surface); border: 1px solid var(--border); padding: 6px; border-radius: 20px;
     }
     .tab-btn {
       border: none; background: transparent; color: var(--muted); border-radius: 14px;
-      padding: 10px 4px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 8px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
     }
     .tab-btn:active { transform: scale(0.93); }
-    .tab-btn .ico { font-size: 18px; line-height: 1; }
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff; box-shadow: 0 6px 18px var(--accent-soft);
+      background: var(--accent-soft);
+      color: var(--accent);
     }
     .panel { display: none; flex-direction: column; gap: 14px; animation: fadeSlide 0.22s ease; }
     .panel.active { display: flex; }
@@ -389,26 +406,6 @@
     <div class="warn-banner" id="warnBanner"></div>
     <div class="status-bar" id="statusBox">準備完了。「BLE接続」または下のスライダーから時計を操作できます。</div>
 
-    <!-- 4 Fine Horology Pill Tabs -->
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="quick" onclick="switchTab('quick')">
-        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" fill="var(--accent-soft)"/><path d="M12 9v4l2.8 1.8M9 2h6M12 2v3"/></svg>
-        <span data-i18n="tab_quick">クイック</span>
-      </button>
-      <button class="tab-btn" data-tab="alarms" onclick="switchTab('alarms')">
-        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2Z" fill="var(--accent-soft)"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/></svg>
-        <span data-i18n="tab_alarms">アラーム</span>
-      </button>
-      <button class="tab-btn" data-tab="cities" onclick="switchTab('cities')">
-        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--accent-soft)"/><path d="M3.5 9h17M3.5 15h17M12 3a12 12 0 0 1 0 18M12 3a12 12 0 0 0 0 18"/></svg>
-        <span data-i18n="tab_cities">GMT都市</span>
-      </button>
-      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
-        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" fill="var(--accent-soft)"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-        <span data-i18n="tab_settings">設定</span>
-      </button>
-    </div>
-
     <!-- PANEL 1: QUICK ALARM 2 (Slider + Natural Language) -->
     <div class="panel active" id="panel-quick">
       <div class="card">
@@ -586,6 +583,28 @@
       </div>
     </div>
   </div>
+
+  <!-- Fixed Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="quick" onclick="switchTab('quick')">
+        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" fill="var(--accent-soft)"/><path d="M12 9v4l2.8 1.8M9 2h6M12 2v3"/></svg>
+        <span data-i18n="tab_quick">クイック</span>
+      </button>
+      <button class="tab-btn" data-tab="alarms" onclick="switchTab('alarms')">
+        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2Z" fill="var(--accent-soft)"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/></svg>
+        <span data-i18n="tab_alarms">アラーム</span>
+      </button>
+      <button class="tab-btn" data-tab="cities" onclick="switchTab('cities')">
+        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--accent-soft)"/><path d="M3.5 9h17M3.5 15h17M12 3a12 12 0 0 1 0 18M12 3a12 12 0 0 0 0 18"/></svg>
+        <span data-i18n="tab_cities">GMT都市</span>
+      </button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" fill="var(--accent-soft)"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span data-i18n="tab_settings">設定</span>
+      </button>
+    </div>
+  </nav>
 
   <script>
     // ===== Moser Off-Grid BLE Protocol Constants =====
@@ -1443,6 +1462,8 @@
     function switchTab(name) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
       document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${name}`));
+      document.getElementById("heroCard").classList.toggle("compact", name !== "quick");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function updateConnButtons(connected) {

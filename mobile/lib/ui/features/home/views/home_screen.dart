@@ -1,5 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:ui';
+
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../domain/models/moser_protocol.dart';
 import '../../../../domain/models/watch_models.dart';
@@ -34,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   void _onVmChanged() {
-    if (_uidController.text != widget.vm.userId.toString() && !FocusScope.of(context).hasFocus) {
+    if (mounted && _uidController.text != widget.vm.userId.toString() && !FocusScope.of(context).hasFocus) {
       _uidController.text = widget.vm.userId.toString();
     }
     if (widget.vm.celebrationNonce != _lastCelebration) {
@@ -58,19 +60,31 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       context: context,
       backgroundColor: MoserPalette.card,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: MoserPalette.border,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
               Text(s.pickWatchTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               for (final r in results)
                 ListTile(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   leading: MoserIcon(MoserSvgs.ble, color: MoserPalette.of(widget.vm.theme).accent),
                   title: Text(
                     r.device.platformName.isNotEmpty ? r.device.platformName : r.advertisementData.advName,
@@ -101,38 +115,81 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         final p = MoserPalette.of(vm.theme);
 
         return Scaffold(
+          extendBody: true,
           body: Stack(
             children: [
-              SafeArea(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 28),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 520),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _buildTopBar(vm, s, p),
-                          const SizedBox(height: 12),
-                          _buildHeroDialCard(vm, s, p),
-                          if (vm.watchStatus?.rtcDriftSec != null &&
-                              vm.watchStatus!.rtcDriftSec!.abs() >= 30) ...[
-                            const SizedBox(height: 10),
-                            _buildWarnBanner(s.rtcDriftWarn(vm.watchStatus!.rtcDriftSec!)),
-                          ],
-                          const SizedBox(height: 10),
-                          _buildStatusBar(vm),
-                          const SizedBox(height: 12),
-                          _buildTabs(s, p),
-                          const SizedBox(height: 12),
-                          if (_tabIndex == 0) _buildQuickTab(vm, s, p),
-                          if (_tabIndex == 1) _buildAlarmsTab(vm, s, p),
-                          if (_tabIndex == 2) _buildCitiesTab(vm, s, p),
-                          if (_tabIndex == 3) _buildSettingsTab(vm, s, p),
-                        ],
+              // Subtle top ambient fumé glow
+              Positioned(
+                top: -120,
+                left: 0,
+                right: 0,
+                height: 300,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: Alignment.topCenter,
+                        radius: 1.0,
+                        colors: [p.accent.withValues(alpha: 0.14), Colors.transparent],
                       ),
                     ),
                   ),
+                ),
+              ),
+              SafeArea(
+                bottom: false,
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: _buildTopBar(vm, s, p),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 112),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 520),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (_tabIndex == 0)
+                                  _buildHeroDialCard(vm, s, p)
+                                else
+                                  _buildCompactWatchStrip(vm, s, p),
+                                if (vm.watchStatus?.rtcDriftSec != null &&
+                                    vm.watchStatus!.rtcDriftSec!.abs() >= 30) ...[
+                                  const SizedBox(height: 10),
+                                  _buildWarnBanner(s.rtcDriftWarn(vm.watchStatus!.rtcDriftSec!)),
+                                ],
+                                const SizedBox(height: 10),
+                                _buildStatusPill(vm),
+                                const SizedBox(height: 14),
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  switchInCurve: Curves.easeOutCubic,
+                                  child: KeyedSubtree(
+                                    key: ValueKey(_tabIndex),
+                                    child: switch (_tabIndex) {
+                                      0 => _buildQuickTab(vm, s, p),
+                                      1 => _buildAlarmsTab(vm, s, p),
+                                      2 => _buildCitiesTab(vm, s, p),
+                                      _ => _buildSettingsTab(vm, s, p),
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               // Write-success luminescence flash overlay
@@ -157,8 +214,81 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ],
           ),
+          bottomNavigationBar: _buildBottomNavBar(s, p),
         );
       },
+    );
+  }
+
+  Widget _buildBottomNavBar(AppStrings s, MoserPalette p) {
+    final items = [
+      (MoserSvgs.quickTab, s.tabQuick),
+      (MoserSvgs.alarmTab, s.tabAlarms),
+      (MoserSvgs.gmtTab, s.tabCities),
+      (MoserSvgs.settingsTab, s.tabSettings),
+    ];
+
+    return ClipRRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: Container(
+          decoration: BoxDecoration(
+            color: MoserPalette.bg.withValues(alpha: 0.84),
+            border: const Border(top: BorderSide(color: MoserPalette.border, width: 0.8)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: Row(
+                    children: List.generate(items.length, (i) {
+                      final active = _tabIndex == i;
+                      return Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => setState(() => _tabIndex = i),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: active ? p.accentSoft : Colors.transparent,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                MoserIcon(
+                                  items[i].$1,
+                                  size: 21,
+                                  color: active ? p.accent : MoserPalette.muted,
+                                  fillColor: active ? p.accent : null,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  items[i].$2,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                                    color: active ? p.accent : MoserPalette.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -175,7 +305,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
             Text(
               'Streamliner Off-Grid',
-              style: TextStyle(fontSize: 11, color: MoserPalette.muted, letterSpacing: 0.5),
+              style: TextStyle(fontSize: 11, color: MoserPalette.muted, letterSpacing: 0.4),
             ),
           ],
         ),
@@ -190,7 +320,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
               child: Row(
                 children: [
-                  const MoserIcon(MoserSvgs.globe, size: 15, color: MoserPalette.muted),
+                  const MoserIcon(MoserSvgs.globe, size: 14, color: MoserPalette.muted),
                   const SizedBox(width: 4),
                   DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
@@ -209,14 +339,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ],
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 backgroundColor: p.accentSoft,
                 foregroundColor: p.accent,
                 side: BorderSide(color: p.accent.withValues(alpha: 0.45)),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
               ),
               onPressed: () => vm.connectAndRead(picker: _pickWatchDialog),
               icon: MoserIcon(vm.isConnected ? MoserSvgs.refresh : MoserSvgs.ble, size: 15, color: p.accent),
@@ -241,6 +371,57 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  Widget _buildCompactWatchStrip(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    final dt = vm.currentWatchTime;
+    final hhmm = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: MoserPalette.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MoserPalette.border),
+      ),
+      child: Row(
+        children: [
+          FumeDial(time: dt, palette: p, size: 42, onTap: vm.cycleTheme),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  vm.isConnected ? '● ${vm.activeCity.name}' : s.disconnected,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: vm.isConnected ? MoserPalette.emerald : MoserPalette.muted,
+                  ),
+                ),
+                Text(
+                  '$hhmm · ${vm.battery != null ? '${vm.battery}%' : '--%'}',
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+          ),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              backgroundColor: p.accentSoft,
+              foregroundColor: p.accent,
+              side: BorderSide(color: p.accent.withValues(alpha: 0.4)),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              minimumSize: Size.zero,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () => vm.syncRtc(picker: _pickWatchDialog),
+            icon: MoserIcon(MoserSvgs.clock, size: 14, color: p.accent),
+            label: Text(s.syncBtn, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildHeroDialCard(WatchViewModel vm, AppStrings s, MoserPalette p) {
     final dt = vm.currentWatchTime;
     final hhmm = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
@@ -249,20 +430,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final cityLabel = vm.isConnected ? '● ${vm.activeCity.name}' : s.disconnected;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(26),
         border: Border.all(color: MoserPalette.border),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [p.accent.withValues(alpha: 0.12), MoserPalette.card],
+          colors: [p.accent.withValues(alpha: 0.14), MoserPalette.card],
         ),
       ),
       child: Row(
         children: [
-          FumeDial(time: dt, palette: p, size: 108, onTap: vm.cycleTheme),
-          const SizedBox(width: 16),
+          FumeDial(time: dt, palette: p, size: 112, onTap: vm.cycleTheme),
+          const SizedBox(width: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,9 +467,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 Text(
                   hhmm,
                   style: const TextStyle(
-                    fontSize: 38,
+                    fontSize: 40,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -1,
+                    letterSpacing: -1.2,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -296,7 +477,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   '${vm.battery != null ? '${vm.battery}%' : '--%'} · A1 ${a1.enabled ? a1.formattedTime : 'OFF'} · A2 ${a2.enabled ? a2.formattedTime : 'OFF'}',
                   style: const TextStyle(fontSize: 12, color: MoserPalette.muted),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
@@ -304,8 +485,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       backgroundColor: p.accentSoft,
                       foregroundColor: p.accent,
                       side: BorderSide(color: p.accent.withValues(alpha: 0.45)),
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     onPressed: () => vm.syncRtc(picker: _pickWatchDialog),
                     icon: MoserIcon(MoserSvgs.clock, size: 15, color: p.accent),
@@ -325,7 +506,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: MoserPalette.warn.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: MoserPalette.warn.withValues(alpha: 0.4)),
       ),
       child: Row(
@@ -338,73 +519,30 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _buildStatusBar(WatchViewModel vm) {
-    final (borderColor, textColor) = switch (vm.statusKind) {
-      StatusKind.ok => (MoserPalette.emerald, const Color(0xFF86EFAC)),
-      StatusKind.error => (MoserPalette.danger, const Color(0xFFFCA5A5)),
-      StatusKind.busy => (MoserPalette.of(vm.theme).accent, const Color(0xFFBAE6FD)),
-      StatusKind.idle => (MoserPalette.border, MoserPalette.muted),
+  Widget _buildStatusPill(WatchViewModel vm) {
+    final (borderColor, textColor, dotColor) = switch (vm.statusKind) {
+      StatusKind.ok => (MoserPalette.emerald.withValues(alpha: 0.55), const Color(0xFF86EFAC), MoserPalette.emerald),
+      StatusKind.error => (MoserPalette.danger.withValues(alpha: 0.55), const Color(0xFFFCA5A5), MoserPalette.danger),
+      StatusKind.busy => (MoserPalette.of(vm.theme).accent.withValues(alpha: 0.6), const Color(0xFFBAE6FD), MoserPalette.of(vm.theme).accent),
+      StatusKind.idle => (MoserPalette.border, MoserPalette.muted, MoserPalette.muted),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: MoserPalette.card,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: borderColor),
       ),
-      child: Text(vm.statusMessage, style: TextStyle(fontSize: 12.5, color: textColor)),
-    );
-  }
-
-  Widget _buildTabs(AppStrings s, MoserPalette p) {
-    final items = [
-      (MoserSvgs.quickTab, s.tabQuick),
-      (MoserSvgs.alarmTab, s.tabAlarms),
-      (MoserSvgs.gmtTab, s.tabCities),
-      (MoserSvgs.settingsTab, s.tabSettings),
-    ];
-    return Container(
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: MoserPalette.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: MoserPalette.border),
-      ),
       child: Row(
-        children: List.generate(items.length, (i) {
-          final active = _tabIndex == i;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => setState(() => _tabIndex = i),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                decoration: BoxDecoration(
-                  color: active ? p.accentSoft : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  children: [
-                    MoserIcon(
-                      items[i].$1,
-                      size: 19,
-                      color: active ? p.accent : MoserPalette.muted,
-                      fillColor: active ? p.accent : null,
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      items[i].$2,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: active ? p.accent : MoserPalette.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }),
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: dotColor),
+          ),
+          const SizedBox(width: 9),
+          Expanded(child: Text(vm.statusMessage, style: TextStyle(fontSize: 12.5, color: textColor))),
+        ],
       ),
     );
   }
@@ -420,7 +558,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -447,7 +585,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -458,7 +596,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         Text(s.fromNow, style: const TextStyle(fontSize: 11, color: MoserPalette.muted)),
                         Text(
                           '+${vm.sliderMinutes}${s.minUnit}',
-                          style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: p.accent),
+                          style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: p.accent),
                         ),
                       ],
                     ),
@@ -466,10 +604,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text('${s.ringAt} (${s.nowLabel} $nowStr)', style: const TextStyle(fontSize: 11, color: MoserPalette.muted)),
-                        Text(
-                          targetStr,
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
-                        ),
+                        Text(targetStr, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
                       ],
                     ),
                   ],
@@ -482,7 +617,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   inactiveColor: MoserPalette.border,
                   onChanged: (v) => vm.setSliderMinutes(v.round()),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -490,8 +625,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         style: ElevatedButton.styleFrom(
                           backgroundColor: p.accent,
                           foregroundColor: const Color(0xFF04131D),
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () => vm.setAlarm2InMinutes(vm.sliderMinutes, picker: _pickWatchDialog),
                         icon: const MoserIcon(MoserSvgs.spark, size: 16, color: Color(0xFF04131D)),
@@ -504,8 +639,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         backgroundColor: MoserPalette.danger.withValues(alpha: 0.14),
                         foregroundColor: MoserPalette.danger,
                         side: BorderSide(color: MoserPalette.danger.withValues(alpha: 0.4)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
                       onPressed: () => vm.disableAlarm(2, picker: _pickWatchDialog),
                       child: const Text('OFF', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -516,10 +651,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -535,9 +670,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           hintStyle: const TextStyle(fontSize: 13, color: MoserPalette.muted),
                           filled: true,
                           fillColor: MoserPalette.bg,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(11),
+                            borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(color: MoserPalette.border),
                           ),
                         ),
@@ -552,8 +687,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       style: ElevatedButton.styleFrom(
                         backgroundColor: p.accent,
                         foregroundColor: const Color(0xFF04131D),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: () async {
                         await vm.executeNaturalLanguage(_nlController.text, picker: _pickWatchDialog);
@@ -578,7 +713,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -595,7 +730,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
                               color: MoserPalette.card2,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: vm.selectedAlarmSlot == i + 1 ? p.accent : MoserPalette.border,
                                 width: 1.5,
@@ -643,10 +778,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -666,8 +801,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   style: OutlinedButton.styleFrom(
                     backgroundColor: MoserPalette.bg,
                     side: const BorderSide(color: MoserPalette.border),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: () async {
                     final picked = await showTimePicker(
@@ -676,9 +811,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     );
                     if (picked != null) vm.setEditTime(picked.hour, picked.minute);
                   },
-                  child: Text(editTimeStr, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: MoserPalette.text)),
+                  child: Text(editTimeStr, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: MoserPalette.text)),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Row(
                   children: List.generate(7, (i) {
                     final active = ((vm.editMask >> i) & 1) != 0;
@@ -688,7 +823,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         child: GestureDetector(
                           onTap: () => vm.toggleEditDay(i),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            padding: const EdgeInsets.symmetric(vertical: 11),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: active ? p.accentSoft : MoserPalette.card2,
@@ -705,10 +840,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     );
                   }),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Wrap(
                   spacing: 6,
-                  runSpacing: 6,
+                  runSpacing: 8,
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
@@ -724,7 +859,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       style: ElevatedButton.styleFrom(
                         backgroundColor: p.accent,
                         foregroundColor: const Color(0xFF04131D),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: () => vm.saveSelectedAlarm(picker: _pickWatchDialog),
                       child: Text(s.saveWatch, style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -745,10 +881,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         backgroundColor: MoserPalette.card2,
         foregroundColor: MoserPalette.text,
         side: const BorderSide(color: MoserPalette.border),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       onPressed: onTap,
       child: Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
@@ -758,7 +894,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _buildCitiesTab(WatchViewModel vm, AppStrings s, MoserPalette p) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -775,13 +911,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 backgroundColor: p.accentSoft,
                 foregroundColor: p.accent,
                 side: BorderSide(color: p.accent.withValues(alpha: 0.45)),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               onPressed: () async {
                 vm.setLocalTimezoneAsHomeLocal();
@@ -790,7 +927,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               icon: MoserIcon(MoserSvgs.pin, size: 15, color: p.accent, fillColor: p.accent),
               label: Text(s.useLocalHome, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             for (var slotIdx = 0; slotIdx < vm.cityIndices.length; slotIdx++)
               _buildCityRow(vm, slotIdx, p),
             const SizedBox(height: 8),
@@ -802,7 +939,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   style: ElevatedButton.styleFrom(
                     backgroundColor: p.accent,
                     foregroundColor: const Color(0xFF04131D),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => vm.saveCities(picker: _pickWatchDialog),
                   child: Text(s.saveWatch, style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -825,11 +963,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final isDay = dt.hour >= 6 && dt.hour < 18;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: MoserPalette.card2,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(15),
         border: Border.all(color: slotIdx == 0 ? p.accent : MoserPalette.border),
       ),
       child: Column(
@@ -870,7 +1008,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     isDense: true,
                     filled: true,
                     fillColor: MoserPalette.bg,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: MoserPalette.border)),
                   ),
                   items: kGmtCities
@@ -903,7 +1041,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -917,10 +1055,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         child: GestureDetector(
                           onTap: () => vm.setTheme(t),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                               color: vm.theme == t ? p.accentSoft : MoserPalette.card2,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                               border: Border.all(color: vm.theme == t ? p.accent : MoserPalette.border),
                             ),
                             child: Column(
@@ -949,10 +1087,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1014,10 +1152,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -1036,7 +1174,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     hintText: 'm1_user_id (0 = Guest)',
                     filled: true,
                     fillColor: MoserPalette.bg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(11), borderSide: const BorderSide(color: MoserPalette.border)),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: MoserPalette.border)),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -1045,8 +1183,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     backgroundColor: MoserPalette.card2,
                     foregroundColor: MoserPalette.text,
                     side: const BorderSide(color: MoserPalette.border),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => vm.saveUserId(int.tryParse(_uidController.text.trim()) ?? 0),
                   child: Text(s.saveUid, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -1078,8 +1216,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       child: Row(
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 36,
+            height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: p.accentSoft,
