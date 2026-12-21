@@ -52,6 +52,8 @@ class MoserBleService {
   BluetoothCharacteristic? _infoChar;
   BluetoothCharacteristic? _batteryChar;
   final Map<String, BluetoothCharacteristic> _deviceInfoChars = {};
+  StreamSubscription<BluetoothConnectionState>? _connSub;
+  void Function()? onDisconnected;
   bool _authed = false;
 
   bool get isConnected => _device != null && _device!.isConnected && _authed;
@@ -183,6 +185,20 @@ class MoserBleService {
     required String Function(String code, int uid) authErrBuilder,
   }) async {
     _device = device;
+    await _connSub?.cancel();
+    _connSub = device.connectionState.listen((state) {
+      if (state == BluetoothConnectionState.disconnected && _authed) {
+        _authed = false;
+        _rtcChar = null;
+        _cityChar = null;
+        _alarmChar = null;
+        _handshakeChar = null;
+        _infoChar = null;
+        _batteryChar = null;
+        _deviceInfoChars.clear();
+        onDisconnected?.call();
+      }
+    });
     if (!device.isConnected) {
       onStep(2);
       await device.connect(timeout: const Duration(seconds: 12), autoConnect: false);
@@ -462,9 +478,18 @@ class MoserBleService {
   }
 
   Future<void> disconnect() async {
+    await _connSub?.cancel();
+    _connSub = null;
     try {
       await _device?.disconnect();
     } catch (_) {}
     _authed = false;
+    _rtcChar = null;
+    _cityChar = null;
+    _alarmChar = null;
+    _handshakeChar = null;
+    _infoChar = null;
+    _batteryChar = null;
+    _deviceInfoChars.clear();
   }
 }

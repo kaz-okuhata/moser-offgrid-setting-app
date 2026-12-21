@@ -275,6 +275,7 @@ xcrun devicectl device install app --device <YOUR_IPHONE_UDID> \
 
 ---
 
-## ライセンス
+## ライセンス & プライバシーポリシー
 
-[MIT License](./LICENSE) — 個人利用・改変・再配布は自由ですが、**無保証（AS IS）・自己責任** でのご利用となります。
+- **ライセンス**: [MIT License](./LICENSE) — 個人利用・改変・再配布は自由ですが、**無保証（AS IS）・自己責任** でのご利用となります。
+- **プライバシーポリシー**: [PRIVACY.md](./PRIVACY.md)（App Store Connect の Privacy Policy URL としてそのまま利用可能。iOS `PrivacyInfo.xcprivacy` および `ITSAppUsesNonExemptEncryption = NO` 同梱済み）。

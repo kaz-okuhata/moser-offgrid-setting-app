@@ -279,6 +279,70 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  void _showPrivacySheet() {
+    final isJa = widget.vm.langCode == 'ja';
+    final p = MoserPalette.of(widget.vm.theme);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: MoserPalette.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              Text(
+                isJa ? 'プライバシー & 免責事項' : 'Privacy & Disclaimer',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                isJa
+                    ? '• 開発者によるデータ収集・トラッキング・広告は一切ありません。\n'
+                        '• 設定・履歴・API キーはすべて端末内（Keychain / Keystore）にのみ保存されます。\n'
+                        '• AI アシスタントを有効にした場合、入力した指示テキストのみが選択した AI プロバイダー（OpenAI / Gemini / Claude / Custom）へ直接送信されます。\n'
+                        '• 本アプリは個人開発の非公式アプリ（MIT ライセンス・無保証）であり、時計メーカーとは一切関係ありません。'
+                    : '• Zero developer data collection, analytics, or tracking.\n'
+                        '• All preferences and API keys are stored strictly on-device (Keychain / Keystore).\n'
+                        '• When BYOK AI is enabled, only your command text is sent directly to your chosen AI provider (OpenAI / Gemini / Claude / Custom).\n'
+                        '• Unofficial personal project under the MIT License (AS IS), unaffiliated with any watch manufacturer.',
+                style: const TextStyle(fontSize: 12.5, color: MoserPalette.muted, height: 1.55),
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: p.accent.withValues(alpha: 0.18),
+                  foregroundColor: p.accent,
+                  side: BorderSide(color: p.accent.withValues(alpha: 0.55), width: 1.2),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(widget.vm.strings.doneBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showTroubleshootSheet(String kind) {
     final vm = widget.vm;
     final s = vm.strings;
@@ -2127,9 +2191,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
         const SizedBox(height: 10),
-        const Text(
-          'Off-Grid+ (Mobile) · v0.5',
-          style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              'Off-Grid+ (Mobile) · v0.5',
+              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+            ),
+            const Text(' · ', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+            GestureDetector(
+              onTap: _showPrivacySheet,
+              child: Text(
+                vm.langCode == 'ja' ? 'プライバシー・免責事項' : 'Privacy & Disclaimer',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: p.accent.withValues(alpha: 0.85),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

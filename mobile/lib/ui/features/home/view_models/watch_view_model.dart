@@ -43,7 +43,16 @@ class WatchViewModel extends ChangeNotifier {
   })  : _ble = bleService,
         _prefs = prefsService,
         _ai = aiService ?? AiWatchParserService(),
-        _voice = voiceService ?? VoiceInputService();
+        _voice = voiceService ?? VoiceInputService() {
+    _ble.onDisconnected = () {
+      if (_isConnected) {
+        _isConnected = false;
+        _battery = null;
+        _deviceInfo = null;
+        _setStatus(strings.msgDisconnected, StatusKind.idle);
+      }
+    };
+  }
 
   final MoserBleService _ble;
   final LocalPrefsService _prefs;
