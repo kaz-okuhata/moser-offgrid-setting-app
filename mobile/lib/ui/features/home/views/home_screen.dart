@@ -261,7 +261,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         final s = vm.strings;
         final p = MoserPalette.of(vm.theme);
 
-        return Scaffold(
+        final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: Scaffold(
           extendBody: true,
           body: Stack(
             children: [
@@ -298,7 +303,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                     Expanded(
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 118),
+                        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: EdgeInsets.fromLTRB(16, 4, 16, keyboardOpen ? 24 : 118),
                         child: Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 520),
@@ -380,7 +386,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ],
           ),
-          bottomNavigationBar: _buildBottomNavBar(s, p),
+          bottomNavigationBar: keyboardOpen ? null : _buildBottomNavBar(s, p),
+        ),
         );
       },
     );
@@ -448,7 +455,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       return Expanded(
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: () => setState(() => _tabIndex = i),
+                          onTap: () {
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            setState(() => _tabIndex = i);
+                          },
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 180),
                             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -892,6 +902,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                         ),
                         onSubmitted: (v) async {
+                          FocusManager.instance.primaryFocus?.unfocus();
                           await vm.executeNaturalLanguage(v, picker: _pickWatchDialog);
                           _nlController.clear();
                         },
@@ -906,6 +917,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: () async {
+                        FocusManager.instance.primaryFocus?.unfocus();
                         await vm.executeNaturalLanguage(_nlController.text, picker: _pickWatchDialog);
                         _nlController.clear();
                       },
@@ -1414,7 +1426,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  onPressed: () => vm.saveUserId(int.tryParse(_uidController.text.trim()) ?? 0),
+                  onPressed: () {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    vm.saveUserId(int.tryParse(_uidController.text.trim()) ?? 0);
+                  },
                   child: Text(s.saveUid, style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
                 const SizedBox(height: 10),
@@ -1538,14 +1553,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              onPressed: () => vm.saveAiConfig(
-                AiConfig(
-                  provider: _draftAiProvider,
-                  apiKey: _aiKeyController.text.trim(),
-                  model: _aiModelController.text.trim(),
-                  customBaseUrl: _aiBaseUrlController.text.trim(),
-                ),
-              ),
+              onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                vm.saveAiConfig(
+                  AiConfig(
+                    provider: _draftAiProvider,
+                    apiKey: _aiKeyController.text.trim(),
+                    model: _aiModelController.text.trim(),
+                    customBaseUrl: _aiBaseUrlController.text.trim(),
+                  ),
+                );
+              },
               child: Text(s.aiSaveBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
             ),
             const SizedBox(height: 10),
