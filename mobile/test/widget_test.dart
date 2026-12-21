@@ -185,7 +185,7 @@ void main() {
     }
 
     expect(find.text('OFF-GRID+'), findsOneWidget);
-    expect(find.text('Companion for Moser'), findsOneWidget);
+    expect(find.text('Calibre D10 Companion'), findsOneWidget);
 
     // Switch to Settings tab and verify Sound toggle responds reliably
     final settingsJa = find.text('設定');

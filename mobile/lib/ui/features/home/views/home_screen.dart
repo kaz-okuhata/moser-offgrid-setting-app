@@ -753,7 +753,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.4),
             ),
             Text(
-              'Companion for Moser',
+              'Calibre D10 Companion',
               style: TextStyle(fontSize: 11, color: MoserPalette.muted, letterSpacing: 0.4),
             ),
           ],

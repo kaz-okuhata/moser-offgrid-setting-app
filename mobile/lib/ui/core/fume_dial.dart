@@ -102,18 +102,18 @@ class _FumeDialPainter extends CustomPainter {
       canvas.drawLine(pOuter, pInner, indexPaint);
     }
 
-    // 4. Calligraphic "H. Moser & Cie." script logo in upper half (visible on Hero dial)
+    // 4. Calligraphic "Off-Grid+" script signature in upper half (visible on Hero dial)
     if (size.width >= 72) {
       final tp = TextPainter(
         text: TextSpan(
-          text: 'H. Moser & Cie.',
+          text: 'Off-Grid+',
           style: TextStyle(
             fontFamily: 'Snell Roundhand',
             fontFamilyFallback: const ['Apple Chancery', 'Zapfino', 'Georgia', 'serif'],
             fontStyle: FontStyle.italic,
             fontWeight: FontWeight.w500,
-            fontSize: r * 0.22,
-            letterSpacing: 0.2,
+            fontSize: r * 0.24,
+            letterSpacing: 0.3,
             color: Colors.white.withValues(alpha: 0.90),
           ),
         ),
@@ -121,7 +121,7 @@ class _FumeDialPainter extends CustomPainter {
       )..layout();
       tp.paint(
         canvas,
-        Offset(center.dx - tp.width / 2, center.dy - r * 0.42),
+        Offset(center.dx - tp.width / 2, center.dy - r * 0.43),
       );
     }
 
