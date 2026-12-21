@@ -5,6 +5,7 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private var voiceChannel: FlutterMethodChannel?
   private let audioEngine = AVAudioEngine()
   private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
   private var recognitionTask: SFSpeechRecognitionTask?
@@ -25,6 +26,7 @@ import UIKit
       name: "moser/voice",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
+    voiceChannel = channel
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self else { return }
       switch call.method {
@@ -64,15 +66,16 @@ import UIKit
   }
 
   private func beginRecognition(localeId: String, result: @escaping FlutterResult) {
-    guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeId)),
-          recognizer.isAvailable else {
+    let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeId))
+      ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    guard let recognizer, recognizer.isAvailable else {
       result(FlutterError(code: "UNAVAILABLE", message: "Speech recognizer unavailable", details: nil))
       return
     }
 
     do {
       let session = AVAudioSession.sharedInstance()
-      try session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker])
+      try session.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker, .allowBluetooth])
       try session.setActive(true, options: .notifyOthersOnDeactivation)
 
       let req = SFSpeechAudioBufferRecognitionRequest()
@@ -82,33 +85,36 @@ import UIKit
       latestTranscript = ""
 
       let inputNode = audioEngine.inputNode
-      let format = inputNode.outputFormat(forBus: 0)
       inputNode.removeTap(onBus: 0)
-      inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+      let recordingFormat = inputNode.outputFormat(forBus: 0)
+      let tapFormat: AVAudioFormat? = (recordingFormat.sampleRate > 0 && recordingFormat.channelCount > 0)
+        ? recordingFormat
+        : nil
+      inputNode.installTap(onBus: 0, bufferSize: 1024, format: tapFormat) { buffer, _ in
         req.append(buffer)
       }
 
       audioEngine.prepare()
       try audioEngine.start()
 
-      // Auto-stop after 10s max or 1.8s silence after speech starts
-      silenceTimer = Timer.scheduledTimer(withTimeInterval: 8.0, repeats: false) { [weak self] _ in
-        self?.finishListening()
-      }
+      // Main-thread RunLoop timer: max 8s wait if no speech detected
+      scheduleSilenceTimer(seconds: 8.0)
 
       recognitionTask = recognizer.recognitionTask(with: req) { [weak self] res, err in
-        guard let self else { return }
-        if let res {
-          self.latestTranscript = res.bestTranscription.formattedString
-          self.silenceTimer?.invalidate()
-          self.silenceTimer = Timer.scheduledTimer(withTimeInterval: 1.6, repeats: false) { [weak self] _ in
-            self?.finishListening()
-          }
-          if res.isFinal {
+        DispatchQueue.main.async {
+          guard let self else { return }
+          if let res {
+            let text = res.bestTranscription.formattedString
+            if !text.isEmpty {
+              self.latestTranscript = text
+              self.scheduleSilenceTimer(seconds: 1.6)
+            }
+            if res.isFinal {
+              self.finishListening()
+            }
+          } else if err != nil {
             self.finishListening()
           }
-        } else if err != nil {
-          self.finishListening()
         }
       }
     } catch {
@@ -117,7 +123,18 @@ import UIKit
     }
   }
 
+  private func scheduleSilenceTimer(seconds: TimeInterval) {
+    silenceTimer?.invalidate()
+    silenceTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
+      self?.finishListening()
+    }
+  }
+
   private func finishListening() {
+    if !Thread.isMainThread {
+      DispatchQueue.main.async { [weak self] in self?.finishListening() }
+      return
+    }
     silenceTimer?.invalidate()
     silenceTimer = nil
     if audioEngine.isRunning {
