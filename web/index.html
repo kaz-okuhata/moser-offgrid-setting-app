@@ -258,8 +258,48 @@
     @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); margin: 0 auto 14px; }
 
-    /* Tactile Non-Linear Slider */
-    .slider-ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); padding: 0 4px; margin: -8px 0 12px; opacity: 0.75; }
+    /* Horological Precision Gauge Slider */
+    .horo-wrap { position: relative; margin: 6px 0 14px; user-select: none; -webkit-user-select: none; }
+    .horo-rail {
+      position: relative; height: 42px; border-radius: 13px;
+      background: #080c14; border: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; padding: 0 14px; overflow: hidden;
+    }
+    .horo-glow {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 42%;
+      background: linear-gradient(90deg, rgba(255,255,255,0.02), var(--accent-soft));
+      pointer-events: none;
+    }
+    .horo-ticks {
+      position: relative; z-index: 1; width: 100%; height: 100%;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+    }
+    .horo-tick {
+      width: 1.4px; height: 10px; border-radius: 2px;
+      background: rgba(255,255,255,0.16); transition: background 0.1s;
+    }
+    .horo-tick.major { width: 2px; height: 19px; background: rgba(255,255,255,0.34); }
+    .horo-tick.active { background: var(--accent); opacity: 0.72; }
+    .horo-tick.major.active { opacity: 1; }
+    .horo-knob {
+      position: absolute; top: 50%; left: 42%; transform: translate(-50%, -50%);
+      z-index: 2; width: 14px; height: 30px; border-radius: 7px; pointer-events: none;
+      background: linear-gradient(180deg, #f8fafc, #cbd5e1 65%, #94a3b8);
+      border: 1px solid rgba(255,255,255,0.8);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.6), 0 0 10px var(--accent-soft);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .horo-knob::after {
+      content: ""; width: 2.5px; height: 14px; border-radius: 2px; background: var(--accent);
+    }
+    .horo-input {
+      position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+      opacity: 0; cursor: pointer; z-index: 3;
+    }
+    .slider-ticks { position: relative; height: 16px; font-size: 10.5px; color: var(--muted); margin-top: 4px; opacity: 0.8; }
+    .slider-ticks span { position: absolute; transform: translateX(-50%); }
+    .slider-ticks span:first-child { left: 14px; transform: none; }
+    .slider-ticks span:last-child { right: 14px; left: auto; transform: none; }
     .mode-seg {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px;
@@ -595,8 +635,21 @@
             <span class="dial-target" id="sliderTargetText">--:--</span>
           </div>
         </div>
-        <input id="minSlider" type="range" min="0" max="35" value="15" oninput="updateSliderPreview()" />
-        <div class="slider-ticks"><span>1m</span><span>15m</span><span>30m</span><span>60m</span><span>120m</span></div>
+        <div class="horo-wrap">
+          <div class="horo-rail">
+            <div class="horo-glow" id="horoGlow"></div>
+            <div class="horo-ticks" id="horoTicks"></div>
+            <div class="horo-knob" id="horoKnob"></div>
+            <input id="minSlider" class="horo-input" type="range" min="0" max="35" value="15" oninput="updateSliderPreview()" />
+          </div>
+          <div class="slider-ticks">
+            <span>1m</span>
+            <span style="left:calc(14px + (100% - 28px) * 14 / 35)">15m</span>
+            <span style="left:calc(14px + (100% - 28px) * 17 / 35)">30m</span>
+            <span style="left:calc(14px + (100% - 28px) * 23 / 35)">60m</span>
+            <span>120m</span>
+          </div>
+        </div>
         <div class="mode-seg" role="group" aria-label="Repeat Mode">
           <button type="button" class="active" data-qmode="once" onclick="setQuickMode('once')" data-i18n="mode_once">1回だけ</button>
           <button type="button" data-qmode="everyday" onclick="setQuickMode('everyday')" data-i18n="everyday">毎日</button>
@@ -1877,7 +1930,27 @@
       renderCitiesEditor();
     }
 
+    const HORO_MAJORS = new Set([0, 4, 9, 14, 17, 23, 29, 35]);
+    function renderHoroGauge(stepIdx) {
+      const wrap = document.getElementById("horoTicks");
+      if (wrap && !wrap.childElementCount) {
+        wrap.innerHTML = Array.from({ length: 36 }, (_, i) =>
+          `<span class="horo-tick${HORO_MAJORS.has(i) ? " major" : ""}"></span>`
+        ).join("");
+      }
+      if (wrap) {
+        [...wrap.children].forEach((el, i) => el.classList.toggle("active", i <= stepIdx));
+      }
+      const pct = (stepIdx / 35) * 100;
+      const knob = document.getElementById("horoKnob");
+      const glow = document.getElementById("horoGlow");
+      if (knob) knob.style.left = `calc(14px + (100% - 28px) * ${stepIdx} / 35)`;
+      if (glow) glow.style.width = `calc(14px + (100% - 28px) * ${stepIdx} / 35)`;
+    }
+
     function updateSliderPreview() {
+      const stepIdx = parseInt(document.getElementById("minSlider").value, 10) || 0;
+      renderHoroGauge(stepIdx);
       const mins = getSliderMinutes();
       const target = getTimeInTz(activeTzName, mins);
       const mi = moodIndexForMinutes(mins);

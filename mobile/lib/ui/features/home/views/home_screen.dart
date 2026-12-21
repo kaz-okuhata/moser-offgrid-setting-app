@@ -7,6 +7,7 @@ import '../../../../data/services/ai_watch_parser_service.dart';
 import '../../../../domain/models/moser_protocol.dart';
 import '../../../../domain/models/watch_models.dart';
 import '../../../core/fume_dial.dart';
+import '../../../core/horological_slider.dart';
 import '../../../core/i18n.dart';
 import '../../../core/moser_icons.dart';
 import '../../../core/theme.dart';
@@ -902,35 +903,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ],
                 ),
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 13),
-                    trackHeight: 6,
-                    activeTrackColor: p.accent,
-                    inactiveTrackColor: Colors.white12,
-                    thumbColor: const Color(0xFFF8FAFC),
-                    overlayColor: p.accentSoft,
-                  ),
-                  child: Slider(
-                    value: vm.sliderStepIndex.toDouble(),
-                    min: 0,
-                    max: (WatchViewModel.sliderSteps.length - 1).toDouble(),
-                    divisions: WatchViewModel.sliderSteps.length - 1,
-                    onChanged: (v) => vm.setSliderStepIndex(v.round()),
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('1m', style: TextStyle(fontSize: 10.5, color: MoserPalette.muted)),
-                      Text('15m', style: TextStyle(fontSize: 10.5, color: MoserPalette.muted)),
-                      Text('30m', style: TextStyle(fontSize: 10.5, color: MoserPalette.muted)),
-                      Text('60m', style: TextStyle(fontSize: 10.5, color: MoserPalette.muted)),
-                      Text('120m', style: TextStyle(fontSize: 10.5, color: MoserPalette.muted)),
-                    ],
-                  ),
+                const SizedBox(height: 12),
+                HorologicalGaugeSlider(
+                  value: vm.sliderStepIndex,
+                  max: WatchViewModel.sliderSteps.length - 1,
+                  accentColor: p.accent,
+                  onChanged: vm.setSliderStepIndex,
                 ),
                 const SizedBox(height: 12),
                 Container(
