@@ -65,10 +65,25 @@
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.12em; font-weight: 800; text-transform: uppercase; }
     .brand span { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; }
-    .lang-select {
-      flex: 0 0 auto; width: auto; padding: 7px 10px; font-size: 12px; font-weight: 700;
-      border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    .lang-wrap {
+      display: inline-flex; align-items: center; gap: 5px; padding: 0 8px 0 9px;
+      border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
     }
+    .lang-select {
+      flex: 0 0 auto; width: auto; padding: 7px 2px; font-size: 12px; font-weight: 700;
+      border: none; background: transparent; color: var(--text); box-shadow: none;
+    }
+    .lang-select:focus { box-shadow: none; }
+    .svg-ico { width: 16px; height: 16px; flex-shrink: 0; vertical-align: -3px; display: inline-block; }
+    .svg-ico.lg { width: 20px; height: 20px; vertical-align: middle; }
+    .svg-ico.sm { width: 14px; height: 14px; vertical-align: -2px; }
+    .pref-left { display: flex; align-items: center; gap: 11px; }
+    .pref-icon-box {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border);
+    }
+    .btn-ico { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
     .theme-card {
       display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px;
@@ -309,16 +324,19 @@
         <span>Streamliner Off-Grid</span>
       </div>
       <div class="row">
-        <select class="lang-select" id="langSelect" onchange="setLang(this.value)" aria-label="Language">
-          <option value="ja">🇯🇵 JA</option>
-          <option value="en">🇬🇧 EN</option>
-          <option value="fr">🇫🇷 FR</option>
-          <option value="de">🇩🇪 DE</option>
-          <option value="it">🇮🇹 IT</option>
-          <option value="es">🇪🇸 ES</option>
-        </select>
-        <button class="soft sm" id="connectBtn" onclick="connectAndRead()">BLE接続</button>
-        <button class="danger sm" id="disconnectBtn" style="display:none" onclick="disconnectWatch()">切断</button>
+        <div class="lang-wrap">
+          <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>
+          <select class="lang-select" id="langSelect" onchange="setLang(this.value)" aria-label="Language">
+            <option value="ja">JA</option>
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="de">DE</option>
+            <option value="it">IT</option>
+            <option value="es">ES</option>
+          </select>
+        </div>
+        <button class="soft sm btn-ico" id="connectBtn" onclick="connectAndRead()"></button>
+        <button class="danger sm" id="disconnectBtn" style="display:none" onclick="disconnectWatch()"></button>
       </div>
     </div>
 
@@ -359,24 +377,36 @@
           <span id="heroAlarmSummary">A1 --:-- · A2 --:--</span>
         </div>
         <div class="hero-actions">
-          <button class="soft sm" style="flex:1" id="heroSyncBtn" onclick="syncTime()">⌚ 時刻同期</button>
+          <button class="soft sm btn-ico" style="flex:1" id="heroSyncBtn" onclick="syncTime()"></button>
         </div>
       </div>
     </div>
 
     <div class="deeplink-banner" id="deeplinkBanner">
       <span id="deeplinkText" style="font-size:13px; font-weight:700; color:var(--accent);"></span>
-      <button class="primary sm" onclick="runPendingDeepLink()">今すぐ実行</button>
+      <button class="primary sm" onclick="runPendingDeepLink()" data-i18n="run_now">今すぐ実行</button>
     </div>
     <div class="warn-banner" id="warnBanner"></div>
     <div class="status-bar" id="statusBox">準備完了。「BLE接続」または下のスライダーから時計を操作できます。</div>
 
-    <!-- 4 Playful Pill Tabs -->
+    <!-- 4 Fine Horology Pill Tabs -->
     <div class="tabs">
-      <button class="tab-btn active" data-tab="quick" onclick="switchTab('quick')"><span class="ico">⏱</span><span data-i18n="tab_quick">クイック</span></button>
-      <button class="tab-btn" data-tab="alarms" onclick="switchTab('alarms')"><span class="ico">⏰</span><span data-i18n="tab_alarms">アラーム</span></button>
-      <button class="tab-btn" data-tab="cities" onclick="switchTab('cities')"><span class="ico">🌍</span><span data-i18n="tab_cities">GMT都市</span></button>
-      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙️</span><span data-i18n="tab_settings">設定</span></button>
+      <button class="tab-btn active" data-tab="quick" onclick="switchTab('quick')">
+        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" fill="var(--accent-soft)"/><path d="M12 9v4l2.8 1.8M9 2h6M12 2v3"/></svg>
+        <span data-i18n="tab_quick">クイック</span>
+      </button>
+      <button class="tab-btn" data-tab="alarms" onclick="switchTab('alarms')">
+        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2Z" fill="var(--accent-soft)"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/></svg>
+        <span data-i18n="tab_alarms">アラーム</span>
+      </button>
+      <button class="tab-btn" data-tab="cities" onclick="switchTab('cities')">
+        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--accent-soft)"/><path d="M3.5 9h17M3.5 15h17M12 3a12 12 0 0 1 0 18M12 3a12 12 0 0 0 0 18"/></svg>
+        <span data-i18n="tab_cities">GMT都市</span>
+      </button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" fill="var(--accent-soft)"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span data-i18n="tab_settings">設定</span>
+      </button>
     </div>
 
     <!-- PANEL 1: QUICK ALARM 2 (Slider + Natural Language) -->
@@ -384,7 +414,7 @@
       <div class="card">
         <div class="card-hd">
           <span data-i18n="quick_title">Alarm 2 · タイマー感覚でセット</span>
-          <span class="mood-chip" id="sliderMood">⚡ パワーナップ</span>
+          <span class="mood-chip" id="sliderMood"></span>
         </div>
         <div class="dial-preview">
           <div>
@@ -398,7 +428,7 @@
         </div>
         <input id="minSlider" type="range" min="1" max="120" value="20" oninput="updateSliderPreview()" />
         <div class="row">
-          <button class="primary" style="flex:1" id="setAlarm2Btn" onclick="setInMinutes(parseInt(document.getElementById('minSlider').value,10))">✨ Alarm 2 をセット</button>
+          <button class="primary btn-ico" style="flex:1" id="setAlarm2Btn" onclick="setInMinutes(parseInt(document.getElementById('minSlider').value,10))"></button>
           <button class="danger" onclick="disableAlarm(2)">OFF</button>
         </div>
       </div>
@@ -406,10 +436,10 @@
       <div class="card">
         <div class="card-hd">
           <span data-i18n="nl_title">自然言語で操作</span>
-          <span class="tag" id="aiModeBadge">⚡ ローカル解析</span>
+          <span class="tag btn-ico" id="aiModeBadge"></span>
         </div>
         <form class="row" onsubmit="event.preventDefault(); sendNL();">
-          <input id="nlInput" type="text" placeholder="例: パスタ茹でるから8分後 / 東京をホーム / アラーム2オフ" />
+          <input id="nlInput" type="text" />
           <button class="primary" type="submit" data-i18n="send">送信</button>
         </form>
       </div>
@@ -459,7 +489,7 @@
           <span class="tag home" id="activeCityTag">--</span>
         </div>
         <div class="row" style="margin-bottom: 12px;">
-          <button class="soft sm" style="flex:1" onclick="setPhoneTimezoneAsHome()" data-i18n="use_local_home">📍 スマホの現在都市をHomeに設定</button>
+          <button class="soft sm btn-ico" style="flex:1" id="localHomeBtn" onclick="setPhoneTimezoneAsHome()"></button>
         </div>
         <div id="citiesContainer"></div>
         <div class="row-between" style="margin-top: 8px;">
@@ -475,7 +505,12 @@
     <!-- PANEL 4: WATCH SETTINGS -->
     <div class="panel" id="panel-settings">
       <div class="card">
-        <div class="card-hd"><span data-i18n="dial_theme_title">🎨 ダイヤルカラー（フュメテーマ）</span></div>
+        <div class="card-hd">
+          <span class="btn-ico">
+            <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9" fill="var(--accent-soft)"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="13" cy="8" r="1.3" fill="currentColor"/><circle cx="16" cy="11" r="1.3" fill="currentColor"/></svg>
+            <span data-i18n="dial_theme_title">ダイヤルカラー（フュメテーマ）</span>
+          </span>
+        </div>
         <div class="theme-grid">
           <button type="button" class="theme-card active" data-theme-btn="blue" onclick="setTheme('blue')">
             <span class="swatch blue"></span>Funky Blue
@@ -492,47 +527,62 @@
       <div class="card">
         <div class="card-hd"><span data-i18n="prefs_title">時計の基本設定</span></div>
         <div class="pref-item">
-          <div>
-            <div style="font-weight:700;" data-i18n="pref_24h">24時間表示</div>
-            <div style="font-size:12px; color:var(--muted);" data-i18n="pref_24h_sub">OFF で 12時間 (AM/PM) 表示</div>
+          <div class="pref-left">
+            <span class="pref-icon-box"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <div>
+              <div style="font-weight:700;" data-i18n="pref_24h">24時間表示</div>
+              <div style="font-size:12px; color:var(--muted);" data-i18n="pref_24h_sub">OFF で 12時間 (AM/PM) 表示</div>
+            </div>
           </div>
           <div class="toggle" id="pref24h" onclick="togglePref('24h')"></div>
         </div>
         <div class="pref-item">
-          <div>
-            <div style="font-weight:700;" data-i18n="pref_dst">サマータイム自動調整 (Auto DST)</div>
-            <div style="font-size:12px; color:var(--muted);" data-i18n="pref_dst_sub">夏時間地域の自動切替</div>
+          <div class="pref-left">
+            <span class="pref-icon-box"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+            <div>
+              <div style="font-weight:700;" data-i18n="pref_dst">サマータイム自動調整 (Auto DST)</div>
+              <div style="font-size:12px; color:var(--muted);" data-i18n="pref_dst_sub">夏時間地域の自動切替</div>
+            </div>
           </div>
           <div class="toggle" id="prefDst" onclick="togglePref('dst')"></div>
         </div>
         <div class="pref-item">
-          <div>
-            <div style="font-weight:700;" data-i18n="pref_sound">完了音（ピピッ♪）</div>
-            <div style="font-size:12px; color:var(--muted);" data-i18n="pref_sound_sub">時計への設定成功時に音と光でお知らせ</div>
+          <div class="pref-left">
+            <span class="pref-icon-box"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></span>
+            <div>
+              <div style="font-weight:700;" data-i18n="pref_sound">完了音</div>
+              <div style="font-size:12px; color:var(--muted);" data-i18n="pref_sound_sub">時計への設定成功時に音と光でお知らせ</div>
+            </div>
           </div>
           <div class="toggle on" id="prefSound" onclick="toggleSoundPref()"></div>
         </div>
         <div class="pref-item">
-          <div>
-            <div style="font-weight:700;" data-i18n="pref_rtc">内部時刻 (RTC) 同期</div>
-            <div style="font-size:12px; color:var(--muted);" id="rtcDriftText">UTC時刻をスマホ/PCに合わせる</div>
+          <div class="pref-left">
+            <span class="pref-icon-box"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M16 16h5v5"/></svg></span>
+            <div>
+              <div style="font-weight:700;" data-i18n="pref_rtc">内部時刻 (RTC) 同期</div>
+              <div style="font-size:12px; color:var(--muted);" id="rtcDriftText" data-i18n="pref_rtc_sub">UTC時刻をスマホ/PCに合わせる</div>
+            </div>
           </div>
           <button class="soft sm" onclick="syncTime()" data-i18n="sync_now">今すぐ同期</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-hd"><span data-i18n="auth_title">時計アカウント認証（端末内のみ保存）</span></div>
+        <div class="card-hd">
+          <span class="btn-ico">
+            <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4" fill="var(--accent-soft)"/><path d="M11 11l8-8M16 6l2 2M19 3l2 2"/></svg>
+            <span data-i18n="auth_title">時計アカウント認証（端末内のみ保存）</span>
+          </span>
+        </div>
         <div style="display:grid; gap:10px;">
           <input id="cfgUserId" type="number" min="0" placeholder="m1_user_id (0 = Guest)" />
           <button onclick="saveLocalConfig()" data-i18n="save_uid">m1_user_id を保存</button>
-          <div class="hint" data-i18n="auth_hint">
-            ※あなたの m1_user_id はこの端末のブラウザ内だけに保存され、外部へは送信されません。Android / PC は Chrome、iPhone は無料ブラウザ Bluefy で直接 BLE 接続できます。
-          </div>
+          <div class="hint" data-i18n="auth_hint"></div>
         </div>
       </div>
       <div style="text-align:center; font-size:11px; color:#64748b; padding: 4px 0 8px;">
-        Moser Off-Grid Control · v2.1
+        Moser Off-Grid Control · v2.2
       </div>
     </div>
   </div>
@@ -590,138 +640,382 @@
     const CITY_BY_INDEX = Object.fromEntries(GMT_CITIES.map(c => [c.index, c]));
     const THEMES = ["blue", "green", "red"];
 
+    // Option C Hybrid SVG Icon Set (Fine Horology UI icons + Playful Duotone Mood icons)
+    const SVG = {
+      ble: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/></svg>`,
+      refresh: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M16 16h5v5"/></svg>`,
+      sync: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+      spark: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2Z"/></svg>`,
+      bolt: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8Z"/></svg>`,
+      pin: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>`,
+      sun: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="var(--accent-soft)" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
+      moon: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="var(--accent-soft)" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>`,
+      warn: `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="rgba(251,191,36,0.2)" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>`,
+      // Playful Duotone Mood Icons (Option C)
+      moods: [
+        `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="var(--accent-soft)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h10v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V9Z"/><path d="M15 10h2.5a2.5 2.5 0 0 1 0 5H15"/><path d="M8 5c0-1 .8-1.5.8-2.5M12 5c0-1 .8-1.5.8-2.5"/></svg>`,
+        `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="var(--accent-soft)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3 5 5.5 5 9a5 5 0 1 1-10 0c0-1.8.8-3.6 2-5 .2 1.8 1.5 2.5 2 2.5-.5-2 0-4.5 1-6.5Z"/></svg>`,
+        `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="var(--accent-soft)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8Z"/></svg>`,
+        `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="var(--accent-soft)" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>`,
+        `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="var(--accent-soft)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 2 6 6 6 11l-3 2-3-2-3 2-3-2c0-5 2-9 6-11Z"/><circle cx="12" cy="10" r="1.6" fill="currentColor"/><path d="M10 19l2 3 2-3"/></svg>`,
+        `<svg class="svg-ico sm" viewBox="0 0 24 24" fill="var(--accent-soft)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>`,
+      ],
+    };
+
     const I18N = {
       ja: {
-        connect: "BLE接続", reload: "↻ 再読込", disconnect: "切断", disconnected: "● 未接続",
-        sync_btn: "⌚ 時刻同期", ready: "準備完了。「BLE接続」または下のスライダーから時計を操作できます。",
+        connect: "BLE接続", reload: "再読込", disconnect: "切断", disconnected: "● 未接続",
+        sync_btn: "時刻同期", ready: "準備完了。「BLE接続」または下のスライダーから時計を操作できます。",
         tab_quick: "クイック", tab_alarms: "アラーム", tab_cities: "GMT都市", tab_settings: "設定",
         quick_title: "Alarm 2 · タイマー感覚でセット", from_now: "今から", ring_at: "鳴動予定", now: "現在",
-        min_unit: "分", set_a2: "✨ Alarm 2 をセット",
+        min_unit: "分", set_a2: "Alarm 2 をセット",
         nl_title: "自然言語で操作", nl_ph: "例: パスタ茹でるから8分後 / 東京をホーム / アラーム2オフ", send: "送信",
-        ai_local: "⚡ ローカル解析", ai_offline: "⚡ オフライン解析",
+        ai_local: "ローカル解析", ai_offline: "オフライン解析",
         alarms_title: "アラーム 1 & 2（タップして編集）", alarm1_label: "Alarm 1 (固定)", alarm2_label: "Alarm 2 (クイック)",
         edit_slot: (s) => `Alarm ${s} を編集`, everyday: "毎日", weekdays: "平日", weekends: "週末", none: "なし",
         days: ["日", "月", "火", "水", "木", "金", "土"], save_watch: "時計へ保存",
-        gmt_title: "GMT / ワールドタイム（最大6都市）", active_lbl: "表示中", use_local_home: "📍 スマホの現在都市をHomeに設定",
+        gmt_title: "GMT / ワールドタイム（最大6都市）", active_lbl: "表示中", use_local_home: "スマホの現在都市をHomeに設定",
         add_city: "＋ 都市を追加", gmt_hint: "※先頭（Home）が時計の基準タイムゾーンになり、GMT 1〜5 は時計本体のプッシャーで切り替えられる都市リストです。",
-        dial_theme_title: "🎨 ダイヤルカラー（フュメテーマ）", prefs_title: "時計の基本設定",
+        dial_theme_title: "ダイヤルカラー（フュメテーマ）", prefs_title: "時計の基本設定",
         pref_24h: "24時間表示", pref_24h_sub: "OFF で 12時間 (AM/PM) 表示",
         pref_dst: "サマータイム自動調整 (Auto DST)", pref_dst_sub: "夏時間地域の自動切替",
-        pref_sound: "完了音（ピピッ♪）", pref_sound_sub: "時計への設定成功時に音と光でお知らせ",
-        pref_rtc: "内部時刻 (RTC) 同期", sync_now: "今すぐ同期",
+        pref_sound: "完了音", pref_sound_sub: "時計への設定成功時に音と光でお知らせ",
+        pref_rtc: "内部時刻 (RTC) 同期", pref_rtc_sub: "UTC時刻をスマホ/PCに合わせる", sync_now: "今すぐ同期",
         auth_title: "時計アカウント認証（端末内のみ保存）", save_uid: "m1_user_id を保存",
         auth_hint: "※あなたの m1_user_id はこの端末のブラウザ内だけに保存され、外部へは送信されません。Android / PC は Chrome、iPhone は無料ブラウザ Bluefy で直接 BLE 接続できます。",
-        moods: ["☕ クイックブレイク", "🍝 クッキング・準備", "⚡ パワーナップ", "🎯 集中セッション", "🚀 ディープワーク", "🌙 ゆったりタイマー"],
+        moods: ["クイックブレイク", "クッキング・準備", "パワーナップ", "集中セッション", "ディープワーク", "ゆったりタイマー"],
+        dial_tap_title: "タップで文字盤カラー変更", run_now: "今すぐ実行",
+        err_prefix: "エラー", err_unknown_ble: "不明なBLEエラー",
+        err_no_ble: "このブラウザは Web Bluetooth 非対応です。iPhone は「Bluefy」、Android / PC は「Chrome」で開いてください。",
+        step_1: "1/5: MOSER デバイスを選択...", step_2: "2/5: GATT接続中...",
+        step_3: "3/5: Moserサービス取得中...", step_4: "4/5: Characteristic取得中...",
+        step_5: (uid) => `5/5: ハンドシェイク認証中 (ID=${uid})...`,
+        err_handshake_timeout: "ハンドシェイクがタイムアウトしました",
+        err_auth: (code, uid) => `認証エラー (0x${code})。設定タブの m1_user_id (${uid}) を確認してください。`,
+        msg_connecting: "BLEで時計を検索・接続中...",
+        msg_connected: (name) => `接続・読み取り完了 (${name})`,
+        msg_disconnected: "時計とのBLE接続を切断しました。",
+        msg_alarm_in_busy: (m) => `Alarm 2 を +${m}分後 にセット中...`,
+        msg_alarm_in_ok: (t, m) => `Alarm 2 を ${t} (+${m}分後) にセットしました！`,
+        err_select_time: "時刻を選択してください",
+        msg_alarm_save_busy: (s, v) => `Alarm ${s} を ${v} に書き込み中...`,
+        msg_alarm_save_ok: (s, v, st) => `Alarm ${s} を ${v} (${st}) に保存しました！`,
+        msg_alarm_off_busy: (s) => `Alarm ${s} をOFFにしています...`,
+        msg_alarm_off_ok: (s) => `Alarm ${s} をOFFにしました`,
+        msg_cities_busy: "GMT都市を時計へ書き込み中...",
+        msg_cities_ok: "GMT都市を時計へ保存しました！",
+        err_no_city_for_tz: (tz) => `現在のタイムゾーン (${tz}) に対応する都市が見つかりません`,
+        err_max_cities: "都市は最大6つまで設定できます",
+        msg_prefs_busy: "基本設定を時計へ書き込み中...",
+        msg_prefs_ok: "基本設定を更新しました！",
+        msg_rtc_busy: "内部時刻 (RTC) を同期中...",
+        msg_rtc_ok: "時刻同期が完了しました！",
+        rtc_drift: (s) => `現在ズレ: ${s}秒`,
+        rtc_drift_warn: (s) => `時計の内部時刻が ${s}秒 ズレています（「時刻同期」で補正できます）`,
+        err_nl_parse: (t) => `解釈できませんでした: "${t}"`,
+        msg_nl_set_busy: (s, t) => `Alarm ${s} を ${t} にセット中...`,
+        msg_nl_set_ok: (s, t, st) => `Alarm ${s} を ${t} (${st}) にセットしました！`,
+        err_unknown_city: (i) => `不明な都市インデックス: ${i}`,
+        err_unsupported_action: (a) => `未対応のアクション: ${a}`,
+        msg_ai_parsing: (m) => `ChatGPT (${m}) で解析中...`,
+        err_ai_no_action: "時計の操作として解釈できませんでした。",
+        msg_uid_saved: (u) => `m1_user_id = ${u} をブラウザに保存しました`,
+        msg_deeplink_wait: (q) => `コマンド待機中: 「${q}」`,
       },
       en: {
-        connect: "Connect BLE", reload: "↻ Refresh", disconnect: "Disconnect", disconnected: "● Disconnected",
-        sync_btn: "⌚ Sync Time", ready: "Ready. Tap Connect BLE or use the slider below.",
+        connect: "Connect BLE", reload: "Refresh", disconnect: "Disconnect", disconnected: "● Disconnected",
+        sync_btn: "Sync Time", ready: "Ready. Tap Connect BLE or use the slider below.",
         tab_quick: "Quick", tab_alarms: "Alarms", tab_cities: "GMT", tab_settings: "Settings",
         quick_title: "Alarm 2 · Quick Timer Mode", from_now: "In", ring_at: "Rings at", now: "Now",
-        min_unit: " min", set_a2: "✨ Set Alarm 2",
+        min_unit: " min", set_a2: "Set Alarm 2",
         nl_title: "Natural Language", nl_ph: "e.g. 8 min for pasta / Set Tokyo as Home / Alarm 2 off", send: "Send",
-        ai_local: "⚡ Local Parser", ai_offline: "⚡ Offline Parser",
+        ai_local: "Local Parser", ai_offline: "Offline Parser",
         alarms_title: "Alarms 1 & 2 (Tap to edit)", alarm1_label: "Alarm 1 (Fixed)", alarm2_label: "Alarm 2 (Quick)",
         edit_slot: (s) => `Edit Alarm ${s}`, everyday: "Every day", weekdays: "Weekdays", weekends: "Weekends", none: "None",
         days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], save_watch: "Save to Watch",
-        gmt_title: "GMT / World Time (up to 6)", active_lbl: "Active", use_local_home: "📍 Set Current City as Home",
+        gmt_title: "GMT / World Time (up to 6)", active_lbl: "Active", use_local_home: "Set Current City as Home",
         add_city: "+ Add City", gmt_hint: "Slot 1 (Home) is your reference timezone. GMT 1–5 can be cycled via the watch pusher.",
-        dial_theme_title: "🎨 Dial Color (Fumé Theme)", prefs_title: "Watch Preferences",
+        dial_theme_title: "Dial Color (Fumé Theme)", prefs_title: "Watch Preferences",
         pref_24h: "24-Hour Format", pref_24h_sub: "OFF for 12-hour (AM/PM)",
         pref_dst: "Auto Daylight Saving (DST)", pref_dst_sub: "Automatic summer time adjustment",
         pref_sound: "Confirmation Chime", pref_sound_sub: "Sound & glow when watch confirms write",
-        pref_rtc: "Sync Internal Clock (RTC)", sync_now: "Sync Now",
+        pref_rtc: "Sync Internal Clock (RTC)", pref_rtc_sub: "Match watch UTC time to this device", sync_now: "Sync Now",
         auth_title: "Watch Account ID (Local Only)", save_uid: "Save m1_user_id",
         auth_hint: "Your m1_user_id is stored only in this browser's localStorage and never sent externally. Use Chrome on Android/PC or Bluefy on iPhone.",
-        moods: ["☕ Quick Break", "🍝 Cooking / Prep", "⚡ Power Nap", "🎯 Focus Session", "🚀 Deep Work", "🌙 Long Timer"],
+        moods: ["Quick Break", "Cooking / Prep", "Power Nap", "Focus Session", "Deep Work", "Long Timer"],
+        dial_tap_title: "Tap to switch dial color", run_now: "Run Now",
+        err_prefix: "Error", err_unknown_ble: "Unknown BLE error",
+        err_no_ble: "Web Bluetooth is not supported in this browser. Use Bluefy on iPhone or Chrome on Android/PC.",
+        step_1: "1/5: Select MOSER watch...", step_2: "2/5: Connecting GATT...",
+        step_3: "3/5: Discovering Moser service...", step_4: "4/5: Loading characteristics...",
+        step_5: (uid) => `5/5: Authenticating handshake (ID=${uid})...`,
+        err_handshake_timeout: "Handshake timed out",
+        err_auth: (code, uid) => `Auth error (0x${code}). Check m1_user_id (${uid}) in Settings.`,
+        msg_connecting: "Searching and connecting via BLE...",
+        msg_connected: (name) => `Connected & synced (${name})`,
+        msg_disconnected: "Disconnected from watch.",
+        msg_alarm_in_busy: (m) => `Setting Alarm 2 for +${m} min...`,
+        msg_alarm_in_ok: (t, m) => `Alarm 2 set to ${t} (+${m} min)!`,
+        err_select_time: "Please select a time",
+        msg_alarm_save_busy: (s, v) => `Writing Alarm ${s} (${v})...`,
+        msg_alarm_save_ok: (s, v, st) => `Alarm ${s} saved to ${v} (${st})!`,
+        msg_alarm_off_busy: (s) => `Turning Alarm ${s} OFF...`,
+        msg_alarm_off_ok: (s) => `Alarm ${s} turned OFF`,
+        msg_cities_busy: "Writing GMT cities to watch...",
+        msg_cities_ok: "GMT cities saved to watch!",
+        err_no_city_for_tz: (tz) => `No matching watch city found for timezone (${tz})`,
+        err_max_cities: "You can set up to 6 cities",
+        msg_prefs_busy: "Writing preferences to watch...",
+        msg_prefs_ok: "Watch preferences updated!",
+        msg_rtc_busy: "Syncing internal clock (RTC)...",
+        msg_rtc_ok: "Clock synced successfully!",
+        rtc_drift: (s) => `Current drift: ${s}s`,
+        rtc_drift_warn: (s) => `Watch clock is off by ${s}s (tap Sync Time to correct)`,
+        err_nl_parse: (t) => `Could not understand: "${t}"`,
+        msg_nl_set_busy: (s, t) => `Setting Alarm ${s} to ${t}...`,
+        msg_nl_set_ok: (s, t, st) => `Alarm ${s} set to ${t} (${st})!`,
+        err_unknown_city: (i) => `Unknown city index: ${i}`,
+        err_unsupported_action: (a) => `Unsupported action: ${a}`,
+        msg_ai_parsing: (m) => `Parsing with ChatGPT (${m})...`,
+        err_ai_no_action: "Could not interpret as a watch command.",
+        msg_uid_saved: (u) => `Saved m1_user_id = ${u} locally`,
+        msg_deeplink_wait: (q) => `Pending command: "${q}"`,
       },
       fr: {
-        connect: "Connexion BLE", reload: "↻ Lire", disconnect: "Déconnecter", disconnected: "● Déconnecté",
-        sync_btn: "⌚ Synchroniser", ready: "Prêt. Touchez Connexion BLE ou utilisez le curseur.",
+        connect: "Connexion BLE", reload: "Lire", disconnect: "Déconnecter", disconnected: "● Déconnecté",
+        sync_btn: "Synchroniser", ready: "Prêt. Touchez Connexion BLE ou utilisez le curseur.",
         tab_quick: "Rapide", tab_alarms: "Alarmes", tab_cities: "GMT", tab_settings: "Réglages",
         quick_title: "Alarme 2 · Mode Minuteur", from_now: "Dans", ring_at: "Sonne à", now: "Actuel",
-        min_unit: " min", set_a2: "✨ Régler Alarme 2",
+        min_unit: " min", set_a2: "Régler Alarme 2",
         nl_title: "Commande Naturelle", nl_ph: "ex: 8 min pour les pâtes / Tokyo en Home / Alarme 2 off", send: "Envoyer",
-        ai_local: "⚡ Analyse locale", ai_offline: "⚡ Hors-ligne",
+        ai_local: "Analyse locale", ai_offline: "Hors-ligne",
         alarms_title: "Alarmes 1 & 2 (Toucher pour éditer)", alarm1_label: "Alarme 1 (Fixe)", alarm2_label: "Alarme 2 (Rapide)",
         edit_slot: (s) => `Modifier Alarme ${s}`, everyday: "Tous les jours", weekdays: "Semaine", weekends: "Week-end", none: "Aucun",
         days: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"], save_watch: "Enregistrer",
-        gmt_title: "GMT / Villes (max 6)", active_lbl: "Actif", use_local_home: "📍 Définir ville actuelle en Home",
+        gmt_title: "GMT / Villes (max 6)", active_lbl: "Actif", use_local_home: "Définir ville actuelle en Home",
         add_city: "+ Ajouter ville", gmt_hint: "Home est votre fuseau principal. GMT 1–5 sont accessibles via le poussoir de la montre.",
-        dial_theme_title: "🎨 Couleur du Cadran (Fumé)", prefs_title: "Préférences de la Montre",
+        dial_theme_title: "Couleur du Cadran (Fumé)", prefs_title: "Préférences de la Montre",
         pref_24h: "Format 24 heures", pref_24h_sub: "OFF pour format 12h (AM/PM)",
         pref_dst: "Heure d'été auto (DST)", pref_dst_sub: "Ajustement automatique",
         pref_sound: "Son de confirmation", pref_sound_sub: "Son et halo lors de la validation",
-        pref_rtc: "Synchroniser l'heure (RTC)", sync_now: "Synchroniser",
+        pref_rtc: "Synchroniser l'heure (RTC)", pref_rtc_sub: "Aligner l'heure UTC sur cet appareil", sync_now: "Synchroniser",
         auth_title: "Identifiant Montre (Local)", save_uid: "Enregistrer m1_user_id",
         auth_hint: "Votre m1_user_id reste uniquement dans localStorage. Utilisez Chrome (Android/PC) ou Bluefy (iPhone).",
-        moods: ["☕ Pause café", "🍝 Cuisine / Prépa", "⚡ Micro-sieste", "🎯 Concentration", "🚀 Travail profond", "🌙 Minuteur long"],
+        moods: ["Pause café", "Cuisine / Prépa", "Micro-sieste", "Concentration", "Travail profond", "Minuteur long"],
+        dial_tap_title: "Toucher pour changer la couleur", run_now: "Exécuter",
+        err_prefix: "Erreur", err_unknown_ble: "Erreur BLE inconnue",
+        err_no_ble: "Web Bluetooth n'est pas pris en charge. Utilisez Bluefy sur iPhone ou Chrome sur Android/PC.",
+        step_1: "1/5 : Sélectionner la montre MOSER...", step_2: "2/5 : Connexion GATT...",
+        step_3: "3/5 : Recherche du service Moser...", step_4: "4/5 : Chargement des caractéristiques...",
+        step_5: (uid) => `5/5 : Authentification (ID=${uid})...`,
+        err_handshake_timeout: "Délai d'authentification dépassé",
+        err_auth: (code, uid) => `Erreur d'auth (0x${code}). Vérifiez m1_user_id (${uid}) dans Réglages.`,
+        msg_connecting: "Recherche et connexion BLE...",
+        msg_connected: (name) => `Connecté et synchronisé (${name})`,
+        msg_disconnected: "Déconnecté de la montre.",
+        msg_alarm_in_busy: (m) => `Réglage Alarme 2 dans +${m} min...`,
+        msg_alarm_in_ok: (t, m) => `Alarme 2 réglée à ${t} (+${m} min) !`,
+        err_select_time: "Veuillez choisir une heure",
+        msg_alarm_save_busy: (s, v) => `Écriture Alarme ${s} (${v})...`,
+        msg_alarm_save_ok: (s, v, st) => `Alarme ${s} enregistrée à ${v} (${st}) !`,
+        msg_alarm_off_busy: (s) => `Désactivation Alarme ${s}...`,
+        msg_alarm_off_ok: (s) => `Alarme ${s} désactivée`,
+        msg_cities_busy: "Envoi des villes GMT à la montre...",
+        msg_cities_ok: "Villes GMT enregistrées !",
+        err_no_city_for_tz: (tz) => `Aucune ville correspondante pour (${tz})`,
+        err_max_cities: "Maximum 6 villes autorisées",
+        msg_prefs_busy: "Envoi des préférences...",
+        msg_prefs_ok: "Préférences mises à jour !",
+        msg_rtc_busy: "Synchronisation de l'horloge (RTC)...",
+        msg_rtc_ok: "Heure synchronisée !",
+        rtc_drift: (s) => `Décalage actuel : ${s}s`,
+        rtc_drift_warn: (s) => `L'horloge interne a un décalage de ${s}s (utilisez Synchroniser)`,
+        err_nl_parse: (t) => `Commande incomprise : "${t}"`,
+        msg_nl_set_busy: (s, t) => `Réglage Alarme ${s} à ${t}...`,
+        msg_nl_set_ok: (s, t, st) => `Alarme ${s} réglée à ${t} (${st}) !`,
+        err_unknown_city: (i) => `Index de ville inconnu : ${i}`,
+        err_unsupported_action: (a) => `Action non prise en charge : ${a}`,
+        msg_ai_parsing: (m) => `Analyse via ChatGPT (${m})...`,
+        err_ai_no_action: "Impossible d'interpréter comme commande de montre.",
+        msg_uid_saved: (u) => `m1_user_id = ${u} enregistré localement`,
+        msg_deeplink_wait: (q) => `Commande en attente : « ${q} »`,
       },
       de: {
-        connect: "BLE verbinden", reload: "↻ Laden", disconnect: "Trennen", disconnected: "● Getrennt",
-        sync_btn: "⌚ Zeit sync", ready: "Bereit. Tippe auf BLE verbinden oder nutze den Regler.",
+        connect: "BLE verbinden", reload: "Laden", disconnect: "Trennen", disconnected: "● Getrennt",
+        sync_btn: "Zeit sync", ready: "Bereit. Tippe auf BLE verbinden oder nutze den Regler.",
         tab_quick: "Schnell", tab_alarms: "Wecker", tab_cities: "GMT", tab_settings: "Setup",
         quick_title: "Alarm 2 · Timer-Modus", from_now: "In", ring_at: "Klingelt um", now: "Jetzt",
-        min_unit: " Min", set_a2: "✨ Alarm 2 setzen",
+        min_unit: " Min", set_a2: "Alarm 2 setzen",
         nl_title: "Natürliche Sprache", nl_ph: "z.B. 8 Min Pasta / Tokio als Home / Alarm 2 aus", send: "Senden",
-        ai_local: "⚡ Lokal", ai_offline: "⚡ Offline",
+        ai_local: "Lokal", ai_offline: "Offline",
         alarms_title: "Alarm 1 & 2 (Tippen zum Bearbeiten)", alarm1_label: "Alarm 1 (Fest)", alarm2_label: "Alarm 2 (Schnell)",
         edit_slot: (s) => `Alarm ${s} bearbeiten`, everyday: "Täglich", weekdays: "Werktags", weekends: "Wochenende", none: "Keine",
         days: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], save_watch: "Auf Uhr speichern",
-        gmt_title: "GMT / Weltzeit (max. 6)", active_lbl: "Aktiv", use_local_home: "📍 Aktuelle Stadt als Home",
+        gmt_title: "GMT / Weltzeit (max. 6)", active_lbl: "Aktiv", use_local_home: "Aktuelle Stadt als Home",
         add_city: "+ Stadt hinzufügen", gmt_hint: "Home ist die Basis-Zeitzone. GMT 1–5 lassen sich über den Drücker der Uhr wechseln.",
-        dial_theme_title: "🎨 Zifferblatt-Farbe (Fumé)", prefs_title: "Uhr-Einstellungen",
+        dial_theme_title: "Zifferblatt-Farbe (Fumé)", prefs_title: "Uhr-Einstellungen",
         pref_24h: "24-Stunden-Format", pref_24h_sub: "AUS für 12-Stunden (AM/PM)",
         pref_dst: "Sommerzeit auto (DST)", pref_dst_sub: "Automatische Umstellung",
         pref_sound: "Bestätigungston", pref_sound_sub: "Ton & Leuchten bei Erfolg",
-        pref_rtc: "Uhrzeit synchronisieren (RTC)", sync_now: "Jetzt sync",
+        pref_rtc: "Uhrzeit synchronisieren (RTC)", pref_rtc_sub: "UTC-Zeit mit diesem Gerät abgleichen", sync_now: "Jetzt sync",
         auth_title: "Uhr-Konto-ID (Nur lokal)", save_uid: "m1_user_id speichern",
         auth_hint: "Deine m1_user_id wird nur lokal im Browser gespeichert. Chrome auf Android/PC oder Bluefy auf iPhone verwenden.",
-        moods: ["☕ Kurze Pause", "🍝 Kochen / Prep", "⚡ Power-Nap", "🎯 Fokuszeit", "🚀 Deep Work", "🌙 Langer Timer"],
+        moods: ["Kurze Pause", "Kochen / Prep", "Power-Nap", "Fokuszeit", "Deep Work", "Langer Timer"],
+        dial_tap_title: "Tippen für Zifferblatt-Farbe", run_now: "Jetzt ausführen",
+        err_prefix: "Fehler", err_unknown_ble: "Unbekannter BLE-Fehler",
+        err_no_ble: "Web Bluetooth wird nicht unterstützt. Nutze Bluefy auf iPhone oder Chrome auf Android/PC.",
+        step_1: "1/5: MOSER-Uhr auswählen...", step_2: "2/5: GATT-Verbindung...",
+        step_3: "3/5: Moser-Dienst suchen...", step_4: "4/5: Charakteristiken laden...",
+        step_5: (uid) => `5/5: Handshake-Auth (ID=${uid})...`,
+        err_handshake_timeout: "Handshake-Zeitüberschreitung",
+        err_auth: (code, uid) => `Auth-Fehler (0x${code}). Prüfe m1_user_id (${uid}) im Setup.`,
+        msg_connecting: "Suche und verbinde via BLE...",
+        msg_connected: (name) => `Verbunden & ausgelesen (${name})`,
+        msg_disconnected: "BLE-Verbindung getrennt.",
+        msg_alarm_in_busy: (m) => `Stelle Alarm 2 auf +${m} Min...`,
+        msg_alarm_in_ok: (t, m) => `Alarm 2 auf ${t} (+${m} Min) gestellt!`,
+        err_select_time: "Bitte eine Uhrzeit wählen",
+        msg_alarm_save_busy: (s, v) => `Schreibe Alarm ${s} (${v})...`,
+        msg_alarm_save_ok: (s, v, st) => `Alarm ${s} auf ${v} (${st}) gespeichert!`,
+        msg_alarm_off_busy: (s) => `Schalte Alarm ${s} AUS...`,
+        msg_alarm_off_ok: (s) => `Alarm ${s} ausgeschaltet`,
+        msg_cities_busy: "Speichere GMT-Städte auf der Uhr...",
+        msg_cities_ok: "GMT-Städte gespeichert!",
+        err_no_city_for_tz: (tz) => `Keine passende Stadt für Zeitzone (${tz})`,
+        err_max_cities: "Maximal 6 Städte möglich",
+        msg_prefs_busy: "Schreibe Einstellungen auf die Uhr...",
+        msg_prefs_ok: "Einstellungen aktualisiert!",
+        msg_rtc_busy: "Synchronisiere interne Uhr (RTC)...",
+        msg_rtc_ok: "Uhrzeit synchronisiert!",
+        rtc_drift: (s) => `Aktuelle Abweichung: ${s}s`,
+        rtc_drift_warn: (s) => `Die interne Uhr weicht um ${s}s ab (mit Zeit sync korrigieren)`,
+        err_nl_parse: (t) => `Nicht verstanden: "${t}"`,
+        msg_nl_set_busy: (s, t) => `Stelle Alarm ${s} auf ${t}...`,
+        msg_nl_set_ok: (s, t, st) => `Alarm ${s} auf ${t} (${st}) gestellt!`,
+        err_unknown_city: (i) => `Unbekannter Stadt-Index: ${i}`,
+        err_unsupported_action: (a) => `Nicht unterstützte Aktion: ${a}`,
+        msg_ai_parsing: (m) => `Analysiere mit ChatGPT (${m})...`,
+        err_ai_no_action: "Konnte nicht als Uhr-Befehl gedeutet werden.",
+        msg_uid_saved: (u) => `m1_user_id = ${u} lokal gespeichert`,
+        msg_deeplink_wait: (q) => `Befehl bereit: „${q}“`,
       },
       it: {
-        connect: "Connetti BLE", reload: "↻ Leggi", disconnect: "Disconnetti", disconnected: "● Disconnesso",
-        sync_btn: "⌚ Sincronizza", ready: "Pronto. Tocca Connetti BLE o usa lo slider.",
+        connect: "Connetti BLE", reload: "Leggi", disconnect: "Disconnetti", disconnected: "● Disconnesso",
+        sync_btn: "Sincronizza", ready: "Pronto. Tocca Connetti BLE o usa lo slider.",
         tab_quick: "Rapido", tab_alarms: "Sveglie", tab_cities: "GMT", tab_settings: "Impost.",
         quick_title: "Sveglia 2 · Modalità Timer", from_now: "Tra", ring_at: "Suona alle", now: "Ora",
-        min_unit: " min", set_a2: "✨ Imposta Sveglia 2",
+        min_unit: " min", set_a2: "Imposta Sveglia 2",
         nl_title: "Linguaggio Naturale", nl_ph: "es: 8 min per la pasta / Tokyo come Home / Sveglia 2 off", send: "Invia",
-        ai_local: "⚡ Locale", ai_offline: "⚡ Offline",
+        ai_local: "Locale", ai_offline: "Offline",
         alarms_title: "Sveglie 1 & 2 (Tocca per modificare)", alarm1_label: "Sveglia 1 (Fissa)", alarm2_label: "Sveglia 2 (Rapida)",
         edit_slot: (s) => `Modifica Sveglia ${s}`, everyday: "Ogni giorno", weekdays: "Feriali", weekends: "Weekend", none: "Nessuno",
         days: ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"], save_watch: "Salva su Orologio",
-        gmt_title: "GMT / Fusi Orari (max 6)", active_lbl: "Attiva", use_local_home: "📍 Imposta città attuale come Home",
+        gmt_title: "GMT / Fusi Orari (max 6)", active_lbl: "Attiva", use_local_home: "Imposta città attuale come Home",
         add_city: "+ Aggiungi città", gmt_hint: "Home è il fuso principale. GMT 1–5 si selezionano dal pulsante dell'orologio.",
-        dial_theme_title: "🎨 Colore Quadrante (Fumé)", prefs_title: "Preferenze Orologio",
+        dial_theme_title: "Colore Quadrante (Fumé)", prefs_title: "Preferenze Orologio",
         pref_24h: "Formato 24 ore", pref_24h_sub: "OFF per 12 ore (AM/PM)",
         pref_dst: "Ora legale auto (DST)", pref_dst_sub: "Regolazione automatica",
         pref_sound: "Suono di conferma", pref_sound_sub: "Suono e luce alla conferma",
-        pref_rtc: "Sincronizza ora (RTC)", sync_now: "Sincronizza",
+        pref_rtc: "Sincronizza ora (RTC)", pref_rtc_sub: "Allinea l'ora UTC a questo dispositivo", sync_now: "Sincronizza",
         auth_title: "ID Account Orologio (Locale)", save_uid: "Salva m1_user_id",
         auth_hint: "Il tuo m1_user_id resta solo in localStorage. Usa Chrome su Android/PC o Bluefy su iPhone.",
-        moods: ["☕ Pausa caffè", "🍝 Cucina / Pasta", "⚡ Power Nap", "🎯 Sessione Focus", "🚀 Deep Work", "🌙 Timer lungo"],
+        moods: ["Pausa caffè", "Cucina / Pasta", "Power Nap", "Sessione Focus", "Deep Work", "Timer lungo"],
+        dial_tap_title: "Tocca per cambiare colore", run_now: "Esegui ora",
+        err_prefix: "Errore", err_unknown_ble: "Errore BLE sconosciuto",
+        err_no_ble: "Web Bluetooth non supportato. Usa Bluefy su iPhone o Chrome su Android/PC.",
+        step_1: "1/5: Seleziona l'orologio MOSER...", step_2: "2/5: Connessione GATT...",
+        step_3: "3/5: Ricerca servizio Moser...", step_4: "4/5: Caricamento caratteristiche...",
+        step_5: (uid) => `5/5: Autenticazione (ID=${uid})...`,
+        err_handshake_timeout: "Timeout autenticazione",
+        err_auth: (code, uid) => `Errore auth (0x${code}). Controlla m1_user_id (${uid}) in Impost.`,
+        msg_connecting: "Ricerca e connessione BLE...",
+        msg_connected: (name) => `Connesso e letto (${name})`,
+        msg_disconnected: "Disconnesso dall'orologio.",
+        msg_alarm_in_busy: (m) => `Imposto Sveglia 2 tra +${m} min...`,
+        msg_alarm_in_ok: (t, m) => `Sveglia 2 impostata alle ${t} (+${m} min)!`,
+        err_select_time: "Seleziona un orario",
+        msg_alarm_save_busy: (s, v) => `Salvataggio Sveglia ${s} (${v})...`,
+        msg_alarm_save_ok: (s, v, st) => `Sveglia ${s} salvata alle ${v} (${st})!`,
+        msg_alarm_off_busy: (s) => `Spegnimento Sveglia ${s}...`,
+        msg_alarm_off_ok: (s) => `Sveglia ${s} spenta`,
+        msg_cities_busy: "Invio città GMT all'orologio...",
+        msg_cities_ok: "Città GMT salvate!",
+        err_no_city_for_tz: (tz) => `Nessuna città trovata per il fuso (${tz})`,
+        err_max_cities: "Puoi impostare fino a 6 città",
+        msg_prefs_busy: "Invio preferenze all'orologio...",
+        msg_prefs_ok: "Preferenze aggiornate!",
+        msg_rtc_busy: "Sincronizzazione orologio (RTC)...",
+        msg_rtc_ok: "Ora sincronizzata!",
+        rtc_drift: (s) => `Scarto attuale: ${s}s`,
+        rtc_drift_warn: (s) => `L'orologio interno è fuori di ${s}s (tocca Sincronizza)`,
+        err_nl_parse: (t) => `Comando non riconosciuto: "${t}"`,
+        msg_nl_set_busy: (s, t) => `Imposto Sveglia ${s} alle ${t}...`,
+        msg_nl_set_ok: (s, t, st) => `Sveglia ${s} impostata alle ${t} (${st})!`,
+        err_unknown_city: (i) => `Indice città sconosciuto: ${i}`,
+        err_unsupported_action: (a) => `Azione non supportata: ${a}`,
+        msg_ai_parsing: (m) => `Analisi con ChatGPT (${m})...`,
+        err_ai_no_action: "Impossibile interpretare come comando dell'orologio.",
+        msg_uid_saved: (u) => `m1_user_id = ${u} salvato localmente`,
+        msg_deeplink_wait: (q) => `Comando in attesa: "${q}"`,
       },
       es: {
-        connect: "Conectar BLE", reload: "↻ Leer", disconnect: "Desconectar", disconnected: "● Desconectado",
-        sync_btn: "⌚ Sincronizar", ready: "Listo. Pulsa Conectar BLE o usa el deslizador.",
+        connect: "Conectar BLE", reload: "Leer", disconnect: "Desconectar", disconnected: "● Desconectado",
+        sync_btn: "Sincronizar", ready: "Listo. Pulsa Conectar BLE o usa el deslizador.",
         tab_quick: "Rápido", tab_alarms: "Alarmas", tab_cities: "GMT", tab_settings: "Ajustes",
         quick_title: "Alarma 2 · Modo Temporizador", from_now: "En", ring_at: "Suena a las", now: "Ahora",
-        min_unit: " min", set_a2: "✨ Fijar Alarma 2",
+        min_unit: " min", set_a2: "Fijar Alarma 2",
         nl_title: "Lenguaje Natural", nl_ph: "ej: 8 min para pasta / Tokio en Home / Alarma 2 off", send: "Enviar",
-        ai_local: "⚡ Local", ai_offline: "⚡ Sin conexión",
+        ai_local: "Local", ai_offline: "Sin conexión",
         alarms_title: "Alarmas 1 y 2 (Toca para editar)", alarm1_label: "Alarma 1 (Fija)", alarm2_label: "Alarma 2 (Rápida)",
         edit_slot: (s) => `Editar Alarma ${s}`, everyday: "Todos los días", weekdays: "Laborables", weekends: "Fin de semana", none: "Ninguno",
         days: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], save_watch: "Guardar en Reloj",
-        gmt_title: "GMT / Hora Mundial (máx. 6)", active_lbl: "Activa", use_local_home: "📍 Ciudad actual como Home",
+        gmt_title: "GMT / Hora Mundial (máx. 6)", active_lbl: "Activa", use_local_home: "Ciudad actual como Home",
         add_city: "+ Añadir ciudad", gmt_hint: "Home es tu zona horaria base. GMT 1–5 se alternan desde el pulsador del reloj.",
-        dial_theme_title: "🎨 Color de Esfera (Fumé)", prefs_title: "Preferencias del Reloj",
+        dial_theme_title: "Color de Esfera (Fumé)", prefs_title: "Preferencias del Reloj",
         pref_24h: "Formato 24 horas", pref_24h_sub: "OFF para 12 horas (AM/PM)",
         pref_dst: "Horario de verano (DST)", pref_dst_sub: "Ajuste automático",
         pref_sound: "Sonido de confirmación", pref_sound_sub: "Sonido y destello al guardar",
-        pref_rtc: "Sincronizar reloj (RTC)", sync_now: "Sincronizar",
+        pref_rtc: "Sincronizar reloj (RTC)", pref_rtc_sub: "Igualar hora UTC con este dispositivo", sync_now: "Sincronizar",
         auth_title: "ID de Cuenta (Solo local)", save_uid: "Guardar m1_user_id",
         auth_hint: "Tu m1_user_id se guarda solo en localStorage. Usa Chrome en Android/PC o Bluefy en iPhone.",
-        moods: ["☕ Pausa café", "🍝 Cocina / Prep", "⚡ Siesta rápida", "🎯 Sesión enfoque", "🚀 Trabajo profundo", "🌙 Temporizador largo"],
+        moods: ["Pausa café", "Cocina / Prep", "Siesta rápida", "Sesión enfoque", "Trabajo profundo", "Temporizador largo"],
+        dial_tap_title: "Toca para cambiar color", run_now: "Ejecutar ahora",
+        err_prefix: "Error", err_unknown_ble: "Error BLE desconocido",
+        err_no_ble: "Web Bluetooth no es compatible. Usa Bluefy en iPhone o Chrome en Android/PC.",
+        step_1: "1/5: Selecciona el reloj MOSER...", step_2: "2/5: Conectando GATT...",
+        step_3: "3/5: Buscando servicio Moser...", step_4: "4/5: Cargando características...",
+        step_5: (uid) => `5/5: Autenticando (ID=${uid})...`,
+        err_handshake_timeout: "Tiempo de autenticación agotado",
+        err_auth: (code, uid) => `Error de auth (0x${code}). Revisa m1_user_id (${uid}) en Ajustes.`,
+        msg_connecting: "Buscando y conectando por BLE...",
+        msg_connected: (name) => `Conectado y sincronizado (${name})`,
+        msg_disconnected: "Desconectado del reloj.",
+        msg_alarm_in_busy: (m) => `Fijando Alarma 2 en +${m} min...`,
+        msg_alarm_in_ok: (t, m) => `¡Alarma 2 fijada a las ${t} (+${m} min)!`,
+        err_select_time: "Selecciona una hora",
+        msg_alarm_save_busy: (s, v) => `Guardando Alarma ${s} (${v})...`,
+        msg_alarm_save_ok: (s, v, st) => `¡Alarma ${s} guardada a las ${v} (${st})!`,
+        msg_alarm_off_busy: (s) => `Apagando Alarma ${s}...`,
+        msg_alarm_off_ok: (s) => `Alarma ${s} desactivada`,
+        msg_cities_busy: "Guardando ciudades GMT en el reloj...",
+        msg_cities_ok: "¡Ciudades GMT guardadas!",
+        err_no_city_for_tz: (tz) => `No se encontró ciudad para la zona (${tz})`,
+        err_max_cities: "Máximo 6 ciudades permitidas",
+        msg_prefs_busy: "Guardando preferencias en el reloj...",
+        msg_prefs_ok: "¡Preferencias actualizadas!",
+        msg_rtc_busy: "Sincronizando reloj interno (RTC)...",
+        msg_rtc_ok: "¡Hora sincronizada!",
+        rtc_drift: (s) => `Desfase actual: ${s}s`,
+        rtc_drift_warn: (s) => `El reloj interno tiene un desfase de ${s}s (pulsa Sincronizar)`,
+        err_nl_parse: (t) => `No se pudo interpretar: "${t}"`,
+        msg_nl_set_busy: (s, t) => `Fijando Alarma ${s} a las ${t}...`,
+        msg_nl_set_ok: (s, t, st) => `¡Alarma ${s} fijada a las ${t} (${st})!`,
+        err_unknown_city: (i) => `Índice de ciudad desconocido: ${i}`,
+        err_unsupported_action: (a) => `Acción no compatible: ${a}`,
+        msg_ai_parsing: (m) => `Analizando con ChatGPT (${m})...`,
+        err_ai_no_action: "No se pudo interpretar como comando del reloj.",
+        msg_uid_saved: (u) => `m1_user_id = ${u} guardado localmente`,
+        msg_deeplink_wait: (q) => `Comando pendiente: "${q}"`,
       },
     };
     const SUPPORTED_LANGS = Object.keys(I18N);
@@ -740,7 +1034,7 @@
       return [...u8].map(b => b.toString(16).padStart(2, "0")).join("");
     };
     const formatErr = (e) => {
-      if (!e) return "不明なBLEエラー";
+      if (!e) return tr("err_unknown_ble");
       if (typeof e === "string") return e;
       if (e.message) return e.message;
       try { return JSON.stringify(e); } catch { return String(e); }
@@ -775,10 +1069,10 @@
 
       async ensureConnected(userId) {
         if (!navigator.bluetooth) {
-          throw new Error("このブラウザは Web Bluetooth 非対応です。iPhone は「Bluefy」、Android / PC は「Chrome」で開いてください。");
+          throw new Error(tr("err_no_ble"));
         }
         if (!this.device) {
-          step("1/5: MOSER デバイスを選択...");
+          step(tr("step_1"));
           this.device = await navigator.bluetooth.requestDevice({
             filters: [{ namePrefix: "MOSER" }],
             optionalServices: [SERVICE_UUID, BATTERY_SERVICE_UUID],
@@ -790,13 +1084,13 @@
           });
         }
         if (!this.device.gatt.connected) {
-          step("2/5: GATT接続中...");
+          step(tr("step_2"));
           this.server = await this.device.gatt.connect();
           await sleep(400);
-          step("3/5: Moserサービス取得中...");
+          step(tr("step_3"));
           const svc = await this.server.getPrimaryService(SERVICE_UUID);
           await sleep(250);
-          step("4/5: Characteristic取得中...");
+          step(tr("step_4"));
           this.chars = {
             rtc: await svc.getCharacteristic(RTC_CHAR_UUID),
             city: await svc.getCharacteristic(CITY_CHAR_UUID),
@@ -808,7 +1102,7 @@
           this.authed = false;
         }
         if (!this.authed) {
-          step(`5/5: ハンドシェイク認証中 (ID=${userId})...`);
+          step(tr("step_5")(userId));
           await this.handshake(userId);
           this.authed = true;
         }
@@ -819,7 +1113,7 @@
         const ch = this.chars.handshake;
         await ch.startNotifications();
         const respPromise = new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(new Error("ハンドシェイクがタイムアウトしました")), 5000);
+          const timer = setTimeout(() => reject(new Error(tr("err_handshake_timeout"))), 5000);
           const handler = (e) => {
             clearTimeout(timer);
             ch.removeEventListener("characteristicvaluechanged", handler);
@@ -835,7 +1129,7 @@
         const code = await respPromise;
         try { await ch.stopNotifications(); } catch {}
         if (code !== "aa") {
-          throw new Error(`認証エラー (0x${code})。設定タブの m1_user_id (${userId}) を確認してください。`);
+          throw new Error(tr("err_auth")(code, userId));
         }
       }
 
@@ -999,6 +1293,7 @@
     let soundEnabled = localStorage.getItem("moser_sound_enabled") !== "0";
     let audioCtx = null;
     let pendingDeepLink = null;
+    let lastWatchTime = null;
     let aiEnabled = false;
     let aiModel = "";
 
@@ -1022,15 +1317,21 @@
         const k = el.dataset.i18n;
         if (typeof tr(k) === "string") el.textContent = tr(k);
       });
-      document.getElementById("heroSyncBtn").textContent = tr("sync_btn");
-      document.getElementById("setAlarm2Btn").textContent = tr("set_a2");
+      document.getElementById("watchSvg").setAttribute("title", tr("dial_tap_title"));
+      document.getElementById("heroSyncBtn").innerHTML = `${SVG.sync}<span>${tr("sync_btn")}</span>`;
+      document.getElementById("setAlarm2Btn").innerHTML = `${SVG.spark}<span>${tr("set_a2")}</span>`;
+      document.getElementById("localHomeBtn").innerHTML = `${SVG.pin}<span>${tr("use_local_home")}</span>`;
       document.getElementById("nlInput").placeholder = tr("nl_ph");
       document.getElementById("disconnectBtn").textContent = tr("disconnect");
+      if (pendingDeepLink) {
+        document.getElementById("deeplinkText").textContent = tr("msg_deeplink_wait")(pendingDeepLink);
+      }
       updateConnButtons(ble.isConnected);
-      selectAlarmSlot(selectedSlot);
+      if (lastWatchTime) applyWatchTime(lastWatchTime);
+      applyAlarms(alarmsState);
       updateLiveWatchFace();
       checkAiStatus();
-      if (!ble.isConnected) setStatus(tr("ready"));
+      if (!ble.isConnected) setStatus(navigator.bluetooth ? tr("ready") : tr("err_no_ble"), navigator.bluetooth ? "" : "err");
     }
 
     function unlockAudio() {
@@ -1074,11 +1375,10 @@
       const rect = hero.getBoundingClientRect();
       const cx = rect.left + rect.width * 0.5;
       const cy = rect.top + rect.height * 0.5;
-      const icons = ["✨", "✦", "★", "✧"];
       for (let i = 0; i < 8; i++) {
         const el = document.createElement("span");
         el.className = "sparkle";
-        el.textContent = icons[i % icons.length];
+        el.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="var(--accent)"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z"/></svg>`;
         const ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
         const dist = 55 + Math.random() * 55;
         el.style.left = `${cx}px`;
@@ -1146,7 +1446,9 @@
     }
 
     function updateConnButtons(connected) {
-      document.getElementById("connectBtn").textContent = connected ? tr("reload") : tr("connect");
+      document.getElementById("connectBtn").innerHTML = connected
+        ? `${SVG.refresh}<span>${tr("reload")}</span>`
+        : `${SVG.ble}<span>${tr("connect")}</span>`;
       document.getElementById("disconnectBtn").style.display = connected ? "inline-block" : "none";
       document.getElementById("heroCityPill").classList.toggle("connected", connected);
       if (!connected) document.getElementById("heroCityPill").textContent = tr("disconnected");
@@ -1160,14 +1462,13 @@
       if (celebrate) triggerSuccessFeedback();
     }
 
-    function moodForMinutes(m) {
-      const moods = tr("moods");
-      if (m <= 5) return moods[0];
-      if (m <= 12) return moods[1];
-      if (m <= 25) return moods[2];
-      if (m <= 45) return moods[3];
-      if (m <= 75) return moods[4];
-      return moods[5];
+    function moodIndexForMinutes(m) {
+      if (m <= 5) return 0;
+      if (m <= 12) return 1;
+      if (m <= 25) return 2;
+      if (m <= 45) return 3;
+      if (m <= 75) return 4;
+      return 5;
     }
 
     function updateLiveWatchFace() {
@@ -1187,9 +1488,10 @@
     function updateSliderPreview() {
       const mins = parseInt(document.getElementById("minSlider").value, 10);
       const target = getTimeInTz(activeTzName, mins);
+      const mi = moodIndexForMinutes(mins);
       document.getElementById("sliderMinsText").textContent = `+${mins}${tr("min_unit")}`;
       document.getElementById("sliderTargetText").textContent = target.str;
-      document.getElementById("sliderMood").textContent = moodForMinutes(mins);
+      document.getElementById("sliderMood").innerHTML = `${SVG.moods[mi]}<span>${tr("moods")[mi]}</span>`;
     }
 
     function renderDaysEditor() {
@@ -1223,7 +1525,7 @@
       wrap.innerHTML = watchCityIndices.map((cityIdx, slotIdx) => {
         const info = CITY_BY_INDEX[cityIdx] || GMT_CITIES[31];
         const t = getTimeInTz(info.tz, 0);
-        const dayIcon = (t.h >= 6 && t.h < 18) ? "☀️" : "🌙";
+        const dayIcon = (t.h >= 6 && t.h < 18) ? SVG.sun : SVG.moon;
         const offsetLbl = getUtcOffsetLabel(info.tz);
         const opts = GMT_CITIES.map(c =>
           `<option value="${c.index}" ${c.index === cityIdx ? "selected" : ""}>${c.name} (${getUtcOffsetLabel(c.tz)})</option>`
@@ -1255,13 +1557,13 @@
     async function setPhoneTimezoneAsHome() {
       const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const match = GMT_CITIES.find(c => c.tz === localTz);
-      if (!match) return setStatus(`現在のタイムゾーン (${localTz}) に対応する都市が見つかりません`, "err");
+      if (!match) return setStatus(tr("err_no_city_for_tz")(localTz), "err");
       watchCityIndices = [match.index, ...watchCityIndices.filter(i => i !== match.index)].slice(0, 6);
       renderCitiesEditor();
       await saveCities();
     }
     function addCitySlot() {
-      if (watchCityIndices.length >= 6) return setStatus("都市は最大6つまで設定できます", "err");
+      if (watchCityIndices.length >= 6) return setStatus(tr("err_max_cities"), "err");
       const next = GMT_CITIES.find(c => !watchCityIndices.includes(c.index));
       if (next) { watchCityIndices.push(next.index); renderCitiesEditor(); }
     }
@@ -1272,6 +1574,7 @@
 
     function applyWatchTime(wt) {
       if (!wt) return;
+      lastWatchTime = wt;
       const eff = wt.effective;
       const activeName = eff ? eff.name : "MOSER";
       if (eff) activeTzName = eff.tz;
@@ -1281,8 +1584,8 @@
       document.getElementById("activeCityTag").textContent = `${tr("active_lbl")}: ${activeName}`;
 
       if (wt.rtcDriftSec !== null) {
-        document.getElementById("rtcDriftText").textContent =
-          `現在ズレ: ${wt.rtcDriftSec >= 0 ? "+" : ""}${wt.rtcDriftSec}秒`;
+        const signed = `${wt.rtcDriftSec >= 0 ? "+" : ""}${wt.rtcDriftSec}`;
+        document.getElementById("rtcDriftText").textContent = tr("rtc_drift")(signed);
       }
       if (wt.timeFormat24h !== null) {
         prefState.time_format_24h = wt.timeFormat24h;
@@ -1298,7 +1601,8 @@
       }
       const banner = document.getElementById("warnBanner");
       if (wt.rtcDriftSec !== null && Math.abs(wt.rtcDriftSec) >= 30) {
-        banner.textContent = `⚠️ 時計の内部時刻が ${wt.rtcDriftSec >= 0 ? "+" : ""}${wt.rtcDriftSec}秒 ズレています（「時刻同期」で補正できます）`;
+        const signed = `${wt.rtcDriftSec >= 0 ? "+" : ""}${wt.rtcDriftSec}`;
+        banner.innerHTML = `${SVG.warn} <span>${tr("rtc_drift_warn")(signed)}</span>`;
         banner.classList.add("show");
       } else {
         banner.classList.remove("show");
@@ -1317,7 +1621,7 @@
           const a = alarms[slot - 1];
           if (!a) return;
           document.getElementById(`time${slot}`).textContent = a.time;
-          document.getElementById(`rep${slot}`).textContent = `${a.enabled ? "ON" : "OFF"} · ${a.repeat_label}`;
+          document.getElementById(`rep${slot}`).textContent = `${a.enabled ? "ON" : "OFF"} · ${decodeWeekdays(a.repeat_mask)}`;
           document.getElementById(`dot${slot}`).classList.toggle("on", !!a.enabled);
         });
         const a1 = alarms[0], a2 = alarms[1];
@@ -1329,7 +1633,7 @@
 
     // ===== Actions =====
     async function connectAndRead() {
-      setStatus("BLEで時計を検索・接続中...", "busy");
+      setStatus(tr("msg_connecting"), "busy");
       try {
         await ble.ensureConnected(userId);
         const bat = await ble.readBattery();
@@ -1337,19 +1641,19 @@
         const alarms = await ble.readAlarms();
         applyWatchTime(wt);
         applyAlarms(alarms, bat);
-        setStatus(`接続・読み取り完了 (${ble.device.name || "MOSER"})`, "ok");
+        setStatus(tr("msg_connected")(ble.device.name || "MOSER"), "ok");
       } catch (e) {
-        setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
+        setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
       }
     }
 
     function disconnectWatch() {
       ble.disconnect();
-      setStatus("時計とのBLE接続を切断しました。");
+      setStatus(tr("msg_disconnected"));
     }
 
     async function setInMinutes(minutes) {
-      setStatus(`Alarm 2 を +${minutes}分後 にセット中...`, "busy");
+      setStatus(tr("msg_alarm_in_busy")(minutes), "busy");
       try {
         await ble.ensureConnected(userId);
         const wt = await ble.readWatchTime();
@@ -1357,91 +1661,91 @@
         const target = getTimeInTz(activeTzName, minutes, wt.watchUtc || new Date());
         const alarms = await ble.writeAlarm(2, target.h, target.m, 0x7F, true);
         applyAlarms(alarms);
-        setStatus(`Alarm 2 を ${target.str} (+${minutes}分後) にセットしました！`, "ok", true);
+        setStatus(tr("msg_alarm_in_ok")(target.str, minutes), "ok", true);
       } catch (e) {
-        setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
+        setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
       }
     }
 
     async function saveSelectedAlarm() {
       const val = document.getElementById("editTime").value;
-      if (!val) return setStatus("時刻を選択してください", "err");
+      if (!val) return setStatus(tr("err_select_time"), "err");
       const [h, m] = val.split(":").map(Number);
-      setStatus(`Alarm ${selectedSlot} を ${val} に書き込み中...`, "busy");
+      setStatus(tr("msg_alarm_save_busy")(selectedSlot, val), "busy");
       try {
         await ble.ensureConnected(userId);
         const alarms = await ble.writeAlarm(selectedSlot, h, m, editMask, editEnabled);
         applyAlarms(alarms);
-        setStatus(`Alarm ${selectedSlot} を ${val} (${editEnabled ? "ON" : "OFF"}) に保存しました！`, "ok", true);
+        setStatus(tr("msg_alarm_save_ok")(selectedSlot, val, editEnabled ? "ON" : "OFF"), "ok", true);
       } catch (e) {
-        setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
+        setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
       }
     }
 
     async function disableAlarm(slot) {
-      setStatus(`Alarm ${slot} をOFFにしています...`, "busy");
+      setStatus(tr("msg_alarm_off_busy")(slot), "busy");
       try {
         await ble.ensureConnected(userId);
         const cur = alarmsState[slot - 1] || { hour: 7, minute: 0, repeat_mask: 0x7F };
         const alarms = await ble.writeAlarm(slot, cur.hour, cur.minute, cur.repeat_mask || 0x7F, false);
         applyAlarms(alarms);
-        setStatus(`Alarm ${slot} をOFFにしました`, "ok", true);
+        setStatus(tr("msg_alarm_off_ok")(slot), "ok", true);
       } catch (e) {
-        setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
+        setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
       }
     }
 
     async function saveCities() {
-      setStatus("GMT都市を時計へ書き込み中...", "busy");
+      setStatus(tr("msg_cities_busy"), "busy");
       try {
         await ble.ensureConnected(userId);
         const wt = await ble.writeCities(watchCityIndices);
         applyWatchTime(wt);
-        setStatus("GMT都市を時計へ保存しました！", "ok", true);
+        setStatus(tr("msg_cities_ok"), "ok", true);
       } catch (e) {
-        setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
+        setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
       }
     }
 
     async function togglePref(kind) {
       const nextVal = kind === "24h" ? !prefState.time_format_24h : !prefState.dst_enabled;
-      setStatus("基本設定を時計へ書き込み中...", "busy");
+      setStatus(tr("msg_prefs_busy"), "busy");
       try {
         await ble.ensureConnected(userId);
         const wt = await ble.writePref(kind, nextVal);
         applyWatchTime(wt);
-        setStatus("基本設定を更新しました！", "ok", true);
+        setStatus(tr("msg_prefs_ok"), "ok", true);
       } catch (e) {
-        setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
+        setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
       }
     }
 
     async function syncTime() {
-      setStatus("内部時刻 (RTC) を同期中...", "busy");
+      setStatus(tr("msg_rtc_busy"), "busy");
       try {
         await ble.ensureConnected(userId);
         const wt = await ble.syncRtc();
         applyWatchTime(wt);
-        setStatus("時刻同期が完了しました！", "ok", true);
+        setStatus(tr("msg_rtc_ok"), "ok", true);
       } catch (e) {
-        setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
+        setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
       }
     }
 
     function parseNL(text) {
       const s = text.trim();
       let slot = 2;
-      if (/(アラーム\s*1|alarm\s*1)/i.test(s)) slot = 1;
-      if (/(オフ|off|消し|止め|解除|disable)/i.test(s)) return { action: "disable", slot };
-      const hm = s.match(/(\d+)\s*(?:時間|h|hr|hour)\s*(\d+)\s*(?:分|m|min)/i);
+      if (/(アラーム\s*1|alarm\s*1|alarme\s*1|sveglia\s*1|alarma\s*1)/i.test(s)) slot = 1;
+      if (/(オフ|off|消し|止め|解除|disable|aus|spenta|apagar)/i.test(s)) return { action: "disable", slot };
+      const hm = s.match(/(\d+)\s*(?:時間|h|hr|hour|heure|stunde|ora|hora)s?\s*(\d+)\s*(?:分|m|min)/i);
       if (hm) return { action: "in", slot, minutes: parseInt(hm[1],10) * 60 + parseInt(hm[2],10) };
-      const hr = s.match(/(\d+)\s*(?:時間後|時間|h|hr|hours?)\b/i);
+      const hr = s.match(/(\d+)\s*(?:時間後|時間|h|hr|hours?|heures?|stunden?|ore|horas?)\b/i);
       if (hr) return { action: "in", slot, minutes: parseInt(hr[1],10) * 60 };
-      const mn = s.match(/\+?(\d+)\s*(?:分後|分|m|min|mins|minutes?)/i);
+      const mn = s.match(/\+?(\d+)\s*(?:分後|分|m|min|mins|minutes?|minuten?|minuti|minutos?)/i);
       if (mn) return { action: "in", slot, minutes: parseInt(mn[1],10) };
-      const tm = s.match(/(\d{1,2})\s*[:：時]\s*(\d{1,2})?/);
+      const tm = s.match(/(\d{1,2})\s*[:：時hH]\s*(\d{1,2})?/);
       if (tm) return { action: "set", slot, hour: parseInt(tm[1],10), minute: tm[2] ? parseInt(tm[2],10) : 0 };
-      throw new Error(`解釈できませんでした: "${text}"`);
+      throw new Error(tr("err_nl_parse")(text));
     }
 
     async function executeWatchAction(act) {
@@ -1456,14 +1760,14 @@
         const mask = act.repeat_mask ? (act.repeat_mask & 0x7F) : 0x7F;
         const enabled = act.enabled !== false;
         const hhmm = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
-        step(`Alarm ${slot} を ${hhmm} にセット中...`);
+        step(tr("msg_nl_set_busy")(slot, hhmm));
         await ble.ensureConnected(userId);
         const alarms = await ble.writeAlarm(slot, h, m, mask, enabled);
         applyAlarms(alarms);
-        setStatus(`Alarm ${slot} を ${hhmm} (${enabled ? "ON" : "OFF"}) にセットしました！`, "ok", true);
+        setStatus(tr("msg_nl_set_ok")(slot, hhmm, enabled ? "ON" : "OFF"), "ok", true);
       } else if (act.action === "set_home_city") {
         const idx = parseInt(act.city_index, 10);
-        if (!CITY_BY_INDEX[idx]) throw new Error(`不明な都市インデックス: ${idx}`);
+        if (!CITY_BY_INDEX[idx]) throw new Error(tr("err_unknown_city")(idx));
         watchCityIndices = [idx, ...watchCityIndices.filter(i => i !== idx)].slice(0, 6);
         renderCitiesEditor();
         await saveCities();
@@ -1473,11 +1777,11 @@
         if (typeof act.time_format_24h === "boolean") wt = await ble.writePref("24h", act.time_format_24h);
         if (typeof act.dst_enabled === "boolean") wt = await ble.writePref("dst", act.dst_enabled);
         if (wt) applyWatchTime(wt);
-        setStatus("基本設定を更新しました！", "ok", true);
+        setStatus(tr("msg_prefs_ok"), "ok", true);
       } else if (act.action === "sync_time") {
         await syncTime();
       } else {
-        throw new Error(`未対応のアクション: ${act.action}`);
+        throw new Error(tr("err_unsupported_action")(act.action));
       }
     }
 
@@ -1488,7 +1792,7 @@
         let actions = null;
         let summary = "";
         if (aiEnabled && navigator.onLine) {
-          step(`ChatGPT (${aiModel}) で解析中...`);
+          step(tr("msg_ai_parsing")(aiModel));
           try {
             const resp = await fetch("/api/ai-parse", {
               method: "POST",
@@ -1511,11 +1815,11 @@
 
         if (actions !== null) {
           if (!actions.length) {
-            setStatus(summary || "時計の操作として解釈できませんでした。", "err");
+            setStatus(summary || tr("err_ai_no_action"), "err");
             return;
           }
           for (const act of actions) await executeWatchAction(act);
-          if (summary) setStatus(`✨ ${summary}`, "ok");
+          if (summary) setStatus(summary, "ok");
         } else {
           const p = parseNL(text);
           if (p.action === "disable") await executeWatchAction({ action: "alarm_disable", slot: p.slot });
@@ -1524,7 +1828,7 @@
         }
         document.getElementById("nlInput").value = "";
       } catch (e) {
-        setStatus(`[${currentStep}] エラー: ${formatErr(e)}`, "err");
+        setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
       }
     }
 
@@ -1532,8 +1836,8 @@
       const badge = document.getElementById("aiModeBadge");
       if (!navigator.onLine) {
         aiEnabled = false;
-        badge.textContent = tr("ai_offline");
-        badge.className = "tag";
+        badge.innerHTML = `${SVG.bolt}<span>${tr("ai_offline")}</span>`;
+        badge.className = "tag btn-ico";
         return;
       }
       try {
@@ -1542,20 +1846,22 @@
           const data = await res.json();
           aiEnabled = !!data.enabled;
           aiModel = data.model || "gpt-6-luna";
-          badge.textContent = aiEnabled ? `✨ ChatGPT (${aiModel})` : tr("ai_local");
-          badge.className = aiEnabled ? "tag home" : "tag";
+          badge.innerHTML = aiEnabled
+            ? `${SVG.spark}<span>ChatGPT (${aiModel})</span>`
+            : `${SVG.bolt}<span>${tr("ai_local")}</span>`;
+          badge.className = aiEnabled ? "tag home btn-ico" : "tag btn-ico";
           return;
         }
       } catch {}
       aiEnabled = false;
-      badge.textContent = tr("ai_local");
-      badge.className = "tag";
+      badge.innerHTML = `${SVG.bolt}<span>${tr("ai_local")}</span>`;
+      badge.className = "tag btn-ico";
     }
 
     function saveLocalConfig() {
       userId = parseInt(document.getElementById("cfgUserId").value || "0", 10);
       localStorage.setItem("moser_m1_user_id", String(userId));
-      setStatus(`m1_user_id = ${userId} をブラウザに保存しました`, "ok");
+      setStatus(tr("msg_uid_saved")(userId), "ok");
     }
 
     function runPendingDeepLink() {
@@ -1570,19 +1876,14 @@
     document.getElementById("cfgUserId").value = userId;
     document.getElementById("prefSound").classList.toggle("on", soundEnabled);
     document.addEventListener("pointerdown", unlockAudio, { passive: true });
-    setLang(currentLang);
-    setInterval(updateLiveWatchFace, 15000);
-
     const params = new URLSearchParams(window.location.search);
-    const qParam = params.get("q") || (params.get("in") ? `${params.get("in")}分後` : null);
+    const qParam = params.get("q") || (params.get("in") ? `${params.get("in")} min` : null);
     if (qParam) {
       pendingDeepLink = qParam;
-      document.getElementById("deeplinkText").textContent = `コマンド待機中: 「${qParam}」`;
       document.getElementById("deeplinkBanner").classList.add("show");
     }
-    if (!navigator.bluetooth) {
-      setStatus("このブラウザは Web Bluetooth 非対応です。iPhone は「Bluefy」、Android / PC は「Chrome」で開いてください。", "err");
-    }
+    setLang(currentLang);
+    setInterval(updateLiveWatchFace, 15000);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
