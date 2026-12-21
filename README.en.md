@@ -78,6 +78,7 @@ flowchart LR
 
 - **About Guest Mode (`0`)**:
   - If your watch is **unbound** (factory reset or unlinked from the official app), you can connect directly with **`0`** (sends `0xFFFFFFFE`) without looking up any ID.
+  - If you use this Web App standalone without the official app, Guest Mode (`0`) eliminates the need to extract any ID (note: it cannot coexist with the official app while unbound).
   - If your watch is **already paired with the official app**, the watch stores your account's `m1_user_id` and will reject `0` with `0xE1` (Auth Error). To coexist with the official app, extract your `m1_user_id` once using one of the methods below:
 - **Method A: From iPhone Bluetooth Packet Log (`.pklg`)**
   1. Install Apple's "Bluetooth for iOS" logging profile on your iPhone and connect to the watch once in the official Moser app
