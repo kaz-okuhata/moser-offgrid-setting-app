@@ -257,3 +257,9 @@ flutter build apk --release
 flutter build ios --release
 ```
 > GitHub Actions CI (`.github/workflows/ci-deploy.yml`) automatically runs **Web tests, Flutter analyze & tests, Android Release APK build (uploaded as an artifact), and iOS unsigned compile verification** on every push.
+
+---
+
+## License
+
+[MIT License](./LICENSE) — Free to use, modify, and distribute, provided **"AS IS"** without warranty of any kind. Use entirely at your own risk.

@@ -257,3 +257,9 @@ flutter build apk --release
 flutter build ios --release
 ```
 > GitHub Actions CI（`.github/workflows/ci-deploy.yml`）では push ごとに **Web版テスト・Flutter 静的解析＆テスト・Android Release APK ビルド（Artifacts へ自動保存）・iOS コンパイル検証** をすべて自動実行します。
+
+---
+
+## ライセンス
+
+[MIT License](./LICENSE) — 個人利用・改変・再配布は自由ですが、**無保証（AS IS）・自己責任** でのご利用となります。

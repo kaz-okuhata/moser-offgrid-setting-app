@@ -1,6 +1,7 @@
 {
   "name": "moser-offgrid-setting-app",
   "version": "0.5.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
