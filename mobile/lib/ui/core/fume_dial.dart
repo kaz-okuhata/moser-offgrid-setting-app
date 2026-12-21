@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
-/// Minimalist circular Moser Fumé dial with signature leaf hands (no watch case or straps).
+/// Authentic H. Moser & Cie. Off-Grid circular Fumé dial:
+/// crisp white outer ring, 12 bold rounded-pill batons (double at 12),
+/// calligraphic "H. Moser & Cie." signature, stepped syringe hands, and concentric center hub.
 class FumeDial extends StatelessWidget {
   const FumeDial({
     super.key,
@@ -43,88 +45,147 @@ class _FumeDialPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 2;
+    final r = size.width / 2 - 2;
 
-    // Fumé radial gradient dial
+    // 1. Fumé radial gradient dial (darker towards rim for crisp Off-Grid contrast)
     final dialPaint = Paint()
       ..shader = RadialGradient(
-        center: const Alignment(0, -0.2),
-        radius: 0.95,
-        colors: [palette.dial0, palette.dial1, palette.dial2, const Color(0xFF04070C)],
-        stops: const [0.0, 0.48, 0.84, 1.0],
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
-    canvas.drawCircle(center, radius, dialPaint);
+        center: const Alignment(0, -0.05),
+        radius: 0.92,
+        colors: [
+          palette.dial0.withValues(alpha: 0.58),
+          palette.dial1.withValues(alpha: 0.85),
+          palette.dial2,
+          const Color(0xFF04060A),
+        ],
+        stops: const [0.0, 0.36, 0.72, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: r));
+    canvas.drawCircle(center, r, dialPaint);
 
-    // Subtle outer & inner rings
+    // 2. Crisp white outer dial ring (signature Off-Grid subdial border)
     canvas.drawCircle(
       center,
-      radius,
+      r,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..color = Colors.white.withValues(alpha: 0.16),
-    );
-    canvas.drawCircle(
-      center,
-      radius * 0.91,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..color = Colors.white.withValues(alpha: 0.14),
+        ..strokeWidth = (r * 0.032).clamp(1.2, 2.2)
+        ..color = Colors.white.withValues(alpha: 0.92),
     );
 
-    // 12 / 3 / 6 / 9 baton indices
-    for (var i = 0; i < 4; i++) {
-      final angle = i * math.pi / 2 - math.pi / 2;
-      final isTwelve = i == 0;
-      final p1 = center + Offset(math.cos(angle), math.sin(angle)) * (radius * 0.88);
-      final p2 = center + Offset(math.cos(angle), math.sin(angle)) * (radius * 0.72);
-      canvas.drawLine(
-        p1,
-        p2,
-        Paint()
-          ..color = isTwelve ? const Color(0xFFF8FAFC) : const Color(0xFFE2E8F0)
-          ..strokeWidth = isTwelve ? 2.4 : 1.7
-          ..strokeCap = StrokeCap.round,
+    // 3. 12 bold rounded-pill white batons (double parallel baton at 12 o'clock)
+    final indexPaint = Paint()
+      ..color = Colors.white
+      ..strokeCap = StrokeCap.round;
+
+    // 12 o'clock double baton
+    final twelveWidth = (r * 0.072).clamp(1.6, 4.6);
+    final twelveGap = r * 0.056;
+    indexPaint.strokeWidth = twelveWidth;
+    canvas.drawLine(
+      Offset(center.dx - twelveGap, center.dy - r * 0.84),
+      Offset(center.dx - twelveGap, center.dy - r * 0.62),
+      indexPaint,
+    );
+    canvas.drawLine(
+      Offset(center.dx + twelveGap, center.dy - r * 0.84),
+      Offset(center.dx + twelveGap, center.dy - r * 0.62),
+      indexPaint,
+    );
+
+    // 1..11 o'clock single bold rounded batons
+    indexPaint.strokeWidth = (r * 0.078).clamp(1.7, 5.0);
+    for (var i = 1; i < 12; i++) {
+      final angle = i * (math.pi / 6) - math.pi / 2;
+      final dir = Offset(math.cos(angle), math.sin(angle));
+      final pOuter = center + dir * (r * 0.83);
+      final pInner = center + dir * (r * 0.66);
+      canvas.drawLine(pOuter, pInner, indexPaint);
+    }
+
+    // 4. Calligraphic "H. Moser & Cie." script logo in upper half (visible on Hero dial)
+    if (size.width >= 72) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: 'H. Moser & Cie.',
+          style: TextStyle(
+            fontFamily: 'Snell Roundhand',
+            fontFamilyFallback: const ['Apple Chancery', 'Zapfino', 'Georgia', 'serif'],
+            fontStyle: FontStyle.italic,
+            fontWeight: FontWeight.w500,
+            fontSize: r * 0.22,
+            letterSpacing: 0.2,
+            color: Colors.white.withValues(alpha: 0.90),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(
+        canvas,
+        Offset(center.dx - tp.width / 2, center.dy - r * 0.42),
       );
     }
 
-    // Moser leaf hour & minute hands
+    // 5. Iconic Off-Grid stepped syringe white hands
     final hourAngle = ((time.hour % 12) + time.minute / 60.0) * (math.pi / 6);
     final minAngle = time.minute * (math.pi / 30);
 
-    _drawLeafHand(canvas, center, hourAngle, radius * 0.56, radius * 0.08, const Color(0xFFF8FAFC));
-    _drawLeafHand(canvas, center, minAngle, radius * 0.77, radius * 0.065, const Color(0xFFE0F2FE));
-
-    // Center cap
-    canvas.drawCircle(center, 3.6, Paint()..color = const Color(0xFFF8FAFC));
-    canvas.drawCircle(
+    _drawSteppedHand(
+      canvas,
       center,
-      3.6,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1
-        ..color = const Color(0xFF080B10),
+      angleRad: hourAngle,
+      bodyLen: r * 0.36,
+      totalLen: r * 0.54,
+      bodyWidth: (r * 0.115).clamp(2.4, 7.2),
+      tipWidth: (r * 0.062).clamp(1.4, 4.0),
     );
+    _drawSteppedHand(
+      canvas,
+      center,
+      angleRad: minAngle,
+      bodyLen: r * 0.54,
+      totalLen: r * 0.77,
+      bodyWidth: (r * 0.105).clamp(2.2, 6.6),
+      tipWidth: (r * 0.056).clamp(1.3, 3.6),
+    );
+
+    // 6. Concentric center pinion hub (white collar -> dark ring -> white center dot)
+    canvas.drawCircle(center, r * 0.135, Paint()..color = Colors.white);
+    canvas.drawCircle(center, r * 0.072, Paint()..color = const Color(0xFF070A0F));
+    canvas.drawCircle(center, r * 0.036, Paint()..color = Colors.white);
   }
 
-  void _drawLeafHand(
+  void _drawSteppedHand(
     Canvas canvas,
-    Offset center,
-    double angleRad,
-    double length,
-    double halfWidth,
-    Color color,
-  ) {
+    Offset center, {
+    required double angleRad,
+    required double bodyLen,
+    required double totalLen,
+    required double bodyWidth,
+    required double tipWidth,
+  }) {
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(angleRad);
-    final path = Path()
-      ..moveTo(0, 0)
-      ..cubicTo(-halfWidth, -length * 0.35, -halfWidth * 0.7, -length * 0.7, 0, -length)
-      ..cubicTo(halfWidth * 0.7, -length * 0.7, halfWidth, -length * 0.35, 0, 0)
-      ..close();
-    canvas.drawPath(path, Paint()..color = color);
+
+    // Broad main body segment
+    canvas.drawLine(
+      Offset.zero,
+      Offset(0, -bodyLen),
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = bodyWidth
+        ..strokeCap = StrokeCap.round,
+    );
+    // Stepped slimmer syringe tip segment
+    canvas.drawLine(
+      Offset(0, -(bodyLen - bodyWidth * 0.25)),
+      Offset(0, -totalLen),
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = tipWidth
+        ..strokeCap = StrokeCap.round,
+    );
+
     canvas.restore();
   }
 
