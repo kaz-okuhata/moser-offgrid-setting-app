@@ -2211,20 +2211,20 @@
       const localeMap = { ja: "ja-JP", en: "en-US", fr: "fr-FR", de: "de-DE", it: "it-IT", es: "es-ES" };
       const rec = new SR();
       rec.lang = localeMap[currentLang] || "en-US";
-      rec.interimResults = false;
+      rec.interimResults = true;
       rec.maxAlternatives = 1;
       speechRec = rec;
       btn.classList.add("listening");
       setStatus(tr("voice_listening"), "busy");
       rec.onresult = (e) => {
-        const spoken = e.results?.[0]?.[0]?.transcript?.trim() || "";
-        btn.classList.remove("listening");
-        speechRec = null;
-        if (spoken) {
-          document.getElementById("nlInput").value = spoken;
-          sendNL(spoken);
-        } else {
-          hideToast();
+        const res = e.results?.[0];
+        const spoken = res?.[0]?.transcript?.trim() || "";
+        if (spoken) document.getElementById("nlInput").value = spoken;
+        if (res && res.isFinal) {
+          btn.classList.remove("listening");
+          speechRec = null;
+          if (spoken) sendNL(spoken);
+          else hideToast();
         }
       };
       rec.onerror = () => {

@@ -989,6 +989,37 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ],
                 ),
                 const SizedBox(height: 12),
+                if (vm.isListening) ...[
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: p.accentSoft,
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(color: p.accent.withValues(alpha: 0.5)),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: MoserPalette.danger,
+                            boxShadow: [BoxShadow(color: MoserPalette.danger.withValues(alpha: 0.7), blurRadius: 8)],
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            vm.liveTranscript.isNotEmpty ? '「${vm.liveTranscript}」' : s.voiceListening,
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: p.accent),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 Row(
                   children: [
                     Expanded(
@@ -1018,7 +1049,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         FocusManager.instance.primaryFocus?.unfocus();
                         vm.toggleVoiceListening(
                           picker: _pickWatchDialog,
-                          onTranscribed: (spoken) => _nlController.text = spoken,
+                          onTranscribed: (spoken) {
+                            _nlController.text = spoken;
+                            _nlController.selection = TextSelection.collapsed(offset: spoken.length);
+                          },
                         );
                       },
                       child: AnimatedContainer(
@@ -1027,16 +1061,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         height: 44,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: vm.isListening ? p.accentSoft : MoserPalette.card2,
+                          color: vm.isListening ? MoserPalette.danger.withValues(alpha: 0.2) : MoserPalette.card2,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: vm.isListening ? p.accent : MoserPalette.border),
+                          border: Border.all(color: vm.isListening ? MoserPalette.danger : MoserPalette.border),
                         ),
-                        child: MoserIcon(
-                          MoserSvgs.mic,
-                          size: 18,
-                          color: vm.isListening ? p.accent : MoserPalette.muted,
-                          fillColor: vm.isListening ? p.accent : null,
-                        ),
+                        child: vm.isListening
+                            ? const Icon(Icons.stop_rounded, size: 20, color: MoserPalette.danger)
+                            : const MoserIcon(MoserSvgs.mic, size: 18, color: MoserPalette.muted),
                       ),
                     ),
                     const SizedBox(width: 6),

@@ -88,6 +88,7 @@ class WatchViewModel extends ChangeNotifier {
   int _celebrationNonce = 0;
   List<AiLogEntry> _aiHistory = const [];
   bool _isListening = false;
+  String _liveTranscript = '';
 
   // Getters
   MoserFumeTheme get theme => _theme;
@@ -117,6 +118,7 @@ class WatchViewModel extends ChangeNotifier {
   int get celebrationNonce => _celebrationNonce;
   List<AiLogEntry> get aiHistory => List.unmodifiable(_aiHistory);
   bool get isListening => _isListening;
+  String get liveTranscript => _liveTranscript;
 
   GmtCity get activeCity => _watchStatus?.effectiveCity ?? kCityByIndex[_cityIndices.first] ?? kGmtCities[31];
 
@@ -605,15 +607,25 @@ class WatchViewModel extends ChangeNotifier {
     if (_isListening) {
       await _voice.stop();
       _isListening = false;
+      _liveTranscript = '';
       dismissToast();
       notifyListeners();
       return;
     }
     _isListening = true;
+    _liveTranscript = '';
     _setStatus(strings.voiceListening, StatusKind.busy);
     try {
-      final spoken = await _voice.listenOnce(_langCode);
+      final spoken = await _voice.listenOnce(
+        _langCode,
+        onPartial: (partial) {
+          _liveTranscript = partial;
+          onTranscribed?.call(partial);
+          notifyListeners();
+        },
+      );
       _isListening = false;
+      _liveTranscript = '';
       notifyListeners();
       if (spoken.isEmpty) {
         dismissToast();
@@ -623,6 +635,7 @@ class WatchViewModel extends ChangeNotifier {
       await executeNaturalLanguage(spoken, picker: picker);
     } catch (e) {
       _isListening = false;
+      _liveTranscript = '';
       _setStatus('${strings.errPrefix}: $e', StatusKind.error);
     }
   }

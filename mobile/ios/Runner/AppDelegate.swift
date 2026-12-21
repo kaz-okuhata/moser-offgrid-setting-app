@@ -107,6 +107,7 @@ import UIKit
             let text = res.bestTranscription.formattedString
             if !text.isEmpty {
               self.latestTranscript = text
+              self.voiceChannel?.invokeMethod("onPartial", arguments: text)
               self.scheduleSilenceTimer(seconds: 1.6)
             }
             if res.isFinal {
