@@ -76,6 +76,16 @@ class AppStrings {
     required this.tapToEdit,
     required this.prefLang,
     required this.prefLangSub,
+    required this.aiTitle,
+    required this.aiProviderLbl,
+    required this.aiModelLbl,
+    required this.aiApiKeyLbl,
+    required this.aiBaseUrlLbl,
+    required this.aiSaveBtn,
+    required this.aiSavedMsg,
+    required this.aiHint,
+    required this.aiLocalBadge,
+    required this.errAiNoAction,
   });
 
   final String code;
@@ -151,6 +161,25 @@ class AppStrings {
   final String tapToEdit;
   final String prefLang;
   final String prefLangSub;
+  final String aiTitle;
+  final String aiProviderLbl;
+  final String aiModelLbl;
+  final String aiApiKeyLbl;
+  final String aiBaseUrlLbl;
+  final String aiSaveBtn;
+  final String aiSavedMsg;
+  final String aiHint;
+  final String aiLocalBadge;
+  final String errAiNoAction;
+
+  String msgAiParsing(String provider, String model) => switch (code) {
+        'ja' => '$provider ($model) で解析中...',
+        'fr' => 'Analyse via $provider ($model)...',
+        'de' => 'Analysiere mit $provider ($model)...',
+        'it' => 'Analisi con $provider ($model)...',
+        'es' => 'Analizando con $provider ($model)...',
+        _ => 'Parsing with $provider ($model)...',
+      };
 
   String editSlot(int s) => switch (code) {
         'ja' => 'Alarm $s を編集',
@@ -321,9 +350,9 @@ class AppStrings {
       nowLabel: '現在',
       minUnit: '分',
       setA2: 'Alarm 2 をセット',
-      nlTitle: 'ことばでセット（アラーム）',
-      nlHint: '例:「パスタ8分後」「アラーム1を6:30」「アラーム2オフ」',
-      nlGuide: 'そのまま言葉で入力するだけで、相対タイマーや時刻指定アラームをセットできます。',
+      nlTitle: 'ことばでセット（アラーム・都市）',
+      nlHint: '例:「パスタ8分後」「アラーム1を6:30」「東京をホーム」',
+      nlGuide: 'そのまま言葉で入力するだけで、アラームや都市・設定をセットできます（AI設定時はより柔軟に解析、オフライン時はローカル解析）。',
       send: '送信',
       alarmsTitle: 'アラーム 1 & 2（タップして編集）',
       alarm1Label: 'Alarm 1 (固定)',
@@ -377,6 +406,16 @@ class AppStrings {
       tapToEdit: 'タップで編集',
       prefLang: '言語 / Language',
       prefLangSub: '表示言語を切り替え',
+      aiTitle: 'AI アシスタント設定（BYOK・端末内暗号化保存）',
+      aiProviderLbl: 'AI プロバイダ',
+      aiModelLbl: 'モデル名（自由入力可）',
+      aiApiKeyLbl: 'API キー',
+      aiBaseUrlLbl: 'Base URL (OpenAI 互換)',
+      aiSaveBtn: 'AI 設定を保存',
+      aiSavedMsg: 'AI 設定を端末へ安全に保存しました',
+      aiHint: '※APIキーは iOS Keychain / Android Keystore に暗号化保存され、選択したAIプロバイダへ直接送信されます。オフライン時やエラー時は自動でローカル解析へ切り替わります。',
+      aiLocalBadge: 'ローカル解析',
+      errAiNoAction: '時計の操作として解釈できませんでした。',
     ),
     'en': AppStrings(
       code: 'en',
@@ -396,9 +435,9 @@ class AppStrings {
       nowLabel: 'Now',
       minUnit: ' min',
       setA2: 'Set Alarm 2',
-      nlTitle: 'Type to Set (Alarm)',
-      nlHint: 'e.g. "8 min for pasta", "Alarm 1 6:30", "Alarm 2 off"',
-      nlGuide: 'Just type naturally to set relative timers or specific alarm times offline.',
+      nlTitle: 'Type to Set (Alarm · GMT)',
+      nlHint: 'e.g. "8 min for pasta", "Alarm 1 6:30", "Tokyo as Home"',
+      nlGuide: 'Just type naturally to set alarms, Home city, or preferences (uses your AI key online, local parser offline).',
       send: 'Send',
       alarmsTitle: 'Alarms 1 & 2 (Tap to edit)',
       alarm1Label: 'Alarm 1 (Fixed)',
@@ -452,6 +491,16 @@ class AppStrings {
       tapToEdit: 'Tap to edit',
       prefLang: 'Language',
       prefLangSub: 'Switch app display language',
+      aiTitle: 'AI Assistant (BYOK · Encrypted Locally)',
+      aiProviderLbl: 'AI Provider',
+      aiModelLbl: 'Model Name (Editable)',
+      aiApiKeyLbl: 'API Key',
+      aiBaseUrlLbl: 'Base URL (OpenAI-Compatible)',
+      aiSaveBtn: 'Save AI Settings',
+      aiSavedMsg: 'AI settings saved securely on device',
+      aiHint: 'Your API key is encrypted in iOS Keychain / Android Keystore and sent directly to your chosen provider. Automatically falls back to the offline local parser if unavailable.',
+      aiLocalBadge: 'Local Parser',
+      errAiNoAction: 'Could not interpret as a watch command.',
     ),
     'fr': AppStrings(
       code: 'fr',
@@ -527,6 +576,16 @@ class AppStrings {
       tapToEdit: 'Toucher pour éditer',
       prefLang: 'Langue',
       prefLangSub: 'Changer la langue d\'affichage',
+      aiTitle: 'Assistant IA (BYOK · Chiffré en local)',
+      aiProviderLbl: 'Fournisseur IA',
+      aiModelLbl: 'Nom du modèle',
+      aiApiKeyLbl: 'Clé API',
+      aiBaseUrlLbl: 'Base URL (Compatible OpenAI)',
+      aiSaveBtn: 'Enregistrer IA',
+      aiSavedMsg: 'Paramètres IA enregistrés en sécurité',
+      aiHint: 'Votre clé API est chiffrée dans Keychain / Keystore et envoyée directement au fournisseur. Retour automatique en mode local hors-ligne.',
+      aiLocalBadge: 'Local',
+      errAiNoAction: 'Impossible d\'interpréter comme commande de montre.',
     ),
     'de': AppStrings(
       code: 'de',
@@ -602,6 +661,16 @@ class AppStrings {
       tapToEdit: 'Tippen zum Bearbeiten',
       prefLang: 'Sprache',
       prefLangSub: 'Anzeigesprache wechseln',
+      aiTitle: 'KI-Assistent (BYOK · Lokal verschlüsselt)',
+      aiProviderLbl: 'KI-Anbieter',
+      aiModelLbl: 'Modellname',
+      aiApiKeyLbl: 'API-Schlüssel',
+      aiBaseUrlLbl: 'Base URL (OpenAI-kompatibel)',
+      aiSaveBtn: 'KI-Setup speichern',
+      aiSavedMsg: 'KI-Einstellungen sicher gespeichert',
+      aiHint: 'Dein API-Key wird in Keychain / Keystore verschlüsselt und direkt an den Anbieter gesendet. Offline wird automatisch lokal geparst.',
+      aiLocalBadge: 'Lokal',
+      errAiNoAction: 'Konnte nicht als Uhr-Befehl gedeutet werden.',
     ),
     'it': AppStrings(
       code: 'it',
@@ -677,6 +746,16 @@ class AppStrings {
       tapToEdit: 'Tocca per modificare',
       prefLang: 'Lingua',
       prefLangSub: 'Cambia lingua dell\'app',
+      aiTitle: 'Assistente IA (BYOK · Crittografato)',
+      aiProviderLbl: 'Provider IA',
+      aiModelLbl: 'Nome modello',
+      aiApiKeyLbl: 'Chiave API',
+      aiBaseUrlLbl: 'Base URL (Compatibile OpenAI)',
+      aiSaveBtn: 'Salva impostazioni IA',
+      aiSavedMsg: 'Impostazioni IA salvate in sicurezza',
+      aiHint: 'La chiave API è crittografata in Keychain / Keystore e inviata direttamente al provider. Fallback automatico locale offline.',
+      aiLocalBadge: 'Locale',
+      errAiNoAction: 'Impossibile interpretare come comando dell\'orologio.',
     ),
     'es': AppStrings(
       code: 'es',
@@ -752,6 +831,16 @@ class AppStrings {
       tapToEdit: 'Toca para editar',
       prefLang: 'Idioma',
       prefLangSub: 'Cambiar idioma de la app',
+      aiTitle: 'Asistente IA (BYOK · Cifrado local)',
+      aiProviderLbl: 'Proveedor IA',
+      aiModelLbl: 'Nombre del modelo',
+      aiApiKeyLbl: 'Clave API',
+      aiBaseUrlLbl: 'Base URL (Compatible OpenAI)',
+      aiSaveBtn: 'Guardar ajustes IA',
+      aiSavedMsg: 'Ajustes de IA guardados con seguridad',
+      aiHint: 'Tu clave API se cifra en Keychain / Keystore y se envía directo al proveedor. Respaldo automático al modo local sin conexión.',
+      aiLocalBadge: 'Local',
+      errAiNoAction: 'No se pudo interpretar como comando del reloj.',
     ),
   };
 }

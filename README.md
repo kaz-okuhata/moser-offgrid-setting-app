@@ -143,7 +143,7 @@ bluefy://open?url=https://<your-railway-domain>/?in=15
 | `.github/workflows/ci-deploy.yml` | GitHub Actions CI（push / PR ごとに `node --check` + `npm test`） |
 | `docs/architecture.svg` / `docs/ui-overview.svg` | システム構成図・UI/UX デザインシステム図解イラスト（`v0.5`） |
 | `README.md` / `README.en.md` | 日本語 / 英語の完全引き継ぎドキュメント |
-| `mobile/` | **iOS & Android ネイティブ版 (`v0.5`, Flutter)**：`flutter_blue_plus` による直接 BLE 接続、ミニマル・フュメ文字盤 `CustomPainter`、案C SVG アイコン、6言語完全対応、37都市タイムゾーン、`flutter test` 完備 |
+| `mobile/` | **iOS & Android ネイティブ版 (`v0.5`, Flutter)**：`flutter_blue_plus` による直接 BLE 接続、ミニマル・フュメ文字盤 `CustomPainter`、案C SVG アイコン、6言語完全対応、**BYOK マルチAI対応（OpenAI / Gemini / Claude / Custom＋Keychain/Keystore 暗号化保存＋オフライン自動フォールバック）**、37都市タイムゾーン、`flutter test` 完備 |
 
 > **プライバシー原則**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py` 等の個人・ローカル調査ファイルは `.gitignore` で除外し、追跡対象ファイルには個人の `m1_user_id`・時計の MAC アドレス／末尾4桁・個人デプロイ URL を一切含めません。
 

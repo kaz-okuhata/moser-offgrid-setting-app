@@ -143,7 +143,7 @@ bluefy://open?url=https://<your-railway-domain>/?in=15
 | `.github/workflows/ci-deploy.yml` | GitHub Actions CI (`node --check` + `npm test` on push/PR) |
 | `docs/architecture.svg` / `docs/ui-overview.svg` | System architecture & UI/UX design system diagrams (`v0.5`) |
 | `README.md` / `README.en.md` | Complete Japanese & English handoff documentation |
-| `mobile/` | **Native iOS & Android Edition (`v0.5`, Flutter)**: Direct CoreBluetooth / Android BLE via `flutter_blue_plus`, minimalist fumé dial `CustomPainter`, Option C SVG icons, 6-language localization, all 37 timezones, and unit/widget tests |
+| `mobile/` | **Native iOS & Android Edition (`v0.5`, Flutter)**: Direct CoreBluetooth / Android BLE via `flutter_blue_plus`, minimalist fumé dial `CustomPainter`, Option C SVG icons, 6-language localization, **BYOK Multi-Provider AI (OpenAI / Gemini / Claude / Custom with Keychain/Keystore encryption & offline fallback)**, all 37 timezones, and unit/widget tests |
 
 > **Privacy Rule**: Local research/config files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, etc.) are excluded via `.gitignore`. Never commit personal `m1_user_id`, watch MAC address/suffix, or personal Railway URLs to tracked files.
 

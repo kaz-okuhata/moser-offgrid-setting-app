@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moser_offgrid_mobile/data/services/ai_watch_parser_service.dart';
 import 'package:moser_offgrid_mobile/domain/models/moser_protocol.dart';
 import 'package:moser_offgrid_mobile/domain/models/watch_models.dart';
 import 'package:moser_offgrid_mobile/main.dart';
@@ -103,6 +104,57 @@ void main() {
       expect(s.moods.length, 6, reason: '$code moods');
       expect(s.decodeWeekdays(MoserProtocol.everydayMask), s.everyday);
     }
+  });
+
+  group('AiWatchParserService BYOK parser', () {
+    test('decodeJsonResponse strips markdown fences and parses all action types', () {
+      const fenced = '''
+```json
+{
+  "summary": "東京をHomeにして8分後にアラーム2をセットしました",
+  "actions": [
+    {"action": "set_home_city", "city_index": 31},
+    {"action": "alarm_in", "slot": 2, "minutes": 8},
+    {"action": "set_pref", "time_format_24h": true, "dst_enabled": false}
+  ]
+}
+```
+''';
+      final res = AiWatchParserService.decodeJsonResponse(fenced);
+      expect(res.summary, contains('東京'));
+      expect(res.actions.length, 3);
+      expect(res.actions[0].action, 'set_home_city');
+      expect(res.actions[0].cityIndex, 31);
+      expect(res.actions[1].action, 'alarm_in');
+      expect(res.actions[1].minutes, 8);
+      expect(res.actions[2].timeFormat24h, isTrue);
+      expect(res.actions[2].dstEnabled, isFalse);
+    });
+
+    test('AiConfig validates provider, key, model, and custom base URL', () {
+      expect(const AiConfig().isConfigured, isFalse);
+      expect(
+        const AiConfig(provider: AiProvider.openai, apiKey: 'sk-test').isConfigured,
+        isTrue,
+      );
+      expect(
+        const AiConfig(provider: AiProvider.openai, apiKey: 'sk-test').effectiveModel,
+        'gpt-6-luna',
+      );
+      expect(
+        const AiConfig(provider: AiProvider.custom, apiKey: 'sk-test').isConfigured,
+        isFalse,
+      );
+      expect(
+        const AiConfig(
+          provider: AiProvider.custom,
+          apiKey: 'sk-test',
+          customBaseUrl: 'https://openrouter.ai/api/v1',
+          model: 'anthropic/claude-sonnet-4',
+        ).isConfigured,
+        isTrue,
+      );
+    });
   });
 
   testWidgets('MoserOffGridApp renders minimalist Fumé UI cleanly', (tester) async {

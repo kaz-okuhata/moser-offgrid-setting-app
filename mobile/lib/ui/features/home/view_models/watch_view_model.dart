@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
+import '../../../../data/services/ai_watch_parser_service.dart';
 import '../../../../data/services/local_prefs_service.dart';
 import '../../../../data/services/moser_ble_service.dart';
 import '../../../../domain/models/moser_protocol.dart';
@@ -16,11 +17,14 @@ class WatchViewModel extends ChangeNotifier {
   WatchViewModel({
     required MoserBleService bleService,
     required LocalPrefsService prefsService,
+    AiWatchParserService? aiService,
   })  : _ble = bleService,
-        _prefs = prefsService;
+        _prefs = prefsService,
+        _ai = aiService ?? AiWatchParserService();
 
   final MoserBleService _ble;
   final LocalPrefsService _prefs;
+  final AiWatchParserService _ai;
 
   static const List<int> sliderSteps = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
@@ -35,6 +39,7 @@ class WatchViewModel extends ChangeNotifier {
   String _langCode = 'ja';
   int _userId = 0;
   bool _soundEnabled = true;
+  AiConfig _aiConfig = const AiConfig();
 
   bool _isConnected = false;
   int? _battery;
@@ -65,6 +70,7 @@ class WatchViewModel extends ChangeNotifier {
   AppStrings get strings => AppStrings.of(_langCode);
   int get userId => _userId;
   bool get soundEnabled => _soundEnabled;
+  AiConfig get aiConfig => _aiConfig;
   bool get isConnected => _isConnected;
   int? get battery => _battery;
   WatchStatus? get watchStatus => _watchStatus;
@@ -105,6 +111,7 @@ class WatchViewModel extends ChangeNotifier {
     _userId = await _prefs.getUserId();
     _theme = MoserFumeTheme.fromId(await _prefs.getThemeId());
     _soundEnabled = await _prefs.getSoundEnabled();
+    _aiConfig = await _prefs.getAiConfig();
     final savedLang = await _prefs.getLang();
     if (savedLang != null && AppStrings.supportedCodes.contains(savedLang)) {
       _langCode = savedLang;
@@ -157,6 +164,12 @@ class WatchViewModel extends ChangeNotifier {
     _userId = id < 0 ? 0 : id;
     await _prefs.setUserId(_userId);
     _setStatus(strings.msgUidSaved(_userId), StatusKind.ok);
+  }
+
+  Future<void> saveAiConfig(AiConfig next) async {
+    _aiConfig = next;
+    await _prefs.setAiConfig(next);
+    _setStatus(strings.aiSavedMsg, StatusKind.ok);
   }
 
   void setSliderStepIndex(int idx) {
@@ -496,9 +509,44 @@ class WatchViewModel extends ChangeNotifier {
     String text, {
     Future<BluetoothDevice?> Function(List<ScanResult>)? picker,
   }) async {
-    final cmd = MoserProtocol.parseNaturalLanguage(text);
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+
+    if (_aiConfig.isConfigured) {
+      _setStatus(
+        strings.msgAiParsing(_aiConfig.provider.label, _aiConfig.effectiveModel),
+        StatusKind.busy,
+      );
+      try {
+        final result = await _ai.parse(
+          config: _aiConfig,
+          text: trimmed,
+          lang: _langCode,
+          activeCity: activeCity.name,
+          nowUtc: _watchStatus?.watchUtc ?? DateTime.now().toUtc(),
+        );
+        if (result.actions.isEmpty) {
+          _setStatus(
+            result.summary.isNotEmpty ? result.summary : strings.errAiNoAction,
+            StatusKind.error,
+          );
+          return;
+        }
+        for (final act in result.actions) {
+          await _executeAiAction(act, picker: picker);
+        }
+        if (result.summary.isNotEmpty) {
+          _setStatus(result.summary, StatusKind.ok);
+        }
+        return;
+      } catch (_) {
+        // Automatic fallback to offline local parser when offline or API fails
+      }
+    }
+
+    final cmd = MoserProtocol.parseNaturalLanguage(trimmed);
     if (cmd == null) {
-      _setStatus(strings.errNlParse(text), StatusKind.error);
+      _setStatus(strings.errNlParse(trimmed), StatusKind.error);
       return;
     }
     switch (cmd.type) {
@@ -513,6 +561,44 @@ class WatchViewModel extends ChangeNotifier {
         _editMask = MoserProtocol.everydayMask;
         _editEnabled = true;
         await saveSelectedAlarm(picker: picker);
+    }
+  }
+
+  Future<void> _executeAiAction(
+    AiAction act, {
+    Future<BluetoothDevice?> Function(List<ScanResult>)? picker,
+  }) async {
+    switch (act.action) {
+      case 'alarm_disable':
+        await disableAlarm(act.slot == 1 ? 1 : 2, picker: picker);
+      case 'alarm_in':
+        await setAlarm2InMinutes((act.minutes ?? 10).clamp(1, 1440), picker: picker);
+      case 'alarm_set':
+        _selectedAlarmSlot = act.slot == 1 ? 1 : 2;
+        _editHour = (act.hour ?? 7).clamp(0, 23);
+        _editMinute = (act.minute ?? 0).clamp(0, 59);
+        _editMask = (act.repeatMask != null && act.repeatMask! > 0)
+            ? (act.repeatMask! & 0x7F)
+            : MoserProtocol.everydayMask;
+        _editEnabled = act.enabled ?? true;
+        await saveSelectedAlarm(picker: picker);
+      case 'set_home_city':
+        final idx = act.cityIndex;
+        if (idx != null && kCityByIndex.containsKey(idx)) {
+          final rest = _cityIndices.where((i) => i != idx).toList();
+          _cityIndices = [idx, ...rest].take(6).toList();
+          notifyListeners();
+          await saveCities(picker: picker);
+        }
+      case 'set_pref':
+        if (act.timeFormat24h != null && act.timeFormat24h != _is24h) {
+          await togglePref(is24hPref: true, picker: picker);
+        }
+        if (act.dstEnabled != null && act.dstEnabled != _isDst) {
+          await togglePref(is24hPref: false, picker: picker);
+        }
+      case 'sync_time':
+        await syncRtc(picker: picker);
     }
   }
 }
