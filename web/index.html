@@ -236,7 +236,7 @@
     .card {
       background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: var(--radius); padding: 18px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22); overflow: hidden;
     }
     .card-hd {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
@@ -261,9 +261,21 @@
     .preset-row button { width: 100%; padding: 9px 6px; overflow: hidden; text-overflow: ellipsis; }
     input[type="text"], input[type="number"], input[type="time"], select {
       flex: 1; background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); border-radius: 14px; padding: 12px 14px; font-size: 15px; outline: none; min-width: 0;
+      color: var(--text); border-radius: 14px; padding: 12px 14px; font-size: 15px; outline: none; min-width: 0; max-width: 100%;
     }
     input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .time-input-wrap {
+      display: flex; align-items: center; justify-content: center; width: 100%;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 8px 12px; overflow: hidden;
+    }
+    .time-input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .time-input-wrap input[type="time"] {
+      -webkit-appearance: none; appearance: none; flex: 0 1 auto; width: auto; max-width: 100%;
+      background: transparent; border: none; box-shadow: none; padding: 4px 8px;
+      font-size: 28px; font-weight: 800; text-align: center; color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
 
     /* Joyful Slider Dial */
     .mood-chip {
@@ -467,7 +479,9 @@
           <span id="editSlotLabel">Alarm 1 を編集</span>
           <div class="toggle on" id="editEnabledToggle" onclick="toggleEditEnabled()"></div>
         </div>
-        <input id="editTime" type="time" value="06:00" style="width:100%; font-size:26px; font-weight:800; text-align:center;" />
+        <div class="time-input-wrap">
+          <input id="editTime" type="time" value="06:00" />
+        </div>
         <div class="days-grid" id="daysGrid"></div>
         <div class="preset-row">
           <button class="sm" onclick="setDayPreset(0x7f)" data-i18n="everyday">毎日</button>
