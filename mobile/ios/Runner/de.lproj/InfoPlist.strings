@@ -1,0 +1,4 @@
+"NSBluetoothAlwaysUsageDescription" = "Verbindet sich per Bluetooth LE direkt mit Ihrer kompatiblen Calibre D10 / Off-Grid Uhr, um Wecker, GMT-Städte und Uhr-Einstellungen zu verwalten.";
+"NSBluetoothPeripheralUsageDescription" = "Verbindet sich per Bluetooth LE direkt mit Ihrer kompatiblen Calibre D10 / Off-Grid Uhr.";
+"NSMicrophoneUsageDescription" = "Ermöglicht Sprachbefehle zum Einstellen von Weckern, GMT-Städten und Uhr-Optionen.";
+"NSSpeechRecognitionUsageDescription" = "Transkribiert Ihre gesprochenen Uhr-Befehle lokal auf dem Gerät.";

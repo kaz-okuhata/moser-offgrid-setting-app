@@ -1,0 +1,4 @@
+"NSBluetoothAlwaysUsageDescription" = "互換性のある Calibre D10 / Off-Grid 時計と Bluetooth LE で直接通信し、アラーム・GMT 都市・時刻設定を読み書きするために使用します。";
+"NSBluetoothPeripheralUsageDescription" = "互換性のある Calibre D10 / Off-Grid 時計と Bluetooth LE で直接通信するために使用します。";
+"NSMicrophoneUsageDescription" = "AI タブで話しかけてアラームや GMT 都市・時刻同期を設定する音声入力のために使用します。";
+"NSSpeechRecognitionUsageDescription" = "話しかけた時計操作コマンドを端末内で文字起こしするために使用します。";

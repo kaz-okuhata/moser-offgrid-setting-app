@@ -1,0 +1,4 @@
+"NSBluetoothAlwaysUsageDescription" = "Se conecta directamente a tu reloj compatible Calibre D10 / Off-Grid por Bluetooth LE para leer y configurar alarmas, ciudades GMT y ajustes.";
+"NSBluetoothPeripheralUsageDescription" = "Se conecta directamente a tu reloj compatible Calibre D10 / Off-Grid por Bluetooth LE.";
+"NSMicrophoneUsageDescription" = "Permite usar comandos de voz para configurar alarmas, ciudades GMT y preferencias en tu reloj.";
+"NSSpeechRecognitionUsageDescription" = "Transcribe localmente en el dispositivo tus comandos de voz para el reloj.";
