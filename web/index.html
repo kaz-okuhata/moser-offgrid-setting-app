@@ -14,9 +14,9 @@
     :root {
       --bg: #090d16;
       --bg-glow: #15253d;
-      --surface: rgba(20, 27, 42, 0.88);
-      --surface-2: rgba(29, 39, 59, 0.92);
-      --border: rgba(148, 163, 184, 0.18);
+      --surface: rgba(17, 23, 36, 0.86);
+      --surface-2: rgba(24, 33, 52, 0.78);
+      --border: rgba(255, 255, 255, 0.07);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -196,14 +196,63 @@
       justify-content: space-between; align-items: center; gap: 10px;
     }
     .deeplink-banner.show { display: flex; }
-    .status-bar {
-      font-size: 13px; padding: 11px 14px; border-radius: 14px;
-      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-      display: flex; align-items: center; gap: 8px; min-height: 42px;
+    /* Floating Status Toast (replaces always-on status bar) */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 60;
+      transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+      max-width: min(440px, calc(100vw - 28px)); width: max-content;
+      padding: 11px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: rgba(15, 21, 33, 0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border); color: var(--text);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex; align-items: center; gap: 8px;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .status-bar.ok { border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; background: rgba(52, 211, 153, 0.09); }
-    .status-bar.err { border-color: rgba(251, 113, 133, 0.45); color: #fda4af; background: rgba(251, 113, 133, 0.09); }
-    .status-bar.busy { border-color: var(--accent); color: var(--accent); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .toast.ok { border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+    .toast.err { border-color: rgba(251, 113, 133, 0.55); color: #fda4af; }
+    .toast.busy { border-color: var(--accent); color: var(--accent); }
+    .toast-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .toast.busy .toast-dot { animation: pulseDot 1s ease-in-out infinite; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
+
+    /* Bottom Sheet Modal (for Alarm Editor) */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 70; background: rgba(4, 7, 12, 0.68);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.show { display: flex; }
+    .sheet {
+      width: 100%; max-width: 480px; background: #101624;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 26px 26px 0 0; padding: 12px 20px max(22px, env(safe-area-inset-bottom));
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); margin: 0 auto 14px; }
+
+    /* Tactile Non-Linear Slider */
+    .slider-ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); padding: 0 4px; margin: -8px 0 14px; opacity: 0.75; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%;
+      background: #f8fafc; border: 3px solid var(--accent); box-shadow: 0 2px 12px var(--accent-soft); cursor: pointer;
+    }
+    /* Alarm list row (1-tap toggle + tap to edit) */
+    .alarm-list { display: flex; flex-direction: column; gap: 10px; }
+    .alarm-row-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      cursor: pointer; transition: transform 0.15s ease, background 0.2s;
+    }
+    .alarm-row-card:active { transform: scale(0.985); }
+    .alarm-row-card .atime { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; letter-spacing: -0.02em; }
+    .alarm-row-card .ameta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .city-view-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .city-view-name { font-size: 16px; font-weight: 800; letter-spacing: 0.02em; }
+    .city-view-sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .city-view-clock { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
 
     /* Fixed Frosted-Glass Bottom Navigation Bar */
     .bottom-nav {
@@ -355,17 +404,6 @@
         <span>Streamliner Off-Grid</span>
       </div>
       <div class="row">
-        <div class="lang-wrap">
-          <svg class="svg-ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>
-          <select class="lang-select" id="langSelect" onchange="setLang(this.value)" aria-label="Language">
-            <option value="ja">JA</option>
-            <option value="en">EN</option>
-            <option value="fr">FR</option>
-            <option value="de">DE</option>
-            <option value="it">IT</option>
-            <option value="es">ES</option>
-          </select>
-        </div>
         <button class="soft sm btn-ico" id="connectBtn" onclick="connectAndRead()"></button>
         <button class="danger sm" id="disconnectBtn" style="display:none" onclick="disconnectWatch()"></button>
       </div>
@@ -418,9 +456,8 @@
       <button class="primary sm" onclick="runPendingDeepLink()" data-i18n="run_now">今すぐ実行</button>
     </div>
     <div class="warn-banner" id="warnBanner"></div>
-    <div class="status-bar" id="statusBox">準備完了。「BLE接続」または下のスライダーから時計を操作できます。</div>
 
-    <!-- PANEL 1: QUICK ALARM 2 (Slider + Natural Language) -->
+    <!-- PANEL 1: QUICK ALARM 2 (Non-Linear Slider + Natural Language) -->
     <div class="panel active" id="panel-quick">
       <div class="card">
         <div class="card-hd">
@@ -437,9 +474,10 @@
             <span class="dial-target" id="sliderTargetText">--:--</span>
           </div>
         </div>
-        <input id="minSlider" type="range" min="1" max="120" value="20" oninput="updateSliderPreview()" />
+        <input id="minSlider" type="range" min="0" max="35" value="15" oninput="updateSliderPreview()" />
+        <div class="slider-ticks"><span>1m</span><span>15m</span><span>30m</span><span>60m</span><span>120m</span></div>
         <div class="row">
-          <button class="primary btn-ico" style="flex:1" id="setAlarm2Btn" onclick="setInMinutes(parseInt(document.getElementById('minSlider').value,10))"></button>
+          <button class="primary btn-ico" style="flex:1" id="setAlarm2Btn" onclick="setInMinutes(getSliderMinutes())"></button>
           <button class="danger" onclick="disableAlarm(2)">OFF</button>
         </div>
       </div>
@@ -456,56 +494,53 @@
       </div>
     </div>
 
-    <!-- PANEL 2: ALARM 1 & 2 FULL EDITOR -->
+    <!-- PANEL 2: ALARMS 1 & 2 (1-Tap Toggle + Bottom Sheet Editor) -->
     <div class="panel" id="panel-alarms">
       <div class="card">
-        <div class="card-hd"><span data-i18n="alarms_title">アラーム 1 &amp; 2（タップして編集）</span></div>
-        <div class="alarm-grid">
-          <div class="alarm-card selected" id="alarmCard1" onclick="selectAlarmSlot(1)">
-            <div class="ameta"><span class="dot" id="dot1"></span><span data-i18n="alarm1_label">Alarm 1 (固定)</span></div>
-            <div class="atime" id="time1">--:--</div>
-            <div class="ameta" id="rep1">--</div>
-          </div>
-          <div class="alarm-card" id="alarmCard2" onclick="selectAlarmSlot(2)">
-            <div class="ameta"><span class="dot" id="dot2"></span><span data-i18n="alarm2_label">Alarm 2 (クイック)</span></div>
-            <div class="atime" id="time2">--:--</div>
-            <div class="ameta" id="rep2">--</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
         <div class="card-hd">
-          <span id="editSlotLabel">Alarm 1 を編集</span>
-          <div class="toggle on" id="editEnabledToggle" onclick="toggleEditEnabled()"></div>
+          <span data-i18n="alarms_title">アラーム 1 &amp; 2</span>
+          <span class="tag" data-i18n="tap_to_edit">タップで編集</span>
         </div>
-        <div class="time-input-wrap">
-          <input id="editTime" type="time" value="06:00" />
+        <div class="alarm-list">
+          <div class="alarm-row-card" id="alarmCard1" onclick="openAlarmSheet(1)">
+            <div>
+              <div class="ameta"><span class="dot" id="dot1"></span><span data-i18n="alarm1_label">Alarm 1 (固定)</span></div>
+              <div class="atime" id="time1">--:--</div>
+              <div class="ameta" id="rep1">--</div>
+            </div>
+            <div class="toggle" id="alarmToggle1" onclick="event.stopPropagation(); quickToggleAlarm(1)"></div>
+          </div>
+          <div class="alarm-row-card" id="alarmCard2" onclick="openAlarmSheet(2)">
+            <div>
+              <div class="ameta"><span class="dot" id="dot2"></span><span data-i18n="alarm2_label">Alarm 2 (クイック)</span></div>
+              <div class="atime" id="time2">--:--</div>
+              <div class="ameta" id="rep2">--</div>
+            </div>
+            <div class="toggle" id="alarmToggle2" onclick="event.stopPropagation(); quickToggleAlarm(2)"></div>
+          </div>
         </div>
-        <div class="days-grid" id="daysGrid"></div>
-        <div class="preset-row">
-          <button class="sm" onclick="setDayPreset(0x7f)" data-i18n="everyday">毎日</button>
-          <button class="sm" onclick="setDayPreset(0x3e)" data-i18n="weekdays">平日</button>
-          <button class="sm" onclick="setDayPreset(0x41)" data-i18n="weekends">週末</button>
-        </div>
-        <button class="primary" style="width:100%;" onclick="saveSelectedAlarm()" data-i18n="save_watch">時計へ保存</button>
       </div>
     </div>
 
-    <!-- PANEL 3: GMT / TIMEZONE CITIES -->
+    <!-- PANEL 3: GMT / TIMEZONE CITIES (Clean View Mode + Edit Mode) -->
     <div class="panel" id="panel-cities">
       <div class="card">
         <div class="card-hd">
-          <span data-i18n="gmt_title">GMT / ワールドタイム（最大6都市）</span>
-          <span class="tag home" id="activeCityTag">--</span>
+          <span data-i18n="gmt_title">GMT / ワールドタイム</span>
+          <div class="row">
+            <span class="tag home" id="activeCityTag">--</span>
+            <button class="sm" id="gmtEditToggleBtn" onclick="toggleGmtEditMode()" data-i18n="edit_btn">編集</button>
+          </div>
         </div>
-        <div class="row" style="margin-bottom: 12px;">
-          <button class="soft sm btn-ico" style="flex:1" id="localHomeBtn" onclick="setPhoneTimezoneAsHome()"></button>
+        <div id="gmtEditTools" style="display:none; margin-bottom: 12px;">
+          <button class="soft sm btn-ico" style="width:100%" id="localHomeBtn" onclick="setPhoneTimezoneAsHome()"></button>
         </div>
         <div id="citiesContainer"></div>
-        <div class="row-between" style="margin-top: 8px;">
-          <button class="sm" onclick="addCitySlot()" data-i18n="add_city">＋ 都市を追加</button>
-          <button class="primary" onclick="saveCities()" data-i18n="save_watch">時計へ保存</button>
+        <div id="gmtEditFooter" style="display:none; margin-top: 10px;">
+          <div class="row-between">
+            <button class="sm" onclick="addCitySlot()" data-i18n="add_city">＋ 都市を追加</button>
+            <button class="primary" onclick="saveCities()" data-i18n="save_watch">時計へ保存</button>
+          </div>
         </div>
         <div class="hint" style="margin-top: 10px;" data-i18n="gmt_hint">
           ※先頭（Home）が時計の基準タイムゾーンになり、GMT 1〜5 は時計本体のプッシャーで切り替えられる都市リストです。
@@ -569,6 +604,25 @@
         </div>
         <div class="pref-item">
           <div class="pref-left">
+            <span class="pref-icon-box"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg></span>
+            <div>
+              <div style="font-weight:700;" data-i18n="pref_lang">言語 / Language</div>
+              <div style="font-size:12px; color:var(--muted);" data-i18n="pref_lang_sub">表示言語を切り替え</div>
+            </div>
+          </div>
+          <div class="lang-wrap">
+            <select class="lang-select" id="langSelect" onchange="setLang(this.value)" aria-label="Language">
+              <option value="ja">日本語 (JA)</option>
+              <option value="en">English (EN)</option>
+              <option value="fr">Français (FR)</option>
+              <option value="de">Deutsch (DE)</option>
+              <option value="it">Italiano (IT)</option>
+              <option value="es">Español (ES)</option>
+            </select>
+          </div>
+        </div>
+        <div class="pref-item">
+          <div class="pref-left">
             <span class="pref-icon-box"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M16 16h5v5"/></svg></span>
             <div>
               <div style="font-weight:700;" data-i18n="pref_rtc">内部時刻 (RTC) 同期</div>
@@ -595,6 +649,33 @@
       <div style="text-align:center; font-size:11px; color:#64748b; padding: 4px 0 8px;">
         Moser Off-Grid Setting App (Web) · v0.5
       </div>
+    </div>
+  </div>
+
+  <!-- Floating Status Toast -->
+  <div class="toast" id="toastBox" onclick="hideToast()">
+    <span class="toast-dot"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- Alarm Editor Bottom Sheet -->
+  <div class="sheet-backdrop" id="alarmSheet" onclick="closeAlarmSheet()">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="card-hd" style="margin-bottom: 14px;">
+        <span id="editSlotLabel">Alarm 1 を編集</span>
+        <div class="toggle on" id="editEnabledToggle" onclick="toggleEditEnabled()"></div>
+      </div>
+      <div class="time-input-wrap">
+        <input id="editTime" type="time" value="06:00" />
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+      <div class="preset-row">
+        <button class="sm" onclick="setDayPreset(0x7f)" data-i18n="everyday">毎日</button>
+        <button class="sm" onclick="setDayPreset(0x3e)" data-i18n="weekdays">平日</button>
+        <button class="sm" onclick="setDayPreset(0x41)" data-i18n="weekends">週末</button>
+      </div>
+      <button class="primary" style="width:100%;" onclick="saveSelectedAlarm()" data-i18n="save_watch">時計へ保存</button>
     </div>
   </div>
 
@@ -754,6 +835,8 @@
         err_ai_no_action: "時計の操作として解釈できませんでした。",
         msg_uid_saved: (u) => `m1_user_id = ${u} をブラウザに保存しました`,
         msg_deeplink_wait: (q) => `コマンド待機中: 「${q}」`,
+        edit_btn: "編集", done_btn: "完了", tap_to_edit: "タップで編集",
+        pref_lang: "言語 / Language", pref_lang_sub: "表示言語を切り替え",
       },
       en: {
         connect: "Connect BLE", reload: "Refresh", disconnect: "Disconnect", disconnected: "● Disconnected",
@@ -813,6 +896,8 @@
         err_ai_no_action: "Could not interpret as a watch command.",
         msg_uid_saved: (u) => `Saved m1_user_id = ${u} locally`,
         msg_deeplink_wait: (q) => `Pending command: "${q}"`,
+        edit_btn: "Edit", done_btn: "Done", tap_to_edit: "Tap to edit",
+        pref_lang: "Language", pref_lang_sub: "Switch app display language",
       },
       fr: {
         connect: "Connexion BLE", reload: "Lire", disconnect: "Déconnecter", disconnected: "● Déconnecté",
@@ -872,6 +957,8 @@
         err_ai_no_action: "Impossible d'interpréter comme commande de montre.",
         msg_uid_saved: (u) => `m1_user_id = ${u} enregistré localement`,
         msg_deeplink_wait: (q) => `Commande en attente : « ${q} »`,
+        edit_btn: "Modifier", done_btn: "Terminé", tap_to_edit: "Toucher pour éditer",
+        pref_lang: "Langue", pref_lang_sub: "Changer la langue d'affichage",
       },
       de: {
         connect: "BLE verbinden", reload: "Laden", disconnect: "Trennen", disconnected: "● Getrennt",
@@ -931,6 +1018,8 @@
         err_ai_no_action: "Konnte nicht als Uhr-Befehl gedeutet werden.",
         msg_uid_saved: (u) => `m1_user_id = ${u} lokal gespeichert`,
         msg_deeplink_wait: (q) => `Befehl bereit: „${q}“`,
+        edit_btn: "Bearbeiten", done_btn: "Fertig", tap_to_edit: "Tippen zum Bearbeiten",
+        pref_lang: "Sprache", pref_lang_sub: "Anzeigesprache wechseln",
       },
       it: {
         connect: "Connetti BLE", reload: "Leggi", disconnect: "Disconnetti", disconnected: "● Disconnesso",
@@ -990,6 +1079,8 @@
         err_ai_no_action: "Impossibile interpretare come comando dell'orologio.",
         msg_uid_saved: (u) => `m1_user_id = ${u} salvato localmente`,
         msg_deeplink_wait: (q) => `Comando in attesa: "${q}"`,
+        edit_btn: "Modifica", done_btn: "Fine", tap_to_edit: "Tocca per modificare",
+        pref_lang: "Lingua", pref_lang_sub: "Cambia lingua dell'app",
       },
       es: {
         connect: "Conectar BLE", reload: "Leer", disconnect: "Desconectar", disconnected: "● Desconectado",
@@ -1049,6 +1140,8 @@
         err_ai_no_action: "No se pudo interpretar como comando del reloj.",
         msg_uid_saved: (u) => `m1_user_id = ${u} guardado localmente`,
         msg_deeplink_wait: (q) => `Comando pendiente: "${q}"`,
+        edit_btn: "Editar", done_btn: "Listo", tap_to_edit: "Toca para editar",
+        pref_lang: "Idioma", pref_lang_sub: "Cambiar idioma de la app",
       },
     };
     const SUPPORTED_LANGS = Object.keys(I18N);
@@ -1329,6 +1422,17 @@
     let lastWatchTime = null;
     let aiEnabled = false;
     let aiModel = "";
+    let gmtEditMode = false;
+    let toastTimer = null;
+    // Non-linear tactile stops: 1..15 by 1 min, 20..120 by 5 min (36 steps)
+    const SLIDER_STEPS = [
+      1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,
+      20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,
+    ];
+    function getSliderMinutes() {
+      const idx = parseInt(document.getElementById("minSlider").value, 10) || 0;
+      return SLIDER_STEPS[Math.max(0, Math.min(SLIDER_STEPS.length - 1, idx))];
+    }
 
     function setTheme(name) {
       currentTheme = THEMES.includes(name) ? name : "blue";
@@ -1359,12 +1463,13 @@
       if (pendingDeepLink) {
         document.getElementById("deeplinkText").textContent = tr("msg_deeplink_wait")(pendingDeepLink);
       }
+      document.getElementById("gmtEditToggleBtn").textContent = gmtEditMode ? tr("done_btn") : tr("edit_btn");
       updateConnButtons(ble.isConnected);
       if (lastWatchTime) applyWatchTime(lastWatchTime);
       applyAlarms(alarmsState);
       updateLiveWatchFace();
       checkAiStatus();
-      if (!ble.isConnected) setStatus(navigator.bluetooth ? tr("ready") : tr("err_no_ble"), navigator.bluetooth ? "" : "err");
+      if (!navigator.bluetooth) setStatus(tr("err_no_ble"), "err");
     }
 
     function unlockAudio() {
@@ -1489,11 +1594,25 @@
       if (!connected) document.getElementById("heroCityPill").textContent = tr("disconnected");
     }
 
+    function hideToast() {
+      clearTimeout(toastTimer);
+      document.getElementById("toastBox").classList.remove("show");
+    }
+
     function setStatus(msg, cls = "", celebrate = false) {
-      const el = document.getElementById("statusBox");
-      el.textContent = msg;
-      el.className = "status-bar " + cls;
+      const box = document.getElementById("toastBox");
+      const txt = document.getElementById("toastText");
       document.getElementById("watchSvg").classList.toggle("syncing", cls === "busy");
+      if (!msg || !cls) {
+        if (!cls) hideToast();
+      } else {
+        txt.textContent = msg;
+        box.className = `toast show ${cls}`;
+        clearTimeout(toastTimer);
+        if (cls !== "busy") {
+          toastTimer = setTimeout(() => box.classList.remove("show"), cls === "err" ? 4500 : 3200);
+        }
+      }
       if (celebrate) triggerSuccessFeedback();
     }
 
@@ -1521,12 +1640,40 @@
     }
 
     function updateSliderPreview() {
-      const mins = parseInt(document.getElementById("minSlider").value, 10);
+      const mins = getSliderMinutes();
       const target = getTimeInTz(activeTzName, mins);
       const mi = moodIndexForMinutes(mins);
       document.getElementById("sliderMinsText").textContent = `+${mins}${tr("min_unit")}`;
       document.getElementById("sliderTargetText").textContent = target.str;
       document.getElementById("sliderMood").innerHTML = `${SVG.moods[mi]}<span>${tr("moods")[mi]}</span>`;
+    }
+
+    function openAlarmSheet(slot) {
+      selectAlarmSlot(slot);
+      document.getElementById("alarmSheet").classList.add("show");
+    }
+    function closeAlarmSheet() {
+      document.getElementById("alarmSheet").classList.remove("show");
+    }
+
+    async function quickToggleAlarm(slot) {
+      const cur = alarmsState[slot - 1] || { hour: 7, minute: 0, repeat_mask: 0x7F, enabled: false };
+      const nextEnabled = !cur.enabled;
+      const mask = cur.repeat_mask || 0x7F;
+      const hhmm = cur.time || `${String(cur.hour).padStart(2,"0")}:${String(cur.minute).padStart(2,"0")}`;
+      setStatus(nextEnabled ? tr("msg_alarm_save_busy")(slot, hhmm) : tr("msg_alarm_off_busy")(slot), "busy");
+      try {
+        await ble.ensureConnected(userId);
+        const alarms = await ble.writeAlarm(slot, cur.hour, cur.minute, mask, nextEnabled);
+        applyAlarms(alarms);
+        setStatus(
+          nextEnabled ? tr("msg_alarm_save_ok")(slot, hhmm, "ON") : tr("msg_alarm_off_ok")(slot),
+          "ok",
+          true
+        );
+      } catch (e) {
+        setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
+      }
     }
 
     function renderDaysEditor() {
@@ -1555,6 +1702,14 @@
     function setDayPreset(mask) { editMask = mask; renderDaysEditor(); }
     function toggleEditEnabled() { editEnabled = !editEnabled; renderDaysEditor(); }
 
+    function toggleGmtEditMode() {
+      gmtEditMode = !gmtEditMode;
+      document.getElementById("gmtEditToggleBtn").textContent = gmtEditMode ? tr("done_btn") : tr("edit_btn");
+      document.getElementById("gmtEditTools").style.display = gmtEditMode ? "block" : "none";
+      document.getElementById("gmtEditFooter").style.display = gmtEditMode ? "block" : "none";
+      renderCitiesEditor();
+    }
+
     function renderCitiesEditor() {
       const wrap = document.getElementById("citiesContainer");
       wrap.innerHTML = watchCityIndices.map((cityIdx, slotIdx) => {
@@ -1562,10 +1717,23 @@
         const t = getTimeInTz(info.tz, 0);
         const dayIcon = (t.h >= 6 && t.h < 18) ? SVG.sun : SVG.moon;
         const offsetLbl = getUtcOffsetLabel(info.tz);
+        const tag = slotIdx === 0 ? `<span class="tag home">Home</span>` : `<span class="tag">GMT ${slotIdx}</span>`;
+        if (!gmtEditMode) {
+          return `
+            <div class="city-card ${slotIdx === 0 ? "home-card" : ""}">
+              <div class="city-view-row">
+                <div>
+                  <div class="row">${tag}<span class="city-view-name">${info.name}</span></div>
+                  <div class="city-view-sub">${dayIcon}<span>${offsetLbl}</span></div>
+                </div>
+                <span class="city-view-clock">${t.str}</span>
+              </div>
+            </div>
+          `;
+        }
         const opts = GMT_CITIES.map(c =>
           `<option value="${c.index}" ${c.index === cityIdx ? "selected" : ""}>${c.name} (${getUtcOffsetLabel(c.tz)})</option>`
         ).join("");
-        const tag = slotIdx === 0 ? `<span class="tag home">Home</span>` : `<span class="tag">GMT ${slotIdx}</span>`;
         const actions = slotIdx === 0 ? "" : `<button class="sm" onclick="makeHome(${slotIdx})">↑Home</button><button class="sm danger" onclick="removeCitySlot(${slotIdx})">×</button>`;
         return `
           <div class="city-card ${slotIdx === 0 ? "home-card" : ""}">
@@ -1658,6 +1826,8 @@
           document.getElementById(`time${slot}`).textContent = a.time;
           document.getElementById(`rep${slot}`).textContent = `${a.enabled ? "ON" : "OFF"} · ${decodeWeekdays(a.repeat_mask)}`;
           document.getElementById(`dot${slot}`).classList.toggle("on", !!a.enabled);
+          const tg = document.getElementById(`alarmToggle${slot}`);
+          if (tg) tg.classList.toggle("on", !!a.enabled);
         });
         const a1 = alarms[0], a2 = alarms[1];
         document.getElementById("heroAlarmSummary").textContent =
@@ -1684,7 +1854,7 @@
 
     function disconnectWatch() {
       ble.disconnect();
-      setStatus(tr("msg_disconnected"));
+      setStatus(tr("msg_disconnected"), "ok");
     }
 
     async function setInMinutes(minutes) {
@@ -1711,6 +1881,7 @@
         await ble.ensureConnected(userId);
         const alarms = await ble.writeAlarm(selectedSlot, h, m, editMask, editEnabled);
         applyAlarms(alarms);
+        closeAlarmSheet();
         setStatus(tr("msg_alarm_save_ok")(selectedSlot, val, editEnabled ? "ON" : "OFF"), "ok", true);
       } catch (e) {
         setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
@@ -1736,6 +1907,7 @@
         await ble.ensureConnected(userId);
         const wt = await ble.writeCities(watchCityIndices);
         applyWatchTime(wt);
+        if (gmtEditMode) toggleGmtEditMode();
         setStatus(tr("msg_cities_ok"), "ok", true);
       } catch (e) {
         setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");

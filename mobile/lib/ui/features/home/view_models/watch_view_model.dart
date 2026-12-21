@@ -22,7 +22,13 @@ class WatchViewModel extends ChangeNotifier {
   final MoserBleService _ble;
   final LocalPrefsService _prefs;
 
+  static const List<int> sliderSteps = [
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+    20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120,
+  ];
+
   Timer? _clockTimer;
+  Timer? _toastTimer;
   DateTime _now = DateTime.now();
 
   MoserFumeTheme _theme = MoserFumeTheme.blue;
@@ -39,7 +45,7 @@ class WatchViewModel extends ChangeNotifier {
     AlarmItem(slot: 2, indexByte: 1, hour: 7, minute: 30, repeatMask: 0x7F, enabled: false),
   ];
 
-  int _sliderMinutes = 20;
+  int _sliderStepIndex = 15; // 20 min
   int _selectedAlarmSlot = 1;
   int _editHour = 6;
   int _editMinute = 0;
@@ -64,7 +70,9 @@ class WatchViewModel extends ChangeNotifier {
   WatchStatus? get watchStatus => _watchStatus;
   List<int> get cityIndices => List.unmodifiable(_cityIndices);
   List<AlarmItem> get alarms => List.unmodifiable(_alarms);
-  int get sliderMinutes => _sliderMinutes;
+  int get sliderStepIndex => _sliderStepIndex;
+  int get sliderMinutes => sliderSteps[_sliderStepIndex];
+  bool get showToast => _statusKind != StatusKind.idle && _statusMessage.isNotEmpty;
   int get selectedAlarmSlot => _selectedAlarmSlot;
   int get editHour => _editHour;
   int get editMinute => _editMinute;
@@ -81,10 +89,10 @@ class WatchViewModel extends ChangeNotifier {
   DateTime get currentWatchTime => activeCity.nowInCity(baseUtc: _now.toUtc());
 
   DateTime get sliderTargetTime =>
-      activeCity.nowInCity(baseUtc: (_watchStatus?.watchUtc ?? _now.toUtc()), addMinutes: _sliderMinutes);
+      activeCity.nowInCity(baseUtc: (_watchStatus?.watchUtc ?? _now.toUtc()), addMinutes: sliderMinutes);
 
   int get moodIndex {
-    final m = _sliderMinutes;
+    final m = sliderMinutes;
     if (m <= 5) return 0;
     if (m <= 12) return 1;
     if (m <= 25) return 2;
@@ -115,6 +123,7 @@ class WatchViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _clockTimer?.cancel();
+    _toastTimer?.cancel();
     super.dispose();
   }
 
@@ -150,8 +159,18 @@ class WatchViewModel extends ChangeNotifier {
     _setStatus(strings.msgUidSaved(_userId), StatusKind.ok);
   }
 
-  void setSliderMinutes(int mins) {
-    _sliderMinutes = mins.clamp(1, 120);
+  void setSliderStepIndex(int idx) {
+    final clamped = idx.clamp(0, sliderSteps.length - 1);
+    if (clamped != _sliderStepIndex) {
+      _sliderStepIndex = clamped;
+      HapticFeedback.selectionClick();
+      notifyListeners();
+    }
+  }
+
+  void dismissToast() {
+    _toastTimer?.cancel();
+    _statusKind = StatusKind.idle;
     notifyListeners();
   }
 
@@ -243,8 +262,15 @@ class WatchViewModel extends ChangeNotifier {
   }
 
   void _setStatus(String msg, StatusKind kind, {bool celebrate = false}) {
+    _toastTimer?.cancel();
     _statusMessage = msg;
     _statusKind = kind;
+    if (kind == StatusKind.ok || kind == StatusKind.error) {
+      _toastTimer = Timer(
+        Duration(milliseconds: kind == StatusKind.error ? 4500 : 3200),
+        dismissToast,
+      );
+    }
     if (celebrate) {
       _celebrationNonce++;
       if (_soundEnabled) _playFeedback();
@@ -377,6 +403,34 @@ class WatchViewModel extends ChangeNotifier {
       );
       _applyAlarms(alarms);
       _setStatus(strings.msgAlarmSaveOk(_selectedAlarmSlot, hhmm, _editEnabled), StatusKind.ok, celebrate: true);
+    } catch (e) {
+      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+    }
+  }
+
+  Future<void> quickToggleAlarm(int slot, {Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+    final cur = _alarms[slot - 1];
+    final nextEnabled = !cur.enabled;
+    final mask = cur.repeatMask == 0 ? MoserProtocol.everydayMask : cur.repeatMask;
+    _setStatus(
+      nextEnabled ? strings.msgAlarmSaveBusy(slot, cur.formattedTime) : strings.msgAlarmOffBusy(slot),
+      StatusKind.busy,
+    );
+    try {
+      if (!await _ensureConnected(picker)) return;
+      final alarms = await _ble.writeAlarm(
+        slot: slot,
+        hour: cur.hour,
+        minute: cur.minute,
+        repeatMask: mask,
+        enabled: nextEnabled,
+      );
+      _applyAlarms(alarms);
+      _setStatus(
+        nextEnabled ? strings.msgAlarmSaveOk(slot, cur.formattedTime, true) : strings.msgAlarmOffOk(slot),
+        StatusKind.ok,
+        celebrate: true,
+      );
     } catch (e) {
       _setStatus('${strings.errPrefix}: $e', StatusKind.error);
     }

@@ -20,11 +20,11 @@ class MoserPalette {
   final Color dial2;
 
   static const Color bg = Color(0xFF07090F);
-  static const Color card = Color(0xFF111622);
-  static const Color card2 = Color(0xFF182032);
+  static const Color card = Color(0xFF101623);
+  static const Color card2 = Color(0xFF172033);
   static const Color text = Color(0xFFF3F6FB);
   static const Color muted = Color(0xFF9AA7BD);
-  static const Color border = Color(0xFF232E45);
+  static const Color border = Color(0x14FFFFFF);
   static const Color emerald = Color(0xFF34D399);
   static const Color danger = Color(0xFFF87171);
   static const Color warn = Color(0xFFFBBF24);

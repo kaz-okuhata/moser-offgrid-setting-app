@@ -70,6 +70,11 @@ class AppStrings {
     required this.msgRtcOk,
     required this.pickWatchTitle,
     required this.cancel,
+    required this.editBtn,
+    required this.doneBtn,
+    required this.tapToEdit,
+    required this.prefLang,
+    required this.prefLangSub,
   });
 
   final String code;
@@ -139,6 +144,11 @@ class AppStrings {
   final String msgRtcOk;
   final String pickWatchTitle;
   final String cancel;
+  final String editBtn;
+  final String doneBtn;
+  final String tapToEdit;
+  final String prefLang;
+  final String prefLangSub;
 
   String editSlot(int s) => switch (code) {
         'ja' => 'Alarm $s を編集',
@@ -359,6 +369,11 @@ class AppStrings {
       msgRtcOk: '時刻同期が完了しました！',
       pickWatchTitle: '接続する MOSER 時計を選択',
       cancel: 'キャンセル',
+      editBtn: '編集',
+      doneBtn: '完了',
+      tapToEdit: 'タップで編集',
+      prefLang: '言語 / Language',
+      prefLangSub: '表示言語を切り替え',
     ),
     'en': AppStrings(
       code: 'en',
@@ -428,6 +443,11 @@ class AppStrings {
       msgRtcOk: 'Clock synced successfully!',
       pickWatchTitle: 'Select MOSER Watch',
       cancel: 'Cancel',
+      editBtn: 'Edit',
+      doneBtn: 'Done',
+      tapToEdit: 'Tap to edit',
+      prefLang: 'Language',
+      prefLangSub: 'Switch app display language',
     ),
     'fr': AppStrings(
       code: 'fr',
@@ -497,6 +517,11 @@ class AppStrings {
       msgRtcOk: 'Heure synchronisée !',
       pickWatchTitle: 'Choisir une montre MOSER',
       cancel: 'Annuler',
+      editBtn: 'Modifier',
+      doneBtn: 'Terminé',
+      tapToEdit: 'Toucher pour éditer',
+      prefLang: 'Langue',
+      prefLangSub: 'Changer la langue d\'affichage',
     ),
     'de': AppStrings(
       code: 'de',
@@ -566,6 +591,11 @@ class AppStrings {
       msgRtcOk: 'Uhrzeit synchronisiert!',
       pickWatchTitle: 'MOSER-Uhr auswählen',
       cancel: 'Abbrechen',
+      editBtn: 'Bearbeiten',
+      doneBtn: 'Fertig',
+      tapToEdit: 'Tippen zum Bearbeiten',
+      prefLang: 'Sprache',
+      prefLangSub: 'Anzeigesprache wechseln',
     ),
     'it': AppStrings(
       code: 'it',
@@ -635,6 +665,11 @@ class AppStrings {
       msgRtcOk: 'Ora sincronizzata!',
       pickWatchTitle: 'Seleziona orologio MOSER',
       cancel: 'Annulla',
+      editBtn: 'Modifica',
+      doneBtn: 'Fine',
+      tapToEdit: 'Tocca per modificare',
+      prefLang: 'Lingua',
+      prefLangSub: 'Cambia lingua dell\'app',
     ),
     'es': AppStrings(
       code: 'es',
@@ -704,6 +739,11 @@ class AppStrings {
       msgRtcOk: '¡Hora sincronizada!',
       pickWatchTitle: 'Seleccionar reloj MOSER',
       cancel: 'Cancelar',
+      editBtn: 'Editar',
+      doneBtn: 'Listo',
+      tapToEdit: 'Toca para editar',
+      prefLang: 'Idioma',
+      prefLangSub: 'Cambiar idioma de la app',
     ),
   };
 }
