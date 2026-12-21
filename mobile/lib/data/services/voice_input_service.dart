@@ -4,11 +4,14 @@ import 'package:flutter/services.dart';
 class VoiceInputService {
   static const MethodChannel _channel = MethodChannel('moser/voice');
   void Function(String partial)? _onPartial;
+  void Function(double level)? _onLevel;
 
   VoiceInputService() {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'onPartial' && call.arguments is String) {
         _onPartial?.call(call.arguments as String);
+      } else if (call.method == 'onLevel' && call.arguments is num) {
+        _onLevel?.call((call.arguments as num).toDouble());
       }
     });
   }
@@ -25,8 +28,10 @@ class VoiceInputService {
   Future<String> listenOnce(
     String langCode, {
     void Function(String partial)? onPartial,
+    void Function(double level)? onLevel,
   }) async {
     _onPartial = onPartial;
+    _onLevel = onLevel;
     try {
       final res = await _channel.invokeMethod<String>('startListening', {
         'locale': localeForLang(langCode),
@@ -34,6 +39,7 @@ class VoiceInputService {
       return (res ?? '').trim();
     } finally {
       _onPartial = null;
+      _onLevel = null;
     }
   }
 

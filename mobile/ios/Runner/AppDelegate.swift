@@ -12,6 +12,7 @@ import UIKit
   private var silenceTimer: Timer?
   private var pendingResult: FlutterResult?
   private var latestTranscript: String = ""
+  private var lastLevelTime: TimeInterval = 0
 
   override func application(
     _ application: UIApplication,
@@ -90,8 +91,27 @@ import UIKit
       let tapFormat: AVAudioFormat? = (recordingFormat.sampleRate > 0 && recordingFormat.channelCount > 0)
         ? recordingFormat
         : nil
-      inputNode.installTap(onBus: 0, bufferSize: 1024, format: tapFormat) { buffer, _ in
+      inputNode.installTap(onBus: 0, bufferSize: 1024, format: tapFormat) { [weak self] buffer, _ in
         req.append(buffer)
+        guard let self, let channelData = buffer.floatChannelData?[0] else { return }
+        let frames = Int(buffer.frameLength)
+        guard frames > 0 else { return }
+        let now = CACurrentMediaTime()
+        if now - self.lastLevelTime < 0.04 { return }
+        self.lastLevelTime = now
+        var sumSq: Float = 0
+        var i = 0
+        while i < frames {
+          let s = channelData[i]
+          sumSq += s * s
+          i += 2
+        }
+        let rms = sqrt(sumSq / Float(max(1, frames / 2)))
+        let db = 20.0 * log10(max(rms, 1e-6))
+        let norm = max(0.0, min(1.0, Double((db + 50.0) / 42.0)))
+        DispatchQueue.main.async {
+          self.voiceChannel?.invokeMethod("onLevel", arguments: norm)
+        }
       }
 
       audioEngine.prepare()

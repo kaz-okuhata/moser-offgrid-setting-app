@@ -302,9 +302,18 @@
       background: var(--surface-2); border: 1px solid var(--border); color: var(--accent);
     }
     .mic-btn.listening {
-      background: var(--accent-soft); border-color: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-soft); animation: pulseDot 1s ease-in-out infinite;
+      background: rgba(251, 113, 133, 0.18); border-color: #fb7185; color: #fb7185;
+      box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.22);
     }
+    .voice-wave-box {
+      display: none; flex-direction: column; align-items: center; gap: 6px;
+      margin-bottom: 12px; padding: 12px 14px 10px; border-radius: 16px;
+      border: 1px solid var(--accent);
+      background: linear-gradient(135deg, var(--accent-soft), rgba(7, 9, 15, 0.85));
+    }
+    .voice-wave-box.show { display: flex; }
+    .voice-wave-canvas { width: 100%; height: 46px; display: block; }
+    .voice-live-text { font-size: 13px; font-weight: 700; color: var(--accent); text-align: center; }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%;
       background: #f8fafc; border: 3px solid var(--accent); box-shadow: 0 2px 12px var(--accent-soft); cursor: pointer;
@@ -567,6 +576,10 @@
         <div class="card-hd">
           <span data-i18n="nl_title">ことばでセット</span>
           <button type="button" class="sm btn-ico" id="aiModeBadge" onclick="switchTab('settings')" style="padding:4px 10px; border-radius:999px;"></button>
+        </div>
+        <div class="voice-wave-box" id="voiceWaveBox">
+          <canvas class="voice-wave-canvas" id="voiceWaveCanvas"></canvas>
+          <div class="voice-live-text" id="voiceLiveText"></div>
         </div>
         <form class="row" onsubmit="event.preventDefault(); sendNL();">
           <input id="nlInput" type="text" />
@@ -2195,6 +2208,71 @@
       sendNL(aiHistory[idx].q);
     }
 
+    let voiceWaveRaf = null;
+    let voiceWavePhase = 0;
+    let voiceWaveBoost = 0.25;
+
+    function startVoiceWave() {
+      const box = document.getElementById("voiceWaveBox");
+      const canvas = document.getElementById("voiceWaveCanvas");
+      const txt = document.getElementById("voiceLiveText");
+      box.classList.add("show");
+      txt.textContent = tr("voice_listening");
+      voiceWaveBoost = 0.35;
+      if (voiceWaveRaf) cancelAnimationFrame(voiceWaveRaf);
+      const draw = () => {
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.clientWidth || 300;
+        const h = canvas.clientHeight || 46;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+        const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#38bdf8";
+        voiceWavePhase += 0.085;
+        voiceWaveBoost += (0.42 + Math.sin(voiceWavePhase * 0.7) * 0.16 - voiceWaveBoost) * 0.08;
+        const midY = h / 2;
+        const maxAmp = h * 0.40 * voiceWaveBoost;
+        const layers = [
+          { freq: 2.1, speed: 0.85, off: 1.4, amp: 0.72, color: "rgba(52,211,153,0.42)", lw: 2.4 },
+          { freq: 2.8, speed: -1.15, off: 2.7, amp: 0.88, color: accent, alpha: 0.55, lw: 2.1 },
+          { freq: 3.4, speed: 1.35, off: 0.0, amp: 1.0, color: accent, alpha: 1.0, lw: 2.5, glow: true },
+        ];
+        for (const l of layers) {
+          ctx.beginPath();
+          const steps = 68;
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const x = t * w;
+            const env = Math.pow(Math.sin(t * Math.PI), 1.6);
+            const y1 = Math.sin(t * Math.PI * 2 * l.freq + voiceWavePhase * l.speed + l.off);
+            const y2 = Math.sin(t * Math.PI * 2 * (l.freq * 1.65) - voiceWavePhase * (l.speed * 0.7) + l.off * 0.5) * 0.38;
+            const y = midY + (y1 + y2) * 0.74 * maxAmp * l.amp * env;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = l.color;
+          ctx.globalAlpha = l.alpha ?? 1;
+          ctx.lineWidth = l.lw;
+          ctx.lineCap = "round";
+          ctx.shadowColor = l.glow ? accent : "transparent";
+          ctx.shadowBlur = l.glow ? 10 : 0;
+          ctx.stroke();
+        }
+        ctx.restore();
+        voiceWaveRaf = requestAnimationFrame(draw);
+      };
+      voiceWaveRaf = requestAnimationFrame(draw);
+    }
+
+    function stopVoiceWave() {
+      if (voiceWaveRaf) { cancelAnimationFrame(voiceWaveRaf); voiceWaveRaf = null; }
+      document.getElementById("voiceWaveBox").classList.remove("show");
+    }
+
     function toggleVoiceInput() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
@@ -2206,6 +2284,7 @@
         try { speechRec.stop(); } catch {}
         speechRec = null;
         btn.classList.remove("listening");
+        stopVoiceWave();
         return;
       }
       const localeMap = { ja: "ja-JP", en: "en-US", fr: "fr-FR", de: "de-DE", it: "it-IT", es: "es-ES" };
@@ -2215,13 +2294,19 @@
       rec.maxAlternatives = 1;
       speechRec = rec;
       btn.classList.add("listening");
+      startVoiceWave();
       setStatus(tr("voice_listening"), "busy");
       rec.onresult = (e) => {
         const res = e.results?.[0];
         const spoken = res?.[0]?.transcript?.trim() || "";
-        if (spoken) document.getElementById("nlInput").value = spoken;
+        if (spoken) {
+          document.getElementById("nlInput").value = spoken;
+          document.getElementById("voiceLiveText").textContent = `「${spoken}」`;
+          voiceWaveBoost = 0.92;
+        }
         if (res && res.isFinal) {
           btn.classList.remove("listening");
+          stopVoiceWave();
           speechRec = null;
           if (spoken) sendNL(spoken);
           else hideToast();
@@ -2229,14 +2314,16 @@
       };
       rec.onerror = () => {
         btn.classList.remove("listening");
+        stopVoiceWave();
         speechRec = null;
         hideToast();
       };
       rec.onend = () => {
         btn.classList.remove("listening");
+        stopVoiceWave();
         speechRec = null;
       };
-      try { rec.start(); } catch { btn.classList.remove("listening"); speechRec = null; }
+      try { rec.start(); } catch { btn.classList.remove("listening"); stopVoiceWave(); speechRec = null; }
     }
 
     async function sendNL(overrideText = null) {

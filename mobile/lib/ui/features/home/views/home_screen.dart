@@ -10,6 +10,7 @@ import '../../../core/fume_dial.dart';
 import '../../../core/i18n.dart';
 import '../../../core/moser_icons.dart';
 import '../../../core/theme.dart';
+import '../../../core/voice_wave.dart';
 import '../view_models/watch_view_model.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -991,29 +992,37 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 const SizedBox(height: 12),
                 if (vm.isListening) ...[
                   Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
                     decoration: BoxDecoration(
-                      color: p.accentSoft,
-                      borderRadius: BorderRadius.circular(13),
-                      border: Border.all(color: p.accent.withValues(alpha: 0.5)),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: p.accent.withValues(alpha: 0.45)),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          p.accent.withValues(alpha: 0.16),
+                          MoserPalette.bg.withValues(alpha: 0.9),
+                        ],
+                      ),
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: MoserPalette.danger,
-                            boxShadow: [BoxShadow(color: MoserPalette.danger.withValues(alpha: 0.7), blurRadius: 8)],
-                          ),
+                        VoiceWaveVisualizer(
+                          level: vm.voiceLevel,
+                          primaryColor: p.accent,
+                          secondaryColor: MoserPalette.emerald,
+                          height: 46,
                         ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Text(
-                            vm.liveTranscript.isNotEmpty ? '「${vm.liveTranscript}」' : s.voiceListening,
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: p.accent),
+                        const SizedBox(height: 6),
+                        Text(
+                          vm.liveTranscript.isNotEmpty ? '「${vm.liveTranscript}」' : s.voiceListening,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: vm.liveTranscript.isNotEmpty ? MoserPalette.text : p.accent,
                           ),
                         ),
                       ],

@@ -89,6 +89,7 @@ class WatchViewModel extends ChangeNotifier {
   List<AiLogEntry> _aiHistory = const [];
   bool _isListening = false;
   String _liveTranscript = '';
+  double _voiceLevel = 0.0;
 
   // Getters
   MoserFumeTheme get theme => _theme;
@@ -119,6 +120,7 @@ class WatchViewModel extends ChangeNotifier {
   List<AiLogEntry> get aiHistory => List.unmodifiable(_aiHistory);
   bool get isListening => _isListening;
   String get liveTranscript => _liveTranscript;
+  double get voiceLevel => _voiceLevel;
 
   GmtCity get activeCity => _watchStatus?.effectiveCity ?? kCityByIndex[_cityIndices.first] ?? kGmtCities[31];
 
@@ -608,12 +610,14 @@ class WatchViewModel extends ChangeNotifier {
       await _voice.stop();
       _isListening = false;
       _liveTranscript = '';
+      _voiceLevel = 0.0;
       dismissToast();
       notifyListeners();
       return;
     }
     _isListening = true;
     _liveTranscript = '';
+    _voiceLevel = 0.0;
     _setStatus(strings.voiceListening, StatusKind.busy);
     try {
       final spoken = await _voice.listenOnce(
@@ -623,9 +627,14 @@ class WatchViewModel extends ChangeNotifier {
           onTranscribed?.call(partial);
           notifyListeners();
         },
+        onLevel: (level) {
+          _voiceLevel = level;
+          notifyListeners();
+        },
       );
       _isListening = false;
       _liveTranscript = '';
+      _voiceLevel = 0.0;
       notifyListeners();
       if (spoken.isEmpty) {
         dismissToast();
@@ -636,6 +645,7 @@ class WatchViewModel extends ChangeNotifier {
     } catch (e) {
       _isListening = false;
       _liveTranscript = '';
+      _voiceLevel = 0.0;
       _setStatus('${strings.errPrefix}: $e', StatusKind.error);
     }
   }
