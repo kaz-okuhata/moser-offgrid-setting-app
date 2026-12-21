@@ -15,7 +15,7 @@
 | :--- | :--- | :--- |
 | [English README](./README.en.md) · [日本語](./README.md) | [Why I Built It](#why-i-built-off-grid) · [Key Features](#key-features-ios--android--web-parity-v05) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
 | [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [Architecture](#system-architecture) · [Getting Started](#getting-started-end-users) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/moser-offgrid-setting-app/releases) |
-| [License (MIT)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Issues (Contact)](https://github.com/kaz-okuhata/moser-offgrid-setting-app/issues) |
+| [License (MIT)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Product Page (LP)](https://kaz-okuhata.github.io/moser-offgrid-setting-app/) · [Issues](https://github.com/kaz-okuhata/moser-offgrid-setting-app/issues) |
 
 <p align="center">
   <img src="./docs/architecture.svg" alt="Off-Grid+ System Architecture" width="100%" />

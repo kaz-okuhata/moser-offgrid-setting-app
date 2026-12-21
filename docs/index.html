@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Off-Grid+ — Fine Horology Meets Effortless Everyday Control</title>
+  <meta name="description" content="Off-Grid+ is an unofficial, offline-first BLE companion app for compatible Calibre D10 / Off-Grid watches. One-shot horological timers, voice & BYOK AI control, 37 GMT cities, and ±0s RTC sync." />
+  <meta property="og:title" content="Off-Grid+ — Calibre D10 Companion" />
+  <meta property="og:description" content="Wear a timeless Swiss timepiece. Control one-shot timers, voice commands, and 37 world cities like a smartwatch—100% offline." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="../web/icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #07090f;
+      --card: #101623;
+      --card-2: #161f32;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #3b82f6;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --dial-0: #38bdf8;
+      --dial-1: #0d4a6e;
+      --dial-2: #061829;
+    }
+    body[data-theme="green"] {
+      --accent: #34d399;
+      --accent-2: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --dial-0: #34d399;
+      --dial-1: #065f46;
+      --dial-2: #041f18;
+    }
+    body[data-theme="red"] {
+      --accent: #fb7185;
+      --accent-2: #e11d48;
+      --accent-soft: rgba(251, 113, 133, 0.16);
+      --dial-0: #fb7185;
+      --dial-1: #881337;
+      --dial-2: #240710;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(ellipse at 50% -12%, var(--accent-soft) 0%, var(--bg) 48%);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Hiragino Sans", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 9, 15, 0.78);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 1.4px; }
+    .brand-sub { font-size: 11px; color: var(--muted); display: block; line-height: 1.1; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent);
+      cursor: pointer; transition: transform 0.15s, background 0.2s;
+    }
+    .pill-btn:hover { transform: translateY(-1px); }
+    .pill-btn.ghost {
+      background: rgba(255,255,255,0.04); border-color: var(--border); color: var(--text);
+    }
+
+    /* Hero */
+    .hero { padding: 72px 0 56px; }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 44px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--accent-soft); border: 1px solid rgba(255,255,255,0.12); color: var(--accent);
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(34px, 5vw, 52px); font-weight: 850; line-height: 1.12;
+      letter-spacing: -0.025em; margin-bottom: 18px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p.lead {
+      font-size: 16.5px; color: var(--muted); max-width: 560px; margin-bottom: 28px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .cta-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 22px; border-radius: 14px; font-size: 14px; font-weight: 800;
+      background: var(--accent-soft); border: 1.3px solid var(--accent); color: var(--accent);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.32); transition: transform 0.16s;
+    }
+    .cta-primary:hover { transform: translateY(-2px); }
+    .cta-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 20px; border-radius: 14px; font-size: 14px; font-weight: 700;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      transition: transform 0.16s;
+    }
+    .cta-secondary:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.2); }
+    .trust-strip {
+      display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--muted);
+    }
+    .trust-strip span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Live Dial Card */
+    .dial-stage {
+      background: linear-gradient(145deg, rgba(16,22,35,0.92), rgba(7,9,15,0.95));
+      border: 1px solid var(--border); border-radius: 30px; padding: 30px 24px;
+      text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    }
+    .hero-dial { width: 210px; height: 210px; display: block; margin: 0 auto 18px; filter: drop-shadow(0 18px 34px rgba(0,0,0,0.55)); cursor: pointer; }
+    .theme-pills { display: inline-flex; gap: 8px; background: #090d16; padding: 5px; border-radius: 999px; border: 1px solid var(--border); }
+    .theme-pill {
+      border: none; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .theme-pill.active { background: var(--accent-soft); color: var(--accent); }
+    .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .swatch.blue { background: #38bdf8; }
+    .swatch.green { background: #34d399; }
+    .swatch.red { background: #fb7185; }
+    .dial-caption { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .sec-eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+    .sec-title { font-size: clamp(24px, 3.4vw, 34px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .sec-desc { font-size: 15px; color: var(--muted); max-width: 680px; margin-bottom: 30px; }
+
+    /* Story Quote */
+    .story-card {
+      background: linear-gradient(135deg, rgba(16,22,35,0.92), rgba(10,14,24,0.96));
+      border: 1px solid var(--border); border-radius: 24px; padding: 32px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+    }
+    .story-quote { font-size: 19px; font-weight: 700; line-height: 1.5; color: var(--text); }
+    .story-quote span { color: var(--accent); }
+    .story-points { display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: var(--muted); }
+    .story-points strong { color: var(--text); }
+
+    /* Bento Grid */
+    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .bento-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 22px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .bento-card.wide { grid-column: span 2; }
+    .bento-tag {
+      align-self: flex-start; font-size: 11px; font-weight: 800; padding: 4px 10px;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    }
+    .bento-card h3 { font-size: 17px; font-weight: 800; }
+    .bento-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* Showcase Images */
+    .showcase-grid { display: grid; gap: 22px; }
+    .shot-frame {
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 14px;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.4);
+    }
+    .shot-frame img { width: 100%; height: auto; display: block; border-radius: 14px; }
+
+    /* Platforms */
+    .plat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .plat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .plat-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    .plat-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); padding: 36px 0 48px; margin-top: 28px;
+      font-size: 12.5px; color: var(--muted);
+    }
+    .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 600; }
+    .foot-links a:hover { color: var(--accent); }
+    .disclaimer { font-size: 11.5px; color: #64748b; line-height: 1.6; }
+
+    @media (max-width: 860px) {
+      .hero-grid, .story-card, .bento, .plat-grid { grid-template-columns: 1fr; }
+      .bento-card.wide { grid-column: span 1; }
+      .nav-links { display: none; }
+      .hero { padding: 44px 0 36px; }
+    }
+  </style>
+</head>
+<body data-theme="blue">
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <div>
+          <span class="brand-title">OFF-GRID+</span>
+          <span class="brand-sub">Calibre D10 Companion</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#story" data-i18n="nav_story">Story</a>
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#showcase" data-i18n="nav_showcase">Design</a>
+        <a href="#platforms" data-i18n="nav_platforms">Platforms</a>
+        <a href="https://github.com/kaz-okuhata/moser-offgrid-setting-app/blob/main/SUPPORT.md" data-i18n="nav_support">Support</a>
+      </nav>
+      <div class="nav-right">
+        <button type="button" class="pill-btn ghost" id="langToggle" onclick="toggleLang()">日本語</button>
+        <a class="pill-btn" href="https://github.com/kaz-okuhata/moser-offgrid-setting-app" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow" data-i18n="hero_eyebrow">Unofficial Open-Source Companion · iOS · Android · Web PWA</div>
+          <h1 data-i18n-html="hero_h1">Fine Horology Meets <span>Effortless</span> Everyday Control.</h1>
+          <p class="lead" data-i18n="hero_lead">
+            Wear a timeless Swiss Calibre D10 timepiece without giving up smartwatch convenience. Set true one-shot timers in one swipe, command your watch by voice, and switch 37 GMT cities—100% offline, with zero cloud lock-in.
+          </p>
+          <div class="cta-row">
+            <a class="cta-primary" href="https://github.com/kaz-okuhata/moser-offgrid-setting-app/releases" target="_blank" rel="noopener" data-i18n="cta_apk">Download Android APK (v0.5)</a>
+            <a class="cta-secondary" href="https://github.com/kaz-okuhata/moser-offgrid-setting-app" target="_blank" rel="noopener" data-i18n="cta_github">View Source on GitHub</a>
+          </div>
+          <div class="trust-strip">
+            <span data-i18n="trust_1">✓ 100% Offline BLE Direct</span>
+            <span data-i18n="trust_2">✓ Zero Tracking / Zero Ads</span>
+            <span data-i18n="trust_3">✓ 6 Languages (EN/JA/FR/DE/IT/ES)</span>
+            <span data-i18n="trust_4">✓ Built-in Virtual Demo Mode</span>
+          </div>
+        </div>
+
+        <div class="dial-stage">
+          <svg class="hero-dial" viewBox="0 0 120 120" onclick="cycleTheme()" title="Tap to switch Fumé theme">
+            <defs>
+              <radialGradient id="fumeHero" cx="50%" cy="46%" r="54%">
+                <stop offset="0%" style="stop-color: var(--dial-0)" stop-opacity="0.62"/>
+                <stop offset="38%" style="stop-color: var(--dial-1)" stop-opacity="0.9"/>
+                <stop offset="74%" style="stop-color: var(--dial-2)"/>
+                <stop offset="100%" stop-color="#04060a"/>
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="56" fill="url(#fumeHero)" stroke="#ffffff" stroke-width="1.8"/>
+            <line x1="56.8" y1="13" x2="56.8" y2="25" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            <line x1="63.2" y1="13" x2="63.2" y2="25" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            <g stroke="#fff" stroke-width="4.4" stroke-linecap="round">
+              <line x1="60" y1="13.5" x2="60" y2="23" transform="rotate(30 60 60)"/>
+              <line x1="60" y1="13.5" x2="60" y2="23" transform="rotate(60 60 60)"/>
+              <line x1="60" y1="13.5" x2="60" y2="23" transform="rotate(90 60 60)"/>
+              <line x1="60" y1="13.5" x2="60" y2="23" transform="rotate(120 60 60)"/>
+              <line x1="60" y1="13.5" x2="60" y2="23" transform="rotate(150 60 60)"/>
+              <line x1="60" y1="13.5" x2="60" y2="23" transform="rotate(180 60 60)"/>
+              <line x1="60" y1="13.5" x2="60" y2="23" transform="rotate(210 60 60)"/>
+              <line x1="60" y1="13.5" x2="60" y2="23" transform="rotate(240 60 60)"/>
+              <line x1="60" y1="13.5" x2="60" y2="23" transform="rotate(270 60 60)"/>
+              <line x1="60" y1="13.5" x2="60" y2="23" transform="rotate(300 60 60)"/>
+              <line x1="60" y1="13.5" x2="60" y2="23" transform="rotate(330 60 60)"/>
+            </g>
+            <text x="60" y="45.5" text-anchor="middle" fill="rgba(255,255,255,0.92)" font-family="'Snell Roundhand', 'Apple Chancery', Georgia, serif" font-style="italic" font-size="12.5">Off-Grid+</text>
+            <g id="heroH" transform="rotate(-55 60 60)" stroke="#fff" stroke-linecap="round">
+              <line x1="60" y1="60" x2="60" y2="40" stroke-width="6.4"/>
+              <line x1="60" y1="41" x2="60" y2="29.5" stroke-width="3.5"/>
+            </g>
+            <g id="heroM" transform="rotate(62 60 60)" stroke="#fff" stroke-linecap="round">
+              <line x1="60" y1="60" x2="60" y2="29.5" stroke-width="5.8"/>
+              <line x1="60" y1="30.5" x2="60" y2="16.5" stroke-width="3.1"/>
+            </g>
+            <circle cx="60" cy="60" r="7.5" fill="#fff"/>
+            <circle cx="60" cy="60" r="4" fill="#070a0f"/>
+            <circle cx="60" cy="60" r="2" fill="#fff"/>
+          </svg>
+          <div class="theme-pills">
+            <button type="button" class="theme-pill active" data-t="blue" onclick="setTheme('blue')"><span class="swatch blue"></span>Funky Blue</button>
+            <button type="button" class="theme-pill" data-t="green" onclick="setTheme('green')"><span class="swatch green"></span>Cosmic Green</button>
+            <button type="button" class="theme-pill" data-t="red" onclick="setTheme('red')"><span class="swatch red"></span>Fiery Red</button>
+          </div>
+          <p class="dial-caption" data-i18n="dial_caption">Interactive Fumé preview — tap a theme or the dial</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY I BUILT OFF-GRID+ -->
+    <section id="story">
+      <div class="container">
+        <div class="sec-eyebrow" data-i18n="story_eyebrow">THE STORY</div>
+        <h2 class="sec-title" data-i18n="story_title">Built by a Watch Owner, for Everyday Life.</h2>
+        <div class="story-card">
+          <div class="story-quote" data-i18n-html="story_quote">
+            “What I actually reach for on a smartwatch isn’t a repeating alarm clock—it’s a <span>7-minute pasta timer</span>, a <span>20-minute power nap</span>, or switching GMT cities the second my plane lands.”
+          </div>
+          <div class="story-points">
+            <div data-i18n-html="story_p1"><strong>1-Second Single-Shot Timers:</strong> Hardware-verified one-shot Alarm 2 (<code>mask=0x00</code>) with automatic OFF on next reconnect—no more forgetting to disable repeating weekday alarms.</div>
+            <div data-i18n-html="story_p2"><strong>Speak Naturally, Anywhere:</strong> Say <em>“Set Alarm 2 in 15 minutes”</em> or <em>“Set London as Home”</em> using live audio-reactive voice input with optional BYOK AI or 100% offline parsing.</div>
+            <div data-i18n-html="story_p3"><strong>Truly Off-Grid Freedom:</strong> No proprietary accounts, no tracking servers, works in Airplane Mode over direct BLE, and stores your optional AI key write-only in iOS Keychain / Android Keystore.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES BENTO -->
+    <section id="features">
+      <div class="container">
+        <div class="sec-eyebrow" data-i18n="feat_eyebrow">CRAFTED FOR PRECISION</div>
+        <h2 class="sec-title" data-i18n="feat_title">Everything Your Watch Does—Elevated.</h2>
+        <p class="sec-desc" data-i18n="feat_desc">Every control is designed to feel like an extension of the watch itself: engraved chronograph ticks, dark luminous glass controls, and atomic-precision sync.</p>
+        <div class="bento">
+          <div class="bento-card wide">
+            <span class="bento-tag" data-i18n="f1_tag">HOROLOGICAL GAUGE</span>
+            <h3 data-i18n="f1_title">36-Tick Tactile Timer with True One-Shot Mode</h3>
+            <p data-i18n="f1_desc">Slide smoothly from +1m to +120m (1-minute precision up to 15m, 5-minute steps up to 120m) with per-step haptics, metallic crown knob, and Once / Every day / Weekdays switching.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-tag" data-i18n="f2_tag">VOICE &amp; BYOK AI</span>
+            <h3 data-i18n="f2_title">Audio-Reactive Wave &amp; Your Choice of LLM</h3>
+            <p data-i18n="f2_desc">Speak into a 3-layer RMS waveform with a single morphing chat button. Supports OpenAI, Gemini, Claude, Custom endpoints (write-only encrypted key), and instant offline fallback.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-tag" data-i18n="f3_tag">WORLD TIME</span>
+            <h3 data-i18n="f3_title">37 GMT Cities &amp; ±0s RTC Sync</h3>
+            <p data-i18n="f3_desc">Manage Home + GMT 1–5 with 1-tap “Set Current City as Home” and whole-second boundary RTC synchronization compensated for BLE latency.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-tag" data-i18n="f4_tag">ZERO FRICTION BLE</span>
+            <h3 data-i18n="f4_title">Guest Mode (0) &amp; Fast Direct Reconnect</h3>
+            <p data-i18n="f4_desc">Unbound watches connect instantly with ID 0. Remembers your watch for rapid reconnect, shows #XXXX &amp; RSSI proximity, and detects disconnects automatically.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-tag" data-i18n="f5_tag">DEVICE INFO &amp; DEMO</span>
+            <h3 data-i18n="f5_title">Watch Telemetry &amp; Virtual Demo Mode</h3>
+            <p data-i18n="f5_desc">Reads live battery, Firmware/Hardware/Serial via BLE 0x180A, and includes a built-in Virtual Watch Demo Mode to test every feature without hardware.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISUAL SHOWCASE -->
+    <section id="showcase">
+      <div class="container">
+        <div class="sec-eyebrow" data-i18n="show_eyebrow">DESIGN &amp; ARCHITECTURE</div>
+        <h2 class="sec-title" data-i18n="show_title">Inside Off-Grid+</h2>
+        <div class="showcase-grid">
+          <div class="shot-frame"><img src="./ui-overview.svg" alt="Off-Grid+ UI/UX Design System" /></div>
+          <div class="shot-frame"><img src="./onboarding-demo-flow.svg" alt="Off-Grid+ Onboarding and Demo Mode Flow" /></div>
+          <div class="shot-frame"><img src="./architecture.svg" alt="Off-Grid+ System Architecture" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLATFORMS -->
+    <section id="platforms">
+      <div class="container">
+        <div class="sec-eyebrow" data-i18n="plat_eyebrow">OPEN-SOURCE SUITE</div>
+        <h2 class="sec-title" data-i18n="plat_title">iOS, Android &amp; Offline Web PWA</h2>
+        <div class="plat-grid">
+          <div class="plat-card">
+            <div>
+              <h3>iOS Native (Flutter · SwiftPM)</h3>
+              <p data-i18n="p_ios">100% Swift Package Manager (zero CocoaPods), native SFSpeechRecognizer + live RMS waveform, Keychain write-only storage, iPhone-only target, and Privacy Manifest included.</p>
+            </div>
+            <a class="pill-btn ghost" href="https://github.com/kaz-okuhata/moser-offgrid-setting-app#readme" target="_blank" rel="noopener">Build Guide →</a>
+          </div>
+          <div class="plat-card">
+            <div>
+              <h3>Android Native (APK Release)</h3>
+              <p data-i18n="p_and">Direct BluetoothGatt driver, Keystore encrypted BYOK keys, native voice input, and pre-built signed Release APKs automatically published on GitHub Releases.</p>
+            </div>
+            <a class="pill-btn" href="https://github.com/kaz-okuhata/moser-offgrid-setting-app/releases" target="_blank" rel="noopener">Download APK →</a>
+          </div>
+          <div class="plat-card">
+            <div>
+              <h3>Web Bluetooth PWA</h3>
+              <p data-i18n="p_web">Zero-install offline-first PWA for Chrome, Edge, and iOS Bluefy. Includes Fail-Closed Basic Auth server (Node.js) and deep links like <code>?in=15</code>.</p>
+            </div>
+            <a class="pill-btn ghost" href="https://github.com/kaz-okuhata/moser-offgrid-setting-app/tree/main/web" target="_blank" rel="noopener">Explore Web →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="foot-row">
+        <strong>Off-Grid+ · v0.5 (MIT License)</strong>
+        <div class="foot-links">
+          <a href="https://github.com/kaz-okuhata/moser-offgrid-setting-app">GitHub</a>
+          <a href="https://github.com/kaz-okuhata/moser-offgrid-setting-app/blob/main/SUPPORT.md" data-i18n="foot_support">Support / FAQ</a>
+          <a href="https://github.com/kaz-okuhata/moser-offgrid-setting-app/blob/main/PRIVACY.md" data-i18n="foot_privacy">Privacy Policy</a>
+          <a href="https://github.com/kaz-okuhata/moser-offgrid-setting-app/blob/main/LICENSE" data-i18n="foot_license">MIT License</a>
+        </div>
+      </div>
+      <p class="disclaimer" data-i18n="foot_disclaimer">
+        Disclaimer: Off-Grid+ is an independent, unofficial personal project and is not affiliated with, endorsed by, or sponsored by any watch manufacturer. Provided "AS IS" without warranty under the MIT License. Use at your own risk.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const THEMES = ["blue", "green", "red"];
+    let curTheme = "blue";
+    function setTheme(t) {
+      curTheme = t;
+      document.body.dataset.theme = t;
+      document.querySelectorAll(".theme-pill").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+    }
+    function cycleTheme() {
+      setTheme(THEMES[(THEMES.indexOf(curTheme) + 1) % THEMES.length]);
+    }
+    function updateHeroClock() {
+      const now = new Date();
+      const h = ((now.getHours() % 12) + now.getMinutes() / 60) * 30;
+      const m = now.getMinutes() * 6;
+      document.getElementById("heroH").setAttribute("transform", `rotate(${h.toFixed(1)} 60 60)`);
+      document.getElementById("heroM").setAttribute("transform", `rotate(${m.toFixed(1)} 60 60)`);
+    }
+    updateHeroClock();
+    setInterval(updateHeroClock, 15000);
+
+    const COPY = {
+      en: {
+        nav_story: "Story", nav_features: "Features", nav_showcase: "Design", nav_platforms: "Platforms", nav_support: "Support",
+        hero_eyebrow: "Unofficial Open-Source Companion · iOS · Android · Web PWA",
+        hero_h1: "Fine Horology Meets <span>Effortless</span> Everyday Control.",
+        hero_lead: "Wear a timeless Swiss Calibre D10 timepiece without giving up smartwatch convenience. Set true one-shot timers in one swipe, command your watch by voice, and switch 37 GMT cities—100% offline, with zero cloud lock-in.",
+        cta_apk: "Download Android APK (v0.5)", cta_github: "View Source on GitHub",
+        trust_1: "✓ 100% Offline BLE Direct", trust_2: "✓ Zero Tracking / Zero Ads", trust_3: "✓ 6 Languages (EN/JA/FR/DE/IT/ES)", trust_4: "✓ Built-in Virtual Demo Mode",
+        dial_caption: "Interactive Fumé preview — tap a theme or the dial",
+        story_eyebrow: "THE STORY", story_title: "Built by a Watch Owner, for Everyday Life.",
+        story_quote: "“What I actually reach for on a smartwatch isn’t a repeating alarm clock—it’s a <span>7-minute pasta timer</span>, a <span>20-minute power nap</span>, or switching GMT cities the second my plane lands.”",
+        story_p1: "<strong>1-Second Single-Shot Timers:</strong> Hardware-verified one-shot Alarm 2 (<code>mask=0x00</code>) with automatic OFF on next reconnect—no more forgetting to disable repeating weekday alarms.",
+        story_p2: "<strong>Speak Naturally, Anywhere:</strong> Say <em>“Set Alarm 2 in 15 minutes”</em> or <em>“Set London as Home”</em> using live audio-reactive voice input with optional BYOK AI or 100% offline parsing.",
+        story_p3: "<strong>Truly Off-Grid Freedom:</strong> No proprietary accounts, no tracking servers, works in Airplane Mode over direct BLE, and stores your optional AI key write-only in iOS Keychain / Android Keystore.",
+        feat_eyebrow: "CRAFTED FOR PRECISION", feat_title: "Everything Your Watch Does—Elevated.",
+        feat_desc: "Every control is designed to feel like an extension of the watch itself: engraved chronograph ticks, dark luminous glass controls, and atomic-precision sync.",
+        f1_tag: "HOROLOGICAL GAUGE", f1_title: "36-Tick Tactile Timer with True One-Shot Mode",
+        f1_desc: "Slide smoothly from +1m to +120m (1-minute precision up to 15m, 5-minute steps up to 120m) with per-step haptics, metallic crown knob, and Once / Every day / Weekdays switching.",
+        f2_tag: "VOICE & BYOK AI", f2_title: "Audio-Reactive Wave & Your Choice of LLM",
+        f2_desc: "Speak into a 3-layer RMS waveform with a single morphing chat button. Supports OpenAI, Gemini, Claude, Custom endpoints (write-only encrypted key), and instant offline fallback.",
+        f3_tag: "WORLD TIME", f3_title: "37 GMT Cities & ±0s RTC Sync",
+        f3_desc: "Manage Home + GMT 1–5 with 1-tap “Set Current City as Home” and whole-second boundary RTC synchronization compensated for BLE latency.",
+        f4_tag: "ZERO FRICTION BLE", f4_title: "Guest Mode (0) & Fast Direct Reconnect",
+        f4_desc: "Unbound watches connect instantly with ID 0. Remembers your watch for rapid reconnect, shows #XXXX & RSSI proximity, and detects disconnects automatically.",
+        f5_tag: "DEVICE INFO & DEMO", f5_title: "Watch Telemetry & Virtual Demo Mode",
+        f5_desc: "Reads live battery, Firmware/Hardware/Serial via BLE 0x180A, and includes a built-in Virtual Watch Demo Mode to test every feature without hardware.",
+        show_eyebrow: "DESIGN & ARCHITECTURE", show_title: "Inside Off-Grid+",
+        plat_eyebrow: "OPEN-SOURCE SUITE", plat_title: "iOS, Android & Offline Web PWA",
+        p_ios: "100% Swift Package Manager (zero CocoaPods), native SFSpeechRecognizer + live RMS waveform, Keychain write-only storage, iPhone-only target, and Privacy Manifest included.",
+        p_and: "Direct BluetoothGatt driver, Keystore encrypted BYOK keys, native voice input, and pre-built signed Release APKs automatically published on GitHub Releases.",
+        p_web: "Zero-install offline-first PWA for Chrome, Edge, and iOS Bluefy. Includes Fail-Closed Basic Auth server (Node.js) and deep links like ?in=15.",
+        foot_support: "Support / FAQ", foot_privacy: "Privacy Policy", foot_license: "MIT License",
+        foot_disclaimer: "Disclaimer: Off-Grid+ is an independent, unofficial personal project and is not affiliated with, endorsed by, or sponsored by any watch manufacturer. Provided \"AS IS\" without warranty under the MIT License. Use at your own risk."
+      },
+      ja: {
+        nav_story: "開発の想い", nav_features: "特徴", nav_showcase: "デザイン", nav_platforms: "対応環境", nav_support: "サポート",
+        hero_eyebrow: "非公式オープンソース・コンパニオン · iOS · Android · Web PWA",
+        hero_h1: "高級時計の美しさに、<span>スマートウォッチ</span>の気軽さを。",
+        hero_lead: "Calibre D10 互換の腕時計を、スマホから直感的に操作。パスタの7分タイマーも、声でのアラーム設定も、旅先での37都市GMT切替も——クラウド不要・完全オフラインで思いのまま。",
+        cta_apk: "Android APK をダウンロード (v0.5)", cta_github: "GitHub でコードを見る",
+        trust_1: "✓ 完全オフライン BLE 直接通信", trust_2: "✓ 広告・トラッキング一切なし", trust_3: "✓ 6言語完全対応", trust_4: "✓ 実機なしデモモード搭載",
+        dial_caption: "インタラクティブ・フュメ文字盤 — テーマや文字盤をタップして体験",
+        story_eyebrow: "WHY I BUILT OFF-GRID+", story_title: "「自分が毎日本当に使いたかった」時計アプリ。",
+        story_quote: "「スマートウォッチで一番よく使うのは目覚ましではなく、<span>パスタを茹でる7分タイマー</span>や<span>20分のパワーナップ</span>、そして飛行機を降りた瞬間の GMT 切替でした。」",
+        story_p1: "<strong>1秒でセットできる単発タイマー：</strong>実機検証済みの 1回だけアラーム（<code>mask=0x00</code>）＋次回接続時の自動 OFF。繰り返しの解除忘れから解放されます。",
+        story_p2: "<strong>声と自然なことばで操作：</strong>「15分後にアラーム2」「ロンドンをホームにして」と話すだけ。BYOK 最新 AI でも、完全オフラインでも動きます。",
+        story_p3: "<strong>本当の意味での Off-Grid：</strong>専用アカウントもクラウドも不要。機内モードのまま BLE で動作し、API キーは端末内 Keychain/Keystore に非表示保存されます。",
+        feat_eyebrow: "CRAFTED FOR PRECISION", feat_title: "時計の世界観を壊さない、精密な操作体験。",
+        feat_desc: "クロノグラフの目盛りを刻んだホロジカル・ゲージ、ダークグラス発光トーンの UI、正秒ジャスト（±0秒）の時刻同期まで細部にこだわりました。",
+        f1_tag: "ホロジカル・ゲージ", f1_title: "36目盛り精密タイマー & 1回だけ鳴動",
+        f1_desc: "1〜15分は1分刻み、20〜120分は5分刻み。金属調リュウズノブと1ステップごとのハプティクス、「1回だけ / 毎日 / 平日」の3モード切替を備えます。",
+        f2_tag: "音声波形 & BYOK AI", f2_title: "声に反応する3層波形 & 好きな最新 LLM",
+        f2_desc: "ChatGPT 風の兼用1ボタンコンポーザー。OpenAI / Gemini / Claude / Custom をプルダウンで選べ、オフライン時は内蔵6言語パーサーへ自動切替。",
+        f3_tag: "ワールドタイム", f3_title: "全37都市 GMT & ±0秒 RTC 同期",
+        f3_desc: "Home + GMT 1〜5 の最大6都市を管理。「現在地を Home に設定」と BLE 遅延補正付きの正秒境界 RTC 同期で、移動の多い日常を快適に。",
+        f4_tag: "ゼロ摩擦 BLE", f4_title: "ゲストモード (0) & 高速ダイレクト再接続",
+        f4_desc: "未紐付け時計なら ID 調査不要の 0 で即接続。前回接続した時計の記憶、#XXXX＋距離順ピッカー、自動切断検知、30秒オンボーディングを完備。",
+        f5_tag: "端末情報 & デモモード", f5_title: "BLE 0x180A 端末情報 & 仮想時計デモ",
+        f5_desc: "バッテリーや FW/HW/シリアル番号を読み取り表示。実機がなくても全機能を試せる仮想時計デモモード（Calibre D10 Demo）を内蔵。",
+        show_eyebrow: "DESIGN & ARCHITECTURE", show_title: "Off-Grid+ のデザインと設計",
+        plat_eyebrow: "OPEN-SOURCE SUITE", plat_title: "iOS・Android・オフライン Web PWA",
+        p_ios: "100% Swift Package Manager（CocoaPods不要）、ネイティブ音声認識＋RMS波形、Keychain Write-Only保存、iPhone専用設計、Privacy Manifest同梱。",
+        p_and: "BluetoothGatt 直接通信、Keystore 暗号化 BYOK、ネイティブ音声入力。GitHub Releases からビルド済み APK をすぐ入手可能。",
+        p_web: "Chrome / Edge / iOS Bluefy 対応の完全オフライン PWA。Fail-Closed Basic認証サーバーと ?in=15 ディープリンクを内蔵。",
+        foot_support: "サポート / FAQ", foot_privacy: "プライバシーポリシー", foot_license: "MIT ライセンス",
+        foot_disclaimer: "免責事項：Off-Grid+ は個人開発の非公式オープンソースプロジェクトであり、いかなる時計メーカーとも一切関係ありません。MIT ライセンスに基づき無保証（AS IS）・自己責任でご利用ください。"
+      }
+    };
+
+    let lang = (navigator.language || "en").startsWith("ja") ? "ja" : "en";
+    function applyLang() {
+      const c = COPY[lang];
+      document.documentElement.lang = lang;
+      document.getElementById("langToggle").textContent = lang === "en" ? "日本語" : "English";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        if (c[el.dataset.i18n]) el.textContent = c[el.dataset.i18n];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach(el => {
+        if (c[el.dataset.i18nHtml]) el.innerHTML = c[el.dataset.i18nHtml];
+      });
+    }
+    function toggleLang() {
+      lang = lang === "en" ? "ja" : "en";
+      applyLang();
+    }
+    applyLang();
+  </script>
+</body>
+</html>
