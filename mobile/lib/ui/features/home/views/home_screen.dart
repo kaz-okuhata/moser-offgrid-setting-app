@@ -283,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       gradient: RadialGradient(
                         center: Alignment.topCenter,
                         radius: 1.0,
-                        colors: [p.accent.withValues(alpha: 0.14), Colors.transparent],
+                        colors: [p.accent.withValues(alpha: 0.06), Colors.transparent],
                       ),
                     ),
                   ),
@@ -727,7 +727,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [p.accent.withValues(alpha: 0.05), MoserPalette.card],
+          colors: [
+            Color.alphaBlend(p.accent.withValues(alpha: 0.03), MoserPalette.card),
+            MoserPalette.card,
+          ],
         ),
       ),
       child: Row(
