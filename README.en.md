@@ -8,7 +8,14 @@
 
 > **Language / 言語**: [日本語](./README.md) | **English**
 > **App Name**: `Off-Grid+` (Calibre D10 Companion)
-> **Structure**: `web/` (Web App Edition `v0.5`) / `mobile/` (Flutter iOS & Android Native Edition `v0.5`)
+> **Structure**: [`web/`](./web) (Web App Edition `v0.5`) / [`mobile/`](./mobile) (Flutter iOS & Android Native Edition `v0.5`)
+
+<!-- Quick Navigation Menu -->
+| Documents | Jump to Section | Code & Releases |
+| :--- | :--- | :--- |
+| [English README](./README.en.md) · [日本語](./README.md) | [Why I Built It](#why-i-built-off-grid) · [Key Features](#key-features-ios--android--web-parity-v05) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
+| [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [Architecture](#system-architecture) · [Getting Started](#getting-started-end-users) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/moser-offgrid-setting-app/releases) |
+| [License (MIT)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Issues (Contact)](https://github.com/kaz-okuhata/moser-offgrid-setting-app/issues) |
 
 <p align="center">
   <img src="./docs/architecture.svg" alt="Off-Grid+ System Architecture" width="100%" />
