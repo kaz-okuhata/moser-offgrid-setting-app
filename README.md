@@ -256,7 +256,8 @@ flutter build apk --release
 # iOS 実機ビルド（Xcode がインストールされた Mac 上で実行）
 flutter build ios --release
 ```
-> GitHub Actions CI（`.github/workflows/ci-deploy.yml`）では push ごとに **Web版テスト・Flutter 静的解析＆テスト・Android Release APK ビルド（Artifacts へ自動保存）・iOS コンパイル検証** をすべて自動実行します。
+> GitHub Actions CI（`.github/workflows/ci-deploy.yml`）では push ごとに **Web版テスト・Flutter 静的解析＆テスト・Android/iOS ビルド検証** を自動実行します。
+> バージョンタグ（例: `git tag v0.5 && git push origin v0.5`）をプッシュすると、`.github/workflows/release.yml` が **GitHub Releases** を自動作成し、スマホからそのままダウンロードできる `.apk` を添付します。
 
 ---
 

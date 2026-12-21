@@ -256,7 +256,8 @@ flutter build apk --release
 # iOS Release build (on macOS with Xcode)
 flutter build ios --release
 ```
-> GitHub Actions CI (`.github/workflows/ci-deploy.yml`) automatically runs **Web tests, Flutter analyze & tests, Android Release APK build (uploaded as an artifact), and iOS unsigned compile verification** on every push.
+> GitHub Actions CI (`.github/workflows/ci-deploy.yml`) automatically runs **Web tests, Flutter analyze & tests, and Android/iOS compile verification** on every push.
+> Pushing a version tag (e.g., `git tag v0.5 && git push origin v0.5`) triggers `.github/workflows/release.yml` to automatically publish a **GitHub Release** with the directly downloadable Android `.apk` attached.
 
 ---
 
