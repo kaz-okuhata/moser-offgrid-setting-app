@@ -1,0 +1,177 @@
+import 'package:timezone/timezone.dart' as tz;
+
+enum MoserFumeTheme {
+  blue('blue', 'Funky Blue'),
+  green('green', 'Cosmic Green'),
+  red('red', 'Fiery Red');
+
+  const MoserFumeTheme(this.id, this.label);
+  final String id;
+  final String label;
+
+  static MoserFumeTheme fromId(String? id) {
+    return MoserFumeTheme.values.firstWhere(
+      (t) => t.id == id,
+      orElse: () => MoserFumeTheme.blue,
+    );
+  }
+
+  MoserFumeTheme next() {
+    final idx = (index + 1) % MoserFumeTheme.values.length;
+    return MoserFumeTheme.values[idx];
+  }
+}
+
+class GmtCity {
+  const GmtCity({required this.index, required this.name, required this.tzName});
+
+  final int index;
+  final String name;
+  final String tzName;
+
+  DateTime nowInCity({DateTime? baseUtc, int addMinutes = 0}) {
+    final utc = (baseUtc ?? DateTime.now().toUtc()).add(Duration(minutes: addMinutes));
+    try {
+      final loc = tz.getLocation(tzName);
+      return tz.TZDateTime.from(utc, loc);
+    } catch (_) {
+      return utc.toLocal();
+    }
+  }
+
+  String utcOffsetLabel() {
+    try {
+      final loc = tz.getLocation(tzName);
+      final dt = tz.TZDateTime.now(loc);
+      final off = dt.timeZoneOffset;
+      final sign = off.isNegative ? '-' : '+';
+      final abs = off.abs();
+      final h = abs.inHours;
+      final m = abs.inMinutes % 60;
+      return m == 0 ? 'UTC$sign$h' : 'UTC$sign$h:${m.toString().padLeft(2, '0')}';
+    } catch (_) {
+      return 'UTC';
+    }
+  }
+}
+
+const List<GmtCity> kGmtCities = [
+  GmtCity(index: 0, name: 'HAWAII', tzName: 'Pacific/Honolulu'),
+  GmtCity(index: 1, name: 'ANCHORAGE', tzName: 'America/Anchorage'),
+  GmtCity(index: 2, name: 'LOS ANGELES', tzName: 'America/Los_Angeles'),
+  GmtCity(index: 3, name: 'DENVER', tzName: 'America/Denver'),
+  GmtCity(index: 4, name: 'MEXICO CITY', tzName: 'America/Mexico_City'),
+  GmtCity(index: 5, name: 'CHICAGO', tzName: 'America/Chicago'),
+  GmtCity(index: 6, name: 'BOGOTA', tzName: 'America/Bogota'),
+  GmtCity(index: 7, name: 'NEW YORK', tzName: 'America/New_York'),
+  GmtCity(index: 8, name: 'TORONTO', tzName: 'America/Toronto'),
+  GmtCity(index: 9, name: 'LA PAZ', tzName: 'America/La_Paz'),
+  GmtCity(index: 10, name: 'SAO PAULO', tzName: 'America/Sao_Paulo'),
+  GmtCity(index: 11, name: 'S. GEORGIA', tzName: 'Atlantic/South_Georgia'),
+  GmtCity(index: 12, name: 'AZORES', tzName: 'Atlantic/Azores'),
+  GmtCity(index: 13, name: 'LONDON', tzName: 'Europe/London'),
+  GmtCity(index: 14, name: 'SCHAFFHAUSEN', tzName: 'Europe/Zurich'),
+  GmtCity(index: 15, name: 'PARIS', tzName: 'Europe/Paris'),
+  GmtCity(index: 16, name: 'BERLIN', tzName: 'Europe/Berlin'),
+  GmtCity(index: 17, name: 'MILAN', tzName: 'Europe/Rome'),
+  GmtCity(index: 18, name: 'MADRID', tzName: 'Europe/Madrid'),
+  GmtCity(index: 19, name: 'CAIRO', tzName: 'Africa/Cairo'),
+  GmtCity(index: 20, name: 'ISTANBUL', tzName: 'Europe/Istanbul'),
+  GmtCity(index: 21, name: 'MOSCOW', tzName: 'Europe/Moscow'),
+  GmtCity(index: 22, name: 'DUBAI', tzName: 'Asia/Dubai'),
+  GmtCity(index: 23, name: 'KARACHI', tzName: 'Asia/Karachi'),
+  GmtCity(index: 24, name: 'DELHI', tzName: 'Asia/Kolkata'),
+  GmtCity(index: 25, name: 'DHAKA', tzName: 'Asia/Dhaka'),
+  GmtCity(index: 26, name: 'BANGKOK', tzName: 'Asia/Bangkok'),
+  GmtCity(index: 27, name: 'SINGAPORE', tzName: 'Asia/Singapore'),
+  GmtCity(index: 28, name: 'HONG KONG', tzName: 'Asia/Hong_Kong'),
+  GmtCity(index: 29, name: 'TAIPEI', tzName: 'Asia/Taipei'),
+  GmtCity(index: 30, name: 'BEIJING', tzName: 'Asia/Shanghai'),
+  GmtCity(index: 31, name: 'TOKYO', tzName: 'Asia/Tokyo'),
+  GmtCity(index: 32, name: 'SEOUL', tzName: 'Asia/Seoul'),
+  GmtCity(index: 33, name: 'SYDNEY', tzName: 'Australia/Sydney'),
+  GmtCity(index: 34, name: 'NOUMEA', tzName: 'Pacific/Noumea'),
+  GmtCity(index: 35, name: 'AUCKLAND', tzName: 'Pacific/Auckland'),
+  GmtCity(index: 36, name: 'APIA', tzName: 'Pacific/Apia'),
+];
+
+final Map<int, GmtCity> kCityByIndex = {
+  for (final c in kGmtCities) c.index: c,
+};
+
+class AlarmItem {
+  const AlarmItem({
+    required this.slot,
+    required this.indexByte,
+    required this.hour,
+    required this.minute,
+    required this.repeatMask,
+    required this.enabled,
+  });
+
+  final int slot; // 1 or 2
+  final int indexByte; // raw watch index byte
+  final int hour;
+  final int minute;
+  final int repeatMask; // Sun=bit0 .. Sat=bit6
+  final bool enabled;
+
+  String get formattedTime =>
+      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+
+  AlarmItem copyWith({
+    int? hour,
+    int? minute,
+    int? repeatMask,
+    bool? enabled,
+  }) {
+    return AlarmItem(
+      slot: slot,
+      indexByte: indexByte,
+      hour: hour ?? this.hour,
+      minute: minute ?? this.minute,
+      repeatMask: repeatMask ?? this.repeatMask,
+      enabled: enabled ?? this.enabled,
+    );
+  }
+}
+
+class WatchStatus {
+  const WatchStatus({
+    this.watchUtc,
+    this.activeCity,
+    this.homeCity,
+    this.cities = const [],
+    this.timeFormat24h,
+    this.dstEnabled,
+    this.rtcDriftSec,
+  });
+
+  final DateTime? watchUtc;
+  final GmtCity? activeCity;
+  final GmtCity? homeCity;
+  final List<GmtCity> cities;
+  final bool? timeFormat24h;
+  final bool? dstEnabled;
+  final int? rtcDriftSec;
+
+  GmtCity? get effectiveCity => activeCity ?? homeCity;
+}
+
+enum NaturalCommandType { alarmIn, alarmSet, alarmDisable }
+
+class NaturalCommand {
+  const NaturalCommand({
+    required this.type,
+    required this.slot,
+    this.minutes,
+    this.hour,
+    this.minute,
+  });
+
+  final NaturalCommandType type;
+  final int slot;
+  final int? minutes;
+  final int? hour;
+  final int? minute;
+}

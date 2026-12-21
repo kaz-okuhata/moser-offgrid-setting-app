@@ -1,0 +1,464 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+import '../../../../data/services/local_prefs_service.dart';
+import '../../../../data/services/moser_ble_service.dart';
+import '../../../../domain/models/moser_protocol.dart';
+import '../../../../domain/models/watch_models.dart';
+import '../../../core/i18n.dart';
+
+enum StatusKind { idle, busy, ok, error }
+
+class WatchViewModel extends ChangeNotifier {
+  WatchViewModel({
+    required MoserBleService bleService,
+    required LocalPrefsService prefsService,
+  })  : _ble = bleService,
+        _prefs = prefsService;
+
+  final MoserBleService _ble;
+  final LocalPrefsService _prefs;
+
+  Timer? _clockTimer;
+  DateTime _now = DateTime.now();
+
+  MoserFumeTheme _theme = MoserFumeTheme.blue;
+  String _langCode = 'ja';
+  int _userId = 0;
+  bool _soundEnabled = true;
+
+  bool _isConnected = false;
+  int? _battery;
+  WatchStatus? _watchStatus;
+  List<int> _cityIndices = [31]; // Default TOKYO
+  List<AlarmItem> _alarms = const [
+    AlarmItem(slot: 1, indexByte: 0, hour: 6, minute: 0, repeatMask: 0x3E, enabled: true),
+    AlarmItem(slot: 2, indexByte: 1, hour: 7, minute: 30, repeatMask: 0x7F, enabled: false),
+  ];
+
+  int _sliderMinutes = 20;
+  int _selectedAlarmSlot = 1;
+  int _editHour = 6;
+  int _editMinute = 0;
+  int _editMask = 0x3E;
+  bool _editEnabled = true;
+
+  bool _is24h = true;
+  bool _isDst = false;
+
+  String _statusMessage = '';
+  StatusKind _statusKind = StatusKind.idle;
+  int _celebrationNonce = 0;
+
+  // Getters
+  MoserFumeTheme get theme => _theme;
+  String get langCode => _langCode;
+  AppStrings get strings => AppStrings.of(_langCode);
+  int get userId => _userId;
+  bool get soundEnabled => _soundEnabled;
+  bool get isConnected => _isConnected;
+  int? get battery => _battery;
+  WatchStatus? get watchStatus => _watchStatus;
+  List<int> get cityIndices => List.unmodifiable(_cityIndices);
+  List<AlarmItem> get alarms => List.unmodifiable(_alarms);
+  int get sliderMinutes => _sliderMinutes;
+  int get selectedAlarmSlot => _selectedAlarmSlot;
+  int get editHour => _editHour;
+  int get editMinute => _editMinute;
+  int get editMask => _editMask;
+  bool get editEnabled => _editEnabled;
+  bool get is24h => _is24h;
+  bool get isDst => _isDst;
+  String get statusMessage => _statusMessage.isEmpty ? strings.ready : _statusMessage;
+  StatusKind get statusKind => _statusKind;
+  int get celebrationNonce => _celebrationNonce;
+
+  GmtCity get activeCity => _watchStatus?.effectiveCity ?? kCityByIndex[_cityIndices.first] ?? kGmtCities[31];
+
+  DateTime get currentWatchTime => activeCity.nowInCity(baseUtc: _now.toUtc());
+
+  DateTime get sliderTargetTime =>
+      activeCity.nowInCity(baseUtc: (_watchStatus?.watchUtc ?? _now.toUtc()), addMinutes: _sliderMinutes);
+
+  int get moodIndex {
+    final m = _sliderMinutes;
+    if (m <= 5) return 0;
+    if (m <= 12) return 1;
+    if (m <= 25) return 2;
+    if (m <= 45) return 3;
+    if (m <= 75) return 4;
+    return 5;
+  }
+
+  Future<void> init() async {
+    _userId = await _prefs.getUserId();
+    _theme = MoserFumeTheme.fromId(await _prefs.getThemeId());
+    _soundEnabled = await _prefs.getSoundEnabled();
+    final savedLang = await _prefs.getLang();
+    if (savedLang != null && AppStrings.supportedCodes.contains(savedLang)) {
+      _langCode = savedLang;
+    } else {
+      final sys = PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+      _langCode = AppStrings.supportedCodes.contains(sys) ? sys : 'en';
+    }
+    _statusMessage = strings.ready;
+    _clockTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      _now = DateTime.now();
+      notifyListeners();
+    });
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _clockTimer?.cancel();
+    super.dispose();
+  }
+
+  void setTheme(MoserFumeTheme next) {
+    _theme = next;
+    _prefs.setThemeId(next.id);
+    notifyListeners();
+  }
+
+  void cycleTheme() => setTheme(_theme.next());
+
+  void setLang(String code) {
+    if (!AppStrings.supportedCodes.contains(code)) return;
+    _langCode = code;
+    _prefs.setLang(code);
+    if (!_isConnected) {
+      _statusMessage = strings.ready;
+      _statusKind = StatusKind.idle;
+    }
+    notifyListeners();
+  }
+
+  void setSoundEnabled(bool val) {
+    _soundEnabled = val;
+    _prefs.setSoundEnabled(val);
+    if (val) _playFeedback();
+    notifyListeners();
+  }
+
+  Future<void> saveUserId(int id) async {
+    _userId = id < 0 ? 0 : id;
+    await _prefs.setUserId(_userId);
+    _setStatus(strings.msgUidSaved(_userId), StatusKind.ok);
+  }
+
+  void setSliderMinutes(int mins) {
+    _sliderMinutes = mins.clamp(1, 120);
+    notifyListeners();
+  }
+
+  void selectAlarmSlot(int slot) {
+    _selectedAlarmSlot = slot == 2 ? 2 : 1;
+    final a = _alarms[_selectedAlarmSlot - 1];
+    _editHour = a.hour;
+    _editMinute = a.minute;
+    _editMask = a.repeatMask == 0 ? MoserProtocol.everydayMask : a.repeatMask;
+    _editEnabled = a.enabled;
+    notifyListeners();
+  }
+
+  void setEditTime(int hour, int minute) {
+    _editHour = hour.clamp(0, 23);
+    _editMinute = minute.clamp(0, 59);
+    notifyListeners();
+  }
+
+  void toggleEditDay(int dayIndex) {
+    _editMask ^= (1 << dayIndex);
+    notifyListeners();
+  }
+
+  void setEditDayMask(int mask) {
+    _editMask = mask & 0x7F;
+    notifyListeners();
+  }
+
+  void setEditEnabled(bool val) {
+    _editEnabled = val;
+    notifyListeners();
+  }
+
+  void changeCitySlot(int slotIdx, int cityIdx) {
+    if (slotIdx < 0 || slotIdx >= _cityIndices.length) return;
+    final copy = List<int>.from(_cityIndices);
+    copy[slotIdx] = cityIdx;
+    _cityIndices = copy;
+    notifyListeners();
+  }
+
+  void addCitySlot() {
+    if (_cityIndices.length >= 6) {
+      _setStatus(strings.errMaxCities, StatusKind.error);
+      return;
+    }
+    final next = kGmtCities.firstWhere(
+      (c) => !_cityIndices.contains(c.index),
+      orElse: () => kGmtCities.first,
+    );
+    _cityIndices = [..._cityIndices, next.index];
+    notifyListeners();
+  }
+
+  void removeCitySlot(int slotIdx) {
+    if (_cityIndices.length <= 1 || slotIdx <= 0 || slotIdx >= _cityIndices.length) return;
+    final copy = List<int>.from(_cityIndices)..removeAt(slotIdx);
+    _cityIndices = copy;
+    notifyListeners();
+  }
+
+  Future<void> makeHome(int slotIdx, {Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+    if (slotIdx <= 0 || slotIdx >= _cityIndices.length) return;
+    final copy = List<int>.from(_cityIndices);
+    final picked = copy.removeAt(slotIdx);
+    copy.insert(0, picked);
+    _cityIndices = copy;
+    notifyListeners();
+    if (_isConnected) {
+      await saveCities(picker: picker);
+    }
+  }
+
+  void setLocalTimezoneAsHomeLocal() {
+    final nowOffset = DateTime.now().timeZoneOffset;
+    GmtCity? best;
+    for (final c in kGmtCities) {
+      final dt = c.nowInCity();
+      if (dt.timeZoneOffset == nowOffset) {
+        best = c;
+        break;
+      }
+    }
+    if (best == null) return;
+    final rest = _cityIndices.where((i) => i != best!.index).toList();
+    _cityIndices = [best.index, ...rest].take(6).toList();
+    notifyListeners();
+  }
+
+  void _setStatus(String msg, StatusKind kind, {bool celebrate = false}) {
+    _statusMessage = msg;
+    _statusKind = kind;
+    if (celebrate) {
+      _celebrationNonce++;
+      if (_soundEnabled) _playFeedback();
+    }
+    notifyListeners();
+  }
+
+  void _playFeedback() {
+    HapticFeedback.mediumImpact();
+    SystemSound.play(SystemSoundType.click);
+  }
+
+  Future<bool> _ensureConnected(Future<BluetoothDevice?> Function(List<ScanResult>)? picker) async {
+    if (_ble.isConnected) return true;
+    _setStatus(strings.step1, StatusKind.busy);
+    final results = await _ble.scanMoserWatches();
+    if (results.isEmpty) {
+      throw StateError(strings.errNoWatchFound);
+    }
+    BluetoothDevice? chosen;
+    if (results.length == 1) {
+      chosen = results.first.device;
+    } else if (picker != null) {
+      chosen = await picker(results);
+      if (chosen == null) {
+        _setStatus(strings.ready, StatusKind.idle);
+        return false;
+      }
+    } else {
+      chosen = results.first.device;
+    }
+
+    await _ble.connectAndAuth(
+      device: chosen,
+      userId: _userId,
+      onStep: (s) {
+        final msg = switch (s) {
+          2 => strings.step2,
+          3 => strings.step3,
+          4 => strings.step4,
+          5 => strings.step5(_userId),
+          _ => strings.step1,
+        };
+        _setStatus(msg, StatusKind.busy);
+      },
+      handshakeTimeoutMsg: strings.errHandshakeTimeout,
+      authErrBuilder: strings.errAuth,
+    );
+    _isConnected = true;
+    notifyListeners();
+    return true;
+  }
+
+  void _applyStatus(WatchStatus wt) {
+    _watchStatus = wt;
+    if (wt.timeFormat24h != null) _is24h = wt.timeFormat24h!;
+    if (wt.dstEnabled != null) _isDst = wt.dstEnabled!;
+    if (wt.cities.isNotEmpty) {
+      _cityIndices = wt.cities.map((c) => c.index).toList();
+    }
+  }
+
+  void _applyAlarms(List<AlarmItem> alarms) {
+    if (alarms.length >= 2) {
+      _alarms = alarms.take(2).toList();
+      final cur = _alarms[_selectedAlarmSlot - 1];
+      _editHour = cur.hour;
+      _editMinute = cur.minute;
+      _editMask = cur.repeatMask == 0 ? MoserProtocol.everydayMask : cur.repeatMask;
+      _editEnabled = cur.enabled;
+    }
+  }
+
+  Future<void> connectAndRead({Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+    _setStatus(strings.msgConnecting, StatusKind.busy);
+    try {
+      if (!await _ensureConnected(picker)) return;
+      _battery = await _ble.readBattery();
+      _applyStatus(await _ble.readWatchStatus());
+      _applyAlarms(await _ble.readAlarms());
+      _setStatus(strings.msgConnected(_ble.deviceName), StatusKind.ok);
+    } catch (e) {
+      _isConnected = _ble.isConnected;
+      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+    }
+  }
+
+  Future<void> disconnect() async {
+    await _ble.disconnect();
+    _isConnected = false;
+    _setStatus(strings.msgDisconnected, StatusKind.idle);
+  }
+
+  Future<void> setAlarm2InMinutes(
+    int minutes, {
+    Future<BluetoothDevice?> Function(List<ScanResult>)? picker,
+  }) async {
+    _setStatus(strings.msgAlarmInBusy(minutes), StatusKind.busy);
+    try {
+      if (!await _ensureConnected(picker)) return;
+      final wt = await _ble.readWatchStatus();
+      _applyStatus(wt);
+      final target = activeCity.nowInCity(baseUtc: wt.watchUtc ?? DateTime.now().toUtc(), addMinutes: minutes);
+      final alarms = await _ble.writeAlarm(
+        slot: 2,
+        hour: target.hour,
+        minute: target.minute,
+        repeatMask: MoserProtocol.everydayMask,
+        enabled: true,
+      );
+      _applyAlarms(alarms);
+      final hhmm = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
+      _setStatus(strings.msgAlarmInOk(hhmm, minutes), StatusKind.ok, celebrate: true);
+    } catch (e) {
+      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+    }
+  }
+
+  Future<void> saveSelectedAlarm({Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+    final hhmm = '${_editHour.toString().padLeft(2, '0')}:${_editMinute.toString().padLeft(2, '0')}';
+    _setStatus(strings.msgAlarmSaveBusy(_selectedAlarmSlot, hhmm), StatusKind.busy);
+    try {
+      if (!await _ensureConnected(picker)) return;
+      final alarms = await _ble.writeAlarm(
+        slot: _selectedAlarmSlot,
+        hour: _editHour,
+        minute: _editMinute,
+        repeatMask: _editMask,
+        enabled: _editEnabled,
+      );
+      _applyAlarms(alarms);
+      _setStatus(strings.msgAlarmSaveOk(_selectedAlarmSlot, hhmm, _editEnabled), StatusKind.ok, celebrate: true);
+    } catch (e) {
+      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+    }
+  }
+
+  Future<void> disableAlarm(int slot, {Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+    _setStatus(strings.msgAlarmOffBusy(slot), StatusKind.busy);
+    try {
+      if (!await _ensureConnected(picker)) return;
+      final cur = _alarms[slot - 1];
+      final alarms = await _ble.writeAlarm(
+        slot: slot,
+        hour: cur.hour,
+        minute: cur.minute,
+        repeatMask: cur.repeatMask == 0 ? MoserProtocol.everydayMask : cur.repeatMask,
+        enabled: false,
+      );
+      _applyAlarms(alarms);
+      _setStatus(strings.msgAlarmOffOk(slot), StatusKind.ok, celebrate: true);
+    } catch (e) {
+      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+    }
+  }
+
+  Future<void> saveCities({Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+    _setStatus(strings.msgCitiesBusy, StatusKind.busy);
+    try {
+      if (!await _ensureConnected(picker)) return;
+      _applyStatus(await _ble.writeCities(_cityIndices));
+      _setStatus(strings.msgCitiesOk, StatusKind.ok, celebrate: true);
+    } catch (e) {
+      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+    }
+  }
+
+  Future<void> togglePref({
+    required bool is24hPref,
+    Future<BluetoothDevice?> Function(List<ScanResult>)? picker,
+  }) async {
+    final nextVal = is24hPref ? !_is24h : !_isDst;
+    _setStatus(strings.msgPrefsBusy, StatusKind.busy);
+    try {
+      if (!await _ensureConnected(picker)) return;
+      _applyStatus(await _ble.writePref(is24hPref: is24hPref, enabled: nextVal));
+      _setStatus(strings.msgPrefsOk, StatusKind.ok, celebrate: true);
+    } catch (e) {
+      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+    }
+  }
+
+  Future<void> syncRtc({Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+    _setStatus(strings.msgRtcBusy, StatusKind.busy);
+    try {
+      if (!await _ensureConnected(picker)) return;
+      _applyStatus(await _ble.syncRtc());
+      _setStatus(strings.msgRtcOk, StatusKind.ok, celebrate: true);
+    } catch (e) {
+      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+    }
+  }
+
+  Future<void> executeNaturalLanguage(
+    String text, {
+    Future<BluetoothDevice?> Function(List<ScanResult>)? picker,
+  }) async {
+    final cmd = MoserProtocol.parseNaturalLanguage(text);
+    if (cmd == null) {
+      _setStatus(strings.errNlParse(text), StatusKind.error);
+      return;
+    }
+    switch (cmd.type) {
+      case NaturalCommandType.alarmDisable:
+        await disableAlarm(cmd.slot, picker: picker);
+      case NaturalCommandType.alarmIn:
+        await setAlarm2InMinutes(cmd.minutes ?? 10, picker: picker);
+      case NaturalCommandType.alarmSet:
+        _selectedAlarmSlot = cmd.slot;
+        _editHour = cmd.hour ?? 7;
+        _editMinute = cmd.minute ?? 0;
+        _editMask = MoserProtocol.everydayMask;
+        _editEnabled = true;
+        await saveSelectedAlarm(picker: picker);
+    }
+  }
+}

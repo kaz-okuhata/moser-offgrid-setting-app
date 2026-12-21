@@ -1,0 +1,1106 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+import '../../../../domain/models/moser_protocol.dart';
+import '../../../../domain/models/watch_models.dart';
+import '../../../core/fume_dial.dart';
+import '../../../core/i18n.dart';
+import '../../../core/moser_icons.dart';
+import '../../../core/theme.dart';
+import '../view_models/watch_view_model.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key, required this.vm});
+
+  final WatchViewModel vm;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  int _tabIndex = 0;
+  final TextEditingController _nlController = TextEditingController();
+  final TextEditingController _uidController = TextEditingController();
+  late final AnimationController _flashController;
+  int _lastCelebration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _flashController = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+    _uidController.text = widget.vm.userId.toString();
+    widget.vm.addListener(_onVmChanged);
+  }
+
+  void _onVmChanged() {
+    if (_uidController.text != widget.vm.userId.toString() && !FocusScope.of(context).hasFocus) {
+      _uidController.text = widget.vm.userId.toString();
+    }
+    if (widget.vm.celebrationNonce != _lastCelebration) {
+      _lastCelebration = widget.vm.celebrationNonce;
+      _flashController.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.vm.removeListener(_onVmChanged);
+    _flashController.dispose();
+    _nlController.dispose();
+    _uidController.dispose();
+    super.dispose();
+  }
+
+  Future<BluetoothDevice?> _pickWatchDialog(List<ScanResult> results) async {
+    final s = widget.vm.strings;
+    return showModalBottomSheet<BluetoothDevice>(
+      context: context,
+      backgroundColor: MoserPalette.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(s.pickWatchTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              for (final r in results)
+                ListTile(
+                  leading: MoserIcon(MoserSvgs.ble, color: MoserPalette.of(widget.vm.theme).accent),
+                  title: Text(
+                    r.device.platformName.isNotEmpty ? r.device.platformName : r.advertisementData.advName,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text('${r.rssi} dBm'),
+                  onTap: () => Navigator.of(ctx).pop(r.device),
+                ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(s.cancel),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.vm,
+      builder: (context, _) {
+        final vm = widget.vm;
+        final s = vm.strings;
+        final p = MoserPalette.of(vm.theme);
+
+        return Scaffold(
+          body: Stack(
+            children: [
+              SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 28),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildTopBar(vm, s, p),
+                          const SizedBox(height: 12),
+                          _buildHeroDialCard(vm, s, p),
+                          if (vm.watchStatus?.rtcDriftSec != null &&
+                              vm.watchStatus!.rtcDriftSec!.abs() >= 30) ...[
+                            const SizedBox(height: 10),
+                            _buildWarnBanner(s.rtcDriftWarn(vm.watchStatus!.rtcDriftSec!)),
+                          ],
+                          const SizedBox(height: 10),
+                          _buildStatusBar(vm),
+                          const SizedBox(height: 12),
+                          _buildTabs(s, p),
+                          const SizedBox(height: 12),
+                          if (_tabIndex == 0) _buildQuickTab(vm, s, p),
+                          if (_tabIndex == 1) _buildAlarmsTab(vm, s, p),
+                          if (_tabIndex == 2) _buildCitiesTab(vm, s, p),
+                          if (_tabIndex == 3) _buildSettingsTab(vm, s, p),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // Write-success luminescence flash overlay
+              IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _flashController,
+                  builder: (_, _) {
+                    final v = _flashController.value;
+                    if (v == 0 || v == 1) return const SizedBox.shrink();
+                    final opacity = v < 0.3 ? (v / 0.3) * 0.45 : ((1 - v) / 0.7) * 0.45;
+                    return Container(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: const Alignment(0, -0.35),
+                          radius: 0.95,
+                          colors: [p.accent.withValues(alpha: opacity), Colors.transparent],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTopBar(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'H. MOSER & CIE.',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 1.4),
+            ),
+            Text(
+              'Streamliner Off-Grid',
+              style: TextStyle(fontSize: 11, color: MoserPalette.muted, letterSpacing: 0.5),
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: MoserPalette.card2,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: MoserPalette.border),
+              ),
+              child: Row(
+                children: [
+                  const MoserIcon(MoserSvgs.globe, size: 15, color: MoserPalette.muted),
+                  const SizedBox(width: 4),
+                  DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: vm.langCode,
+                      isDense: true,
+                      dropdownColor: MoserPalette.card2,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.text),
+                      items: AppStrings.supportedCodes
+                          .map((c) => DropdownMenuItem(value: c, child: Text(c.toUpperCase())))
+                          .toList(),
+                      onChanged: (v) {
+                        if (v != null) vm.setLang(v);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: p.accentSoft,
+                foregroundColor: p.accent,
+                side: BorderSide(color: p.accent.withValues(alpha: 0.45)),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: () => vm.connectAndRead(picker: _pickWatchDialog),
+              icon: MoserIcon(vm.isConnected ? MoserSvgs.refresh : MoserSvgs.ble, size: 15, color: p.accent),
+              label: Text(vm.isConnected ? s.reload : s.connect, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            ),
+            if (vm.isConnected) ...[
+              const SizedBox(width: 6),
+              IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: MoserPalette.danger.withValues(alpha: 0.14),
+                  foregroundColor: MoserPalette.danger,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: vm.disconnect,
+                tooltip: s.disconnect,
+                icon: const Icon(Icons.close, size: 16),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeroDialCard(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    final dt = vm.currentWatchTime;
+    final hhmm = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    final a1 = vm.alarms[0];
+    final a2 = vm.alarms[1];
+    final cityLabel = vm.isConnected ? '● ${vm.activeCity.name}' : s.disconnected;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: MoserPalette.border),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [p.accent.withValues(alpha: 0.12), MoserPalette.card],
+        ),
+      ),
+      child: Row(
+        children: [
+          FumeDial(time: dt, palette: p, size: 108, onTap: vm.cycleTheme),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: vm.isConnected ? MoserPalette.emerald.withValues(alpha: 0.16) : MoserPalette.card2,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    cityLabel,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: vm.isConnected ? MoserPalette.emerald : MoserPalette.muted,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  hhmm,
+                  style: const TextStyle(
+                    fontSize: 38,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -1,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+                Text(
+                  '${vm.battery != null ? '${vm.battery}%' : '--%'} · A1 ${a1.enabled ? a1.formattedTime : 'OFF'} · A2 ${a2.enabled ? a2.formattedTime : 'OFF'}',
+                  style: const TextStyle(fontSize: 12, color: MoserPalette.muted),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: p.accentSoft,
+                      foregroundColor: p.accent,
+                      side: BorderSide(color: p.accent.withValues(alpha: 0.45)),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                    ),
+                    onPressed: () => vm.syncRtc(picker: _pickWatchDialog),
+                    icon: MoserIcon(MoserSvgs.clock, size: 15, color: p.accent),
+                    label: Text(s.syncBtn, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWarnBanner(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: MoserPalette.warn.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: MoserPalette.warn.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        children: [
+          const MoserIcon(MoserSvgs.warn, size: 16, color: MoserPalette.warn),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 12, color: MoserPalette.warn))),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusBar(WatchViewModel vm) {
+    final (borderColor, textColor) = switch (vm.statusKind) {
+      StatusKind.ok => (MoserPalette.emerald, const Color(0xFF86EFAC)),
+      StatusKind.error => (MoserPalette.danger, const Color(0xFFFCA5A5)),
+      StatusKind.busy => (MoserPalette.of(vm.theme).accent, const Color(0xFFBAE6FD)),
+      StatusKind.idle => (MoserPalette.border, MoserPalette.muted),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: MoserPalette.card,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderColor),
+      ),
+      child: Text(vm.statusMessage, style: TextStyle(fontSize: 12.5, color: textColor)),
+    );
+  }
+
+  Widget _buildTabs(AppStrings s, MoserPalette p) {
+    final items = [
+      (MoserSvgs.quickTab, s.tabQuick),
+      (MoserSvgs.alarmTab, s.tabAlarms),
+      (MoserSvgs.gmtTab, s.tabCities),
+      (MoserSvgs.settingsTab, s.tabSettings),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: MoserPalette.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MoserPalette.border),
+      ),
+      child: Row(
+        children: List.generate(items.length, (i) {
+          final active = _tabIndex == i;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _tabIndex = i),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                decoration: BoxDecoration(
+                  color: active ? p.accentSoft : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  children: [
+                    MoserIcon(
+                      items[i].$1,
+                      size: 19,
+                      color: active ? p.accent : MoserPalette.muted,
+                      fillColor: active ? p.accent : null,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      items[i].$2,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: active ? p.accent : MoserPalette.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _buildQuickTab(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    final now = vm.currentWatchTime;
+    final target = vm.sliderTargetTime;
+    final nowStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    final targetStr = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
+    final mi = vm.moodIndex;
+
+    return Column(
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        s.quickTitle,
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(999)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          MoserIcon(MoserSvgs.moods[mi], size: 14, color: p.accent, fillColor: p.accent),
+                          const SizedBox(width: 5),
+                          Text(s.moods[mi], style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: p.accent)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(s.fromNow, style: const TextStyle(fontSize: 11, color: MoserPalette.muted)),
+                        Text(
+                          '+${vm.sliderMinutes}${s.minUnit}',
+                          style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: p.accent),
+                        ),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text('${s.ringAt} (${s.nowLabel} $nowStr)', style: const TextStyle(fontSize: 11, color: MoserPalette.muted)),
+                        Text(
+                          targetStr,
+                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Slider(
+                  value: vm.sliderMinutes.toDouble(),
+                  min: 1,
+                  max: 120,
+                  activeColor: p.accent,
+                  inactiveColor: MoserPalette.border,
+                  onChanged: (v) => vm.setSliderMinutes(v.round()),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: p.accent,
+                          foregroundColor: const Color(0xFF04131D),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        onPressed: () => vm.setAlarm2InMinutes(vm.sliderMinutes, picker: _pickWatchDialog),
+                        icon: const MoserIcon(MoserSvgs.spark, size: 16, color: Color(0xFF04131D)),
+                        label: Text(s.setA2, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: MoserPalette.danger.withValues(alpha: 0.14),
+                        foregroundColor: MoserPalette.danger,
+                        side: BorderSide(color: MoserPalette.danger.withValues(alpha: 0.4)),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: () => vm.disableAlarm(2, picker: _pickWatchDialog),
+                      child: const Text('OFF', style: TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(s.nlTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted)),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _nlController,
+                        decoration: InputDecoration(
+                          hintText: s.nlHint,
+                          hintStyle: const TextStyle(fontSize: 13, color: MoserPalette.muted),
+                          filled: true,
+                          fillColor: MoserPalette.bg,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(11),
+                            borderSide: const BorderSide(color: MoserPalette.border),
+                          ),
+                        ),
+                        onSubmitted: (v) async {
+                          await vm.executeNaturalLanguage(v, picker: _pickWatchDialog);
+                          _nlController.clear();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: p.accent,
+                        foregroundColor: const Color(0xFF04131D),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                      ),
+                      onPressed: () async {
+                        await vm.executeNaturalLanguage(_nlController.text, picker: _pickWatchDialog);
+                        _nlController.clear();
+                      },
+                      child: Text(s.send, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAlarmsTab(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    final editTimeStr = '${vm.editHour.toString().padLeft(2, '0')}:${vm.editMinute.toString().padLeft(2, '0')}';
+
+    return Column(
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.alarmsTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    for (var i = 0; i < 2; i++) ...[
+                      if (i == 1) const SizedBox(width: 10),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => vm.selectAlarmSlot(i + 1),
+                          child: Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: MoserPalette.card2,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: vm.selectedAlarmSlot == i + 1 ? p.accent : MoserPalette.border,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 8,
+                                      height: 8,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: vm.alarms[i].enabled ? MoserPalette.emerald : const Color(0xFF475569),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        i == 0 ? s.alarm1Label : s.alarm2Label,
+                                        style: const TextStyle(fontSize: 11, color: MoserPalette.muted),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(vm.alarms[i].formattedTime, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+                                Text(
+                                  '${vm.alarms[i].enabled ? 'ON' : 'OFF'} · ${s.decodeWeekdays(vm.alarms[i].repeatMask)}',
+                                  style: const TextStyle(fontSize: 11, color: MoserPalette.muted),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(s.editSlot(vm.selectedAlarmSlot), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Switch(
+                      value: vm.editEnabled,
+                      activeThumbColor: MoserPalette.emerald,
+                      onChanged: vm.setEditEnabled,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: MoserPalette.bg,
+                    side: const BorderSide(color: MoserPalette.border),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () async {
+                    final picked = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay(hour: vm.editHour, minute: vm.editMinute),
+                    );
+                    if (picked != null) vm.setEditTime(picked.hour, picked.minute);
+                  },
+                  child: Text(editTimeStr, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: MoserPalette.text)),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: List.generate(7, (i) {
+                    final active = ((vm.editMask >> i) & 1) != 0;
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: GestureDetector(
+                          onTap: () => vm.toggleEditDay(i),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: active ? p.accentSoft : MoserPalette.card2,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: active ? p.accent : MoserPalette.border),
+                            ),
+                            child: Text(
+                              s.days[i],
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: active ? p.accent : MoserPalette.muted),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        _chipBtn(s.everyday, () => vm.setEditDayMask(MoserProtocol.everydayMask)),
+                        _chipBtn(s.weekdays, () => vm.setEditDayMask(MoserProtocol.weekdaysMask)),
+                        _chipBtn(s.weekends, () => vm.setEditDayMask(MoserProtocol.weekendsMask)),
+                      ],
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: p.accent,
+                        foregroundColor: const Color(0xFF04131D),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                      ),
+                      onPressed: () => vm.saveSelectedAlarm(picker: _pickWatchDialog),
+                      child: Text(s.saveWatch, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _chipBtn(String label, VoidCallback onTap) {
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        backgroundColor: MoserPalette.card2,
+        foregroundColor: MoserPalette.text,
+        side: const BorderSide(color: MoserPalette.border),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+      ),
+      onPressed: onTap,
+      child: Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+    );
+  }
+
+  Widget _buildCitiesTab(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Text(s.gmtTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted)),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(999)),
+                  child: Text('${s.activeLbl}: ${vm.activeCity.name}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: p.accent)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: p.accentSoft,
+                foregroundColor: p.accent,
+                side: BorderSide(color: p.accent.withValues(alpha: 0.45)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+              ),
+              onPressed: () async {
+                vm.setLocalTimezoneAsHomeLocal();
+                await vm.saveCities(picker: _pickWatchDialog);
+              },
+              icon: MoserIcon(MoserSvgs.pin, size: 15, color: p.accent, fillColor: p.accent),
+              label: Text(s.useLocalHome, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            ),
+            const SizedBox(height: 10),
+            for (var slotIdx = 0; slotIdx < vm.cityIndices.length; slotIdx++)
+              _buildCityRow(vm, slotIdx, p),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _chipBtn(s.addCity, vm.addCitySlot),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: p.accent,
+                    foregroundColor: const Color(0xFF04131D),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                  ),
+                  onPressed: () => vm.saveCities(picker: _pickWatchDialog),
+                  child: Text(s.saveWatch, style: const TextStyle(fontWeight: FontWeight.w800)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(s.gmtHint, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.5)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCityRow(WatchViewModel vm, int slotIdx, MoserPalette p) {
+    final cityIdx = vm.cityIndices[slotIdx];
+    final info = kCityByIndex[cityIdx] ?? kGmtCities[31];
+    final dt = info.nowInCity();
+    final hhmm = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    final isDay = dt.hour >= 6 && dt.hour < 18;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: MoserPalette.card2,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: slotIdx == 0 ? p.accent : MoserPalette.border),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: slotIdx == 0 ? p.accentSoft : Colors.white10,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      slotIdx == 0 ? 'Home' : 'GMT $slotIdx',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: slotIdx == 0 ? p.accent : MoserPalette.muted),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  MoserIcon(isDay ? MoserSvgs.sun : MoserSvgs.moon, size: 15, color: isDay ? MoserPalette.warn : const Color(0xFF93C5FD)),
+                  const SizedBox(width: 4),
+                  Text(info.utcOffsetLabel(), style: const TextStyle(fontSize: 12, color: MoserPalette.muted)),
+                ],
+              ),
+              Text(hhmm, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: p.accent)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<int>(
+                  initialValue: cityIdx,
+                  dropdownColor: MoserPalette.card2,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: true,
+                    fillColor: MoserPalette.bg,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: MoserPalette.border)),
+                  ),
+                  items: kGmtCities
+                      .map((c) => DropdownMenuItem(value: c.index, child: Text('${c.name} (${c.utcOffsetLabel()})', style: const TextStyle(fontSize: 13))))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) vm.changeCitySlot(slotIdx, v);
+                  },
+                ),
+              ),
+              if (slotIdx > 0) ...[
+                const SizedBox(width: 6),
+                _chipBtn('↑Home', () => vm.makeHome(slotIdx, picker: _pickWatchDialog)),
+                const SizedBox(width: 4),
+                IconButton(
+                  onPressed: () => vm.removeCitySlot(slotIdx),
+                  icon: const Icon(Icons.close, size: 16, color: MoserPalette.danger),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSettingsTab(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    final drift = vm.watchStatus?.rtcDriftSec;
+    return Column(
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.dialThemeTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    for (final t in MoserFumeTheme.values) ...[
+                      if (t != MoserFumeTheme.values.first) const SizedBox(width: 8),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => vm.setTheme(t),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: vm.theme == t ? p.accentSoft : MoserPalette.card2,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: vm.theme == t ? p.accent : MoserPalette.border),
+                            ),
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 24,
+                                  height: 24,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: RadialGradient(
+                                      colors: [MoserPalette.of(t).dial0, MoserPalette.of(t).dial1, const Color(0xFF04070C)],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(t.label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: vm.theme == t ? p.accent : MoserPalette.muted)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.prefsTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted)),
+                const SizedBox(height: 6),
+                _prefRow(
+                  icon: MoserSvgs.clock,
+                  title: s.pref24h,
+                  subtitle: s.pref24hSub,
+                  p: p,
+                  trailing: Switch(
+                    value: vm.is24h,
+                    activeThumbColor: MoserPalette.emerald,
+                    onChanged: (_) => vm.togglePref(is24hPref: true, picker: _pickWatchDialog),
+                  ),
+                ),
+                const Divider(color: MoserPalette.border),
+                _prefRow(
+                  icon: MoserSvgs.sun,
+                  title: s.prefDst,
+                  subtitle: s.prefDstSub,
+                  p: p,
+                  trailing: Switch(
+                    value: vm.isDst,
+                    activeThumbColor: MoserPalette.emerald,
+                    onChanged: (_) => vm.togglePref(is24hPref: false, picker: _pickWatchDialog),
+                  ),
+                ),
+                const Divider(color: MoserPalette.border),
+                _prefRow(
+                  icon: MoserSvgs.sound,
+                  title: s.prefSound,
+                  subtitle: s.prefSoundSub,
+                  p: p,
+                  trailing: Switch(
+                    value: vm.soundEnabled,
+                    activeThumbColor: MoserPalette.emerald,
+                    onChanged: vm.setSoundEnabled,
+                  ),
+                ),
+                const Divider(color: MoserPalette.border),
+                _prefRow(
+                  icon: MoserSvgs.refresh,
+                  title: s.prefRtc,
+                  subtitle: drift != null ? s.rtcDrift(drift) : s.prefRtcSub,
+                  p: p,
+                  trailing: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: p.accentSoft,
+                      foregroundColor: p.accent,
+                      side: BorderSide(color: p.accent.withValues(alpha: 0.45)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    onPressed: () => vm.syncRtc(picker: _pickWatchDialog),
+                    child: Text(s.syncNow, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    MoserIcon(MoserSvgs.key, size: 15, color: p.accent, fillColor: p.accent),
+                    const SizedBox(width: 6),
+                    Text(s.authTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _uidController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    hintText: 'm1_user_id (0 = Guest)',
+                    filled: true,
+                    fillColor: MoserPalette.bg,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(11), borderSide: const BorderSide(color: MoserPalette.border)),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: MoserPalette.card2,
+                    foregroundColor: MoserPalette.text,
+                    side: const BorderSide(color: MoserPalette.border),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                  ),
+                  onPressed: () => vm.saveUserId(int.tryParse(_uidController.text.trim()) ?? 0),
+                  child: Text(s.saveUid, style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(height: 10),
+                Text(s.authHint, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.5)),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          'Moser Off-Grid Setting App (Mobile) · v0.5',
+          style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+        ),
+      ],
+    );
+  }
+
+  Widget _prefRow({
+    required String icon,
+    required String title,
+    required String subtitle,
+    required MoserPalette p,
+    required Widget trailing,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: p.accentSoft,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: p.accent.withValues(alpha: 0.3)),
+            ),
+            child: MoserIcon(icon, size: 17, color: p.accent),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                Text(subtitle, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted)),
+              ],
+            ),
+          ),
+          trailing,
+        ],
+      ),
+    );
+  }
+}

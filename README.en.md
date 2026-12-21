@@ -1,7 +1,7 @@
-# moser-offgrid-setting-app — Web Edition (`v0.5`)
+# moser-offgrid-setting-app (`v0.5`)
 
 > **Language / 言語**: [日本語](./README.md) | **English**
-> **Structure**: `web/` (Web App Edition `v0.5`, live) / `ios/` & `android/` (native mobile editions planned based on Web Edition)
+> **Structure**: `web/` (Web App Edition `v0.5`) / `mobile/` (Flutter iOS & Android Native Edition `v0.5`)
 
 <p align="center">
   <img src="./docs/architecture.svg" alt="Moser Off-Grid Serverless Web BLE Architecture" width="100%" />
@@ -137,7 +137,7 @@ bluefy://open?url=https://<your-railway-domain>/?in=15
 | `.github/workflows/ci-deploy.yml` | GitHub Actions CI (`node --check` + `npm test` on push/PR) |
 | `docs/architecture.svg` / `docs/ui-overview.svg` | System architecture & UI/UX design system diagrams (`v0.5`) |
 | `README.md` / `README.en.md` | Complete Japanese & English handoff documentation |
-| *(Planned)* `ios/` / `android/` | Native mobile editions built on top of the Web Edition (`v0.5`) BLE GATT spec and UI/UX design system |
+| `mobile/` | **Native iOS & Android Edition (`v0.5`, Flutter)**: Direct CoreBluetooth / Android BLE via `flutter_blue_plus`, minimalist fumé dial `CustomPainter`, Option C SVG icons, 6-language localization, all 37 timezones, and unit/widget tests |
 
 > **Privacy Rule**: Local research/config files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, etc.) are excluded via `.gitignore`. Never commit personal `m1_user_id`, watch MAC address/suffix, or personal Railway URLs to tracked files.
 
@@ -227,6 +227,7 @@ sequenceDiagram
 
 ## Local Development & Testing
 
+### Web Edition (`web/`)
 ```bash
 # 1. Syntax checks + full CI test suite (Fail-Closed 503 / Basic Auth / PUBLIC_MODE / AI)
 node --check web/serve.mjs && node --check web/sw.js && node --check web/test.mjs && npm test
@@ -235,3 +236,18 @@ node --check web/serve.mjs && node --check web/sw.js && node --check web/test.mj
 PORT=8765 AUTH_USER=dev AUTH_PASS=devpass npm start
 # → Open http://localhost:8765 in Chrome
 ```
+
+### Native iOS & Android Edition (`mobile/`, Flutter)
+```bash
+cd mobile
+flutter pub get
+flutter analyze
+flutter test
+
+# Android Release APK
+flutter build apk --release
+
+# iOS Release build (on macOS with Xcode)
+flutter build ios --release
+```
+> GitHub Actions CI (`.github/workflows/ci-deploy.yml`) automatically runs **Web tests, Flutter analyze & tests, Android Release APK build (uploaded as an artifact), and iOS unsigned compile verification** on every push.

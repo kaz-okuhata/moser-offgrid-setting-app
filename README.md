@@ -1,7 +1,7 @@
-# moser-offgrid-setting-app — Web Edition (`v0.5`)
+# moser-offgrid-setting-app (`v0.5`)
 
 > **Language / 言語**: **日本語** | [English](./README.en.md)
-> **構成**: `web/`（Webアプリ版 `v0.5`・稼働中） / `ios/`・`android/`（Web版をベースに開発予定）
+> **構成**: `web/`（Webアプリ版 `v0.5`） / `mobile/`（Flutter iOS & Android ネイティブ版 `v0.5`）
 
 <p align="center">
   <img src="./docs/architecture.svg" alt="Moser Off-Grid Serverless Web BLE Architecture" width="100%" />
@@ -137,7 +137,7 @@ bluefy://open?url=https://<your-railway-domain>/?in=15
 | `.github/workflows/ci-deploy.yml` | GitHub Actions CI（push / PR ごとに `node --check` + `npm test`） |
 | `docs/architecture.svg` / `docs/ui-overview.svg` | システム構成図・UI/UX デザインシステム図解イラスト（`v0.5`） |
 | `README.md` / `README.en.md` | 日本語 / 英語の完全引き継ぎドキュメント |
-| *(予定)* `ios/` / `android/` | Web版 (`v0.5`) の BLE GATT 仕様と UI/UX 設計をベースにしたネイティブモバイルアプリ版 |
+| `mobile/` | **iOS & Android ネイティブ版 (`v0.5`, Flutter)**：`flutter_blue_plus` による直接 BLE 接続、ミニマル・フュメ文字盤 `CustomPainter`、案C SVG アイコン、6言語完全対応、37都市タイムゾーン、`flutter test` 完備 |
 
 > **プライバシー原則**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py` 等の個人・ローカル調査ファイルは `.gitignore` で除外し、追跡対象ファイルには個人の `m1_user_id`・時計の MAC アドレス／末尾4桁・個人デプロイ URL を一切含めません。
 
@@ -227,6 +227,7 @@ sequenceDiagram
 
 ## ローカル開発 & テスト
 
+### Web版 (`web/`)
 ```bash
 # 1. 構文チェック & CI 自動テスト（Fail-Closed 503 / Basic Auth / PUBLIC_MODE / AI）
 node --check web/serve.mjs && node --check web/sw.js && node --check web/test.mjs && npm test
@@ -235,3 +236,18 @@ node --check web/serve.mjs && node --check web/sw.js && node --check web/test.mj
 PORT=8765 AUTH_USER=dev AUTH_PASS=devpass npm start
 # → Chrome で http://localhost:8765 を開く
 ```
+
+### iOS / Android ネイティブ版 (`mobile/`, Flutter)
+```bash
+cd mobile
+flutter pub get
+flutter analyze
+flutter test
+
+# Android 実機ビルド / APK 作成
+flutter build apk --release
+
+# iOS 実機ビルド（Xcode がインストールされた Mac 上で実行）
+flutter build ios --release
+```
+> GitHub Actions CI（`.github/workflows/ci-deploy.yml`）では push ごとに **Web版テスト・Flutter 静的解析＆テスト・Android Release APK ビルド（Artifacts へ自動保存）・iOS コンパイル検証** をすべて自動実行します。
