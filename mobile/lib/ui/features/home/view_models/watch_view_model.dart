@@ -9,6 +9,7 @@ import '../../../../data/services/local_prefs_service.dart';
 import '../../../../data/services/moser_ble_service.dart';
 import '../../../../domain/models/moser_protocol.dart';
 import '../../../../domain/models/watch_models.dart';
+import '../../../core/chime_player.dart';
 import '../../../core/i18n.dart';
 
 enum StatusKind { idle, busy, ok, error }
@@ -293,7 +294,7 @@ class WatchViewModel extends ChangeNotifier {
 
   void _playFeedback() {
     HapticFeedback.mediumImpact();
-    SystemSound.play(SystemSoundType.click);
+    MoserChimePlayer.playSuccessChime();
   }
 
   Future<bool> _ensureConnected(Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker) async {
