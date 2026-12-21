@@ -113,6 +113,9 @@ class AppStrings {
     required this.nearbyLabel,
     required this.switchWatchBtn,
     required this.setupGuideBtn,
+    required this.demoModeBtn,
+    required this.demoExitBtn,
+    required this.demoStartedMsg,
   });
 
   final String code;
@@ -225,6 +228,9 @@ class AppStrings {
   final String nearbyLabel;
   final String switchWatchBtn;
   final String setupGuideBtn;
+  final String demoModeBtn;
+  final String demoExitBtn;
+  final String demoStartedMsg;
 
   String msgAiParsing(String provider, String model) => switch (code) {
         'ja' => '$provider ($model) で解析中...',
@@ -509,6 +515,9 @@ class AppStrings {
       nearbyLabel: 'すぐ近く',
       switchWatchBtn: '別の時計へ変更',
       setupGuideBtn: '接続ガイド',
+      demoModeBtn: 'デモモードで試す',
+      demoExitBtn: 'デモ終了',
+      demoStartedMsg: '仮想時計（デモモード）に接続しました',
     ),
     'en': AppStrings(
       code: 'en',
@@ -632,6 +641,9 @@ class AppStrings {
       nearbyLabel: 'Nearby',
       switchWatchBtn: 'Switch Watch',
       setupGuideBtn: 'Setup Guide',
+      demoModeBtn: 'Try Demo Mode',
+      demoExitBtn: 'Exit Demo',
+      demoStartedMsg: 'Connected to Virtual Watch (Demo Mode)',
     ),
     'fr': AppStrings(
       code: 'fr',
@@ -755,6 +767,9 @@ class AppStrings {
       nearbyLabel: 'Proche',
       switchWatchBtn: 'Changer de montre',
       setupGuideBtn: 'Guide BLE',
+      demoModeBtn: 'Mode démo',
+      demoExitBtn: 'Quitter démo',
+      demoStartedMsg: 'Connecté à la montre virtuelle (Démo)',
     ),
     'de': AppStrings(
       code: 'de',
@@ -878,6 +893,9 @@ class AppStrings {
       nearbyLabel: 'In der Nähe',
       switchWatchBtn: 'Uhr wechseln',
       setupGuideBtn: 'BLE-Hilfe',
+      demoModeBtn: 'Demo-Modus',
+      demoExitBtn: 'Demo beenden',
+      demoStartedMsg: 'Mit virtueller Uhr verbunden (Demo)',
     ),
     'it': AppStrings(
       code: 'it',
@@ -1001,6 +1019,9 @@ class AppStrings {
       nearbyLabel: 'Vicino',
       switchWatchBtn: 'Cambia orologio',
       setupGuideBtn: 'Guida BLE',
+      demoModeBtn: 'Modalità demo',
+      demoExitBtn: 'Esci da demo',
+      demoStartedMsg: 'Connesso all’orologio virtuale (Demo)',
     ),
     'es': AppStrings(
       code: 'es',
@@ -1124,6 +1145,9 @@ class AppStrings {
       nearbyLabel: 'Cerca',
       switchWatchBtn: 'Cambiar reloj',
       setupGuideBtn: 'Guía BLE',
+      demoModeBtn: 'Modo demo',
+      demoExitBtn: 'Salir de demo',
+      demoStartedMsg: 'Conectado al reloj virtual (Demo)',
     ),
   };
 }

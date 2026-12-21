@@ -48,6 +48,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _flashController = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
     _uidController.text = widget.vm.userId.toString();
     widget.vm.addListener(_onVmChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_onboardingPrompted && widget.vm.needsOnboarding) {
+        _onboardingPrompted = true;
+        _showOnboardingSheet();
+      }
+    });
   }
 
   void _onVmChanged() {
@@ -264,7 +270,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 icon: MoserIcon(MoserSvgs.ble, size: 16, color: p.accent),
                 label: Text(s.onboardConnectBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: MoserPalette.card2,
+                  foregroundColor: MoserPalette.text,
+                  side: const BorderSide(color: MoserPalette.border),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () {
+                  vm.completeOnboarding();
+                  Navigator.of(ctx).pop();
+                  vm.startDemoMode();
+                },
+                child: Text(s.demoModeBtn, style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(height: 4),
               TextButton(
                 onPressed: () {
                   vm.completeOnboarding();
@@ -415,7 +437,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   },
                   child: Text(s.openSettingsBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
                 )
-              else
+              else ...[
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     backgroundColor: p.accent.withValues(alpha: 0.18),
@@ -431,6 +453,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   icon: MoserIcon(MoserSvgs.refresh, size: 16, color: p.accent),
                   label: Text(s.retryBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
                 ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: MoserPalette.card2,
+                    foregroundColor: MoserPalette.text,
+                    side: const BorderSide(color: MoserPalette.border),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () {
+                    Navigator.of(ctx).pop();
+                    vm.startDemoMode();
+                  },
+                  child: Text(s.demoModeBtn, style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
+              ],
             ],
           ),
         ),
@@ -868,7 +906,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        vm.isConnected ? s.reload : s.connect,
+                        vm.isDemoMode ? 'DEMO' : (vm.isConnected ? s.reload : s.connect),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -968,7 +1006,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  vm.isConnected ? '● ${vm.activeCity.name}' : s.disconnected,
+                  vm.isDemoMode
+                      ? '● DEMO · ${vm.activeCity.name}'
+                      : (vm.isConnected ? '● ${vm.activeCity.name}' : s.disconnected),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -1017,7 +1057,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final hhmm = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
     final a1 = vm.alarms[0];
     final a2 = vm.alarms[1];
-    final cityLabel = vm.isConnected ? '● ${vm.activeCity.name}' : s.disconnected;
+    final cityLabel = vm.isDemoMode
+        ? '● DEMO · ${vm.activeCity.name}'
+        : (vm.isConnected ? '● ${vm.activeCity.name}' : s.disconnected);
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -2175,17 +2217,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     Expanded(
                       child: _chipBtn(s.setupGuideBtn, _showOnboardingSheet),
                     ),
-                    if (vm.lastWatchId != null) ...[
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _chipBtn(s.switchWatchBtn, () async {
-                          await vm.forgetSavedWatch();
-                          await vm.connectAndRead(picker: _pickWatchDialog);
-                        }),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _chipBtn(
+                        vm.isDemoMode ? s.demoExitBtn : s.demoModeBtn,
+                        () => vm.isDemoMode ? vm.disconnect() : vm.startDemoMode(),
                       ),
-                    ],
+                    ),
                   ],
                 ),
+                if (vm.lastWatchId != null) ...[
+                  const SizedBox(height: 8),
+                  _chipBtn(s.switchWatchBtn, () async {
+                    await vm.forgetSavedWatch();
+                    await vm.connectAndRead(picker: _pickWatchDialog);
+                  }),
+                ],
               ],
             ),
           ),

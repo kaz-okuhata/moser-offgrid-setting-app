@@ -75,6 +75,7 @@ class WatchViewModel extends ChangeNotifier {
   AiConfig _aiConfig = const AiConfig();
 
   bool _isConnected = false;
+  bool _demoMode = false;
   int? _battery;
   WatchDeviceInfo? _deviceInfo;
   WatchStatus? _watchStatus;
@@ -115,6 +116,7 @@ class WatchViewModel extends ChangeNotifier {
   bool get soundEnabled => _soundEnabled;
   AiConfig get aiConfig => _aiConfig;
   bool get isConnected => _isConnected;
+  bool get isDemoMode => _demoMode;
   int? get battery => _battery;
   WatchDeviceInfo? get deviceInfo => _deviceInfo;
   WatchStatus? get watchStatus => _watchStatus;
@@ -484,7 +486,51 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> startDemoMode() async {
+    await _ble.disconnect();
+    _demoMode = true;
+    _isConnected = true;
+    _battery = 88;
+    _cityIndices = [31, 14, 13, 7, 15, 27];
+    _is24h = true;
+    _isDst = false;
+    _alarms = const [
+      AlarmItem(slot: 1, indexByte: 0, hour: 6, minute: 30, repeatMask: 0x3E, enabled: true),
+      AlarmItem(slot: 2, indexByte: 1, hour: 7, minute: 30, repeatMask: 0x00, enabled: false),
+    ];
+    _applyAlarms(_alarms);
+    _deviceInfo = const WatchDeviceInfo(
+      manufacturer: 'Virtual Horology Lab',
+      model: 'Calibre D10 (Demo)',
+      firmware: '2.4.0-demo',
+      hardware: 'Rev B',
+      software: '1.0.0',
+      serial: 'DEMO-0001',
+    );
+    _syncDemoWatchStatus();
+    _setStatus(strings.demoStartedMsg, StatusKind.ok, celebrate: true);
+  }
+
+  void _syncDemoWatchStatus() {
+    final cities = _cityIndices.map((i) => kCityByIndex[i]).whereType<GmtCity>().toList();
+    final home = cities.isNotEmpty ? cities.first : kGmtCities[31];
+    _watchStatus = WatchStatus(
+      watchUtc: DateTime.now().toUtc(),
+      activeCity: home,
+      homeCity: home,
+      cities: cities,
+      timeFormat24h: _is24h,
+      dstEnabled: _isDst,
+      rtcDriftSec: 0,
+    );
+  }
+
   Future<void> connectAndRead({WatchPicker? picker}) async {
+    if (_demoMode) {
+      _syncDemoWatchStatus();
+      _setStatus(strings.demoStartedMsg, StatusKind.ok);
+      return;
+    }
     _setStatus(strings.msgConnecting, StatusKind.busy);
     try {
       if (!await _ensureConnected(picker, hydrate: false)) return;
@@ -528,6 +574,15 @@ class WatchViewModel extends ChangeNotifier {
   }
 
   Future<void> disconnect() async {
+    if (_demoMode) {
+      _demoMode = false;
+      _isConnected = false;
+      _battery = null;
+      _deviceInfo = null;
+      _watchStatus = null;
+      _setStatus(strings.msgDisconnected, StatusKind.idle);
+      return;
+    }
     await _ble.disconnect();
     _isConnected = false;
     _battery = null;
@@ -540,6 +595,22 @@ class WatchViewModel extends ChangeNotifier {
     WatchPicker? picker,
   }) async {
     _setStatus(strings.msgAlarmInBusy(minutes), StatusKind.busy);
+    if (_demoMode) {
+      await Future<void>.delayed(const Duration(milliseconds: 160));
+      final target = activeCity.nowInCity(baseUtc: DateTime.now().toUtc(), addMinutes: minutes);
+      final mask = switch (_quickRepeatMode) {
+        QuickRepeatMode.everyday => MoserProtocol.everydayMask,
+        QuickRepeatMode.weekdays => MoserProtocol.weekdaysMask,
+        QuickRepeatMode.once => 0x00,
+      };
+      _applyAlarms([
+        _alarms[0],
+        _alarms[1].copyWith(hour: target.hour, minute: target.minute, repeatMask: mask, enabled: true),
+      ]);
+      final hhmm = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
+      _setStatus(strings.msgAlarmInOk(hhmm, minutes), StatusKind.ok, celebrate: true);
+      return;
+    }
     try {
       if (!await _ensureConnected(picker)) return;
       final wt = await _ble.readWatchStatus();
@@ -578,6 +649,19 @@ class WatchViewModel extends ChangeNotifier {
   Future<void> saveSelectedAlarm({WatchPicker? picker}) async {
     final hhmm = '${_editHour.toString().padLeft(2, '0')}:${_editMinute.toString().padLeft(2, '0')}';
     _setStatus(strings.msgAlarmSaveBusy(_selectedAlarmSlot, hhmm), StatusKind.busy);
+    if (_demoMode) {
+      await Future<void>.delayed(const Duration(milliseconds: 160));
+      final updated = List<AlarmItem>.from(_alarms);
+      updated[_selectedAlarmSlot - 1] = updated[_selectedAlarmSlot - 1].copyWith(
+        hour: _editHour,
+        minute: _editMinute,
+        repeatMask: _editMask,
+        enabled: _editEnabled,
+      );
+      _applyAlarms(updated);
+      _setStatus(strings.msgAlarmSaveOk(_selectedAlarmSlot, hhmm, _editEnabled), StatusKind.ok, celebrate: true);
+      return;
+    }
     try {
       if (!await _ensureConnected(picker)) return;
       final alarms = await _ble.writeAlarm(
@@ -603,6 +687,18 @@ class WatchViewModel extends ChangeNotifier {
       nextEnabled ? strings.msgAlarmSaveBusy(slot, cur.formattedTime) : strings.msgAlarmOffBusy(slot),
       StatusKind.busy,
     );
+    if (_demoMode) {
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      final updated = List<AlarmItem>.from(_alarms);
+      updated[slot - 1] = cur.copyWith(enabled: nextEnabled);
+      _applyAlarms(updated);
+      _setStatus(
+        nextEnabled ? strings.msgAlarmSaveOk(slot, cur.formattedTime, true) : strings.msgAlarmOffOk(slot),
+        StatusKind.ok,
+        celebrate: true,
+      );
+      return;
+    }
     try {
       if (!await _ensureConnected(picker)) return;
       final alarms = await _ble.writeAlarm(
@@ -625,6 +721,14 @@ class WatchViewModel extends ChangeNotifier {
 
   Future<void> disableAlarm(int slot, {WatchPicker? picker}) async {
     _setStatus(strings.msgAlarmOffBusy(slot), StatusKind.busy);
+    if (_demoMode) {
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      final updated = List<AlarmItem>.from(_alarms);
+      updated[slot - 1] = updated[slot - 1].copyWith(enabled: false);
+      _applyAlarms(updated);
+      _setStatus(strings.msgAlarmOffOk(slot), StatusKind.ok, celebrate: true);
+      return;
+    }
     try {
       if (!await _ensureConnected(picker)) return;
       final cur = _alarms[slot - 1];
@@ -645,6 +749,12 @@ class WatchViewModel extends ChangeNotifier {
 
   Future<void> saveCities({WatchPicker? picker}) async {
     _setStatus(strings.msgCitiesBusy, StatusKind.busy);
+    if (_demoMode) {
+      await Future<void>.delayed(const Duration(milliseconds: 160));
+      _syncDemoWatchStatus();
+      _setStatus(strings.msgCitiesOk, StatusKind.ok, celebrate: true);
+      return;
+    }
     try {
       if (!await _ensureConnected(picker)) return;
       _applyStatus(await _ble.writeCities(_cityIndices));
@@ -667,6 +777,12 @@ class WatchViewModel extends ChangeNotifier {
       _isDst = nextVal;
     }
     _setStatus(strings.msgPrefsBusy, StatusKind.busy);
+    if (_demoMode) {
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      _syncDemoWatchStatus();
+      _setStatus(strings.msgPrefsOk, StatusKind.ok, celebrate: true);
+      return;
+    }
     try {
       if (!await _ensureConnected(picker)) {
         if (is24hPref) {
@@ -692,6 +808,12 @@ class WatchViewModel extends ChangeNotifier {
 
   Future<void> syncRtc({WatchPicker? picker}) async {
     _setStatus(strings.msgRtcBusy, StatusKind.busy);
+    if (_demoMode) {
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      _syncDemoWatchStatus();
+      _setStatus(strings.msgRtcOk, StatusKind.ok, celebrate: true);
+      return;
+    }
     try {
       if (!await _ensureConnected(picker)) return;
       _applyStatus(await _ble.syncRtc());

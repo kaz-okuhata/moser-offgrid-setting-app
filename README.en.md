@@ -100,6 +100,7 @@ flowchart LR
 2. **Guided Troubleshooting Checklists**: Automatically pops up on Watch Not Found (① force-quit official app, ② press watch pusher once, ③ check Bluetooth) or `0xE1` Auth Mismatch.
 3. **`#XXXX` 4-Char Code + Proximity (RSSI) Picker**: Extracts the watch's 4-char MAC suffix (`#XXXX`) from Manufacturer ID `0x61C2` advertising data and sorts multi-watch pickers closest-first.
 4. **Remembered Watch Fast Direct Reconnect**: Saves the last connected watch's device ID locally for instant 2nd+ reconnect without waiting for a full scan (resettable anytime via Settings → Switch Watch).
+5. **Virtual Watch Demo Mode (App Store Review Ready)**: Launch Demo Mode from the first-launch sheet, Watch Not Found sheet, or Settings (`Try Demo Mode`) to connect to a virtual `Calibre D10 (Demo)` watch and test every feature end-to-end without physical hardware.
 
 #### Co-existing with the Official App (Extracting `m1_user_id`)
 - **Method A (iOS `.pklg` Bluetooth log)**:

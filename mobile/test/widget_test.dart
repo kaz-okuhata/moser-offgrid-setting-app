@@ -169,32 +169,47 @@ void main() {
     expect(MoserBleService.extractCode4({}), isNull);
   });
 
-  testWidgets('MoserOffGridApp shows first-launch onboarding, dismisses it, and toggles Settings switch', (tester) async {
+  testWidgets('MoserOffGridApp enters Demo Mode and toggles Settings switch', (tester) async {
     await tester.pumpWidget(const MoserOffGridApp());
     await tester.pumpAndSettle();
 
-    // First-launch onboarding sheet should appear; dismiss via Later/Skip
-    final skipEn = find.text('Later');
-    final skipJa = find.text('あとで設定する');
-    if (skipEn.evaluate().isNotEmpty) {
-      await tester.tap(skipEn);
+    // If first-launch onboarding sheet appeared, tap Demo Mode directly; otherwise open Settings
+    final demoEn = find.text('Try Demo Mode');
+    final demoJa = find.text('デモモードで試す');
+    if (demoEn.evaluate().isNotEmpty) {
+      await tester.tap(demoEn);
       await tester.pumpAndSettle();
-    } else if (skipJa.evaluate().isNotEmpty) {
-      await tester.tap(skipJa);
+    } else if (demoJa.evaluate().isNotEmpty) {
+      await tester.tap(demoJa);
+      await tester.pumpAndSettle();
+    } else {
+      final settingsJa = find.text('設定');
+      final settingsEn = find.text('Settings');
+      await tester.tap(settingsJa.evaluate().isNotEmpty ? settingsJa : settingsEn);
+      await tester.pumpAndSettle();
+      final btnEn = find.text('Try Demo Mode');
+      final btnJa = find.text('デモモードで試す');
+      final target = btnEn.evaluate().isNotEmpty ? btnEn : btnJa;
+      await tester.ensureVisible(target);
+      await tester.tap(target);
       await tester.pumpAndSettle();
     }
 
     expect(find.text('OFF-GRID+'), findsOneWidget);
     expect(find.text('Calibre D10 Companion'), findsOneWidget);
+    expect(find.text('DEMO'), findsOneWidget);
+    expect(find.text('88%'), findsOneWidget);
 
-    // Switch to Settings tab and verify Sound toggle responds reliably
+    // Verify Sound toggle in Settings responds reliably
     final settingsJa = find.text('設定');
     final settingsEn = find.text('Settings');
     await tester.tap(settingsJa.evaluate().isNotEmpty ? settingsJa : settingsEn);
     await tester.pumpAndSettle();
     final soundSwitch = find.byKey(const ValueKey('pref-sound-switch'));
     expect(soundSwitch, findsOneWidget);
+    await tester.ensureVisible(soundSwitch);
     await tester.tap(soundSwitch);
+    await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
   });
 }
