@@ -92,6 +92,10 @@ class AppStrings {
     required this.errAiNoAction,
     required this.msgQuickAutoOff,
     required this.modeOnce,
+    required this.tabAi,
+    required this.aiHistoryTitle,
+    required this.clearBtn,
+    required this.voiceListening,
   });
 
   final String code;
@@ -183,6 +187,10 @@ class AppStrings {
   final String errAiNoAction;
   final String msgQuickAutoOff;
   final String modeOnce;
+  final String tabAi;
+  final String aiHistoryTitle;
+  final String clearBtn;
+  final String voiceListening;
 
   String msgAiParsing(String provider, String model) => switch (code) {
         'ja' => '$provider ($model) で解析中...',
@@ -435,6 +443,10 @@ class AppStrings {
       errAiNoAction: '時計の操作として解釈できませんでした。',
       msgQuickAutoOff: '鳴動済みのクイック Alarm 2 を自動でOFFにしました',
       modeOnce: '1回だけ',
+      tabAi: 'AI',
+      aiHistoryTitle: '最近の操作（タップで再実行）',
+      clearBtn: 'クリア',
+      voiceListening: '聞いています…話しかけてください',
     ),
     'en': AppStrings(
       code: 'en',
@@ -526,6 +538,10 @@ class AppStrings {
       errAiNoAction: 'Could not interpret as a watch command.',
       msgQuickAutoOff: 'Auto-disabled expired quick Alarm 2',
       modeOnce: 'Once',
+      tabAi: 'AI',
+      aiHistoryTitle: 'Recent Commands (Tap to re-run)',
+      clearBtn: 'Clear',
+      voiceListening: 'Listening... speak now',
     ),
     'fr': AppStrings(
       code: 'fr',
@@ -617,6 +633,10 @@ class AppStrings {
       errAiNoAction: 'Impossible d\'interpréter comme commande de montre.',
       msgQuickAutoOff: 'Alarme rapide 2 expirée désactivée automatiquement',
       modeOnce: '1 fois',
+      tabAi: 'IA',
+      aiHistoryTitle: 'Historique (Toucher pour relancer)',
+      clearBtn: 'Effacer',
+      voiceListening: 'Écoute en cours...',
     ),
     'de': AppStrings(
       code: 'de',
@@ -708,6 +728,10 @@ class AppStrings {
       errAiNoAction: 'Konnte nicht als Uhr-Befehl gedeutet werden.',
       msgQuickAutoOff: 'Abgelaufener Schnell-Alarm 2 automatisch ausgeschaltet',
       modeOnce: 'Einmal',
+      tabAi: 'KI',
+      aiHistoryTitle: 'Verlauf (Tippen zum Wiederholen)',
+      clearBtn: 'Löschen',
+      voiceListening: 'Höre zu... bitte sprechen',
     ),
     'it': AppStrings(
       code: 'it',
@@ -799,6 +823,10 @@ class AppStrings {
       errAiNoAction: 'Impossibile interpretare come comando dell\'orologio.',
       msgQuickAutoOff: 'Sveglia rapida 2 scaduta spenta automaticamente',
       modeOnce: '1 volta',
+      tabAi: 'IA',
+      aiHistoryTitle: 'Cronologia (Tocca per rieseguire)',
+      clearBtn: 'Cancella',
+      voiceListening: 'In ascolto... parla ora',
     ),
     'es': AppStrings(
       code: 'es',
@@ -890,6 +918,10 @@ class AppStrings {
       errAiNoAction: 'No se pudo interpretar como comando del reloj.',
       msgQuickAutoOff: 'Alarma rápida 2 expirada apagada automáticamente',
       modeOnce: '1 vez',
+      tabAi: 'IA',
+      aiHistoryTitle: 'Recientes (Toca para repetir)',
+      clearBtn: 'Limpiar',
+      voiceListening: 'Escuchando... habla ahora',
     ),
   };
 }

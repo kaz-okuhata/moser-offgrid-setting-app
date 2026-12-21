@@ -283,6 +283,28 @@
       cursor: pointer; transition: color 0.15s, border-color 0.15s, background 0.15s;
     }
     .nl-chip:active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .ai-timeline { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .ai-log-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px;
+      padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .ai-log-q { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .ai-log-r { font-size: 11.5px; color: #6ee7b7; margin-top: 2px; }
+    .ai-log-r.err { color: #fda4af; }
+    .ai-rerun {
+      flex-shrink: 0; width: 34px; height: 34px; padding: 0; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent-soft); border-color: transparent; color: var(--accent);
+    }
+    .mic-btn {
+      flex-shrink: 0; width: 44px; height: 44px; padding: 0; border-radius: 13px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--accent);
+    }
+    .mic-btn.listening {
+      background: var(--accent-soft); border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft); animation: pulseDot 1s ease-in-out infinite;
+    }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%;
       background: #f8fafc; border: 3px solid var(--accent); box-shadow: 0 2px 12px var(--accent-soft); cursor: pointer;
@@ -312,7 +334,7 @@
     }
     .tabs {
       max-width: 480px; margin: 0 auto;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
     }
     .tab-btn {
       border: none; background: transparent; color: var(--muted); border-radius: 14px;
@@ -537,18 +559,32 @@
           <button class="danger" onclick="disableAlarm(2)">OFF</button>
         </div>
       </div>
+    </div>
 
+    <!-- PANEL 2: AI COMMAND CENTER (Timeline + Examples + Voice Mic) -->
+    <div class="panel" id="panel-ai">
       <div class="card">
         <div class="card-hd">
-          <span data-i18n="nl_title">自然言語で操作</span>
-          <span class="tag btn-ico" id="aiModeBadge"></span>
+          <span data-i18n="nl_title">ことばでセット</span>
+          <button type="button" class="sm btn-ico" id="aiModeBadge" onclick="switchTab('settings')" style="padding:4px 10px; border-radius:999px;"></button>
         </div>
         <form class="row" onsubmit="event.preventDefault(); sendNL();">
           <input id="nlInput" type="text" />
+          <button type="button" class="mic-btn" id="micBtn" onclick="toggleVoiceInput()" aria-label="Voice">
+            <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+          </button>
           <button class="primary" type="submit" data-i18n="send">送信</button>
         </form>
         <div class="nl-chips" id="nlChips"></div>
-        <div class="hint" style="margin-top: 7px;" id="nlGuide"></div>
+        <div class="hint" style="margin-top: 8px;" id="nlGuide"></div>
+      </div>
+
+      <div class="card" id="aiTimelineCard" style="display:none;">
+        <div class="card-hd">
+          <span data-i18n="ai_history_title">最近の操作（タップで再実行）</span>
+          <button type="button" class="sm" onclick="clearAiHistory()" data-i18n="clear_btn">クリア</button>
+        </div>
+        <div class="ai-timeline" id="aiTimeline"></div>
       </div>
     </div>
 
@@ -744,6 +780,10 @@
         <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" fill="var(--accent-soft)"/><path d="M12 9v4l2.8 1.8M9 2h6M12 2v3"/></svg>
         <span data-i18n="tab_quick">クイック</span>
       </button>
+      <button class="tab-btn" data-tab="ai" onclick="switchTab('ai')">
+        <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2Z" fill="var(--accent-soft)"/></svg>
+        <span data-i18n="tab_ai">AI</span>
+      </button>
       <button class="tab-btn" data-tab="alarms" onclick="switchTab('alarms')">
         <svg class="svg-ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2Z" fill="var(--accent-soft)"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/></svg>
         <span data-i18n="tab_alarms">アラーム</span>
@@ -896,7 +936,7 @@
         edit_btn: "編集", done_btn: "完了", tap_to_edit: "タップで編集",
         pref_lang: "言語 / Language", pref_lang_sub: "表示言語を切り替え",
         msg_quick_auto_off: "鳴動済みのクイック Alarm 2 を自動でOFFにしました",
-        mode_once: "1回だけ",
+        mode_once: "1回だけ", tab_ai: "AI", ai_history_title: "最近の操作（タップで再実行）", clear_btn: "クリア", voice_listening: "聞いています…話しかけてください", voice_unsupported: "このブラウザは音声入力に非対応です",
       },
       en: {
         connect: "Connect BLE", reload: "Refresh", disconnect: "Disconnect", disconnected: "● Disconnected",
@@ -959,7 +999,7 @@
         edit_btn: "Edit", done_btn: "Done", tap_to_edit: "Tap to edit",
         pref_lang: "Language", pref_lang_sub: "Switch app display language",
         msg_quick_auto_off: "Auto-disabled expired quick Alarm 2",
-        mode_once: "Once",
+        mode_once: "Once", tab_ai: "AI", ai_history_title: "Recent Commands (Tap to re-run)", clear_btn: "Clear", voice_listening: "Listening... speak now", voice_unsupported: "Voice input is not supported in this browser",
       },
       fr: {
         connect: "Connexion BLE", reload: "Lire", disconnect: "Déconnecter", disconnected: "● Déconnecté",
@@ -1022,7 +1062,7 @@
         edit_btn: "Modifier", done_btn: "Terminé", tap_to_edit: "Toucher pour éditer",
         pref_lang: "Langue", pref_lang_sub: "Changer la langue d'affichage",
         msg_quick_auto_off: "Alarme rapide 2 expirée désactivée automatiquement",
-        mode_once: "1 fois",
+        mode_once: "1 fois", tab_ai: "IA", ai_history_title: "Historique (Toucher pour relancer)", clear_btn: "Effacer", voice_listening: "Écoute en cours...", voice_unsupported: "Entrée vocale non prise en charge",
       },
       de: {
         connect: "BLE verbinden", reload: "Laden", disconnect: "Trennen", disconnected: "● Getrennt",
@@ -1085,7 +1125,7 @@
         edit_btn: "Bearbeiten", done_btn: "Fertig", tap_to_edit: "Tippen zum Bearbeiten",
         pref_lang: "Sprache", pref_lang_sub: "Anzeigesprache wechseln",
         msg_quick_auto_off: "Abgelaufener Schnell-Alarm 2 automatisch ausgeschaltet",
-        mode_once: "Einmal",
+        mode_once: "Einmal", tab_ai: "KI", ai_history_title: "Verlauf (Tippen zum Wiederholen)", clear_btn: "Löschen", voice_listening: "Höre zu... bitte sprechen", voice_unsupported: "Spracheingabe wird nicht unterstützt",
       },
       it: {
         connect: "Connetti BLE", reload: "Leggi", disconnect: "Disconnetti", disconnected: "● Disconnesso",
@@ -1148,7 +1188,7 @@
         edit_btn: "Modifica", done_btn: "Fine", tap_to_edit: "Tocca per modificare",
         pref_lang: "Lingua", pref_lang_sub: "Cambia lingua dell'app",
         msg_quick_auto_off: "Sveglia rapida 2 scaduta spenta automaticamente",
-        mode_once: "1 volta",
+        mode_once: "1 volta", tab_ai: "IA", ai_history_title: "Cronologia (Tocca per rieseguire)", clear_btn: "Cancella", voice_listening: "In ascolto... parla ora", voice_unsupported: "Input vocale non supportato",
       },
       es: {
         connect: "Conectar BLE", reload: "Leer", disconnect: "Desconectar", disconnected: "● Desconectado",
@@ -1211,7 +1251,7 @@
         edit_btn: "Editar", done_btn: "Listo", tap_to_edit: "Toca para editar",
         pref_lang: "Idioma", pref_lang_sub: "Cambiar idioma de la app",
         msg_quick_auto_off: "Alarma rápida 2 expirada apagada automáticamente",
-        mode_once: "1 vez",
+        mode_once: "1 vez", tab_ai: "IA", ai_history_title: "Recientes (Toca para repetir)", clear_btn: "Limpiar", voice_listening: "Escuchando... habla ahora", voice_unsupported: "Entrada de voz no compatible",
       },
     };
     const SUPPORTED_LANGS = Object.keys(I18N);
@@ -2111,6 +2151,94 @@
       }
     }
 
+    let aiHistory = [];
+    try { aiHistory = JSON.parse(localStorage.getItem("moser_ai_history") || "[]"); } catch {}
+    let speechRec = null;
+
+    function addAiHistory(query, resultText, isError = false) {
+      aiHistory.unshift({ q: query, r: resultText, err: isError, ts: Date.now() });
+      aiHistory = aiHistory.slice(0, 12);
+      try { localStorage.setItem("moser_ai_history", JSON.stringify(aiHistory)); } catch {}
+      renderAiHistory();
+    }
+    function clearAiHistory() {
+      aiHistory = [];
+      try { localStorage.removeItem("moser_ai_history"); } catch {}
+      renderAiHistory();
+    }
+    function renderAiHistory() {
+      const card = document.getElementById("aiTimelineCard");
+      const wrap = document.getElementById("aiTimeline");
+      if (!aiHistory.length) {
+        card.style.display = "none";
+        wrap.innerHTML = "";
+        return;
+      }
+      card.style.display = "block";
+      wrap.innerHTML = aiHistory.map((item, idx) => `
+        <div class="ai-log-item">
+          <div style="min-width:0; flex:1;">
+            <div class="ai-log-q"></div>
+            <div class="ai-log-r ${item.err ? "err" : ""}"></div>
+          </div>
+          <button type="button" class="ai-rerun" onclick="rerunAiHistory(${idx})" title="Re-run">${SVG.refresh}</button>
+        </div>
+      `).join("");
+      const nodes = wrap.querySelectorAll(".ai-log-item");
+      aiHistory.forEach((item, idx) => {
+        nodes[idx].querySelector(".ai-log-q").textContent = item.q;
+        nodes[idx].querySelector(".ai-log-r").textContent = item.r;
+      });
+    }
+    function rerunAiHistory(idx) {
+      if (!aiHistory[idx]) return;
+      sendNL(aiHistory[idx].q);
+    }
+
+    function toggleVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setStatus(tr("voice_unsupported"), "err");
+        return;
+      }
+      const btn = document.getElementById("micBtn");
+      if (speechRec) {
+        try { speechRec.stop(); } catch {}
+        speechRec = null;
+        btn.classList.remove("listening");
+        return;
+      }
+      const localeMap = { ja: "ja-JP", en: "en-US", fr: "fr-FR", de: "de-DE", it: "it-IT", es: "es-ES" };
+      const rec = new SR();
+      rec.lang = localeMap[currentLang] || "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      speechRec = rec;
+      btn.classList.add("listening");
+      setStatus(tr("voice_listening"), "busy");
+      rec.onresult = (e) => {
+        const spoken = e.results?.[0]?.[0]?.transcript?.trim() || "";
+        btn.classList.remove("listening");
+        speechRec = null;
+        if (spoken) {
+          document.getElementById("nlInput").value = spoken;
+          sendNL(spoken);
+        } else {
+          hideToast();
+        }
+      };
+      rec.onerror = () => {
+        btn.classList.remove("listening");
+        speechRec = null;
+        hideToast();
+      };
+      rec.onend = () => {
+        btn.classList.remove("listening");
+        speechRec = null;
+      };
+      try { rec.start(); } catch { btn.classList.remove("listening"); speechRec = null; }
+    }
+
     async function sendNL(overrideText = null) {
       const text = (overrideText ?? document.getElementById("nlInput").value).trim();
       if (!text) return;
@@ -2141,20 +2269,27 @@
 
         if (actions !== null) {
           if (!actions.length) {
-            setStatus(summary || tr("err_ai_no_action"), "err");
+            const msg = summary || tr("err_ai_no_action");
+            setStatus(msg, "err");
+            addAiHistory(text, msg, true);
             return;
           }
           for (const act of actions) await executeWatchAction(act);
+          const doneMsg = summary || document.getElementById("toastText").textContent || "OK";
           if (summary) setStatus(summary, "ok");
+          addAiHistory(text, doneMsg, false);
         } else {
           const p = parseNL(text);
           if (p.action === "disable") await executeWatchAction({ action: "alarm_disable", slot: p.slot });
           else if (p.action === "in") await executeWatchAction({ action: "alarm_in", slot: p.slot, minutes: p.minutes });
           else await executeWatchAction({ action: "alarm_set", slot: p.slot, hour: p.hour, minute: p.minute, repeat_mask: 0x7F, enabled: true });
+          addAiHistory(text, document.getElementById("toastText").textContent || "OK", false);
         }
         document.getElementById("nlInput").value = "";
       } catch (e) {
-        setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");
+        const errMsg = `[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`;
+        setStatus(errMsg, "err");
+        addAiHistory(text, errMsg, true);
       }
     }
 
@@ -2227,6 +2362,7 @@
       document.getElementById("deeplinkBanner").classList.add("show");
     }
     setLang(currentLang);
+    renderAiHistory();
     setInterval(updateLiveWatchFace, 15000);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});

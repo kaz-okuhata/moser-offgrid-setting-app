@@ -7,6 +7,7 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import '../../../../data/services/ai_watch_parser_service.dart';
 import '../../../../data/services/local_prefs_service.dart';
 import '../../../../data/services/moser_ble_service.dart';
+import '../../../../data/services/voice_input_service.dart';
 import '../../../../domain/models/moser_protocol.dart';
 import '../../../../domain/models/watch_models.dart';
 import '../../../core/chime_player.dart';
@@ -16,18 +17,36 @@ enum StatusKind { idle, busy, ok, error }
 
 enum QuickRepeatMode { once, everyday, weekdays }
 
+class AiLogEntry {
+  const AiLogEntry({required this.query, required this.result, this.isError = false});
+
+  final String query;
+  final String result;
+  final bool isError;
+
+  Map<String, dynamic> toJson() => {'q': query, 'r': result, 'err': isError};
+  static AiLogEntry fromJson(Map<String, dynamic> j) => AiLogEntry(
+        query: (j['q'] ?? '').toString(),
+        result: (j['r'] ?? '').toString(),
+        isError: j['err'] == true,
+      );
+}
+
 class WatchViewModel extends ChangeNotifier {
   WatchViewModel({
     required MoserBleService bleService,
     required LocalPrefsService prefsService,
     AiWatchParserService? aiService,
+    VoiceInputService? voiceService,
   })  : _ble = bleService,
         _prefs = prefsService,
-        _ai = aiService ?? AiWatchParserService();
+        _ai = aiService ?? AiWatchParserService(),
+        _voice = voiceService ?? VoiceInputService();
 
   final MoserBleService _ble;
   final LocalPrefsService _prefs;
   final AiWatchParserService _ai;
+  final VoiceInputService _voice;
 
   static const List<int> sliderSteps = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
@@ -67,6 +86,8 @@ class WatchViewModel extends ChangeNotifier {
   String _statusMessage = '';
   StatusKind _statusKind = StatusKind.idle;
   int _celebrationNonce = 0;
+  List<AiLogEntry> _aiHistory = const [];
+  bool _isListening = false;
 
   // Getters
   MoserFumeTheme get theme => _theme;
@@ -94,6 +115,8 @@ class WatchViewModel extends ChangeNotifier {
   String get statusMessage => _statusMessage.isEmpty ? strings.ready : _statusMessage;
   StatusKind get statusKind => _statusKind;
   int get celebrationNonce => _celebrationNonce;
+  List<AiLogEntry> get aiHistory => List.unmodifiable(_aiHistory);
+  bool get isListening => _isListening;
 
   GmtCity get activeCity => _watchStatus?.effectiveCity ?? kCityByIndex[_cityIndices.first] ?? kGmtCities[31];
 
@@ -117,6 +140,8 @@ class WatchViewModel extends ChangeNotifier {
     _theme = MoserFumeTheme.fromId(await _prefs.getThemeId());
     _soundEnabled = await _prefs.getSoundEnabled();
     _aiConfig = await _prefs.getAiConfig();
+    final savedHist = await _prefs.getAiHistory();
+    _aiHistory = savedHist.map(AiLogEntry.fromJson).where((e) => e.query.isNotEmpty).toList();
     final savedLang = await _prefs.getLang();
     if (savedLang != null && AppStrings.supportedCodes.contains(savedLang)) {
       _langCode = savedLang;
@@ -561,6 +586,47 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> clearAiHistory() async {
+    _aiHistory = const [];
+    await _prefs.setAiHistory(const []);
+    notifyListeners();
+  }
+
+  Future<void> _recordAiHistory(String query, String result, {bool isError = false}) async {
+    _aiHistory = [AiLogEntry(query: query, result: result, isError: isError), ..._aiHistory].take(12).toList();
+    await _prefs.setAiHistory(_aiHistory.map((e) => e.toJson()).toList());
+    notifyListeners();
+  }
+
+  Future<void> toggleVoiceListening({
+    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
+    void Function(String spoken)? onTranscribed,
+  }) async {
+    if (_isListening) {
+      await _voice.stop();
+      _isListening = false;
+      dismissToast();
+      notifyListeners();
+      return;
+    }
+    _isListening = true;
+    _setStatus(strings.voiceListening, StatusKind.busy);
+    try {
+      final spoken = await _voice.listenOnce(_langCode);
+      _isListening = false;
+      notifyListeners();
+      if (spoken.isEmpty) {
+        dismissToast();
+        return;
+      }
+      onTranscribed?.call(spoken);
+      await executeNaturalLanguage(spoken, picker: picker);
+    } catch (e) {
+      _isListening = false;
+      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+    }
+  }
+
   Future<void> executeNaturalLanguage(
     String text, {
     Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
@@ -582,18 +648,19 @@ class WatchViewModel extends ChangeNotifier {
           nowUtc: _watchStatus?.watchUtc ?? DateTime.now().toUtc(),
         );
         if (result.actions.isEmpty) {
-          _setStatus(
-            result.summary.isNotEmpty ? result.summary : strings.errAiNoAction,
-            StatusKind.error,
-          );
+          final msg = result.summary.isNotEmpty ? result.summary : strings.errAiNoAction;
+          _setStatus(msg, StatusKind.error);
+          await _recordAiHistory(trimmed, msg, isError: true);
           return;
         }
         for (final act in result.actions) {
           await _executeAiAction(act, picker: picker);
         }
+        final doneMsg = result.summary.isNotEmpty ? result.summary : _statusMessage;
         if (result.summary.isNotEmpty) {
           _setStatus(result.summary, StatusKind.ok);
         }
+        await _recordAiHistory(trimmed, doneMsg, isError: _statusKind == StatusKind.error);
         return;
       } catch (_) {
         // Automatic fallback to offline local parser when offline or API fails
@@ -602,7 +669,9 @@ class WatchViewModel extends ChangeNotifier {
 
     final cmd = MoserProtocol.parseNaturalLanguage(trimmed);
     if (cmd == null) {
-      _setStatus(strings.errNlParse(trimmed), StatusKind.error);
+      final err = strings.errNlParse(trimmed);
+      _setStatus(err, StatusKind.error);
+      await _recordAiHistory(trimmed, err, isError: true);
       return;
     }
     switch (cmd.type) {
@@ -618,6 +687,7 @@ class WatchViewModel extends ChangeNotifier {
         _editEnabled = true;
         await saveSelectedAlarm(picker: picker);
     }
+    await _recordAiHistory(trimmed, _statusMessage, isError: _statusKind == StatusKind.error);
   }
 
   Future<void> _executeAiAction(

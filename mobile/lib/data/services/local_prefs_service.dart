@@ -20,6 +20,7 @@ class LocalPrefsService {
   static const _kAiModel = 'moser_ai_model';
   static const _kAiBaseUrl = 'moser_ai_base_url';
   static const _kQuickOneShot = 'moser_quick_a2_oneshot';
+  static const _kAiHistory = 'moser_ai_history';
 
   Future<int> getUserId() async {
     final prefs = await SharedPreferences.getInstance();
@@ -113,6 +114,28 @@ class LocalPrefsService {
       await prefs.remove(_kQuickOneShot);
     } else {
       await prefs.setString(_kQuickOneShot, jsonEncode(meta));
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getAiHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kAiHistory);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return decoded.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
+      }
+    } catch (_) {}
+    return const [];
+  }
+
+  Future<void> setAiHistory(List<Map<String, dynamic>> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (items.isEmpty) {
+      await prefs.remove(_kAiHistory);
+    } else {
+      await prefs.setString(_kAiHistory, jsonEncode(items));
     }
   }
 }

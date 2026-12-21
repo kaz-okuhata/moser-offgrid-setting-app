@@ -83,6 +83,9 @@ abstract final class MoserSvgs {
   static const power =
       '<svg viewBox="0 0 24 24" fill="none" stroke="CURRENT_STROKE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>';
 
+  static const mic =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="CURRENT_STROKE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="ACCENT_FILL" fill-opacity="0.22"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>';
+
   static const List<String> moods = [
     // 0: Quick Break (cup)
     '<svg viewBox="0 0 24 24" fill="ACCENT_FILL" fill-opacity="0.22" stroke="CURRENT_STROKE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h10v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V9Z"/><path d="M15 10h2.5a2.5 2.5 0 0 1 0 5H15"/><path d="M8 5c0-1 .8-1.5.8-2.5M12 5c0-1 .8-1.5.8-2.5"/></svg>',

@@ -30,6 +30,10 @@
 	<string>Connects directly to your H. Moser &amp; Cie. Off-Grid watch via Bluetooth LE to read and update alarms, GMT cities, and clock settings.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>Connects directly to your H. Moser &amp; Cie. Off-Grid watch via Bluetooth LE.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Allows voice commands to set alarms, GMT cities, and clock preferences on your Moser Off-Grid watch.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Transcribes your spoken watch commands locally on device.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

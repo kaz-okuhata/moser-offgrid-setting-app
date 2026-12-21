@@ -328,8 +328,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     key: ValueKey(_tabIndex),
                                     child: switch (_tabIndex) {
                                       0 => _buildQuickTab(vm, s, p),
-                                      1 => _buildAlarmsTab(vm, s, p),
-                                      2 => _buildCitiesTab(vm, s, p),
+                                      1 => _buildAiTab(vm, s, p),
+                                      2 => _buildAlarmsTab(vm, s, p),
+                                      3 => _buildCitiesTab(vm, s, p),
                                       _ => _buildSettingsTab(vm, s, p),
                                     },
                                   ),
@@ -428,6 +429,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _buildBottomNavBar(AppStrings s, MoserPalette p) {
     final items = [
       (MoserSvgs.quickTab, s.tabQuick),
+      (MoserSvgs.spark, s.tabAi),
       (MoserSvgs.alarmTab, s.tabAlarms),
       (MoserSvgs.gmtTab, s.tabCities),
       (MoserSvgs.settingsTab, s.tabSettings),
@@ -930,7 +932,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
-        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  Widget _buildAiTab(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         Card(
           child: Padding(
             padding: const EdgeInsets.all(18),
@@ -944,36 +953,42 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: Text(s.nlTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted)),
                     ),
                     const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: vm.aiConfig.isConfigured ? p.accentSoft : Colors.white10,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          MoserIcon(
-                            MoserSvgs.spark,
-                            size: 12,
-                            color: vm.aiConfig.isConfigured ? p.accent : MoserPalette.muted,
-                            fillColor: vm.aiConfig.isConfigured ? p.accent : null,
+                    GestureDetector(
+                      onTap: () => setState(() => _tabIndex = 4),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: vm.aiConfig.isConfigured ? p.accentSoft : Colors.white10,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: vm.aiConfig.isConfigured ? p.accent.withValues(alpha: 0.4) : MoserPalette.border,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            vm.aiConfig.isConfigured ? vm.aiConfig.effectiveModel : s.aiLocalBadge,
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            MoserIcon(
+                              MoserSvgs.spark,
+                              size: 12,
                               color: vm.aiConfig.isConfigured ? p.accent : MoserPalette.muted,
+                              fillColor: vm.aiConfig.isConfigured ? p.accent : null,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Text(
+                              vm.aiConfig.isConfigured ? vm.aiConfig.effectiveModel : s.aiLocalBadge,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: vm.aiConfig.isConfigured ? p.accent : MoserPalette.muted,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
@@ -997,12 +1012,39 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         },
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
+                    GestureDetector(
+                      onTap: () {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        vm.toggleVoiceListening(
+                          picker: _pickWatchDialog,
+                          onTranscribed: (spoken) => _nlController.text = spoken,
+                        );
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: 44,
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: vm.isListening ? p.accentSoft : MoserPalette.card2,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: vm.isListening ? p.accent : MoserPalette.border),
+                        ),
+                        child: MoserIcon(
+                          MoserSvgs.mic,
+                          size: 18,
+                          color: vm.isListening ? p.accent : MoserPalette.muted,
+                          fillColor: vm.isListening ? p.accent : null,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: p.accent,
                         foregroundColor: const Color(0xFF04131D),
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: () async {
@@ -1019,7 +1061,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      for (final ex in (vm.aiConfig.isConfigured ? s.nlChipsAi : s.nlChipsLocal)) ...[
+                      for (final ex in (vm.aiConfig.isConfigured ? s.nlChipsAi : s.nlChipsLocal))
                         GestureDetector(
                           onTap: () {
                             _nlController.text = ex;
@@ -1039,7 +1081,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                           ),
                         ),
-                      ],
                     ],
                   ),
                 ),
@@ -1052,6 +1093,72 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
+        if (vm.aiHistory.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(s.aiHistoryTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted)),
+                      _chipBtn(s.clearBtn, vm.clearAiHistory),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  for (final item in vm.aiHistory)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+                      decoration: BoxDecoration(
+                        color: MoserPalette.card2,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: MoserPalette.border),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(item.query, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 2),
+                                Text(
+                                  item.result,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: item.isError ? const Color(0xFFFCA5A5) : const Color(0xFF86EFAC),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => vm.executeNaturalLanguage(item.query, picker: _pickWatchDialog),
+                            child: Container(
+                              width: 34,
+                              height: 34,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: p.accentSoft,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: MoserIcon(MoserSvgs.refresh, size: 15, color: p.accent),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
