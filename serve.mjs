@@ -30,9 +30,9 @@ const CITY_LIST_PROMPT = [
 ].join(" ");
 
 const AI_SYSTEM_PROMPT = `You are a command parser for an H. Moser & Cie. Off-Grid hybrid watch.
-Convert the user's natural language request (Japanese or English) into a JSON object with:
+Convert the user's natural language request (Japanese, English, French, German, Italian, or Spanish) into a JSON object with:
 {
-  "summary": "short Japanese confirmation of what will be done",
+  "summary": "short confirmation in the user's requested language (lang)",
   "actions": [ ...one or more action objects... ]
 }
 
@@ -130,6 +130,7 @@ async function handleAiParse(req, res) {
   }
 
   const contextLines = [
+    body.lang ? `Preferred reply language (ISO 639-1): ${body.lang}` : "",
     body.now_iso ? `Current watch local time: ${body.now_iso}` : "",
     body.active_city ? `Active watch city: ${body.active_city}` : "",
     `User request: ${text}`,
