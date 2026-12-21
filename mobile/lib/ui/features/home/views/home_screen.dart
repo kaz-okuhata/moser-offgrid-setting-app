@@ -727,7 +727,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [p.accent.withValues(alpha: 0.14), MoserPalette.card],
+          colors: [p.accent.withValues(alpha: 0.05), MoserPalette.card],
         ),
       ),
       child: Row(
