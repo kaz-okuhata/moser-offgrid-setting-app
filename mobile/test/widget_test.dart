@@ -167,8 +167,8 @@ void main() {
     await tester.pumpWidget(const MoserOffGridApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('H. MOSER & CIE.'), findsOneWidget);
-    expect(find.text('Streamliner Off-Grid'), findsOneWidget);
+    expect(find.text('OFF-GRID+'), findsOneWidget);
+    expect(find.text('Companion for Moser'), findsOneWidget);
 
     // Switch to Settings tab and verify Sound toggle responds reliably
     await tester.tap(find.text('設定'));

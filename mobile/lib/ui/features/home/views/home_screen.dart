@@ -525,11 +525,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'H. MOSER & CIE.',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 1.5),
+              'OFF-GRID+',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 1.4),
             ),
             Text(
-              'Streamliner Off-Grid',
+              'Companion for Moser',
               style: TextStyle(fontSize: 11, color: MoserPalette.muted, letterSpacing: 0.4),
             ),
           ],
@@ -1887,7 +1887,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
         const SizedBox(height: 10),
         const Text(
-          'Moser Off-Grid Setting App (Mobile) · v0.5',
+          'Off-Grid+ (Mobile) · v0.5',
           style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
         ),
       ],

@@ -44,7 +44,7 @@ class _MoserOffGridAppState extends State<MoserOffGridApp> {
       listenable: _vm,
       builder: (context, _) {
         return MaterialApp(
-          title: 'Moser Off-Grid Setting App',
+          title: 'Off-Grid+',
           debugShowCheckedModeBanner: false,
           theme: buildMoserThemeData(_vm.theme),
           home: HomeScreen(vm: _vm),
