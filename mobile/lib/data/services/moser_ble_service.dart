@@ -21,24 +21,63 @@ class MoserBleService {
       ? _device!.platformName
       : 'MOSER';
 
-  /// Scan for nearby MOSER watches (filters by namePrefix "MOSER").
-  Future<List<ScanResult>> scanMoserWatches({
-    Duration timeout = const Duration(seconds: 6),
+  static const int moserManufacturerId = 0x61C2;
+
+  /// Wait until iOS/Android Bluetooth adapter is ON, check already-connected system devices,
+  /// then scan by name ("MOSER"), manufacturer ID (0x61C2), or Moser service UUID.
+  Future<List<BluetoothDevice>> findMoserWatches({
+    Duration timeout = const Duration(seconds: 7),
   }) async {
-    final found = <String, ScanResult>{};
+    // 1. Wait for Bluetooth adapter to finish initializing (crucial on first iOS permission grant)
+    try {
+      await FlutterBluePlus.adapterState
+          .firstWhere((s) => s == BluetoothAdapterState.on)
+          .timeout(const Duration(seconds: 4));
+    } catch (_) {}
+
+    final found = <String, BluetoothDevice>{};
+
+    // 2. Check devices already connected to iOS/Android exposing the Moser GATT service
+    try {
+      final sysDevices = await FlutterBluePlus.systemDevices([
+        Guid(MoserProtocol.serviceUuid),
+      ]);
+      for (final d in sysDevices) {
+        found[d.remoteId.str] = d;
+      }
+    } catch (_) {}
+
+    if (found.isNotEmpty) {
+      return found.values.toList();
+    }
+
+    // 3. Active BLE scan matching name, manufacturer ID 0x61C2, or Moser service UUID
+    final earlyStop = Completer<void>();
     final sub = FlutterBluePlus.onScanResults.listen((results) {
       for (final r in results) {
-        final name = r.device.platformName.isNotEmpty
-            ? r.device.platformName
-            : r.advertisementData.advName;
-        if (name.toUpperCase().startsWith('MOSER')) {
-          found[r.device.remoteId.str] = r;
+        final name = (r.device.platformName.isNotEmpty
+                ? r.device.platformName
+                : r.advertisementData.advName)
+            .toUpperCase();
+        final hasMfg = r.advertisementData.manufacturerData.containsKey(moserManufacturerId);
+        final hasSvc = r.advertisementData.serviceUuids
+            .any((u) => u.str.toLowerCase() == MoserProtocol.serviceUuid);
+        if (name.contains('MOSER') || hasMfg || hasSvc) {
+          found[r.device.remoteId.str] = r.device;
+          if (!earlyStop.isCompleted) {
+            Future<void>.delayed(const Duration(milliseconds: 1200), () {
+              if (!earlyStop.isCompleted) earlyStop.complete();
+            });
+          }
         }
       }
     });
     try {
       await FlutterBluePlus.startScan(timeout: timeout);
-      await Future<void>.delayed(timeout);
+      await Future.any([
+        earlyStop.future,
+        Future<void>.delayed(timeout),
+      ]);
     } finally {
       await FlutterBluePlus.stopScan();
       await sub.cancel();

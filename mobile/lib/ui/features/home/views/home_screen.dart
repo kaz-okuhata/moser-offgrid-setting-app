@@ -77,7 +77,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     super.dispose();
   }
 
-  Future<BluetoothDevice?> _pickWatchDialog(List<ScanResult> results) async {
+  Future<BluetoothDevice?> _pickWatchDialog(List<BluetoothDevice> devices) async {
     final s = widget.vm.strings;
     return showModalBottomSheet<BluetoothDevice>(
       context: context,
@@ -105,16 +105,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
               Text(s.pickWatchTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
-              for (final r in results)
+              for (final d in devices)
                 ListTile(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   leading: MoserIcon(MoserSvgs.ble, color: MoserPalette.of(widget.vm.theme).accent),
                   title: Text(
-                    r.device.platformName.isNotEmpty ? r.device.platformName : r.advertisementData.advName,
+                    d.platformName.isNotEmpty ? d.platformName : 'MOSER Off-Grid',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text('${r.rssi} dBm'),
-                  onTap: () => Navigator.of(ctx).pop(r.device),
+                  subtitle: Text(d.remoteId.str),
+                  onTap: () => Navigator.of(ctx).pop(d),
                 ),
               const SizedBox(height: 8),
               TextButton(

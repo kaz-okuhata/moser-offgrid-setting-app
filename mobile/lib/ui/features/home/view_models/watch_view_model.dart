@@ -246,7 +246,7 @@ class WatchViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> makeHome(int slotIdx, {Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+  Future<void> makeHome(int slotIdx, {Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
     if (slotIdx <= 0 || slotIdx >= _cityIndices.length) return;
     final copy = List<int>.from(_cityIndices);
     final picked = copy.removeAt(slotIdx);
@@ -296,24 +296,24 @@ class WatchViewModel extends ChangeNotifier {
     SystemSound.play(SystemSoundType.click);
   }
 
-  Future<bool> _ensureConnected(Future<BluetoothDevice?> Function(List<ScanResult>)? picker) async {
+  Future<bool> _ensureConnected(Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker) async {
     if (_ble.isConnected) return true;
     _setStatus(strings.step1, StatusKind.busy);
-    final results = await _ble.scanMoserWatches();
-    if (results.isEmpty) {
+    final devices = await _ble.findMoserWatches();
+    if (devices.isEmpty) {
       throw StateError(strings.errNoWatchFound);
     }
     BluetoothDevice? chosen;
-    if (results.length == 1) {
-      chosen = results.first.device;
+    if (devices.length == 1) {
+      chosen = devices.first;
     } else if (picker != null) {
-      chosen = await picker(results);
+      chosen = await picker(devices);
       if (chosen == null) {
         _setStatus(strings.ready, StatusKind.idle);
         return false;
       }
     } else {
-      chosen = results.first.device;
+      chosen = devices.first;
     }
 
     await _ble.connectAndAuth(
@@ -357,7 +357,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> connectAndRead({Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+  Future<void> connectAndRead({Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
     _setStatus(strings.msgConnecting, StatusKind.busy);
     try {
       if (!await _ensureConnected(picker)) return;
@@ -405,7 +405,7 @@ class WatchViewModel extends ChangeNotifier {
 
   Future<void> setAlarm2InMinutes(
     int minutes, {
-    Future<BluetoothDevice?> Function(List<ScanResult>)? picker,
+    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
   }) async {
     _setStatus(strings.msgAlarmInBusy(minutes), StatusKind.busy);
     try {
@@ -435,7 +435,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> saveSelectedAlarm({Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+  Future<void> saveSelectedAlarm({Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
     final hhmm = '${_editHour.toString().padLeft(2, '0')}:${_editMinute.toString().padLeft(2, '0')}';
     _setStatus(strings.msgAlarmSaveBusy(_selectedAlarmSlot, hhmm), StatusKind.busy);
     try {
@@ -455,7 +455,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> quickToggleAlarm(int slot, {Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+  Future<void> quickToggleAlarm(int slot, {Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
     final cur = _alarms[slot - 1];
     final nextEnabled = !cur.enabled;
     final mask = cur.repeatMask == 0 ? MoserProtocol.everydayMask : cur.repeatMask;
@@ -483,7 +483,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> disableAlarm(int slot, {Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+  Future<void> disableAlarm(int slot, {Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
     _setStatus(strings.msgAlarmOffBusy(slot), StatusKind.busy);
     try {
       if (!await _ensureConnected(picker)) return;
@@ -503,7 +503,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> saveCities({Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+  Future<void> saveCities({Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
     _setStatus(strings.msgCitiesBusy, StatusKind.busy);
     try {
       if (!await _ensureConnected(picker)) return;
@@ -516,7 +516,7 @@ class WatchViewModel extends ChangeNotifier {
 
   Future<void> togglePref({
     required bool is24hPref,
-    Future<BluetoothDevice?> Function(List<ScanResult>)? picker,
+    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
   }) async {
     final nextVal = is24hPref ? !_is24h : !_isDst;
     _setStatus(strings.msgPrefsBusy, StatusKind.busy);
@@ -529,7 +529,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> syncRtc({Future<BluetoothDevice?> Function(List<ScanResult>)? picker}) async {
+  Future<void> syncRtc({Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
     _setStatus(strings.msgRtcBusy, StatusKind.busy);
     try {
       if (!await _ensureConnected(picker)) return;
@@ -542,7 +542,7 @@ class WatchViewModel extends ChangeNotifier {
 
   Future<void> executeNaturalLanguage(
     String text, {
-    Future<BluetoothDevice?> Function(List<ScanResult>)? picker,
+    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
   }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
@@ -601,7 +601,7 @@ class WatchViewModel extends ChangeNotifier {
 
   Future<void> _executeAiAction(
     AiAction act, {
-    Future<BluetoothDevice?> Function(List<ScanResult>)? picker,
+    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
   }) async {
     switch (act.action) {
       case 'alarm_disable':
