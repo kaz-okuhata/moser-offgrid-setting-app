@@ -72,6 +72,24 @@ flowchart LR
    - ※ `m1_user_id` はブラウザの `localStorage` にのみ保存され、外部サーバーへは一切送信されません
 3. 時計が他のスマホの公式アプリに接続していないことを確認し、右上の **「BLE接続」** → `MOSER 2` を選択
 
+### `m1_user_id` の調べ方 & ゲストモード（`0`）の条件
+
+`m1_user_id` は Moser 公式アプリの画面上には表示されない内部整数 ID です。
+
+- **ゲストモード（`0`）について**:
+  - 時計が **未紐付け状態**（工場出荷リセット直後、または公式アプリで時計の登録を解除した状態）であれば、ID を調べずに **`0`**（内部的に `0xFFFFFFFE` を送信）でそのまま接続できます。
+  - **すでに公式アプリとペアリング済みの時計** では、時計本体にアカウントの `m1_user_id` が記憶されているため、`0` を送ると `0xE1`（認証エラー）になります。公式アプリと共存したい場合は、以下のいずれかで一度だけ自分の `m1_user_id` を調べて入力してください。
+- **方法 A：iPhone の Bluetooth ログ（`.pklg`）から取得**
+  1. Apple 公式の「Bluetooth for iOS」ログプロファイルを iPhone にインストールし、公式 Moser アプリで時計に1回接続する
+  2. iPhone で `sysdiagnose`（音量上下＋サイドボタン同時押し）を取得し、Mac へ AirDrop
+  3. 展開したフォルダ内の `.pklg` に対して以下を実行すると、`0xBD` ハンドシェイクから `m1_user_id` を自動抽出できます：
+     ```bash
+     python3 -c 'import glob,re,struct; [print(f, struct.unpack(">I", m.group(1))[0]) for f in glob.glob("**/*.pklg", recursive=True) for m in re.finditer(rb"\xbd(.{4})", open(f,"rb").read()) if struct.unpack(">I", m.group(1))[0] < 10_000_000]'
+     ```
+- **方法 B：Android の HCI スヌープログ（`btsnoop_hci.log`）から取得**
+  1. 「開発者向けオプション」→「Bluetooth HCI スヌープログを有効にする」を ON にし、公式 Moser アプリで時計に1回接続する
+  2. `adb bugreport` 等で取得した `btsnoop_hci.log` から、上記と同様に `0xBD` に続く 4バイト（Big-Endian）を 10進数に変換する
+
 ### iPhone ホーム画面アイコン（ショートカット連携）
 Bluefy の URL スキームを使い、iPhone 標準の **ショートカット** アプリで **「URLを開く」** → **「ホーム画面に追加」** を作ると 1タップ起動できます：
 

@@ -72,6 +72,24 @@ flowchart LR
    - `m1_user_id` is stored strictly in your browser's `localStorage` and is never sent to any remote server
 3. Ensure the watch is not actively held by the official app on another phone, then tap **Connect BLE** → select `MOSER 2`
 
+### How to Find Your `m1_user_id` & Guest Mode (`0`) Rules
+
+`m1_user_id` is an internal integer account ID not displayed in the official Moser app UI.
+
+- **About Guest Mode (`0`)**:
+  - If your watch is **unbound** (factory reset or unlinked from the official app), you can connect directly with **`0`** (sends `0xFFFFFFFE`) without looking up any ID.
+  - If your watch is **already paired with the official app**, the watch stores your account's `m1_user_id` and will reject `0` with `0xE1` (Auth Error). To coexist with the official app, extract your `m1_user_id` once using one of the methods below:
+- **Method A: From iPhone Bluetooth Packet Log (`.pklg`)**
+  1. Install Apple's "Bluetooth for iOS" logging profile on your iPhone and connect to the watch once in the official Moser app
+  2. Capture a `sysdiagnose` (Volume Up + Volume Down + Side button) and AirDrop it to your Mac
+  3. Extract `m1_user_id` from the `0xBD` handshake packet in `.pklg` files:
+     ```bash
+     python3 -c 'import glob,re,struct; [print(f, struct.unpack(">I", m.group(1))[0]) for f in glob.glob("**/*.pklg", recursive=True) for m in re.finditer(rb"\xbd(.{4})", open(f,"rb").read()) if struct.unpack(">I", m.group(1))[0] < 10_000_000]'
+     ```
+- **Method B: From Android Bluetooth HCI Snoop Log (`btsnoop_hci.log`)**
+  1. Enable **Bluetooth HCI snoop log** in Developer Options and connect once in the official Moser app
+  2. Pull `btsnoop_hci.log` via `adb bugreport` and decode the 4 bytes (Big-Endian) following `0xBD` into a decimal integer
+
 ### iPhone Home Screen Shortcut (Bluefy Deep Links)
 Using Apple's **Shortcuts** app (`Open URLs` → `Add to Home Screen`), you can launch directly into Bluefy:
 
