@@ -980,7 +980,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: TextField(
                         controller: _nlController,
                         decoration: InputDecoration(
-                          hintText: s.nlHint,
+                          hintText: vm.aiConfig.isConfigured ? s.nlHint : s.nlHintLocal,
                           hintStyle: const TextStyle(fontSize: 13, color: MoserPalette.muted),
                           filled: true,
                           fillColor: MoserPalette.bg,
@@ -1014,8 +1014,40 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ],
                 ),
-                const SizedBox(height: 9),
-                Text(s.nlGuide, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.45)),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final ex in (vm.aiConfig.isConfigured ? s.nlChipsAi : s.nlChipsLocal)) ...[
+                        GestureDetector(
+                          onTap: () {
+                            _nlController.text = ex;
+                            _nlController.selection = TextSelection.collapsed(offset: ex.length);
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(right: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.04),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: MoserPalette.border),
+                            ),
+                            child: Text(
+                              ex,
+                              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: MoserPalette.muted),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  vm.aiConfig.isConfigured ? s.nlGuide : s.nlGuideLocal,
+                  style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.45),
+                ),
               ],
             ),
           ),
