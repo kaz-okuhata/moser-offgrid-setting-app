@@ -1,5 +1,11 @@
 # moser-offgrid-setting-app (`v0.5`)
 
+> [!WARNING]
+> **Disclaimer (Unofficial Project — Use at Your Own Risk)**
+> - This application and repository are **NOT an official product of H. Moser & Cie. or Sequent** and are completely unaffiliated with either company.
+> - This project was created **solely for the author's own personal convenience**.
+> - The author assumes no responsibility for any watch malfunction, data loss, or damages resulting from the use of this software. **Please use entirely at your own risk.**
+
 > **Language / 言語**: [日本語](./README.md) | **English**
 > **Structure**: `web/` (Web App Edition `v0.5`) / `mobile/` (Flutter iOS & Android Native Edition `v0.5`)
 
