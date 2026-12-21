@@ -1,6 +1,7 @@
-# H. Moser & Cie. Off-Grid — Serverless Web Bluetooth Control Center (`v2.2`)
+# moser-offgrid-setting-app — Web Edition (`v0.5`)
 
 > **Language / 言語**: [日本語](./README.md) | **English**
+> **Structure**: `web/` (Web App Edition `v0.5`, live) / `ios/` & `android/` (native mobile editions planned based on Web Edition)
 
 <p align="center">
   <img src="./docs/architecture.svg" alt="Moser Off-Grid Serverless Web BLE Architecture" width="100%" />
@@ -10,7 +11,7 @@ A **standalone, offline-first Web Bluetooth PWA** for controlling the **H. Moser
 
 ---
 
-## Key Features (`v2.2`)
+## Key Features (Web Edition `v0.5`)
 
 <p align="center">
   <img src="./docs/ui-overview.svg" alt="Moser Off-Grid v2.2 UI/UX Design System" width="100%" />
@@ -41,8 +42,8 @@ flowchart LR
   end
 
   subgraph Client["Smartphone / PC (Offline-First PWA)"]
-    SW["Service Worker\nsw.js (moser-offgrid-v2.2)"]
-    UI["index.html (v2.2)\nFumé Dial · 6 Langs · Custom SVG · Web Audio"]
+    SW["Service Worker\nweb/sw.js (moser-offgrid-web-v0.5)"]
+    UI["web/index.html (v0.5)\nFumé Dial · 6 Langs · Custom SVG · Web Audio"]
     LS["localStorage\nm1_user_id / theme / lang / sound"]
     SW <--> UI
     LS <--> UI
@@ -125,17 +126,18 @@ bluefy://open?url=https://<your-railway-domain>/?in=15
 
 ## Repository Structure
 
-| File | Purpose |
+| Path | Purpose |
 | :--- | :--- |
-| `index.html` | Single-file standalone Web Bluetooth PWA (UI + `MoserBLE` driver + 37-city table + 6-language `I18N` with 92 keys + Option C custom SVGs + Web Audio chime + local NL parser) |
-| `sw.js` | Offline Service Worker (Network-first + Cache fallback; excludes `/api/*`). Always bump `CACHE_NAME` on updates |
-| `manifest.json` / `icon.svg` | PWA manifest and minimalist fumé dial icon |
-| `serve.mjs` | Zero-dependency Node.js server with Fail-Closed Basic Auth, `PUBLIC_MODE`, `/health`, and optional `/api/ai-parse` proxy |
-| `test.mjs` | Automated CI test suite (validates `manifest.json`, inline JS syntax, `fetch()` whitelist, Fail-Closed `503`, Basic Auth `401`/`200`/`404`, AI `501`, and `PUBLIC_MODE` key protection) |
+| `web/index.html` | **Web Edition (`v0.5`)** standalone Web Bluetooth PWA (UI + `MoserBLE` driver + 37-city table + 6-language `I18N` with 92 keys + Option C custom SVGs + Web Audio chime + local NL parser) |
+| `web/sw.js` | Offline Service Worker (Network-first + Cache fallback; excludes `/api/*`). Always bump `CACHE_NAME` on updates |
+| `web/manifest.json` / `web/icon.svg` | PWA manifest and minimalist fumé dial icon |
+| `web/serve.mjs` | Zero-dependency Node.js server with Fail-Closed Basic Auth, `PUBLIC_MODE`, `/health`, and optional `/api/ai-parse` proxy |
+| `web/test.mjs` | Automated CI test suite (validates `manifest.json`, inline JS syntax, `fetch()` whitelist, Fail-Closed `503`, Basic Auth `401`/`200`/`404`, AI `501`, and `PUBLIC_MODE` key protection) |
+| `package.json` | Root entrypoint (`npm start` → `node web/serve.mjs`, `npm test` → `node web/test.mjs`, version `0.5.0`) |
 | `.github/workflows/ci-deploy.yml` | GitHub Actions CI (`node --check` + `npm test` on push/PR) |
-| `docs/architecture.svg` | System architecture diagram (`v2.2`) |
-| `docs/ui-overview.svg` | UI/UX design system overview diagram (`v2.2`) |
+| `docs/architecture.svg` / `docs/ui-overview.svg` | System architecture & UI/UX design system diagrams (`v0.5`) |
 | `README.md` / `README.en.md` | Complete Japanese & English handoff documentation |
+| *(Planned)* `ios/` / `android/` | Native mobile editions built on top of the Web Edition (`v0.5`) BLE GATT spec and UI/UX design system |
 
 > **Privacy Rule**: Local research/config files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, etc.) are excluded via `.gitignore`. Never commit personal `m1_user_id`, watch MAC address/suffix, or personal Railway URLs to tracked files.
 
@@ -219,7 +221,7 @@ sequenceDiagram
    - Trigger the Web Audio chime + luminescence flash + SVG sparkles **only after a confirmed watch write**.
    - Keep the version footer subtle at the bottom of the Settings tab.
 7. **Offline Cache Rule**
-   - Whenever `index.html` changes, always increment `CACHE_NAME` in `sw.js` (currently `moser-offgrid-v2.2`).
+   - Whenever `web/index.html` changes, always increment `CACHE_NAME` in `web/sw.js` (currently `moser-offgrid-web-v0.5`).
 
 ---
 
@@ -227,7 +229,7 @@ sequenceDiagram
 
 ```bash
 # 1. Syntax checks + full CI test suite (Fail-Closed 503 / Basic Auth / PUBLIC_MODE / AI)
-node --check serve.mjs && node --check sw.js && node --check test.mjs && npm test
+node --check web/serve.mjs && node --check web/sw.js && node --check web/test.mjs && npm test
 
 # 2. Run locally with Basic Auth
 PORT=8765 AUTH_USER=dev AUTH_PASS=devpass npm start

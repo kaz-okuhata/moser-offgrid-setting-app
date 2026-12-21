@@ -1,6 +1,7 @@
-# H. Moser & Cie. Off-Grid — Serverless Web Bluetooth Control Center (`v2.2`)
+# moser-offgrid-setting-app — Web Edition (`v0.5`)
 
 > **Language / 言語**: **日本語** | [English](./README.en.md)
+> **構成**: `web/`（Webアプリ版 `v0.5`・稼働中） / `ios/`・`android/`（Web版をベースに開発予定）
 
 <p align="center">
   <img src="./docs/architecture.svg" alt="Moser Off-Grid Serverless Web BLE Architecture" width="100%" />
@@ -10,7 +11,7 @@
 
 ---
 
-## 主な機能（v2.2）
+## 主な機能（Web版 v0.5）
 
 <p align="center">
   <img src="./docs/ui-overview.svg" alt="Moser Off-Grid v2.2 UI/UX Design System" width="100%" />
@@ -41,8 +42,8 @@ flowchart LR
   end
 
   subgraph Client["Smartphone / PC (Offline-First PWA)"]
-    SW["Service Worker\nsw.js (moser-offgrid-v2.2)"]
-    UI["index.html (v2.2)\nFumé Dial · 6 Langs · Custom SVG · Web Audio"]
+    SW["Service Worker\nweb/sw.js (moser-offgrid-web-v0.5)"]
+    UI["web/index.html (v0.5)\nFumé Dial · 6 Langs · Custom SVG · Web Audio"]
     LS["localStorage\nm1_user_id / theme / lang / sound"]
     SW <--> UI
     LS <--> UI
@@ -125,17 +126,18 @@ bluefy://open?url=https://<your-railway-domain>/?in=15
 
 ## リポジトリ構成
 
-| ファイル | 役割 |
+| パス | 役割 |
 | :--- | :--- |
-| `index.html` | 単一ファイルのスタンドアロン Web Bluetooth PWA 本体（UI + `MoserBLE` ドライバ + 37都市テーブル + 6言語 `I18N` 92キー + 案CカスタムSVG + Web Audio 完了音 + ローカル自然言語パーサー） |
-| `sw.js` | オフライン動作のための Service Worker（Network-first + Cache fallback、`/api/*` はキャッシュ除外）。更新時は `CACHE_NAME` を必ずインクリメント |
-| `manifest.json` / `icon.svg` | PWA マニフェストおよびミニマル・フュメ文字盤アイコン |
-| `serve.mjs` | 依存ゼロの Node.js 静的配信＋Optional AIプロキシサーバー（`/health` のみ無認証、Fail-Closed Basic認証、`PUBLIC_MODE` 対応） |
-| `test.mjs` | CI 自動テスト（`manifest.json`、inline JS 構文、`fetch()` 先制限、Fail-Closed `503`、Basic Auth `401`/`200`/`404`、AI `501`、`PUBLIC_MODE` での APIキー非露出検証） |
+| `web/index.html` | **Webアプリ版 (`v0.5`)** 本体（UI + `MoserBLE` ドライバ + 37都市テーブル + 6言語 `I18N` 92キー + 案CカスタムSVG + Web Audio 完了音 + ローカル自然言語パーサー） |
+| `web/sw.js` | オフライン動作のための Service Worker（Network-first + Cache fallback、`/api/*` はキャッシュ除外）。更新時は `CACHE_NAME` を必ずインクリメント |
+| `web/manifest.json` / `web/icon.svg` | PWA マニフェストおよびミニマル・フュメ文字盤アイコン |
+| `web/serve.mjs` | 依存ゼロの Node.js 静的配信＋Optional AIプロキシサーバー（`/health` のみ無認証、Fail-Closed Basic認証、`PUBLIC_MODE` 対応） |
+| `web/test.mjs` | CI 自動テスト（`manifest.json`、inline JS 構文、`fetch()` 先制限、Fail-Closed `503`、Basic Auth `401`/`200`/`404`、AI `501`、`PUBLIC_MODE` での APIキー非露出検証） |
+| `package.json` | ルートエントリポイント（`npm start` → `node web/serve.mjs`、`npm test` → `node web/test.mjs`、version `0.5.0`） |
 | `.github/workflows/ci-deploy.yml` | GitHub Actions CI（push / PR ごとに `node --check` + `npm test`） |
-| `docs/architecture.svg` | システム構成図イラスト（v2.2） |
-| `docs/ui-overview.svg` | UI/UX デザインシステム図解イラスト（v2.2） |
+| `docs/architecture.svg` / `docs/ui-overview.svg` | システム構成図・UI/UX デザインシステム図解イラスト（`v0.5`） |
 | `README.md` / `README.en.md` | 日本語 / 英語の完全引き継ぎドキュメント |
+| *(予定)* `ios/` / `android/` | Web版 (`v0.5`) の BLE GATT 仕様と UI/UX 設計をベースにしたネイティブモバイルアプリ版 |
 
 > **プライバシー原則**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py` 等の個人・ローカル調査ファイルは `.gitignore` で除外し、追跡対象ファイルには個人の `m1_user_id`・時計の MAC アドレス／末尾4桁・個人デプロイ URL を一切含めません。
 
@@ -219,7 +221,7 @@ sequenceDiagram
    - 完了音＋光＋スパークルは **時計への書き込み成功時のみ** 発火する（読み取りやエラー時は鳴らさない）。
    - バージョン表示は設定タブ最下部に控えめに配置する。
 7. **オフラインキャッシュ更新ルール**
-   - `index.html` を変更したら必ず `sw.js` の `CACHE_NAME`（現在 `moser-offgrid-v2.2`）をインクリメントすること。
+   - `web/index.html` を変更したら必ず `web/sw.js` の `CACHE_NAME`（現在 `moser-offgrid-web-v0.5`）をインクリメントすること。
 
 ---
 
@@ -227,7 +229,7 @@ sequenceDiagram
 
 ```bash
 # 1. 構文チェック & CI 自動テスト（Fail-Closed 503 / Basic Auth / PUBLIC_MODE / AI）
-node --check serve.mjs && node --check sw.js && node --check test.mjs && npm test
+node --check web/serve.mjs && node --check web/sw.js && node --check web/test.mjs && npm test
 
 # 2. ローカルで Basic 認証付きサーバーを起動して確認
 PORT=8765 AUTH_USER=dev AUTH_PASS=devpass npm start

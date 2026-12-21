@@ -24,7 +24,7 @@
 
   <rect width="920" height="340" rx="20" fill="url(#uibg)" stroke="#1e293b" stroke-width="1.5"/>
 
-  <text x="32" y="36" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" letter-spacing="1.6">UI / UX DESIGN SYSTEM (v2.2) — FINE HOROLOGY + PLAYFUL INTERACTION</text>
+  <text x="32" y="36" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" letter-spacing="1.6">UI / UX DESIGN SYSTEM (Web v0.5) — FINE HOROLOGY + PLAYFUL INTERACTION</text>
   <text x="32" y="54" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12">Minimalist Fumé Dial · Option C Custom SVG Icons · 6-Language Localization · Chime &amp; Luminescence Feedback</text>
 
   <!-- Left: Phone UI Mockup -->

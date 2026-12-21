@@ -18,8 +18,8 @@ jobs:
           node-version: 22
       - name: Syntax check JS files
         run: |
-          node --check serve.mjs
-          node --check sw.js
-          node --check test.mjs
+          node --check web/serve.mjs
+          node --check web/sw.js
+          node --check web/test.mjs
       - name: Run test suite
         run: npm test

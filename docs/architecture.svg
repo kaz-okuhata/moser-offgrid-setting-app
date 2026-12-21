@@ -27,7 +27,7 @@
   <rect width="920" height="370" rx="20" fill="url(#bg)" stroke="#1e293b" stroke-width="1.5"/>
 
   <!-- Header -->
-  <text x="32" y="38" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" letter-spacing="1.8">H. MOSER &amp; CIE. OFF-GRID (v2.2) — SERVERLESS WEB BLE ARCHITECTURE</text>
+  <text x="32" y="38" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" letter-spacing="1.6">MOSER OFF-GRID SETTING APP (Web v0.5) — SERVERLESS WEB BLE ARCHITECTURE</text>
   <text x="32" y="57" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12">Offline-first PWA · Direct Web Bluetooth · 6-Language Custom SVG UI · Optional GPT-6 Luna AI</text>
 
   <!-- Box 1: Hosting & Optional AI -->
@@ -39,7 +39,7 @@
   <text x="62" y="165" fill="#86efac" font-family="ui-monospace, monospace" font-size="11">Fail-Closed Basic Auth</text>
 
   <rect x="50" y="184" width="200" height="30" rx="8" fill="#192130" stroke="#334155"/>
-  <text x="62" y="203" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">index.html + sw.js (v2.2)</text>
+  <text x="62" y="203" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">web/index.html + sw.js (v0.5)</text>
 
   <rect x="50" y="222" width="200" height="48" rx="8" fill="#1a1812" stroke="#fbbf24" stroke-opacity="0.45"/>
   <text x="62" y="241" fill="#fde68a" font-family="ui-monospace, monospace" font-size="11">/api/ai-parse (Optional)</text>

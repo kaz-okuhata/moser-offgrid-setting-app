@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import net from "node:net";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function getFreePort() {
   return new Promise((resolve, reject) => {
@@ -27,7 +31,7 @@ async function waitForServer(port, timeoutMs = 4000) {
 }
 
 function startServer(env) {
-  return spawn(process.execPath, ["serve.mjs"], {
+  return spawn(process.execPath, [path.join(__dirname, "serve.mjs")], {
     env: { ...process.env, ...env },
     stdio: "ignore",
   });
@@ -35,11 +39,11 @@ function startServer(env) {
 
 async function run() {
   // 1. Validate manifest.json
-  const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "manifest.json"), "utf8"));
   assert.ok(manifest.name && manifest.start_url, "manifest.json missing required fields");
 
   // 2. Validate inline JS in index.html
-  const html = fs.readFileSync("index.html", "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(scriptMatch, "index.html missing <script>");
   new Function(scriptMatch[1]);
