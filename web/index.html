@@ -234,7 +234,19 @@
     .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); margin: 0 auto 14px; }
 
     /* Tactile Non-Linear Slider */
-    .slider-ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); padding: 0 4px; margin: -8px 0 14px; opacity: 0.75; }
+    .slider-ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); padding: 0 4px; margin: -8px 0 12px; opacity: 0.75; }
+    .mode-seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px;
+      padding: 4px; margin-bottom: 12px;
+    }
+    .mode-seg button {
+      border: none; background: transparent; color: var(--muted); border-radius: 9px;
+      padding: 8px 4px; font-size: 12px; font-weight: 700; box-shadow: none;
+    }
+    .mode-seg button.active {
+      background: var(--accent-soft); color: var(--accent);
+    }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%;
       background: #f8fafc; border: 3px solid var(--accent); box-shadow: 0 2px 12px var(--accent-soft); cursor: pointer;
@@ -476,6 +488,11 @@
         </div>
         <input id="minSlider" type="range" min="0" max="35" value="15" oninput="updateSliderPreview()" />
         <div class="slider-ticks"><span>1m</span><span>15m</span><span>30m</span><span>60m</span><span>120m</span></div>
+        <div class="mode-seg" role="group" aria-label="Repeat Mode">
+          <button type="button" class="active" data-qmode="once" onclick="setQuickMode('once')" data-i18n="mode_once">1回だけ</button>
+          <button type="button" data-qmode="everyday" onclick="setQuickMode('everyday')" data-i18n="everyday">毎日</button>
+          <button type="button" data-qmode="weekdays" onclick="setQuickMode('weekdays')" data-i18n="weekdays">平日</button>
+        </div>
         <div class="row">
           <button class="primary btn-ico" style="flex:1" id="setAlarm2Btn" onclick="setInMinutes(getSliderMinutes())"></button>
           <button class="danger" onclick="disableAlarm(2)">OFF</button>
@@ -839,6 +856,7 @@
         edit_btn: "編集", done_btn: "完了", tap_to_edit: "タップで編集",
         pref_lang: "言語 / Language", pref_lang_sub: "表示言語を切り替え",
         msg_quick_auto_off: "鳴動済みのクイック Alarm 2 を自動でOFFにしました",
+        mode_once: "1回だけ",
       },
       en: {
         connect: "Connect BLE", reload: "Refresh", disconnect: "Disconnect", disconnected: "● Disconnected",
@@ -901,6 +919,7 @@
         edit_btn: "Edit", done_btn: "Done", tap_to_edit: "Tap to edit",
         pref_lang: "Language", pref_lang_sub: "Switch app display language",
         msg_quick_auto_off: "Auto-disabled expired quick Alarm 2",
+        mode_once: "Once",
       },
       fr: {
         connect: "Connexion BLE", reload: "Lire", disconnect: "Déconnecter", disconnected: "● Déconnecté",
@@ -963,6 +982,7 @@
         edit_btn: "Modifier", done_btn: "Terminé", tap_to_edit: "Toucher pour éditer",
         pref_lang: "Langue", pref_lang_sub: "Changer la langue d'affichage",
         msg_quick_auto_off: "Alarme rapide 2 expirée désactivée automatiquement",
+        mode_once: "1 fois",
       },
       de: {
         connect: "BLE verbinden", reload: "Laden", disconnect: "Trennen", disconnected: "● Getrennt",
@@ -1025,6 +1045,7 @@
         edit_btn: "Bearbeiten", done_btn: "Fertig", tap_to_edit: "Tippen zum Bearbeiten",
         pref_lang: "Sprache", pref_lang_sub: "Anzeigesprache wechseln",
         msg_quick_auto_off: "Abgelaufener Schnell-Alarm 2 automatisch ausgeschaltet",
+        mode_once: "Einmal",
       },
       it: {
         connect: "Connetti BLE", reload: "Leggi", disconnect: "Disconnetti", disconnected: "● Disconnesso",
@@ -1087,6 +1108,7 @@
         edit_btn: "Modifica", done_btn: "Fine", tap_to_edit: "Tocca per modificare",
         pref_lang: "Lingua", pref_lang_sub: "Cambia lingua dell'app",
         msg_quick_auto_off: "Sveglia rapida 2 scaduta spenta automaticamente",
+        mode_once: "1 volta",
       },
       es: {
         connect: "Conectar BLE", reload: "Leer", disconnect: "Desconectar", disconnected: "● Desconectado",
@@ -1149,6 +1171,7 @@
         edit_btn: "Editar", done_btn: "Listo", tap_to_edit: "Toca para editar",
         pref_lang: "Idioma", pref_lang_sub: "Cambiar idioma de la app",
         msg_quick_auto_off: "Alarma rápida 2 expirada apagada automáticamente",
+        mode_once: "1 vez",
       },
     };
     const SUPPORTED_LANGS = Object.keys(I18N);
@@ -1430,7 +1453,12 @@
     let aiEnabled = false;
     let aiModel = "";
     let gmtEditMode = false;
+    let quickRepeatMode = "once"; // "once" | "everyday" | "weekdays"
     let toastTimer = null;
+    function setQuickMode(mode) {
+      quickRepeatMode = mode;
+      document.querySelectorAll("[data-qmode]").forEach(b => b.classList.toggle("active", b.dataset.qmode === mode));
+    }
     // Non-linear tactile stops: 1..15 by 1 min, 20..120 by 5 min (36 steps)
     const SLIDER_STEPS = [
       1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,
@@ -1896,15 +1924,23 @@
         applyWatchTime(wt);
         const baseDate = wt.watchUtc || new Date();
         const target = getTimeInTz(activeTzName, minutes, baseDate);
-        const oneDayMask = 1 << target.weekday;
-        const alarms = await ble.writeAlarm(2, target.h, target.m, oneDayMask, true);
+        const mask = quickRepeatMode === "everyday"
+          ? 0x7F
+          : quickRepeatMode === "weekdays"
+            ? 0x3E
+            : (1 << target.weekday);
+        const alarms = await ble.writeAlarm(2, target.h, target.m, mask, true);
         applyAlarms(alarms);
-        saveQuickOneShotMeta({
-          hour: target.h,
-          minute: target.m,
-          mask: oneDayMask,
-          expiresAtMs: Date.now() + (minutes + 1) * 60000,
-        });
+        if (quickRepeatMode === "once") {
+          saveQuickOneShotMeta({
+            hour: target.h,
+            minute: target.m,
+            mask,
+            expiresAtMs: Date.now() + (minutes + 1) * 60000,
+          });
+        } else {
+          saveQuickOneShotMeta(null);
+        }
         setStatus(tr("msg_alarm_in_ok")(target.str, minutes), "ok", true);
       } catch (e) {
         setStatus(`[${currentStep}] ${tr("err_prefix")}: ${formatErr(e)}`, "err");

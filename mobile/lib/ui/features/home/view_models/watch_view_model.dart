@@ -14,6 +14,8 @@ import '../../../core/i18n.dart';
 
 enum StatusKind { idle, busy, ok, error }
 
+enum QuickRepeatMode { once, everyday, weekdays }
+
 class WatchViewModel extends ChangeNotifier {
   WatchViewModel({
     required MoserBleService bleService,
@@ -52,6 +54,7 @@ class WatchViewModel extends ChangeNotifier {
   ];
 
   int _sliderStepIndex = 15; // 20 min
+  QuickRepeatMode _quickRepeatMode = QuickRepeatMode.once;
   int _selectedAlarmSlot = 1;
   int _editHour = 6;
   int _editMinute = 0;
@@ -79,6 +82,7 @@ class WatchViewModel extends ChangeNotifier {
   List<AlarmItem> get alarms => List.unmodifiable(_alarms);
   int get sliderStepIndex => _sliderStepIndex;
   int get sliderMinutes => sliderSteps[_sliderStepIndex];
+  QuickRepeatMode get quickRepeatMode => _quickRepeatMode;
   bool get showToast => _statusKind != StatusKind.idle && _statusMessage.isNotEmpty;
   int get selectedAlarmSlot => _selectedAlarmSlot;
   int get editHour => _editHour;
@@ -177,6 +181,14 @@ class WatchViewModel extends ChangeNotifier {
     final clamped = idx.clamp(0, sliderSteps.length - 1);
     if (clamped != _sliderStepIndex) {
       _sliderStepIndex = clamped;
+      HapticFeedback.selectionClick();
+      notifyListeners();
+    }
+  }
+
+  void setQuickRepeatMode(QuickRepeatMode mode) {
+    if (_quickRepeatMode != mode) {
+      _quickRepeatMode = mode;
       HapticFeedback.selectionClick();
       notifyListeners();
     }
@@ -414,21 +426,29 @@ class WatchViewModel extends ChangeNotifier {
       final wt = await _ble.readWatchStatus();
       _applyStatus(wt);
       final target = activeCity.nowInCity(baseUtc: wt.watchUtc ?? DateTime.now().toUtc(), addMinutes: minutes);
-      final oneDayMask = MoserProtocol.weekdayMaskForDateTime(target);
+      final mask = switch (_quickRepeatMode) {
+        QuickRepeatMode.everyday => MoserProtocol.everydayMask,
+        QuickRepeatMode.weekdays => MoserProtocol.weekdaysMask,
+        QuickRepeatMode.once => MoserProtocol.weekdayMaskForDateTime(target),
+      };
       final alarms = await _ble.writeAlarm(
         slot: 2,
         hour: target.hour,
         minute: target.minute,
-        repeatMask: oneDayMask,
+        repeatMask: mask,
         enabled: true,
       );
       _applyAlarms(alarms);
-      await _prefs.setQuickOneShotMeta({
-        'hour': target.hour,
-        'minute': target.minute,
-        'mask': oneDayMask,
-        'expiresAtMs': DateTime.now().millisecondsSinceEpoch + (minutes + 1) * 60000,
-      });
+      if (_quickRepeatMode == QuickRepeatMode.once) {
+        await _prefs.setQuickOneShotMeta({
+          'hour': target.hour,
+          'minute': target.minute,
+          'mask': mask,
+          'expiresAtMs': DateTime.now().millisecondsSinceEpoch + (minutes + 1) * 60000,
+        });
+      } else {
+        await _prefs.setQuickOneShotMeta(null);
+      }
       final hhmm = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
       _setStatus(strings.msgAlarmInOk(hhmm, minutes), StatusKind.ok, celebrate: true);
     } catch (e) {

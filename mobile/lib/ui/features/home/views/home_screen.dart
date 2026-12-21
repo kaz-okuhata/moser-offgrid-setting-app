@@ -807,7 +807,49 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: MoserPalette.card2,
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(color: MoserPalette.border),
+                  ),
+                  child: Row(
+                    children: [
+                      for (final entry in [
+                        (QuickRepeatMode.once, s.modeOnce),
+                        (QuickRepeatMode.everyday, s.everyday),
+                        (QuickRepeatMode.weekdays, s.weekdays),
+                      ])
+                        Expanded(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => vm.setQuickRepeatMode(entry.$1),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: vm.quickRepeatMode == entry.$1 ? p.accentSoft : Colors.transparent,
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                              child: Text(
+                                entry.$2,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: vm.quickRepeatMode == entry.$1 ? p.accent : MoserPalette.muted,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(

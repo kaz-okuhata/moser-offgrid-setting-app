@@ -87,6 +87,7 @@ class AppStrings {
     required this.aiLocalBadge,
     required this.errAiNoAction,
     required this.msgQuickAutoOff,
+    required this.modeOnce,
   });
 
   final String code;
@@ -173,6 +174,7 @@ class AppStrings {
   final String aiLocalBadge;
   final String errAiNoAction;
   final String msgQuickAutoOff;
+  final String modeOnce;
 
   String msgAiParsing(String provider, String model) => switch (code) {
         'ja' => '$provider ($model) で解析中...',
@@ -419,6 +421,7 @@ class AppStrings {
       aiLocalBadge: 'ローカル解析',
       errAiNoAction: '時計の操作として解釈できませんでした。',
       msgQuickAutoOff: '鳴動済みのクイック Alarm 2 を自動でOFFにしました',
+      modeOnce: '1回だけ',
     ),
     'en': AppStrings(
       code: 'en',
@@ -505,6 +508,7 @@ class AppStrings {
       aiLocalBadge: 'Local Parser',
       errAiNoAction: 'Could not interpret as a watch command.',
       msgQuickAutoOff: 'Auto-disabled expired quick Alarm 2',
+      modeOnce: 'Once',
     ),
     'fr': AppStrings(
       code: 'fr',
@@ -591,6 +595,7 @@ class AppStrings {
       aiLocalBadge: 'Local',
       errAiNoAction: 'Impossible d\'interpréter comme commande de montre.',
       msgQuickAutoOff: 'Alarme rapide 2 expirée désactivée automatiquement',
+      modeOnce: '1 fois',
     ),
     'de': AppStrings(
       code: 'de',
@@ -677,6 +682,7 @@ class AppStrings {
       aiLocalBadge: 'Lokal',
       errAiNoAction: 'Konnte nicht als Uhr-Befehl gedeutet werden.',
       msgQuickAutoOff: 'Abgelaufener Schnell-Alarm 2 automatisch ausgeschaltet',
+      modeOnce: 'Einmal',
     ),
     'it': AppStrings(
       code: 'it',
@@ -763,6 +769,7 @@ class AppStrings {
       aiLocalBadge: 'Locale',
       errAiNoAction: 'Impossibile interpretare come comando dell\'orologio.',
       msgQuickAutoOff: 'Sveglia rapida 2 scaduta spenta automaticamente',
+      modeOnce: '1 volta',
     ),
     'es': AppStrings(
       code: 'es',
@@ -849,6 +856,7 @@ class AppStrings {
       aiLocalBadge: 'Local',
       errAiNoAction: 'No se pudo interpretar como comando del reloj.',
       msgQuickAutoOff: 'Alarma rápida 2 expirada apagada automáticamente',
+      modeOnce: '1 vez',
     ),
   };
 }
