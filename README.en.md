@@ -87,12 +87,21 @@ flowchart LR
 - **Android**: **Chrome** ("Add to Home Screen" for full offline PWA).
 - **macOS / Windows**: **Chrome / Edge**.
 
-### Finding `m1_user_id` & Guest Mode (`0`)
-`m1_user_id` is an internal integer ID not shown in the official Moser app UI (guarded in Settings behind a locked view + Edit button to prevent accidental changes).
+### Recommended Default Flow: Guest Mode (`m1_user_id = 0`)
 
-- **Guest Mode (`0`)**:
-  - Works out of the box if the watch is **unbound** (factory reset or unpaired from the official app), sending `0xFFFFFFFE`.
-  - If already paired to the official app, `0` returns `0xE1` (Auth mismatch); extract your `m1_user_id` once using either method below:
+> [!TIP]
+> **Why is Guest Mode (`0`) the recommended default?**
+> - Due to iOS and Android app sandboxing, `Off-Grid+` cannot read `m1_user_id` from the official Moser app or intercept its BLE traffic.
+> - Because `Off-Grid+` already handles all daily watch operations (Alarms, GMT 6 cities, RTC sync, 24H, Auto DST, Device Info), **unpairing the watch in the official app lets you connect immediately with `m1_user_id = 0` (Guest Mode) with zero ID lookup** (only reconnect to the official app when a firmware update is needed).
+> - If a watch is still bound to the official app, `0` returns `0xE1`, and `Off-Grid+` automatically opens a guided sheet explaining both Guest Mode and co-existence setup.
+
+#### First-Time BLE Onboarding & Connection UX (Implemented)
+1. **30-Second Quick Setup Sheet**: Shown once on first launch (and reopenable anytime from Settings → Setup Guide): force-quit official app → Guest Mode `0` works out of the box → tap Find Watch.
+2. **Guided Troubleshooting Checklists**: Automatically pops up on Watch Not Found (① force-quit official app, ② press watch pusher once, ③ check Bluetooth) or `0xE1` Auth Mismatch.
+3. **`#XXXX` 4-Char Code + Proximity (RSSI) Picker**: Extracts the watch's 4-char MAC suffix (`#XXXX`) from Manufacturer ID `0x61C2` advertising data and sorts multi-watch pickers closest-first.
+4. **Remembered Watch Fast Direct Reconnect**: Saves the last connected watch's device ID locally for instant 2nd+ reconnect without waiting for a full scan (resettable anytime via Settings → Switch Watch).
+
+#### Co-existing with the Official App (Extracting `m1_user_id`)
 - **Method A (iOS `.pklg` Bluetooth log)**:
   1. Install Apple's "Bluetooth for iOS" logging profile and connect once with the official Moser app.
   2. Capture `sysdiagnose`, transfer to Mac, and run:

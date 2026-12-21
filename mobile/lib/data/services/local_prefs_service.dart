@@ -21,6 +21,8 @@ class LocalPrefsService {
   static const _kAiBaseUrl = 'moser_ai_base_url';
   static const _kQuickOneShot = 'moser_quick_a2_oneshot';
   static const _kAiHistory = 'moser_ai_history';
+  static const _kLastWatchId = 'moser_last_watch_id';
+  static const _kOnboardingDone = 'moser_onboarding_done';
 
   Future<int> getUserId() async {
     final prefs = await SharedPreferences.getInstance();
@@ -137,5 +139,30 @@ class LocalPrefsService {
     } else {
       await prefs.setString(_kAiHistory, jsonEncode(items));
     }
+  }
+
+  Future<String?> getLastWatchId() async {
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getString(_kLastWatchId);
+    return (id != null && id.isNotEmpty) ? id : null;
+  }
+
+  Future<void> setLastWatchId(String? id) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (id == null || id.isEmpty) {
+      await prefs.remove(_kLastWatchId);
+    } else {
+      await prefs.setString(_kLastWatchId, id);
+    }
+  }
+
+  Future<bool> getOnboardingDone() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kOnboardingDone) ?? false;
+  }
+
+  Future<void> setOnboardingDone(bool done) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kOnboardingDone, done);
   }
 }

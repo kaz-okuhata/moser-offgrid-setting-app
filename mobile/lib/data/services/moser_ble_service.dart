@@ -6,6 +6,42 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import '../../domain/models/moser_protocol.dart';
 import '../../domain/models/watch_models.dart';
 
+/// Represents a discovered Moser Off-Grid watch with optional 4-char MAC suffix (#XXXX) & RSSI.
+class DiscoveredWatch {
+  const DiscoveredWatch({
+    required this.device,
+    required this.name,
+    this.code4,
+    this.rssi = -99,
+    this.isSaved = false,
+  });
+
+  final BluetoothDevice device;
+  final String name;
+  final String? code4;
+  final int rssi;
+  final bool isSaved;
+
+  String get displayLabel => code4 != null ? '$name (#$code4)' : name;
+}
+
+class MoserAuthException implements Exception {
+  const MoserAuthException(this.code, this.message);
+  final String code;
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+class MoserNotFoundException implements Exception {
+  const MoserNotFoundException(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 /// Native iOS (CoreBluetooth) & Android (BluetoothGatt) driver for Moser Off-Grid.
 class MoserBleService {
   BluetoothDevice? _device;
@@ -25,27 +61,64 @@ class MoserBleService {
 
   static const int moserManufacturerId = 0x61C2;
 
-  /// Wait until iOS/Android Bluetooth adapter is ON, check already-connected system devices,
-  /// then scan by name ("MOSER"), manufacturer ID (0x61C2), or Moser service UUID.
-  Future<List<BluetoothDevice>> findMoserWatches({
-    Duration timeout = const Duration(seconds: 7),
-  }) async {
-    // 1. Wait for Bluetooth adapter to finish initializing (crucial on first iOS permission grant)
+  static String? extractCode4(Map<int, List<int>> mfgData) {
+    final bytes = mfgData[moserManufacturerId];
+    if (bytes == null || bytes.length < 2) return null;
+    final b1 = bytes[bytes.length - 2].toRadixString(16).padLeft(2, '0');
+    final b2 = bytes[bytes.length - 1].toRadixString(16).padLeft(2, '0');
+    return '$b1$b2'.toUpperCase();
+  }
+
+  /// Wait until iOS/Android Bluetooth adapter is ON.
+  Future<void> _waitAdapterOn() async {
     try {
       await FlutterBluePlus.adapterState
           .firstWhere((s) => s == BluetoothAdapterState.on)
           .timeout(const Duration(seconds: 4));
     } catch (_) {}
+  }
 
-    final found = <String, BluetoothDevice>{};
-
-    // 2. Check devices already connected to iOS/Android exposing the Moser GATT service
+  /// Attempt fast direct reconnect to a previously remembered watch ID without scanning.
+  Future<BluetoothDevice?> tryFastDirectDevice(String savedRemoteId) async {
+    await _waitAdapterOn();
     try {
       final sysDevices = await FlutterBluePlus.systemDevices([
         Guid(MoserProtocol.serviceUuid),
       ]);
       for (final d in sysDevices) {
-        found[d.remoteId.str] = d;
+        if (d.remoteId.str == savedRemoteId) return d;
+      }
+      final direct = BluetoothDevice.fromId(savedRemoteId);
+      await direct.connect(timeout: const Duration(seconds: 4), autoConnect: false);
+      return direct;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Scan by name ("MOSER"), manufacturer ID (0x61C2), or Moser service UUID.
+  /// Returns discovered watches sorted by saved-watch first, then strongest RSSI (closest first).
+  Future<List<DiscoveredWatch>> findMoserWatches({
+    String? savedRemoteId,
+    Duration timeout = const Duration(seconds: 7),
+  }) async {
+    await _waitAdapterOn();
+
+    final found = <String, DiscoveredWatch>{};
+
+    // Check devices already connected to iOS/Android exposing the Moser GATT service
+    try {
+      final sysDevices = await FlutterBluePlus.systemDevices([
+        Guid(MoserProtocol.serviceUuid),
+      ]);
+      for (final d in sysDevices) {
+        final name = d.platformName.isNotEmpty ? d.platformName : 'MOSER Off-Grid';
+        found[d.remoteId.str] = DiscoveredWatch(
+          device: d,
+          name: name,
+          rssi: -40,
+          isSaved: d.remoteId.str == savedRemoteId,
+        );
       }
     } catch (_) {}
 
@@ -53,21 +126,30 @@ class MoserBleService {
       return found.values.toList();
     }
 
-    // 3. Active BLE scan matching name, manufacturer ID 0x61C2, or Moser service UUID
+    // Active BLE scan matching name, manufacturer ID 0x61C2, or Moser service UUID
     final earlyStop = Completer<void>();
     final sub = FlutterBluePlus.onScanResults.listen((results) {
       for (final r in results) {
-        final name = (r.device.platformName.isNotEmpty
-                ? r.device.platformName
-                : r.advertisementData.advName)
-            .toUpperCase();
+        final rawName = r.device.platformName.isNotEmpty
+            ? r.device.platformName
+            : r.advertisementData.advName;
+        final upper = rawName.toUpperCase();
         final hasMfg = r.advertisementData.manufacturerData.containsKey(moserManufacturerId);
         final hasSvc = r.advertisementData.serviceUuids
             .any((u) => u.str.toLowerCase() == MoserProtocol.serviceUuid);
-        if (name.contains('MOSER') || hasMfg || hasSvc) {
-          found[r.device.remoteId.str] = r.device;
+        if (upper.contains('MOSER') || hasMfg || hasSvc) {
+          final id = r.device.remoteId.str;
+          final code4 = extractCode4(r.advertisementData.manufacturerData);
+          final existing = found[id];
+          found[id] = DiscoveredWatch(
+            device: r.device,
+            name: rawName.isNotEmpty ? rawName : (existing?.name ?? 'MOSER Off-Grid'),
+            code4: code4 ?? existing?.code4,
+            rssi: r.rssi,
+            isSaved: id == savedRemoteId,
+          );
           if (!earlyStop.isCompleted) {
-            Future<void>.delayed(const Duration(milliseconds: 1200), () {
+            Future<void>.delayed(const Duration(milliseconds: 1400), () {
               if (!earlyStop.isCompleted) earlyStop.complete();
             });
           }
@@ -84,7 +166,12 @@ class MoserBleService {
       await FlutterBluePlus.stopScan();
       await sub.cancel();
     }
-    return found.values.toList();
+    final list = found.values.toList()
+      ..sort((a, b) {
+        if (a.isSaved != b.isSaved) return a.isSaved ? -1 : 1;
+        return b.rssi.compareTo(a.rssi);
+      });
+    return list;
   }
 
   /// Connect to [device], discover characteristics sequentially, and run 0xBD handshake.
@@ -201,7 +288,7 @@ class MoserBleService {
         onTimeout: () => throw TimeoutException(timeoutMsg),
       );
       if (code != 'aa') {
-        throw StateError(authErrBuilder(code, userId));
+        throw MoserAuthException(code, authErrBuilder(code, userId));
       }
     } finally {
       await sub.cancel();

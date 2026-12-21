@@ -13,6 +13,8 @@ import '../../../../domain/models/watch_models.dart';
 import '../../../core/chime_player.dart';
 import '../../../core/i18n.dart';
 
+typedef WatchPicker = Future<DiscoveredWatch?> Function(List<DiscoveredWatch>);
+
 enum StatusKind { idle, busy, ok, error }
 
 enum QuickRepeatMode { once, everyday, weekdays }
@@ -91,6 +93,10 @@ class WatchViewModel extends ChangeNotifier {
   bool _isListening = false;
   String _liveTranscript = '';
   double _voiceLevel = 0.0;
+  String? _lastWatchId;
+  bool _onboardingDone = true;
+  String? _troubleshootKind; // 'not_found' | 'auth_e1'
+  int _troubleshootNonce = 0;
 
   // Getters
   MoserFumeTheme get theme => _theme;
@@ -123,6 +129,10 @@ class WatchViewModel extends ChangeNotifier {
   bool get isListening => _isListening;
   String get liveTranscript => _liveTranscript;
   double get voiceLevel => _voiceLevel;
+  String? get lastWatchId => _lastWatchId;
+  bool get needsOnboarding => !_onboardingDone;
+  String? get troubleshootKind => _troubleshootKind;
+  int get troubleshootNonce => _troubleshootNonce;
 
   GmtCity get activeCity => _watchStatus?.effectiveCity ?? kCityByIndex[_cityIndices.first] ?? kGmtCities[31];
 
@@ -146,6 +156,8 @@ class WatchViewModel extends ChangeNotifier {
     _theme = MoserFumeTheme.fromId(await _prefs.getThemeId());
     _soundEnabled = await _prefs.getSoundEnabled();
     _aiConfig = await _prefs.getAiConfig();
+    _lastWatchId = await _prefs.getLastWatchId();
+    _onboardingDone = await _prefs.getOnboardingDone();
     final savedHist = await _prefs.getAiHistory();
     _aiHistory = savedHist.map(AiLogEntry.fromJson).where((e) => e.query.isNotEmpty).toList();
     final savedLang = await _prefs.getLang();
@@ -290,7 +302,7 @@ class WatchViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> makeHome(int slotIdx, {Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
+  Future<void> makeHome(int slotIdx, {WatchPicker? picker}) async {
     if (slotIdx <= 0 || slotIdx >= _cityIndices.length) return;
     final copy = List<int>.from(_cityIndices);
     final picked = copy.removeAt(slotIdx);
@@ -340,46 +352,91 @@ class WatchViewModel extends ChangeNotifier {
     MoserChimePlayer.playSuccessChime();
   }
 
+  Future<void> completeOnboarding() async {
+    _onboardingDone = true;
+    await _prefs.setOnboardingDone(true);
+    notifyListeners();
+  }
+
+  Future<void> forgetSavedWatch() async {
+    _lastWatchId = null;
+    await _prefs.setLastWatchId(null);
+    await disconnect();
+  }
+
+  void clearTroubleshoot() {
+    _troubleshootKind = null;
+  }
+
+  void _triggerTroubleshoot(String kind) {
+    _troubleshootKind = kind;
+    _troubleshootNonce++;
+    notifyListeners();
+  }
+
   Future<bool> _ensureConnected(
-    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker, {
+    WatchPicker? picker, {
     bool hydrate = true,
   }) async {
     if (_ble.isConnected) return true;
     _setStatus(strings.step1, StatusKind.busy);
-    final devices = await _ble.findMoserWatches();
-    if (devices.isEmpty) {
-      throw StateError(strings.errNoWatchFound);
-    }
-    BluetoothDevice? chosen;
-    if (devices.length == 1) {
-      chosen = devices.first;
-    } else if (picker != null) {
-      chosen = await picker(devices);
-      if (chosen == null) {
-        _setStatus(strings.ready, StatusKind.idle);
-        return false;
-      }
-    } else {
-      chosen = devices.first;
+
+    BluetoothDevice? chosenDevice;
+    // Fast direct reconnect to previously remembered watch (skips full scan)
+    if (_lastWatchId != null) {
+      chosenDevice = await _ble.tryFastDirectDevice(_lastWatchId!);
     }
 
-    await _ble.connectAndAuth(
-      device: chosen,
-      userId: _userId,
-      onStep: (s) {
-        final msg = switch (s) {
-          2 => strings.step2,
-          3 => strings.step3,
-          4 => strings.step4,
-          5 => strings.step5(_userId),
-          _ => strings.step1,
-        };
-        _setStatus(msg, StatusKind.busy);
-      },
-      handshakeTimeoutMsg: strings.errHandshakeTimeout,
-      authErrBuilder: strings.errAuth,
-    );
+    if (chosenDevice == null) {
+      final watches = await _ble.findMoserWatches(savedRemoteId: _lastWatchId);
+      if (watches.isEmpty) {
+        _triggerTroubleshoot('not_found');
+        throw MoserNotFoundException(strings.errNoWatchFound);
+      }
+      if (watches.length == 1) {
+        chosenDevice = watches.first.device;
+      } else if (picker != null) {
+        final picked = await picker(watches);
+        if (picked == null) {
+          _setStatus(strings.ready, StatusKind.idle);
+          return false;
+        }
+        chosenDevice = picked.device;
+      } else {
+        chosenDevice = watches.first.device;
+      }
+    }
+
+    try {
+      await _ble.connectAndAuth(
+        device: chosenDevice,
+        userId: _userId,
+        onStep: (s) {
+          final msg = switch (s) {
+            2 => strings.step2,
+            3 => strings.step3,
+            4 => strings.step4,
+            5 => strings.step5(_userId),
+            _ => strings.step1,
+          };
+          _setStatus(msg, StatusKind.busy);
+        },
+        handshakeTimeoutMsg: strings.errHandshakeTimeout,
+        authErrBuilder: strings.errAuth,
+      );
+    } on MoserAuthException catch (e) {
+      if (e.code == 'e1') {
+        _triggerTroubleshoot('auth_e1');
+      }
+      rethrow;
+    }
+
     _isConnected = true;
+    final idStr = chosenDevice.remoteId.str;
+    if (_lastWatchId != idStr) {
+      _lastWatchId = idStr;
+      await _prefs.setLastWatchId(idStr);
+    }
     if (hydrate) {
       try {
         _battery = await _ble.readBattery();
@@ -418,7 +475,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> connectAndRead({Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
+  Future<void> connectAndRead({WatchPicker? picker}) async {
     _setStatus(strings.msgConnecting, StatusKind.busy);
     try {
       if (!await _ensureConnected(picker, hydrate: false)) return;
@@ -471,7 +528,7 @@ class WatchViewModel extends ChangeNotifier {
 
   Future<void> setAlarm2InMinutes(
     int minutes, {
-    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
+    WatchPicker? picker,
   }) async {
     _setStatus(strings.msgAlarmInBusy(minutes), StatusKind.busy);
     try {
@@ -509,7 +566,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> saveSelectedAlarm({Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
+  Future<void> saveSelectedAlarm({WatchPicker? picker}) async {
     final hhmm = '${_editHour.toString().padLeft(2, '0')}:${_editMinute.toString().padLeft(2, '0')}';
     _setStatus(strings.msgAlarmSaveBusy(_selectedAlarmSlot, hhmm), StatusKind.busy);
     try {
@@ -529,7 +586,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> quickToggleAlarm(int slot, {Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
+  Future<void> quickToggleAlarm(int slot, {WatchPicker? picker}) async {
     final cur = _alarms[slot - 1];
     final nextEnabled = !cur.enabled;
     final mask = cur.repeatMask;
@@ -557,7 +614,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> disableAlarm(int slot, {Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
+  Future<void> disableAlarm(int slot, {WatchPicker? picker}) async {
     _setStatus(strings.msgAlarmOffBusy(slot), StatusKind.busy);
     try {
       if (!await _ensureConnected(picker)) return;
@@ -577,7 +634,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> saveCities({Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
+  Future<void> saveCities({WatchPicker? picker}) async {
     _setStatus(strings.msgCitiesBusy, StatusKind.busy);
     try {
       if (!await _ensureConnected(picker)) return;
@@ -591,7 +648,7 @@ class WatchViewModel extends ChangeNotifier {
   Future<void> togglePref({
     required bool is24hPref,
     bool? targetValue,
-    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
+    WatchPicker? picker,
   }) async {
     final prevVal = is24hPref ? _is24h : _isDst;
     final nextVal = targetValue ?? !prevVal;
@@ -624,7 +681,7 @@ class WatchViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> syncRtc({Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker}) async {
+  Future<void> syncRtc({WatchPicker? picker}) async {
     _setStatus(strings.msgRtcBusy, StatusKind.busy);
     try {
       if (!await _ensureConnected(picker)) return;
@@ -648,7 +705,7 @@ class WatchViewModel extends ChangeNotifier {
   }
 
   Future<void> toggleVoiceListening({
-    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
+    WatchPicker? picker,
     void Function(String spoken)? onTranscribed,
     VoidCallback? onExecutedSuccess,
   }) async {
@@ -699,7 +756,7 @@ class WatchViewModel extends ChangeNotifier {
 
   Future<bool> executeNaturalLanguage(
     String text, {
-    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
+    WatchPicker? picker,
   }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return false;
@@ -768,7 +825,7 @@ class WatchViewModel extends ChangeNotifier {
 
   Future<void> _executeAiAction(
     AiAction act, {
-    Future<BluetoothDevice?> Function(List<BluetoothDevice>)? picker,
+    WatchPicker? picker,
   }) async {
     switch (act.action) {
       case 'alarm_disable':

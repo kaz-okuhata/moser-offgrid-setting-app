@@ -1,10 +1,10 @@
 import 'dart:ui';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/services/ai_watch_parser_service.dart';
+import '../../../../data/services/moser_ble_service.dart';
 import '../../../../domain/models/moser_protocol.dart';
 import '../../../../domain/models/watch_models.dart';
 import '../../../core/fume_dial.dart';
@@ -39,6 +39,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   final ScrollController _scrollController = ScrollController();
   late final AnimationController _flashController;
   int _lastCelebration = 0;
+  int _lastTroubleshoot = 0;
+  bool _onboardingPrompted = false;
 
   @override
   void initState() {
@@ -58,6 +60,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if (widget.vm.celebrationNonce != _lastCelebration) {
       _lastCelebration = widget.vm.celebrationNonce;
       _flashController.forward(from: 0);
+    }
+    if (widget.vm.troubleshootNonce != _lastTroubleshoot) {
+      _lastTroubleshoot = widget.vm.troubleshootNonce;
+      final kind = widget.vm.troubleshootKind;
+      if (kind != null && mounted) {
+        widget.vm.clearTroubleshoot();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _showTroubleshootSheet(kind);
+        });
+      }
+    }
+    if (!_onboardingPrompted && widget.vm.needsOnboarding && mounted) {
+      _onboardingPrompted = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showOnboardingSheet();
+      });
     }
   }
 
@@ -99,9 +117,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
   }
 
-  Future<BluetoothDevice?> _pickWatchDialog(List<BluetoothDevice> devices) async {
+  Future<DiscoveredWatch?> _pickWatchDialog(List<DiscoveredWatch> watches) async {
     final s = widget.vm.strings;
-    return showModalBottomSheet<BluetoothDevice>(
+    final p = MoserPalette.of(widget.vm.theme);
+    return showModalBottomSheet<DiscoveredWatch>(
       context: context,
       backgroundColor: MoserPalette.card,
       shape: const RoundedRectangleBorder(
@@ -127,22 +146,227 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
               Text(s.pickWatchTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
-              for (final d in devices)
+              for (final w in watches)
                 ListTile(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  leading: MoserIcon(MoserSvgs.ble, color: MoserPalette.of(widget.vm.theme).accent),
+                  leading: MoserIcon(MoserSvgs.ble, color: p.accent),
                   title: Text(
-                    d.platformName.isNotEmpty ? d.platformName : 'MOSER Off-Grid',
+                    w.displayLabel,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text(d.remoteId.str),
-                  onTap: () => Navigator.of(ctx).pop(d),
+                  subtitle: Text(
+                    '${w.rssi >= -68 ? '${s.nearbyLabel} · ' : ''}${w.rssi} dBm',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: w.rssi >= -68 ? p.accent : MoserPalette.muted,
+                    ),
+                  ),
+                  onTap: () => Navigator.of(ctx).pop(w),
                 ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
                 child: Text(s.cancel),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showOnboardingSheet() {
+    final vm = widget.vm;
+    final s = vm.strings;
+    final p = MoserPalette.of(vm.theme);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: MoserPalette.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  MoserIcon(MoserSvgs.ble, size: 18, color: p.accent),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      s.onboardTitle,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              for (var i = 0; i < s.onboardSteps.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 22,
+                        height: 22,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: p.accentSoft,
+                          border: Border.all(color: p.accent.withValues(alpha: 0.5)),
+                        ),
+                        child: Text(
+                          '${i + 1}',
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: p.accent),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          s.onboardSteps[i],
+                          style: const TextStyle(fontSize: 13, color: MoserPalette.text, height: 1.45),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: p.accent.withValues(alpha: 0.18),
+                  foregroundColor: p.accent,
+                  side: BorderSide(color: p.accent.withValues(alpha: 0.55), width: 1.2),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () {
+                  vm.completeOnboarding();
+                  Navigator.of(ctx).pop();
+                  vm.connectAndRead(picker: _pickWatchDialog);
+                },
+                icon: MoserIcon(MoserSvgs.ble, size: 16, color: p.accent),
+                label: Text(s.onboardConnectBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
+              ),
+              const SizedBox(height: 6),
+              TextButton(
+                onPressed: () {
+                  vm.completeOnboarding();
+                  Navigator.of(ctx).pop();
+                },
+                child: Text(s.onboardSkipBtn, style: const TextStyle(color: MoserPalette.muted)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showTroubleshootSheet(String kind) {
+    final vm = widget.vm;
+    final s = vm.strings;
+    final p = MoserPalette.of(vm.theme);
+    final isAuth = kind == 'auth_e1';
+    final title = isAuth ? s.troubleAuthTitle : s.troubleNotFoundTitle;
+    final steps = isAuth ? s.troubleAuthSteps : s.troubleNotFoundSteps;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: MoserPalette.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  const MoserIcon(MoserSvgs.warn, size: 18, color: MoserPalette.warn),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(title, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              for (var i = 0; i < steps.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('• ', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: p.accent)),
+                      Expanded(
+                        child: Text(steps[i], style: const TextStyle(fontSize: 13, height: 1.45)),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 10),
+              if (isAuth)
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: p.accent.withValues(alpha: 0.18),
+                    foregroundColor: p.accent,
+                    side: BorderSide(color: p.accent.withValues(alpha: 0.55), width: 1.2),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () {
+                    Navigator.of(ctx).pop();
+                    _switchTab(4);
+                  },
+                  child: Text(s.openSettingsBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
+                )
+              else
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: p.accent.withValues(alpha: 0.18),
+                    foregroundColor: p.accent,
+                    side: BorderSide(color: p.accent.withValues(alpha: 0.55), width: 1.2),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () {
+                    Navigator.of(ctx).pop();
+                    vm.connectAndRead(picker: _pickWatchDialog);
+                  },
+                  icon: MoserIcon(MoserSvgs.refresh, size: 16, color: p.accent),
+                  label: Text(s.retryBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
+                ),
             ],
           ),
         ),
@@ -1881,6 +2105,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ],
                 const SizedBox(height: 10),
                 Text(s.authHint, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.5)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _chipBtn(s.setupGuideBtn, _showOnboardingSheet),
+                    ),
+                    if (vm.lastWatchId != null) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _chipBtn(s.switchWatchBtn, () async {
+                          await vm.forgetSavedWatch();
+                          await vm.connectAndRead(picker: _pickWatchDialog);
+                        }),
+                      ),
+                    ],
+                  ],
+                ),
               ],
             ),
           ),

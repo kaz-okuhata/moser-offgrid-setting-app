@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moser_offgrid_mobile/data/services/ai_watch_parser_service.dart';
+import 'package:moser_offgrid_mobile/data/services/moser_ble_service.dart';
 import 'package:moser_offgrid_mobile/domain/models/moser_protocol.dart';
 import 'package:moser_offgrid_mobile/domain/models/watch_models.dart';
 import 'package:moser_offgrid_mobile/main.dart';
@@ -163,15 +164,33 @@ void main() {
     });
   });
 
-  testWidgets('MoserOffGridApp renders minimalist Fumé UI cleanly and toggles Settings switch', (tester) async {
+  test('MoserBleService.extractCode4 parses 4-char MAC suffix from 0x61C2 manufacturer data', () {
+    expect(MoserBleService.extractCode4({0x61C2: [0x11, 0x22, 0x33, 0x44, 0xA1, 0xB2]}), 'A1B2');
+    expect(MoserBleService.extractCode4({}), isNull);
+  });
+
+  testWidgets('MoserOffGridApp shows first-launch onboarding, dismisses it, and toggles Settings switch', (tester) async {
     await tester.pumpWidget(const MoserOffGridApp());
     await tester.pumpAndSettle();
+
+    // First-launch onboarding sheet should appear; dismiss via Later/Skip
+    final skipEn = find.text('Later');
+    final skipJa = find.text('あとで設定する');
+    if (skipEn.evaluate().isNotEmpty) {
+      await tester.tap(skipEn);
+      await tester.pumpAndSettle();
+    } else if (skipJa.evaluate().isNotEmpty) {
+      await tester.tap(skipJa);
+      await tester.pumpAndSettle();
+    }
 
     expect(find.text('OFF-GRID+'), findsOneWidget);
     expect(find.text('Companion for Moser'), findsOneWidget);
 
     // Switch to Settings tab and verify Sound toggle responds reliably
-    await tester.tap(find.text('設定'));
+    final settingsJa = find.text('設定');
+    final settingsEn = find.text('Settings');
+    await tester.tap(settingsJa.evaluate().isNotEmpty ? settingsJa : settingsEn);
     await tester.pumpAndSettle();
     final soundSwitch = find.byKey(const ValueKey('pref-sound-switch'));
     expect(soundSwitch, findsOneWidget);

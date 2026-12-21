@@ -100,6 +100,19 @@ class AppStrings {
     required this.devConnectHint,
     required this.aiKeySavedBadge,
     required this.aiKeyReplaceHint,
+    required this.onboardTitle,
+    required this.onboardSteps,
+    required this.onboardConnectBtn,
+    required this.onboardSkipBtn,
+    required this.troubleNotFoundTitle,
+    required this.troubleNotFoundSteps,
+    required this.troubleAuthTitle,
+    required this.troubleAuthSteps,
+    required this.retryBtn,
+    required this.openSettingsBtn,
+    required this.nearbyLabel,
+    required this.switchWatchBtn,
+    required this.setupGuideBtn,
   });
 
   final String code;
@@ -199,6 +212,19 @@ class AppStrings {
   final String devConnectHint;
   final String aiKeySavedBadge;
   final String aiKeyReplaceHint;
+  final String onboardTitle;
+  final List<String> onboardSteps;
+  final String onboardConnectBtn;
+  final String onboardSkipBtn;
+  final String troubleNotFoundTitle;
+  final List<String> troubleNotFoundSteps;
+  final String troubleAuthTitle;
+  final List<String> troubleAuthSteps;
+  final String retryBtn;
+  final String openSettingsBtn;
+  final String nearbyLabel;
+  final String switchWatchBtn;
+  final String setupGuideBtn;
 
   String msgAiParsing(String provider, String model) => switch (code) {
         'ja' => '$provider ($model) で解析中...',
@@ -459,6 +485,30 @@ class AppStrings {
       devConnectHint: '時計に Bluetooth 接続すると、ファームウェア・ハードウェア・シリアル番号などを表示します。',
       aiKeySavedBadge: '設定済み（非表示）',
       aiKeyReplaceHint: '変更する場合のみ新しいキーを入力',
+      onboardTitle: 'Off-Grid+ クイックセットアップ',
+      onboardSteps: [
+        '純正 Moser アプリが裏で開いている場合は完全に終了してください（BLE は1対1接続のため）。',
+        '純正アプリを使わず単独運用する場合は、時計を未紐付けにすれば ID は 0（ゲスト）のまま使えます。',
+        '下の「時計を探す」を押して Bluetooth を許可すると、すぐ操作できます。',
+      ],
+      onboardConnectBtn: '時計を探す（BLE接続）',
+      onboardSkipBtn: 'あとで設定する',
+      troubleNotFoundTitle: '時計が見つかりませんでした',
+      troubleNotFoundSteps: [
+        '純正 Moser アプリをタスクキル（完全終了）しましたか？',
+        '時計本体のプッシャーを1回押してスリープを解除しましたか？',
+        'スマホの Bluetooth が ON になっていて、時計が近くにありますか？',
+      ],
+      troubleAuthTitle: '時計アカウント ID 不一致 (0xE1)',
+      troubleAuthSteps: [
+        'おすすめ（ID 調査不要）：純正アプリ側で時計の登録を解除すれば、m1_user_id = 0（ゲスト）のまま使えます。',
+        '純正アプリと併用したい場合：設定タブの「時計アカウント認証」に自分の m1_user_id を入力してください。',
+      ],
+      retryBtn: 'もう一度探す',
+      openSettingsBtn: '設定を開く',
+      nearbyLabel: 'すぐ近く',
+      switchWatchBtn: '別の時計へ変更',
+      setupGuideBtn: '接続ガイド',
     ),
     'en': AppStrings(
       code: 'en',
@@ -558,6 +608,30 @@ class AppStrings {
       devConnectHint: 'Connect to your watch via Bluetooth to read firmware, hardware, and serial details.',
       aiKeySavedBadge: 'Saved (Hidden)',
       aiKeyReplaceHint: 'Enter new API key only to replace',
+      onboardTitle: 'Off-Grid+ Quick Setup',
+      onboardSteps: [
+        'Force-quit the official Moser app if open in the background (BLE allows one connection at a time).',
+        'Recommended: if unbound from the official app, Guest Mode (m1_user_id = 0) works immediately with zero ID lookup.',
+        'Tap "Find Watch" below and allow Bluetooth to connect.',
+      ],
+      onboardConnectBtn: 'Find Watch (BLE)',
+      onboardSkipBtn: 'Later',
+      troubleNotFoundTitle: 'No Watch Found',
+      troubleNotFoundSteps: [
+        'Did you force-quit the official Moser app?',
+        'Did you press the watch pusher once to wake it up?',
+        'Is Bluetooth ON and is the watch close to your phone?',
+      ],
+      troubleAuthTitle: 'Account ID Mismatch (0xE1)',
+      troubleAuthSteps: [
+        'Recommended (no ID lookup): Unpair the watch in the official app to use Guest Mode (m1_user_id = 0).',
+        'To coexist with the official app: enter your m1_user_id under Settings → Watch Account Auth.',
+      ],
+      retryBtn: 'Retry Scan',
+      openSettingsBtn: 'Open Settings',
+      nearbyLabel: 'Nearby',
+      switchWatchBtn: 'Switch Watch',
+      setupGuideBtn: 'Setup Guide',
     ),
     'fr': AppStrings(
       code: 'fr',
@@ -657,6 +731,30 @@ class AppStrings {
       devConnectHint: 'Connectez la montre en Bluetooth pour lire firmware, matériel et numéro de série.',
       aiKeySavedBadge: 'Enregistrée (masquée)',
       aiKeyReplaceHint: 'Saisir une nouvelle clé pour remplacer',
+      onboardTitle: 'Configuration rapide Off-Grid+',
+      onboardSteps: [
+        'Fermez complètement l’app officielle Moser en arrière-plan (BLE est 1-à-1).',
+        'Recommandé : sans app officielle, le mode invité (m1_user_id = 0) fonctionne sans chercher d’ID.',
+        'Appuyez sur « Chercher la montre » ci-dessous et autorisez le Bluetooth.',
+      ],
+      onboardConnectBtn: 'Chercher la montre',
+      onboardSkipBtn: 'Plus tard',
+      troubleNotFoundTitle: 'Montre introuvable',
+      troubleNotFoundSteps: [
+        'Avez-vous fermé l’app officielle Moser ?',
+        'Avez-vous appuyé une fois sur le poussoir de la montre ?',
+        'Le Bluetooth est-il activé et la montre proche ?',
+      ],
+      troubleAuthTitle: 'ID de compte incompatible (0xE1)',
+      troubleAuthSteps: [
+        'Recommandé : dissociez la montre dans l’app officielle pour utiliser le mode invité (0).',
+        'Pour coexister : saisissez votre m1_user_id dans Réglages.',
+      ],
+      retryBtn: 'Réessayer',
+      openSettingsBtn: 'Ouvrir Réglages',
+      nearbyLabel: 'Proche',
+      switchWatchBtn: 'Changer de montre',
+      setupGuideBtn: 'Guide BLE',
     ),
     'de': AppStrings(
       code: 'de',
@@ -756,6 +854,30 @@ class AppStrings {
       devConnectHint: 'Per Bluetooth verbinden, um Firmware-, Hardware- und Seriennummer anzuzeigen.',
       aiKeySavedBadge: 'Gespeichert (verborgen)',
       aiKeyReplaceHint: 'Neuen Schlüssel nur zum Ersetzen eingeben',
+      onboardTitle: 'Off-Grid+ Schnellstart',
+      onboardSteps: [
+        'Beenden Sie die offizielle Moser-App vollständig im Hintergrund (BLE ist 1-zu-1).',
+        'Empfohlen: Ohne offizielle App funktioniert der Gastmodus (m1_user_id = 0) sofort.',
+        'Tippen Sie unten auf „Uhr suchen“ und erlauben Sie Bluetooth.',
+      ],
+      onboardConnectBtn: 'Uhr suchen (BLE)',
+      onboardSkipBtn: 'Später',
+      troubleNotFoundTitle: 'Keine Uhr gefunden',
+      troubleNotFoundSteps: [
+        'Wurde die offizielle Moser-App vollständig beendet?',
+        'Wurde der Drücker der Uhr einmal betätigt?',
+        'Ist Bluetooth aktiv und die Uhr in der Nähe?',
+      ],
+      troubleAuthTitle: 'Konto-ID stimmt nicht (0xE1)',
+      troubleAuthSteps: [
+        'Empfohlen: Uhr in der offiziellen App entkoppeln und Gastmodus (0) nutzen.',
+        'Für Parallelbetrieb: m1_user_id in Einstellungen eingeben.',
+      ],
+      retryBtn: 'Erneut suchen',
+      openSettingsBtn: 'Einstellungen',
+      nearbyLabel: 'In der Nähe',
+      switchWatchBtn: 'Uhr wechseln',
+      setupGuideBtn: 'BLE-Hilfe',
     ),
     'it': AppStrings(
       code: 'it',
@@ -855,6 +977,30 @@ class AppStrings {
       devConnectHint: 'Connetti l’orologio via Bluetooth per leggere firmware, hardware e numero di serie.',
       aiKeySavedBadge: 'Salvata (nascosta)',
       aiKeyReplaceHint: 'Inserisci una nuova chiave solo per sostituire',
+      onboardTitle: 'Configurazione rapida Off-Grid+',
+      onboardSteps: [
+        'Chiudi completamente l’app ufficiale Moser in background (BLE è 1-a-1).',
+        'Consigliato: senza app ufficiale, la modalità ospite (m1_user_id = 0) funziona subito.',
+        'Tocca «Cerca orologio» qui sotto e consenti il Bluetooth.',
+      ],
+      onboardConnectBtn: 'Cerca orologio',
+      onboardSkipBtn: 'Dopo',
+      troubleNotFoundTitle: 'Orologio non trovato',
+      troubleNotFoundSteps: [
+        'Hai chiuso completamente l’app ufficiale Moser?',
+        'Hai premuto una volta il pulsante dell’orologio?',
+        'Il Bluetooth è attivo e l’orologio è vicino?',
+      ],
+      troubleAuthTitle: 'ID account non valido (0xE1)',
+      troubleAuthSteps: [
+        'Consigliato: dissocia l’orologio nell’app ufficiale per usare la modalità ospite (0).',
+        'Per usarle insieme: inserisci m1_user_id in Impostazioni.',
+      ],
+      retryBtn: 'Riprova',
+      openSettingsBtn: 'Impostazioni',
+      nearbyLabel: 'Vicino',
+      switchWatchBtn: 'Cambia orologio',
+      setupGuideBtn: 'Guida BLE',
     ),
     'es': AppStrings(
       code: 'es',
@@ -954,6 +1100,30 @@ class AppStrings {
       devConnectHint: 'Conecta el reloj por Bluetooth para leer firmware, hardware y número de serie.',
       aiKeySavedBadge: 'Guardada (oculta)',
       aiKeyReplaceHint: 'Ingresa una nueva clave solo para reemplazar',
+      onboardTitle: 'Inicio rápido de Off-Grid+',
+      onboardSteps: [
+        'Cierra por completo la app oficial de Moser en segundo plano (BLE es 1 a 1).',
+        'Recomendado: sin la app oficial, el modo invitado (m1_user_id = 0) funciona al instante.',
+        'Pulsa «Buscar reloj» abajo y permite el Bluetooth.',
+      ],
+      onboardConnectBtn: 'Buscar reloj',
+      onboardSkipBtn: 'Más tarde',
+      troubleNotFoundTitle: 'Reloj no encontrado',
+      troubleNotFoundSteps: [
+        '¿Cerraste por completo la app oficial de Moser?',
+        '¿Pulsaste el botón del reloj una vez para activarlo?',
+        '¿Está el Bluetooth activado y el reloj cerca?',
+      ],
+      troubleAuthTitle: 'ID de cuenta no coincide (0xE1)',
+      troubleAuthSteps: [
+        'Recomendado: desvincula el reloj en la app oficial para usar el modo invitado (0).',
+        'Para usar ambas apps: ingresa tu m1_user_id en Ajustes.',
+      ],
+      retryBtn: 'Reintentar',
+      openSettingsBtn: 'Abrir Ajustes',
+      nearbyLabel: 'Cerca',
+      switchWatchBtn: 'Cambiar reloj',
+      setupGuideBtn: 'Guía BLE',
     ),
   };
 }
