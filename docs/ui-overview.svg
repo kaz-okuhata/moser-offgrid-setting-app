@@ -250,7 +250,7 @@
     <text x="22" y="394" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Zero System Emojis (Option C Custom SVGs)</text>
     <text x="22" y="414" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• 6 Full Languages (JA / EN / FR / DE / IT / ES)</text>
     <text x="22" y="434" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Hardware-Verified One-Shot Alarm (mask=0x00)</text>
-    <text x="22" y="454" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Device Info Service (0x180A) in Settings</text>
-    <text x="22" y="474" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Instant Zero-Ghosting Tab Switch + Scroll Top</text>
+    <text x="22" y="454" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Device Info (0x180A) + Dark LaunchScreen</text>
+    <text x="22" y="474" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Virtual Watch Demo Mode + Instant Tab Switch</text>
   </g>
 </svg>

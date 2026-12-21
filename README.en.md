@@ -7,7 +7,7 @@
 > - The author assumes no responsibility for any watch malfunction, data loss, or damages resulting from the use of this software. **Please use entirely at your own risk.**
 
 > **Language / 言語**: [日本語](./README.md) | **English**
-> **App Name**: `Off-Grid+` (Companion for Moser)
+> **App Name**: `Off-Grid+` (Calibre D10 Companion)
 > **Structure**: `web/` (Web App Edition `v0.5`) / `mobile/` (Flutter iOS & Android Native Edition `v0.5`)
 
 <p align="center">
@@ -26,7 +26,7 @@ An offline-first **Native iOS & Android App (Flutter)** and **Standalone Web Blu
 
 | Category | Capabilities |
 | :--- | :--- |
-| **Authentic Off-Grid Dial & 5-Tab UI** | Faithful circular **Off-Grid Fumé dial** (12 o'clock double vertical baton + 12 bold pill indices, calligraphic *H. Moser & Cie.* script, stepped syringe white hands, concentric hub) · 3 Fumé themes (**Funky Blue / Cosmic Green / Fiery Red**) · **Unified Dark Luminous Glass buttons, toggles, and badges** · Fixed 5-tab frosted bottom bar (`Quick / AI / Alarms / GMT / Settings`) |
+| **Authentic Off-Grid Dial & 5-Tab UI** | Faithful circular **Off-Grid Fumé dial** (12 o'clock double vertical baton + 12 bold pill indices, calligraphic *Off-Grid+* script, stepped syringe white hands, concentric hub) · 3 Fumé themes (**Funky Blue / Cosmic Green / Fiery Red**) · **Unified Dark Luminous Glass buttons, toggles, and badges** · Dark splash screen · Fixed 5-tab frosted bottom bar (`Quick / AI / Alarms / GMT / Settings`) |
 | **Quick Alarm 2 (Horological Gauge)** | Custom 36-tick precision chronograph gauge slider with brushed metallic crown knob & per-step haptics (`1–15m` by 1m, `20–120m` by 5m) · **3-way selector (`Once / Every day / Weekdays`)** · Hardware-verified **`mask=0x00, enabled=1` one-shot alarm + automatic OFF on next reconnect** |
 | **AI Tab (Audio-Reactive Voice & Unified Composer)** | **3-layer real-time RMS audio-reactive undulating waveform** + live transcript · ChatGPT/Gemini-style **single morphing action button (Empty→Mic / Listening→Stop / Text→Send)** · Auto-clears on success, keeps text on error · Execution timeline with 1-tap re-run · Automatic offline 6-language regex fallback |
 | **BYOK Multi-Provider AI (Mobile)** | Direct device-to-provider HTTPS (no proxy server). Curated dropdowns for **OpenAI** (`GPT-6.3 Astra / 6.2 Sol / 6.1 Terra / 6 Luna`), **Google Gemini** (`4 Carbon / 4 Neon / 3.8 Flash / 3.5 Flash-Lite`), **Anthropic Claude** (`Opus 5.6 / Sonnet 5.6 / Haiku 5.5`), and **Custom**. API keys are stored encrypted in **iOS Keychain / Android Keystore** and **never revealed again (Write-Only)** |
@@ -60,7 +60,7 @@ flowchart LR
   end
 
   subgraph Web["Web PWA (web/ · Single HTML)"]
-    SW["Service Worker\nweb/sw.js (moser-offgrid-web-v0.6.15)"]
+    SW["Service Worker\nweb/sw.js (moser-offgrid-web-v0.6.16)"]
     WUI["web/index.html\n5 Tabs · Canvas Wave · Web Audio"]
     SW <--> WUI
   end
@@ -95,8 +95,13 @@ flowchart LR
 > - Because `Off-Grid+` already handles all daily watch operations (Alarms, GMT 6 cities, RTC sync, 24H, Auto DST, Device Info), **unpairing the watch in the official app lets you connect immediately with `m1_user_id = 0` (Guest Mode) with zero ID lookup** (only reconnect to the official app when a firmware update is needed).
 > - If a watch is still bound to the official app, `0` returns `0xE1`, and `Off-Grid+` automatically opens a guided sheet explaining both Guest Mode and co-existence setup.
 
-#### First-Time BLE Onboarding & Connection UX (Implemented)
-1. **30-Second Quick Setup Sheet**: Shown once on first launch (and reopenable anytime from Settings → Setup Guide): force-quit official app → Guest Mode `0` works out of the box → tap Find Watch.
+#### First-Time BLE Onboarding, Recovery & Demo Mode (Implemented)
+
+<p align="center">
+  <img src="./docs/onboarding-demo-flow.svg" alt="Off-Grid+ Onboarding, BLE Auto-Connect & Demo Mode Flow" width="100%" />
+</p>
+
+1. **30-Second Quick Setup Sheet**: Shown once on first launch (and reopenable anytime from Settings → Setup Guide): force-quit official app → Guest Mode `0` works out of the box → tap Find Watch or Try Demo Mode.
 2. **Guided Troubleshooting Checklists**: Automatically pops up on Watch Not Found (① force-quit official app, ② press watch pusher once, ③ check Bluetooth) or `0xE1` Auth Mismatch.
 3. **`#XXXX` 4-Char Code + Proximity (RSSI) Picker**: Extracts the watch's 4-char MAC suffix (`#XXXX`) from Manufacturer ID `0x61C2` advertising data and sorts multi-watch pickers closest-first.
 4. **Remembered Watch Fast Direct Reconnect**: Saves the last connected watch's device ID locally for instant 2nd+ reconnect without waiting for a full scan (resettable anytime via Settings → Switch Watch).
@@ -130,7 +135,7 @@ flowchart LR
 | Path | Purpose |
 | :--- | :--- |
 | `web/index.html` | **Off-Grid+ Web Edition (`v0.5`)** — 5-tab UI, authentic Off-Grid SVG dial, horological gauge, Web Speech + Canvas 3-layer waveform, morphing AI composer, `MoserBLE`, 37 cities, 6-language `I18N`, Web Audio chime, `0x180A` device info, offline NL regex parser |
-| `web/sw.js` | Offline Service Worker (Network-first + Cache fallback, skips `/api/*`). Always bump `CACHE_NAME` (currently `moser-offgrid-web-v0.6.15`) on updates |
+| `web/sw.js` | Offline Service Worker (Network-first + Cache fallback, skips `/api/*`). Always bump `CACHE_NAME` (currently `moser-offgrid-web-v0.6.16`) on updates |
 | `web/manifest.json` / `web/icon.svg` | PWA manifest (`Off-Grid+`) & Off-Grid Fumé dial icon |
 | `web/serve.mjs` | Zero-dependency Node.js static + optional AI proxy server |
 | `web/test.mjs` | Automated Web CI test suite |
@@ -154,14 +159,17 @@ flowchart LR
 | `mobile/lib/ui/core/i18n.dart` / `moser_icons.dart` / `theme.dart` | 6-language strings, Option C Custom SVGs, 3 Fumé themes |
 | `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` live RMS metering & main-thread `onPartial`/`onLevel` streaming (1.6s silence auto-stop) |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` implementation of `moser/voice` |
-| `mobile/test/widget_test.dart` | Protocol, BYOK AI, 6-language, and UI toggle regression tests (9 tests) |
+| `mobile/test/widget_test.dart` | Protocol, BYOK AI, 6-language, `#XXXX` extraction, Demo Mode, and UI toggle regression tests (10 tests) |
+| `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ Privacy Manifest (zero tracking/collection, `UserDefaults` `CA92.1`) |
+| `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Localized iOS Bluetooth / Microphone / Speech Recognition permission prompts (6 languages) |
+| `PRIVACY.md` | Bilingual (EN/JA) Privacy Policy ready for App Store Connect Privacy Policy URL |
 
 ### CI & Documentation
 | Path | Purpose |
 | :--- | :--- |
 | `.github/workflows/ci-deploy.yml` | Runs Web tests, Flutter analyze/test, and Android/iOS compile verification on push/PR (no Actions Artifact uploads) |
 | `.github/workflows/release.yml` | Builds and attaches Android `.apk` directly to GitHub Releases on `v*` tag push |
-| `docs/architecture.svg` / `docs/ui-overview.svg` | Latest `Off-Grid+ v0.5` architecture & UI/UX design system diagrams |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | Latest `Off-Grid+ v0.5` architecture, UI/UX design system, and BLE onboarding/Demo Mode flow diagrams |
 
 > **Strict Privacy Rule**: Local inspection files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`) are `.gitignore`d. **NEVER commit personal `m1_user_id`, watch MAC/suffix, personal Railway URL, or personal Apple Team ID / Bundle ID (`project.pbxproj`) to tracked files.**
 
@@ -195,7 +203,7 @@ flowchart LR
    - Use `package:material_ui/material_ui.dart` (Flutter 3.50+).
    - Dispatch all `SFSpeechRecognizer` callbacks and `Timer` on `DispatchQueue.main.async`.
    - Always check characteristic bindings in `connectAndAuth` even when `device.isConnected` is already true (`systemDevices`).
-   - Keep all buttons, toggles, badges, and waves unified to the **Dark Luminous Glass + Active Fumé Theme** design language; avoid `AnimatedSwitcher` on tab switches (prevents height-jump ghosting); keep API keys write-only and `m1_user_id` behind View/Edit mode; bump `web/sw.js` `CACHE_NAME` whenever `web/index.html` changes.
+   - **UI/UX & App Store Review Invariants**: Keep the dial calligraphic logo as **`Off-Grid+`** and header as **`OFF-GRID+ / Calibre D10 Companion`** (IP-safe); keep all buttons, toggles, badges, and waves unified to the **Dark Luminous Glass + Active Fumé Theme** design language; avoid `AnimatedSwitcher` on tab switches; keep API keys write-only and `m1_user_id` behind View/Edit mode; maintain `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption = false`, `TARGETED_DEVICE_FAMILY = 1` (iPhone-only), 6-language `InfoPlist.strings`, `PRIVACY.md`, dark `LaunchScreen`, virtual watch **Demo Mode**, and BLE `connectionState` auto-disconnect; bump `web/sw.js` `CACHE_NAME` whenever `web/index.html` changes.
 
 ---
 

@@ -7,7 +7,7 @@
 > - 本ソフトウェアの利用によって生じた時計の不具合・データ損失・その他いかなる損害についても作成者は責任を負いかねます。**ご利用はすべて自己責任** にてお願いいたします。
 
 > **Language / 言語**: **日本語** | [English](./README.en.md)
-> **アプリ名**: `Off-Grid+`（Companion for Moser）
+> **アプリ名**: `Off-Grid+`（Calibre D10 Companion）
 > **構成**: `web/`（Webアプリ版 `v0.5`） / `mobile/`（Flutter iOS & Android ネイティブ版 `v0.5`）
 
 <p align="center">
@@ -26,7 +26,7 @@
 
 | カテゴリ | できること |
 | :--- | :--- |
-| **実機再現フュメ文字盤 & 5タブ UI** | 実機 Off-Grid を忠実に再現した**円形フュメ文字盤**（12時ダブル縦バー＋全12本丸バトン・筆記体 *H. Moser & Cie.* ロゴ・段差シリンジ針・同心円ハブ）・3種のフュメカラー（**Funky Blue / Cosmic Green / Fiery Red**）・**ダークグラス発光トーンで完全統一されたボタン／トグル／バッジ**・下部固定5タブ（`Quick / AI / Alarms / GMT / Settings`） |
+| **実機再現フュメ文字盤 & 5タブ UI** | 実機 Off-Grid の造形を再現した**円形フュメ文字盤**（12時ダブル縦バー＋全12本丸バトン・筆記体 *Off-Grid+* ロゴ・段差シリンジ針・同心円ハブ）・3種のフュメカラー（**Funky Blue / Cosmic Green / Fiery Red**）・**ダークグラス発光トーンで完全統一されたボタン／トグル／バッジ**・ダーク起動スプラッシュ画面・下部固定5タブ（`Quick / AI / Alarms / GMT / Settings`） |
 | **Quick Alarm 2（ホロジカル・ゲージ）** | 36本の精密クロノグラフ目盛り＋リュウズ型金属ノブ＋ハプティクス付き非線形ゲージ（`1〜15分` は1分刻み、`20〜120分` は5分刻み）・**3モード切替（`1回だけ / 毎日 / 平日`）**・実機検証済み **`mask=0x00, enabled=1`（1回だけ鳴動）＋次回接続時の自動 OFF** |
 | **AI タブ（音声波形 & 兼用コンポーザー）** | **リアルタイム音量（RMS）連動の3層うにょうにょ音声波形**＋リアルタイム文字起こし・ChatGPT/Gemini 風の **1ボタン兼用コンポーザー（空→マイク / 録音中→停止 / 文字あり→送信）**・実行成功時のみ自動クリア・操作履歴タイムライン（1タップ再実行）・オフライン6言語正規表現フォールバック |
 | **BYOK マルチ AI（モバイル版）** | 端末から各 AI API へ直接通信（仲介サーバー不要）。**OpenAI**（`GPT-6.3 Astra / 6.2 Sol / 6.1 Terra / 6 Luna`）・**Google Gemini**（`4 Carbon / 4 Neon / 3.8 Flash / 3.5 Flash-Lite`）・**Anthropic Claude**（`Opus 5.6 / Sonnet 5.6 / Haiku 5.5`）・**Custom** 対応。API キーは **iOS Keychain / Android Keystore に暗号化保存＆設定後は完全非表示（Write-Only）** |
@@ -60,7 +60,7 @@ flowchart LR
   end
 
   subgraph Web["Web PWA (web/ · Single HTML)"]
-    SW["Service Worker\nweb/sw.js (moser-offgrid-web-v0.6.15)"]
+    SW["Service Worker\nweb/sw.js (moser-offgrid-web-v0.6.16)"]
     WUI["web/index.html\n5 Tabs · Canvas Wave · Web Audio"]
     SW <--> WUI
   end
@@ -95,8 +95,13 @@ flowchart LR
 > - 一方で、`Off-Grid+` だけで日常操作（アラーム・GMT 6都市・RTC 同期・24H・Auto DST・端末情報確認）はすべて完結するため、**純正アプリ側で時計の登録を解除して未紐付け状態にしておけば、`m1_user_id = 0`（ゲスト）のままで ID 調査を一切せずすぐ使えます**（ファームウェア更新が必要なときだけ純正アプリへ繋ぐ運用が最も手軽です）。
 > - すでに純正アプリとペアリング済みの時計へ `0` で繋ぐと `0xE1`（認証エラー）になり、アプリが自動で **「ゲストモード切替 / 併用設定ガイド」** を表示します。
 
-#### 初回ユーザー向けの BLE 接続サポート機能（実装済み）
-1. **初回 30 秒クイックセットアップ（オンボーディング）**：初回起動時に「純正アプリを完全終了 → 単独利用なら ID `0` で OK → 時計を探す」の3ステップを自動案内（設定タブの「接続ガイド」からいつでも再表示可）。
+#### 初回ユーザー向けの BLE 接続サポート & デモモード（実装済み）
+
+<p align="center">
+  <img src="./docs/onboarding-demo-flow.svg" alt="Off-Grid+ Onboarding, BLE Auto-Connect & Demo Mode Flow" width="100%" />
+</p>
+
+1. **初回 30 秒クイックセットアップ（オンボーディング）**：初回起動時に「純正アプリを完全終了 → 単独利用なら ID `0` で OK → 時計を探す / デモモードで試す」の3ステップを自動案内（設定タブの「接続ガイド」からいつでも再表示可）。
 2. **未検出・認証エラー時のチェックリスト案内**：時計が見つからない場合は「①純正アプリのタスクキル ②プッシャー押下 ③Bluetooth ON」のチェックリストを自動表示、`0xE1` 時はゲストモード案内を表示。
 3. **複数個体でも迷わない `#XXXX` 4桁コード＆距離順ピッカー**：アドバタイズデータ（Manufacturer ID `0x61C2` 末尾2バイト）から時計画面と同じ4桁コード（`MOSER (#XXXX)`）を抽出し、電波強度（RSSI）が近い順に表示。
 4. **前回接続した時計の記憶＆ダイレクト高速再接続**：一度接続した時計の識別子を端末内に保存し、2回目以降はスキャン待ちなしでダイレクト再接続（設定タブの「別の時計へ変更」でいつでも解除・変更可能）。
@@ -136,7 +141,7 @@ flowchart LR
 | パス | 役割 |
 | :--- | :--- |
 | `web/index.html` | **Off-Grid+ Web 版 (`v0.5`)** 本体（5タブ UI・実機 Off-Grid SVG 文字盤・ホロジカルゲージ・Web Speech + Canvas 3層音声波形・兼用AIコンポーザー・`MoserBLE`・37都市・6言語 `I18N`・Web Audio 完了音・`0x180A` 端末情報・ローカル正規表現パーサー） |
-| `web/sw.js` | オフライン Service Worker（Network-first + Cache fallback、`/api/*` 除外）。更新時は必ず `CACHE_NAME`（現在 `moser-offgrid-web-v0.6.15`）をインクリメント |
+| `web/sw.js` | オフライン Service Worker（Network-first + Cache fallback、`/api/*` 除外）。更新時は必ず `CACHE_NAME`（現在 `moser-offgrid-web-v0.6.16`）をインクリメント |
 | `web/manifest.json` / `web/icon.svg` | PWA マニフェスト（`Off-Grid+`）＆実機 Off-Grid フュメ文字盤アイコン |
 | `web/serve.mjs` | 依存ゼロの Node.js 静的配信＋Optional AI プロキシサーバー |
 | `web/test.mjs` | Web 版 CI 自動テスト |
@@ -160,14 +165,17 @@ flowchart LR
 | `mobile/lib/ui/core/i18n.dart` / `moser_icons.dart` / `theme.dart` | 6言語完全辞書・案CカスタムSVG・3種フュメテーマ |
 | `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` リアルタイム RMS 計測＆メインスレッド `onPartial`/`onLevel` 配信（1.6秒無音自動確定） |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` による `moser/voice` 実装 |
-| `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・UI トグル回帰テスト（全9テスト） |
+| `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・デモモード・UI トグル回帰テスト（全10テスト） |
+| `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ 必須の Privacy Manifest（トラッキングなし・`UserDefaults` `CA92.1` 宣言） |
+| `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Bluetooth / マイク / 音声認識の iOS 権限ダイアログ 6言語ローカライズ |
+| `PRIVACY.md` | 日英併記のプライバシーポリシー（App Store Connect の Privacy Policy URL として使用可能） |
 
 ### CI / ドキュメント
 | パス | 役割 |
 | :--- | :--- |
 | `.github/workflows/ci-deploy.yml` | push / PR ごとに Web テスト・Flutter analyze/test・Android/iOS ビルド検証（Actions Artifact 容量制限回避のため Artifact アップロードなし） |
 | `.github/workflows/release.yml` | `v*` タグプッシュ時に Android `.apk` を自動ビルドし GitHub Releases へ直接添付 |
-| `docs/architecture.svg` / `docs/ui-overview.svg` | 最新 `Off-Grid+ v0.5` システム構成図＆UI/UX デザインシステム図解 |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | 最新 `Off-Grid+ v0.5` システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解 |
 | `README.md` / `README.en.md` | 日本語 / 英語 100% 引き継ぎドキュメント |
 
 > **プライバシー厳守ルール**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py` 等の個人調査ファイルは `.gitignore` 済み。**個人の `m1_user_id`、時計 MAC アドレス／末尾4桁、個人 Railway URL、および `mobile/ios/Runner.xcodeproj/project.pbxproj` 内の個人 Apple Team ID / Bundle ID は絶対に Git にコミットしないこと。**
@@ -239,11 +247,12 @@ sequenceDiagram
    - **Flutter 3.50+ Import**：`package:flutter/material.dart` ではなく `package:material_ui/material_ui.dart` を使用。
    - **SFSpeechRecognizer**：コールバックと無音タイマー（1.6s）は必ず `DispatchQueue.main.async` 上で実行すること。
    - **iOS BLE 再接続**：`device.isConnected == true`（`systemDevices` 経由）でも `_rtcChar` 等が未バインドの場合があるため、`connectAndAuth` で必ず Characteristic のバインド状態を確認すること。
-   - **UI/UX 不変条件**：
-     - 文字盤は実機 Off-Grid 再現の円形フュメ文字盤のみ（ケース・ベルトなし）。
+   - **UI/UX & App Store 審査不変条件**：
+     - 文字盤は実機 Off-Grid 造形の円形フュメ文字盤のみ（ケース・ベルトなし・筆記体ロゴは商標回避のため **`Off-Grid+`**、ヘッダーは **`OFF-GRID+ / Calibre D10 Companion`**）。
      - すべてのボタン・トグル・バッジ・波形は**選択中のフュメテーマ＋ダークグラス発光スタイル**に統一し、ハードコード緑色等を混入させないこと。
      - タブ切替に `AnimatedSwitcher` を使わないこと（高さ違いによる残像・ガタつき防止）。
      - API キーは Write-Only（保存後は一切再表示不可）、`m1_user_id` はロック表示＋編集ボタン展開を維持すること。
+     - **App Store 審査対応**：`PrivacyInfo.xcprivacy`、`ITSAppUsesNonExemptEncryption = false`、`TARGETED_DEVICE_FAMILY = 1`（iPhone 専用）、6言語 `InfoPlist.strings`、`PRIVACY.md`、ダーク `LaunchScreen.storyboard`、仮想時計 **Demo Mode（`Calibre D10 (Demo)`）**、BLE `connectionState` 自動切断検知を維持すること。
      - `web/index.html` 更新時は必ず `web/sw.js` の `CACHE_NAME` をインクリメントすること。
 
 ---

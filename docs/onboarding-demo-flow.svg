@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="100%" stop-color="#0b1322"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#131b2c"/>
+      <stop offset="100%" stop-color="#0d1320"/>
+    </linearGradient>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="460" rx="22" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1118" height="458" rx="21" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+
+  <text x="36" y="42" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="19" font-weight="800" letter-spacing="1.1">OFF-GRID+ · ONBOARDING, BLE AUTO-CONNECT &amp; DEMO MODE FLOW</text>
+  <text x="36" y="64" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="12">Guest Mode (0) Default · Fast Direct Reconnect · #XXXX + RSSI Picker · Guided Recovery · App Store Review Demo Mode</text>
+
+  <!-- Node 1: First Launch -->
+  <rect x="36" y="96" width="210" height="148" rx="16" fill="url(#card)" stroke="rgba(56,189,248,0.45)"/>
+  <text x="52" y="122" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">1. FIRST LAUNCH (30s)</text>
+  <text x="52" y="144" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">Quick Setup Sheet</text>
+  <text x="52" y="166" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">① Force-quit official app</text>
+  <text x="52" y="184" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">② Guest Mode (ID = 0) default</text>
+  <text x="52" y="202" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">③ Find Watch OR Demo Mode</text>
+  <text x="52" y="226" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">Reopenable in Settings</text>
+
+  <!-- Node 2: Fast Direct Reconnect / Scan -->
+  <rect x="292" y="96" width="232" height="148" rx="16" fill="url(#card)" stroke="rgba(56,189,248,0.45)"/>
+  <text x="308" y="122" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">2. SMART BLE CONNECT</text>
+  <text x="308" y="144" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">Fast Reconnect &amp; Picker</text>
+  <text x="308" y="166" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Saved watch ID → Direct connect</text>
+  <text x="308" y="184" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Fallback scan: MOSER / 0x61C2</text>
+  <text x="308" y="202" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Multi-watch: #XXXX + RSSI sort</text>
+  <text x="308" y="226" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">Switch Watch in Settings anytime</text>
+
+  <!-- Node 3: Full Hydration & Connected -->
+  <rect x="570" y="96" width="244" height="148" rx="16" fill="url(#card)" stroke="rgba(56,189,248,0.65)" stroke-width="1.4"/>
+  <text x="586" y="122" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">3. CONNECTED &amp; HYDRATED</text>
+  <text x="586" y="144" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">0xAA Auth → Full Sync</text>
+  <text x="586" y="166" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Battery % (0x180F) + Icon</text>
+  <text x="586" y="184" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• UTC RTC (±0s) + Active City</text>
+  <text x="586" y="202" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Alarms 1&amp;2 + Expired Once OFF</text>
+  <text x="586" y="220" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Device Info (0x180A) + Auto Disc</text>
+
+  <!-- Node 4: Live Disconnect Listener -->
+  <rect x="860" y="96" width="224" height="148" rx="16" fill="url(#card)" stroke="rgba(255,255,255,0.14)"/>
+  <text x="876" y="122" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">4. AUTO-DISCONNECT</text>
+  <text x="876" y="144" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">connectionState Stream</text>
+  <text x="876" y="166" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Out-of-range / sleep detected</text>
+  <text x="876" y="184" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Clears stale battery &amp; info</text>
+  <text x="876" y="202" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Next action auto-reconnects</text>
+  <text x="876" y="220" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">  &amp; re-hydrates full watch state</text>
+
+  <!-- Bottom Row: Troubleshooting + Demo Mode -->
+  <rect x="292" y="286" width="320" height="136" rx="16" fill="rgba(251,191,36,0.07)" stroke="rgba(251,191,36,0.45)"/>
+  <text x="310" y="312" fill="#fbbf24" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">GUIDED TROUBLESHOOTING SHEETS</text>
+  <text x="310" y="334" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">Not Found → 3-Step Checklist + Retry</text>
+  <text x="310" y="354" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">① Force-quit official app · ② Press pusher · ③ BT ON</text>
+  <text x="310" y="380" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">0xE1 Auth Mismatch → Guest vs Co-exist</text>
+  <text x="310" y="400" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">Unpair in official app (use 0) OR set m1_user_id in Settings</text>
+
+  <rect x="660" y="286" width="424" height="136" rx="16" fill="rgba(56,189,248,0.09)" stroke="rgba(56,189,248,0.55)" stroke-width="1.3"/>
+  <text x="678" y="312" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">VIRTUAL WATCH DEMO MODE (APP STORE REVIEW READY)</text>
+  <text x="678" y="334" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">Calibre D10 (Demo) · No Physical Watch Required</text>
+  <text x="678" y="356" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Launch from: Onboarding / Not Found Sheet / Settings</text>
+  <text x="678" y="375" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Simulates 88% battery, 6 cities, Alarms 1&amp;2, AI, RTC, 0x180A info</text>
+  <text x="678" y="394" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Plays real confirmation chime + glow · 1-tap Exit back to real BLE</text>
+
+  <!-- Arrows -->
+  <line x1="246" y1="170" x2="290" y2="170" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrB)"/>
+  <line x1="524" y1="170" x2="568" y2="170" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrB)"/>
+  <line x1="814" y1="170" x2="858" y2="170" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
+  <line x1="408" y1="244" x2="408" y2="284" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrW)"/>
+  <path d="M 140 244 L 140 354 L 290 354" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path d="M 612 354 L 658 354" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrB)"/>
+</svg>
