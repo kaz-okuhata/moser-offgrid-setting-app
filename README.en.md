@@ -182,16 +182,17 @@ flowchart LR
 | `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` live RMS metering & main-thread `onPartial`/`onLevel` streaming (1.6s silence auto-stop) |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` implementation of `moser/voice` |
 | `mobile/test/widget_test.dart` | Protocol, BYOK AI, 6-language, `#XXXX` extraction, Demo Mode, and UI toggle regression tests (10 tests) |
-| `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ Privacy Manifest (zero tracking/collection, `UserDefaults` `CA92.1`) |
-| `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Localized iOS Bluetooth / Microphone / Speech Recognition permission prompts (6 languages) |
-| `PRIVACY.md` | Bilingual (EN/JA) Privacy Policy ready for App Store Connect Privacy Policy URL |
+| `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ Privacy Manifest (zero tracking/collection, `UserDefaults` `CA92.1`, bundled into `Runner.app` via `project.pbxproj`) |
+| `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Localized iOS Bluetooth / Microphone / Speech Recognition permission prompts (6 languages, bundled into `Runner.app` via `PBXVariantGroup`) |
+| `PRIVACY.md` / `SUPPORT.md` | Bilingual (EN/JA) Privacy Policy & Support Guide ready for App Store Connect Privacy Policy / Support URLs |
 
 ### CI & Documentation
 | Path | Purpose |
 | :--- | :--- |
 | `.github/workflows/ci-deploy.yml` | Runs Web tests, Flutter analyze/test, and Android/iOS compile verification on push/PR (no Actions Artifact uploads) |
 | `.github/workflows/release.yml` | Builds and attaches Android `.apk` directly to GitHub Releases on `v*` tag push |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | Latest `Off-Grid+ v0.5` architecture, UI/UX design system, and BLE onboarding/Demo Mode flow diagrams |
+| `docs/index.html` / `docs/icon.svg` / `docs/og-card.png` | Bilingual luxury marketing landing page (GitHub Pages Marketing URL), favicon, and 1200×630 OGP card image |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | Latest `Off-Grid+ v0.5` architecture, UI/UX design system, and BLE onboarding/Demo Mode flow diagrams (English) |
 
 > **Strict Privacy Rule**: Local inspection files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`) are `.gitignore`d. **NEVER commit personal `m1_user_id`, watch MAC/suffix, personal Railway URL, or personal Apple Team ID / Bundle ID (`project.pbxproj`) to tracked files.**
 
@@ -225,7 +226,7 @@ flowchart LR
    - Use `package:material_ui/material_ui.dart` (Flutter 3.50+).
    - Dispatch all `SFSpeechRecognizer` callbacks and `Timer` on `DispatchQueue.main.async`.
    - Always check characteristic bindings in `connectAndAuth` even when `device.isConnected` is already true (`systemDevices`).
-   - **UI/UX & App Store Review Invariants**: Keep the dial calligraphic logo as **`Off-Grid+`** and header as **`OFF-GRID+ / Calibre D10 Companion`** (IP-safe); keep all buttons, toggles, badges, and waves unified to the **Dark Luminous Glass + Active Fumé Theme** design language; avoid `AnimatedSwitcher` on tab switches; keep API keys write-only and `m1_user_id` behind View/Edit mode; maintain `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption = false`, `TARGETED_DEVICE_FAMILY = 1` (iPhone-only), 6-language `InfoPlist.strings`, `PRIVACY.md`, dark `LaunchScreen`, virtual watch **Demo Mode**, and BLE `connectionState` auto-disconnect; bump `web/sw.js` `CACHE_NAME` whenever `web/index.html` changes.
+   - **UI/UX & App Store Review Invariants**: Keep the dial calligraphic logo as **`Off-Grid+`** and header as **`OFF-GRID+ / Calibre D10 Companion`** (IP-safe, no third-party brand names in onboarding/troubleshooting); keep all buttons, toggles, badges, and waves unified to the **Dark Luminous Glass + Active Fumé Theme** design language; avoid `AnimatedSwitcher` on tab switches; keep API keys write-only, enforce `https://` on Custom AI endpoints (except `localhost`/`127.0.0.1`), and keep `m1_user_id` behind View/Edit mode; keep BLE `0x180A` `Serial` (`0x2A25`) hidden in Watch Device Info (the watch returns the hardware revision there); maintain `PrivacyInfo.xcprivacy` & 6-language `InfoPlist.strings` bundled in `Runner.app`, `ITSAppUsesNonExemptEncryption = false`, `TARGETED_DEVICE_FAMILY = 1` (iPhone-only), `PRIVACY.md`, `SUPPORT.md`, dark `LaunchScreen`, virtual watch **Demo Mode**, and BLE `connectionState` auto-disconnect; bump `web/sw.js` `CACHE_NAME` whenever `web/index.html` changes.
 
 ---
 

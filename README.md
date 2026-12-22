@@ -188,16 +188,17 @@ flowchart LR
 | `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` リアルタイム RMS 計測＆メインスレッド `onPartial`/`onLevel` 配信（1.6秒無音自動確定） |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` による `moser/voice` 実装 |
 | `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・デモモード・UI トグル回帰テスト（全10テスト） |
-| `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ 必須の Privacy Manifest（トラッキングなし・`UserDefaults` `CA92.1` 宣言） |
-| `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Bluetooth / マイク / 音声認識の iOS 権限ダイアログ 6言語ローカライズ |
-| `PRIVACY.md` | 日英併記のプライバシーポリシー（App Store Connect の Privacy Policy URL として使用可能） |
+| `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ 必須の Privacy Manifest（トラッキングなし・`UserDefaults` `CA92.1` 宣言、`project.pbxproj` で `Runner.app` へバンドル済み） |
+| `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Bluetooth / マイク / 音声認識の iOS 権限ダイアログ 6言語ローカライズ（`project.pbxproj` の `PBXVariantGroup` で `Runner.app` へバンドル済み） |
+| `PRIVACY.md` / `SUPPORT.md` | 日英併記のプライバシーポリシー＆サポートガイド（App Store Connect の Privacy Policy URL / Support URL として使用可能） |
 
 ### CI / ドキュメント
 | パス | 役割 |
 | :--- | :--- |
 | `.github/workflows/ci-deploy.yml` | push / PR ごとに Web テスト・Flutter analyze/test・Android/iOS ビルド検証（Actions Artifact 容量制限回避のため Artifact アップロードなし） |
 | `.github/workflows/release.yml` | `v*` タグプッシュ時に Android `.apk` を自動ビルドし GitHub Releases へ直接添付 |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | 最新 `Off-Grid+ v0.5` システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解 |
+| `docs/index.html` / `docs/icon.svg` / `docs/og-card.png` | 日英切替対応ランディングページ（GitHub Pages 公開用 Marketing URL）・ファビコン・1200×630 OGP カード画像 |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | 最新 `Off-Grid+ v0.5` システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解（英語版） |
 | `README.md` / `README.en.md` | 日本語 / 英語 100% 引き継ぎドキュメント |
 
 > **プライバシー厳守ルール**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py` 等の個人調査ファイルは `.gitignore` 済み。**個人の `m1_user_id`、時計 MAC アドレス／末尾4桁、個人 Railway URL、および `mobile/ios/Runner.xcodeproj/project.pbxproj` 内の個人 Apple Team ID / Bundle ID は絶対に Git にコミットしないこと。**
@@ -273,8 +274,9 @@ sequenceDiagram
      - 文字盤は実機 Off-Grid 造形の円形フュメ文字盤のみ（ケース・ベルトなし・筆記体ロゴは商標回避のため **`Off-Grid+`**、ヘッダーは **`OFF-GRID+ / Calibre D10 Companion`**）。
      - すべてのボタン・トグル・バッジ・波形は**選択中のフュメテーマ＋ダークグラス発光スタイル**に統一し、ハードコード緑色等を混入させないこと。
      - タブ切替に `AnimatedSwitcher` を使わないこと（高さ違いによる残像・ガタつき防止）。
-     - API キーは Write-Only（保存後は一切再表示不可）、`m1_user_id` はロック表示＋編集ボタン展開を維持すること。
-     - **App Store 審査対応**：`PrivacyInfo.xcprivacy`、`ITSAppUsesNonExemptEncryption = false`、`TARGETED_DEVICE_FAMILY = 1`（iPhone 専用）、6言語 `InfoPlist.strings`、`PRIVACY.md`、ダーク `LaunchScreen.storyboard`、仮想時計 **Demo Mode（`Calibre D10 (Demo)`）**、BLE `connectionState` 自動切断検知を維持すること。
+     - API キーは Write-Only（保存後は一切再表示不可）、Custom AI エンドポイントは `https://` 必須（ローカル開発用の `http://localhost` / `http://127.0.0.1` のみ例外）、`m1_user_id` はロック表示＋編集ボタン展開を維持すること。
+     - BLE `0x180A` の `Serial`（`0x2A25`）は実機でハードウェア番号と同じ値が返るため、Watch Device Info では非表示を維持すること。
+     - **App Store 審査対応**：`PrivacyInfo.xcprivacy`（`Runner.app` バンドル済み）、`ITSAppUsesNonExemptEncryption = false`、`TARGETED_DEVICE_FAMILY = 1`（iPhone 専用）、6言語 `InfoPlist.strings`（`Runner.app` バンドル済み）、`PRIVACY.md`、`SUPPORT.md`、ダーク `LaunchScreen.storyboard`、仮想時計 **Demo Mode（`Calibre D10 (Demo)`）**、BLE `connectionState` 自動切断検知、オンボーディング文言の商標非使用を維持すること。
      - `web/index.html` 更新時は必ず `web/sw.js` の `CACHE_NAME` をインクリメントすること。
 
 ---
