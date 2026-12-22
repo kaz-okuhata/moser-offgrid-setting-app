@@ -7,3 +7,4 @@ static/
 __pycache__/
 .env
 .DS_Store
+mobile/ios/Flutter/LocalSigning.xcconfig

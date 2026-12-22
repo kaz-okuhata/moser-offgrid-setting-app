@@ -40,7 +40,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
-          APK_NAME="moser-offgrid-setting-app-${RELEASE_TAG}-android.apk"
+          APK_NAME="offgrid-plus-${RELEASE_TAG}-android.apk"
           cp mobile/build/app/outputs/flutter-apk/app-release.apk "$APK_NAME"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "$APK_NAME" --clobber

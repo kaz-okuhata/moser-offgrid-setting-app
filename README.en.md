@@ -1,4 +1,4 @@
-# Off-Grid+ (`moser-offgrid-setting-app` · `v0.6.17`)
+# Off-Grid+ (`offgrid-plus` · `v0.6.17`)
 
 > [!WARNING]
 > **Disclaimer (Unofficial Project — Use at Your Own Risk)**
@@ -14,8 +14,8 @@
 | Documents | Jump to Section | Code & Releases |
 | :--- | :--- | :--- |
 | [English README](./README.en.md) · [日本語](./README.md) | [Why I Built It](#why-i-built-off-grid) · [Key Features](#key-features-ios--android--web-parity-v0617) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
-| [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [Architecture](#system-architecture) · [Getting Started](#getting-started-end-users) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/moser-offgrid-setting-app/releases) |
-| [License (MIT)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Product Page (LP)](https://kaz-okuhata.github.io/moser-offgrid-setting-app/) · [Issues](https://github.com/kaz-okuhata/moser-offgrid-setting-app/issues) |
+| [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [Architecture](#system-architecture) · [Getting Started](#getting-started-end-users) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
+| [License (MIT)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Product Page (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
 
 <p align="center">
   <img src="./docs/architecture.svg" alt="Off-Grid+ System Architecture" width="100%" />
@@ -101,7 +101,7 @@ flowchart LR
 ## Getting Started (End Users)
 
 ### Mobile Native Edition (iOS / Android)
-- **Android**: Download **`moser-offgrid-setting-app-v0.6.17-android.apk`** directly from GitHub Releases (`v0.6.17`).
+- **Android (Beta — untested on physical hardware)**: Download **`offgrid-plus-v0.6.17-android.apk`** from GitHub Releases (`v0.6.17`). *(Verified on physical iOS hardware; Android APK is CI-built community beta.)*
 - **iOS**: Open `mobile/ios/Runner.xcodeproj` in Xcode, select your Apple Developer Team, and deploy to your iPhone (**100% Swift Package Manager — zero CocoaPods**).
 
 ### Web Edition (Self-Hosted / For Developers)

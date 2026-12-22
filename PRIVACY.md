@@ -35,7 +35,7 @@ Off-Grid+ is an independent personal project and is not affiliated with, endorse
 
 ### 7. Contact
 For questions or issues, please open an issue on the GitHub repository:
-`https://github.com/kaz-okuhata/moser-offgrid-setting-app/issues`
+`https://github.com/kaz-okuhata/offgrid-plus/issues`
 
 ---
 
@@ -68,4 +68,4 @@ For questions or issues, please open an issue on the GitHub repository:
 
 ### 7. お問い合わせ
 ご質問・不具合報告は GitHub リポジトリの Issues までお願いいたします：
-`https://github.com/kaz-okuhata/moser-offgrid-setting-app/issues`
+`https://github.com/kaz-okuhata/offgrid-plus/issues`

@@ -14,9 +14,9 @@ Ready-to-use copy, screenshot storyboard, and launch posts for App Store Connect
   > Set 1-second one-shot timers, speak natural voice commands, and switch 37 GMT cities on your Calibre D10 watch—100% offline over direct Bluetooth LE.
 - **Keywords** (100 chars):
   > watch,calibre,d10,offgrid,timer,alarm,gmt,worldtime,horology,bluetooth,ble,companion,offline,voice
-- **Marketing URL**: `https://kaz-okuhata.github.io/moser-offgrid-setting-app/`
-- **Support URL**: `https://github.com/kaz-okuhata/moser-offgrid-setting-app/blob/main/SUPPORT.md`
-- **Privacy Policy URL**: `https://github.com/kaz-okuhata/moser-offgrid-setting-app/blob/main/PRIVACY.md`
+- **Marketing URL**: `https://kaz-okuhata.github.io/offgrid-plus/`
+- **Support URL**: `https://github.com/kaz-okuhata/offgrid-plus/blob/main/SUPPORT.md`
+- **Privacy Policy URL**: `https://github.com/kaz-okuhata/offgrid-plus/blob/main/PRIVACY.md`
 
 ### Japanese (日本語)
 - **App Name**: `Off-Grid+`
@@ -51,7 +51,7 @@ Capture clean iPhone screenshots in **Cosmic Blue** (slides 1–3, 5) and all 3 
 
 ## 3. Watch Collector Community Launch Posts (15-Second Demo Video)
 
-> **Ready-to-post 15s Promo Video (9:16 · 1080×1920 · 30fps · Chime Audio)**: [`docs/demo-15s.mp4`](./demo-15s.mp4) (also live at `https://kaz-okuhata.github.io/moser-offgrid-setting-app/demo-15s.mp4`)
+> **Ready-to-post 15s Promo Video (9:16 · 1080×1920 · 30fps · Chime Audio)**: [`docs/demo.mp4`](./demo.mp4) (also live at `https://kaz-okuhata.github.io/offgrid-plus/demo.mp4`)
 
 ### Short Demo Video Shot List (15 seconds, vertical 9:16)
 - `0:00–0:04`: Wrist shot of the watch next to iPhone showing matching **Off-Grid+ Fumé dial**.
@@ -71,7 +71,7 @@ Capture clean iPhone screenshots in **Cosmic Blue** (slides 1–3, 5) and all 3 
 > - **37 GMT Cities & ±0s RTC Sync**: Whole-second boundary sync over direct BLE.
 > - **Truly Off-Grid**: Zero accounts, zero tracking, zero ads—even includes a built-in Virtual Watch Demo Mode if you just want to try the UI.
 >
-> Landing page & source: https://kaz-okuhata.github.io/moser-offgrid-setting-app/
+> Landing page & source: https://kaz-okuhata.github.io/offgrid-plus/
 
 ### X / Instagram Caption Template
 > Wearing fine horology shouldn't mean giving up a 7-minute pasta timer. ⌚✨
@@ -82,6 +82,6 @@ Capture clean iPhone screenshots in **Cosmic Blue** (slides 1–3, 5) and all 3 
 > • Zero tracking, zero subscriptions
 >
 > Try the built-in Demo Mode or explore the source:
-> https://kaz-okuhata.github.io/moser-offgrid-setting-app/
+> https://kaz-okuhata.github.io/offgrid-plus/
 >
 > #horology #independentwatchmaking #watchcollector #swisswatch #opensource

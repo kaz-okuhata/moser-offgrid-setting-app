@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kaz-okuhata.github.io/moser-offgrid-setting-app/sitemap.xml
+Sitemap: https://kaz-okuhata.github.io/offgrid-plus/sitemap.xml

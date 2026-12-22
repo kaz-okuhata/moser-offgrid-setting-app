@@ -41,12 +41,16 @@
 ### Q5. 別の時計へ切り替えたいときは？
 - **設定タブ →「別の時計へ変更」** をタップすると、記憶している時計をリセットして新しくスキャンできます。近くに複数台ある場合は時計画面と同じ 4桁コード（`#XXXX`）と電波距離順で表示されます。
 
+### Q6. アプリ内 Tip Jar（開発者応援）を使わなくても全機能使えますか？返金方法は？
+- はい、**課金なしで全機能が 100% 無料・広告なし**でご利用いただけます。Tip Jar は完全に任意の応援チップ（消耗型 IAP）です。
+- 誤って購入された場合などの返金手続きは、Apple の公式窓口 [reportaproblem.apple.com](https://reportaproblem.apple.com/) から申請してください（決済はすべて Apple が管理しています）。
+
 ---
 
 ## お問い合わせ・不具合報告
 
 ご質問・ご要望・不具合のご報告は、GitHub Issues よりお知らせください：
-- **GitHub Issues**: https://github.com/kaz-okuhata/moser-offgrid-setting-app/issues
+- **GitHub Issues**: https://github.com/kaz-okuhata/offgrid-plus/issues
 - **プライバシーポリシー**: [PRIVACY.md](./PRIVACY.md)
 - **ライセンス / 免責事項**: [MIT License](./LICENSE)（個人開発の非公式アプリ・無保証）
 
@@ -70,8 +74,9 @@ Welcome to the official support page for **Off-Grid+** (Unofficial Calibre D10 /
 - **One-Shot ("Once") Quick Alarm 2**: Writes `mask=0x00, enabled=1` so it rings once at the target time, and automatically turns Alarm 2 OFF on your next reconnect after expiration.
 - **BYOK AI API Key Privacy**: Stored encrypted in iOS Keychain / Android Keystore (write-only; never revealed again). Command text goes directly from your device to your chosen AI provider, never to the developer.
 - **Switching Watches**: Go to **Settings → Switch Watch** to forget the remembered watch and scan again (multi-watch pickers show `#XXXX` and sort by proximity).
+- **In-App Tip Jar & Refunds**: Every feature of Off-Grid+ is **100% free** with no ads or subscriptions. The iOS Tip Jar is strictly optional. Because all payments are processed by Apple, any refund requests must be submitted through [reportaproblem.apple.com](https://reportaproblem.apple.com/).
 
 ### Contact & Links
-- **Report an Issue / Ask a Question**: https://github.com/kaz-okuhata/moser-offgrid-setting-app/issues
+- **Report an Issue / Ask a Question**: https://github.com/kaz-okuhata/offgrid-plus/issues
 - **Privacy Policy**: [PRIVACY.md](./PRIVACY.md)
 - **License / Disclaimer**: [MIT License](./LICENSE) (Unofficial personal project, provided AS IS)

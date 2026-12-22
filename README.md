@@ -1,4 +1,4 @@
-# Off-Grid+ (`moser-offgrid-setting-app` · `v0.6.17`)
+# Off-Grid+ (`offgrid-plus` · `v0.6.17`)
 
 > [!WARNING]
 > **ご注意（非公式アプリ・自己責任でのご利用について）**
@@ -14,8 +14,8 @@
 | ドキュメント | ページ内メニュー | リソース & リリース |
 | :--- | :--- | :--- |
 | [日本語 README](./README.md) · [English](./README.en.md) | [なぜ作ったのか](#なぜこのアプリを作ったのかwhy-i-built-off-grid) · [主な機能](#主な機能ios--android--web-共通-v05) | [Web 版 (`web/`)](./web) · [モバイル版 (`mobile/`)](./mobile) |
-| [サポート / FAQ](./SUPPORT.md) · [プライバシー](./PRIVACY.md) | [システム構成](#システム構成図) · [使い方 & ゲストモード](#使い方エンドユーザー向け) | [図解 (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/moser-offgrid-setting-app/releases) |
-| [ライセンス (MIT)](./LICENSE) | [ファイルマップ](#リポジトリ構成全ファイルマップ) · [引き継ぎ仕様](#ai-エージェント開発者向け-100-引き継ぎ技術仕様) | [紹介ページ (LP)](https://kaz-okuhata.github.io/moser-offgrid-setting-app/) · [Issues](https://github.com/kaz-okuhata/moser-offgrid-setting-app/issues) |
+| [サポート / FAQ](./SUPPORT.md) · [プライバシー](./PRIVACY.md) | [システム構成](#システム構成図) · [使い方 & ゲストモード](#使い方エンドユーザー向け) | [図解 (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
+| [ライセンス (MIT)](./LICENSE) | [ファイルマップ](#リポジトリ構成全ファイルマップ) · [引き継ぎ仕様](#ai-エージェント開発者向け-100-引き継ぎ技術仕様) | [紹介ページ (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
 
 <p align="center">
   <img src="./docs/architecture.svg" alt="Off-Grid+ System Architecture" width="100%" />
@@ -101,7 +101,7 @@ flowchart LR
 ## 使い方（エンドユーザー向け）
 
 ### モバイル版（iOS / Android）
-- **Android**: GitHub Releases の `v0.6.17` から **`moser-offgrid-setting-app-v0.6.17-android.apk`** をダウンロードしてインストール
+- **Android（ベータ・実機未検証）**: GitHub Releases の `v0.6.17` から **`offgrid-plus-v0.6.17-android.apk`** をダウンロードしてインストール（※iOS 実機で動作確認済み、Android は CI ビルド検証のみのベータ配布です）
 - **iOS**: `mobile/ios/Runner.xcodeproj` を Xcode で開き、自分の Apple Developer Team で署名して実機転送（**100% Swift Package Manager・CocoaPods 不要**）
 
 ### Web 版（セルフホスト・開発者向け / ブラウザ PWA）

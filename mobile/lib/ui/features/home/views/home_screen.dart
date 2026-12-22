@@ -15,6 +15,8 @@ import '../../../core/moser_icons.dart';
 import '../../../core/theme.dart';
 import '../../../core/voice_wave.dart';
 import '../view_models/watch_view_model.dart';
+import 'widgets/device_info_card.dart';
+import 'widgets/tip_jar_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.vm});
@@ -2152,7 +2154,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         const SizedBox(height: 12),
         _buildAiSettingsCard(vm, s, p),
         const SizedBox(height: 12),
-        _buildDeviceInfoCard(vm, s, p),
+        DeviceInfoCard(info: vm.deviceInfo, strings: s, palette: p),
         const SizedBox(height: 12),
         Card(
           child: Padding(
@@ -2288,7 +2290,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
         ),
         const SizedBox(height: 12),
-        _buildTipJarCard(s, p),
+        TipJarCard(
+          supportedPlatform: _tipJar.isSupportedPlatform,
+          storeLoaded: _tipStoreLoaded,
+          loading: _tipLoading,
+          tiers: _tipTiers,
+          buyingTipId: _buyingTipId,
+          statusMsg: _tipStatusMsg,
+          statusSuccess: _tipStatusSuccess,
+          strings: s,
+          palette: p,
+          onReload: _loadTipJarProducts,
+          onSelectTier: (tier) => _handleTipTap(tier, s),
+        ),
         const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -2312,210 +2326,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ],
         ),
       ],
-    );
-  }
-
-  Widget _buildTipJarCard(AppStrings s, MoserPalette p) {
-    if (!_tipJar.isSupportedPlatform) return const SizedBox.shrink();
-
-    String labelFor(String id) {
-      return switch (id) {
-        TipJarService.coffeeId => s.tipCoffee,
-        TipJarService.lunchId => s.tipLunch,
-        _ => s.tipPatron,
-      };
-    }
-
-    final availableTiers = _tipTiers.where((t) => t.storePrice != null).toList();
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                MoserIcon(MoserSvgs.heart, size: 15, color: p.accent),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    s.tipTitle,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              s.tipDesc,
-              style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.45),
-            ),
-            const SizedBox(height: 12),
-            if (_tipStoreLoaded && availableTiers.isNotEmpty)
-              Row(
-                children: [
-                  for (int i = 0; i < availableTiers.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    Expanded(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: _buyingTipId != null ? null : () => _handleTipTap(availableTiers[i], s),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                p.accent.withValues(alpha: i == 1 ? 0.16 : 0.08),
-                                MoserPalette.card2,
-                              ],
-                            ),
-                            border: Border.all(
-                              color: p.accent.withValues(alpha: i == 1 ? 0.55 : 0.28),
-                              width: 1,
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                labelFor(availableTiers[i].id),
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: MoserPalette.muted,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 4),
-                              if (_buyingTipId == availableTiers[i].id)
-                                SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: p.accent,
-                                  ),
-                                )
-                              else
-                                Text(
-                                  availableTiers[i].storePrice!,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: p.accent,
-                                    letterSpacing: 0.3,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              )
-            else
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: p.accent,
-                  side: BorderSide(color: p.accent.withValues(alpha: 0.35)),
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                onPressed: _tipLoading ? null : _loadTipJarProducts,
-                icon: _tipLoading
-                    ? SizedBox(
-                        width: 13,
-                        height: 13,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: p.accent),
-                      )
-                    : MoserIcon(MoserSvgs.refresh, size: 14, color: p.accent),
-                label: Text(
-                  _tipLoading ? '...' : s.retryBtn,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                ),
-              ),
-            if (_tipStatusMsg != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                _tipStatusMsg!,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: _tipStatusSuccess ? p.accent : MoserPalette.muted,
-                  height: 1.4,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDeviceInfoCard(WatchViewModel vm, AppStrings s, MoserPalette p) {
-    final info = vm.deviceInfo;
-    final rows = <(String, String)>[
-      if (info?.manufacturer != null && info!.manufacturer!.isNotEmpty) ('Manufacturer', info.manufacturer!),
-      if (info?.model != null && info!.model!.isNotEmpty) ('Model', info.model!),
-      if (info?.firmware != null && info!.firmware!.isNotEmpty) ('Firmware', info.firmware!),
-      if (info?.hardware != null && info!.hardware!.isNotEmpty) ('Hardware', info.hardware!),
-      if (info?.software != null && info!.software!.isNotEmpty) ('Software', info.software!),
-    ];
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                MoserIcon(MoserSvgs.clock, size: 15, color: p.accent),
-                const SizedBox(width: 6),
-                Text(s.devInfoTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted)),
-              ],
-            ),
-            const SizedBox(height: 10),
-            if (rows.isEmpty)
-              Text(
-                s.devConnectHint,
-                style: const TextStyle(fontSize: 12, color: MoserPalette.muted, height: 1.45),
-              )
-            else
-              for (var i = 0; i < rows.length; i++) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(rows[i].$1, style: const TextStyle(fontSize: 12.5, color: MoserPalette.muted)),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: Text(
-                          rows[i].$2,
-                          textAlign: TextAlign.right,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (i < rows.length - 1) const Divider(height: 1, color: MoserPalette.border),
-              ],
-          ],
-        ),
-      ),
     );
   }
 
