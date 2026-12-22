@@ -31,7 +31,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
-  flutter_blue_plus: ^1.35.5
+  flutter_blue_plus: ^2.3.17
   shared_preferences: ^2.5.3
   flutter_secure_storage: ^11.2.0
   timezone: ^0.10.1
