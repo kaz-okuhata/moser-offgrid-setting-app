@@ -1,4 +1,4 @@
-# Off-Grid+ (`moser-offgrid-setting-app` · `v0.5`)
+# Off-Grid+ (`moser-offgrid-setting-app` · `v0.6.17`)
 
 > [!WARNING]
 > **ご注意（非公式アプリ・自己責任でのご利用について）**
@@ -8,7 +8,7 @@
 
 > **Language / 言語**: **日本語** | [English](./README.en.md)
 > **アプリ名**: `Off-Grid+`（Calibre D10 Companion）
-> **構成**: [`web/`](./web)（Webアプリ版 `v0.5`） / [`mobile/`](./mobile)（Flutter iOS & Android ネイティブ版 `v0.5`）
+> **構成**: [`web/`](./web)（Webアプリ版 `v0.6.17`） / [`mobile/`](./mobile)（Flutter iOS & Android ネイティブ版 `v0.6.17`）
 
 <!-- Quick Navigation Menu -->
 | ドキュメント | ページ内メニュー | リソース & リリース |
@@ -40,10 +40,10 @@
 
 ---
 
-## 主な機能（iOS / Android / Web 共通 `v0.5`）
+## 主な機能（iOS / Android / Web 共通 `v0.6.17`）
 
 <p align="center">
-  <img src="./docs/ui-overview.svg" alt="Off-Grid+ v0.5 UI/UX Design System" width="100%" />
+  <img src="./docs/ui-overview.svg" alt="Off-Grid+ v0.6.17 UI/UX Design System" width="100%" />
 </p>
 
 | カテゴリ | できること |
@@ -64,7 +64,7 @@
 ```mermaid
 flowchart LR
   subgraph Deploy["CI / Hosting & Releases"]
-    GH["GitHub Repo\n(main / v0.5)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
+    GH["GitHub Repo\n(main / v0.6.17)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
     GH -->|"tag v*"| REL["GitHub Releases\nrelease.yml (Android .apk)"]
     CI -->|"Wait for CI"| RW["Railway\nweb/serve.mjs (Basic Auth / PUBLIC_MODE)"]
     WAI["OpenAI API\ngpt-6-luna (Web Optional)"]
@@ -101,7 +101,7 @@ flowchart LR
 ## 使い方（エンドユーザー向け）
 
 ### モバイル版（iOS / Android）
-- **Android**: GitHub Releases の `v0.5` から **`moser-offgrid-setting-app-v0.5-android.apk`** をダウンロードしてインストール
+- **Android**: GitHub Releases の `v0.6.17` から **`moser-offgrid-setting-app-v0.6.17-android.apk`** をダウンロードしてインストール
 - **iOS**: `mobile/ios/Runner.xcodeproj` を Xcode で開き、自分の Apple Developer Team で署名して実機転送（**100% Swift Package Manager・CocoaPods 不要**）
 
 ### Web 版（ブラウザ / PWA）
@@ -162,7 +162,7 @@ flowchart LR
 ### Web 版（`web/`）
 | パス | 役割 |
 | :--- | :--- |
-| `web/index.html` | **Off-Grid+ Web 版 (`v0.5`)** 本体（5タブ UI・実機 Off-Grid SVG 文字盤・ホロジカルゲージ・Web Speech + Canvas 3層音声波形・兼用AIコンポーザー・`MoserBLE`・37都市・6言語 `I18N`・Web Audio 完了音・`0x180A` 端末情報・ローカル正規表現パーサー） |
+| `web/index.html` | **Off-Grid+ Web 版 (`v0.6.17`)** 本体（5タブ UI・実機 Off-Grid SVG 文字盤・ホロジカルゲージ・Web Speech + Canvas 3層音声波形・兼用AIコンポーザー・`MoserBLE`・37都市・6言語 `I18N`・Web Audio 完了音・`0x180A` 端末情報・ローカル正規表現パーサー） |
 | `web/sw.js` | オフライン Service Worker（Network-first + Cache fallback、`/api/*` 除外）。更新時は必ず `CACHE_NAME`（現在 `moser-offgrid-web-v0.6.16`）をインクリメント |
 | `web/manifest.json` / `web/icon.svg` | PWA マニフェスト（`Off-Grid+`）＆実機 Off-Grid フュメ文字盤アイコン |
 | `web/serve.mjs` | 依存ゼロの Node.js 静的配信＋Optional AI プロキシサーバー |
@@ -201,7 +201,7 @@ flowchart LR
 | `.github/workflows/release.yml` | `v*` タグプッシュ時に Android `.apk` を自動ビルドし GitHub Releases へ直接添付 |
 | `.github/FUNDING.yml` | GitHub リポジトリ上部の `♥ Sponsor` ボタン設定（GitHub Sponsors 標準設定・Buy Me a Coffee / Ko-fi 追加ガイド付き） |
 | `docs/index.html` / `docs/icon.svg` / `docs/og-card.png` | 日英切替対応ランディングページ（GitHub Pages 公開用 Marketing URL）・ファビコン・1200×630 OGP カード画像 |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | 最新 `Off-Grid+ v0.5` システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解（英語版） |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | 最新 `Off-Grid+ v0.6.17` システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解（英語版） |
 | `README.md` / `README.en.md` | 日本語 / 英語 100% 引き継ぎドキュメント |
 
 > **プライバシー厳守ルール**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py` 等の個人調査ファイルは `.gitignore` 済み。**個人の `m1_user_id`、時計 MAC アドレス／末尾4桁、個人 Railway URL、および `mobile/ios/Runner.xcodeproj/project.pbxproj` 内の個人 Apple Team ID / Bundle ID は絶対に Git にコミットしないこと。**

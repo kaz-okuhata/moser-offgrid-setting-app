@@ -1,4 +1,4 @@
-# Off-Grid+ (`moser-offgrid-setting-app` · `v0.5`)
+# Off-Grid+ (`moser-offgrid-setting-app` · `v0.6.17`)
 
 > [!WARNING]
 > **Disclaimer (Unofficial Project — Use at Your Own Risk)**
@@ -8,7 +8,7 @@
 
 > **Language / 言語**: [日本語](./README.md) | **English**
 > **App Name**: `Off-Grid+` (Calibre D10 Companion)
-> **Structure**: [`web/`](./web) (Web App Edition `v0.5`) / [`mobile/`](./mobile) (Flutter iOS & Android Native Edition `v0.5`)
+> **Structure**: [`web/`](./web) (Web App Edition `v0.6.17`) / [`mobile/`](./mobile) (Flutter iOS & Android Native Edition `v0.6.17`)
 
 <!-- Quick Navigation Menu -->
 | Documents | Jump to Section | Code & Releases |
@@ -40,10 +40,10 @@ I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giv
 
 ---
 
-## Key Features (iOS / Android / Web Parity `v0.5`)
+## Key Features (iOS / Android / Web Parity `v0.6.17`)
 
 <p align="center">
-  <img src="./docs/ui-overview.svg" alt="Off-Grid+ v0.5 UI/UX Design System" width="100%" />
+  <img src="./docs/ui-overview.svg" alt="Off-Grid+ v0.6.17 UI/UX Design System" width="100%" />
 </p>
 
 | Category | Capabilities |
@@ -64,7 +64,7 @@ I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giv
 ```mermaid
 flowchart LR
   subgraph Deploy["CI / Hosting & Releases"]
-    GH["GitHub Repo\n(main / v0.5)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
+    GH["GitHub Repo\n(main / v0.6.17)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
     GH -->|"tag v*"| REL["GitHub Releases\nrelease.yml (Android .apk)"]
     CI -->|"Wait for CI"| RW["Railway\nweb/serve.mjs (Basic Auth / PUBLIC_MODE)"]
     WAI["OpenAI API\ngpt-6-luna (Web Optional)"]
@@ -101,7 +101,7 @@ flowchart LR
 ## Getting Started (End Users)
 
 ### Mobile Native Edition (iOS / Android)
-- **Android**: Download **`moser-offgrid-setting-app-v0.5-android.apk`** directly from GitHub Releases (`v0.5`).
+- **Android**: Download **`moser-offgrid-setting-app-v0.6.17-android.apk`** directly from GitHub Releases (`v0.6.17`).
 - **iOS**: Open `mobile/ios/Runner.xcodeproj` in Xcode, select your Apple Developer Team, and deploy to your iPhone (**100% Swift Package Manager — zero CocoaPods**).
 
 ### Web Edition (Browser / PWA)
@@ -156,7 +156,7 @@ flowchart LR
 ### Web Edition (`web/`)
 | Path | Purpose |
 | :--- | :--- |
-| `web/index.html` | **Off-Grid+ Web Edition (`v0.5`)** — 5-tab UI, authentic Off-Grid SVG dial, horological gauge, Web Speech + Canvas 3-layer waveform, morphing AI composer, `MoserBLE`, 37 cities, 6-language `I18N`, Web Audio chime, `0x180A` device info, offline NL regex parser |
+| `web/index.html` | **Off-Grid+ Web Edition (`v0.6.17`)** — 5-tab UI, authentic Off-Grid SVG dial, horological gauge, Web Speech + Canvas 3-layer waveform, morphing AI composer, `MoserBLE`, 37 cities, 6-language `I18N`, Web Audio chime, `0x180A` device info, offline NL regex parser |
 | `web/sw.js` | Offline Service Worker (Network-first + Cache fallback, skips `/api/*`). Always bump `CACHE_NAME` (currently `moser-offgrid-web-v0.6.16`) on updates |
 | `web/manifest.json` / `web/icon.svg` | PWA manifest (`Off-Grid+`) & Off-Grid Fumé dial icon |
 | `web/serve.mjs` | Zero-dependency Node.js static + optional AI proxy server |
@@ -195,7 +195,7 @@ flowchart LR
 | `.github/workflows/release.yml` | Builds and attaches Android `.apk` directly to GitHub Releases on `v*` tag push |
 | `.github/FUNDING.yml` | GitHub repository `♥ Sponsor` button config (GitHub Sponsors enabled + Buy Me a Coffee / Ko-fi template) |
 | `docs/index.html` / `docs/icon.svg` / `docs/og-card.png` | Bilingual luxury marketing landing page (GitHub Pages Marketing URL), favicon, and 1200×630 OGP card image |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | Latest `Off-Grid+ v0.5` architecture, UI/UX design system, and BLE onboarding/Demo Mode flow diagrams (English) |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | Latest `Off-Grid+ v0.6.17` architecture, UI/UX design system, and BLE onboarding/Demo Mode flow diagrams (English) |
 
 > **Strict Privacy Rule**: Local inspection files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`) are `.gitignore`d. **NEVER commit personal `m1_user_id`, watch MAC/suffix, personal Railway URL, or personal Apple Team ID / Bundle ID (`project.pbxproj`) to tracked files.**
 
