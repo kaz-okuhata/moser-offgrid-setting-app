@@ -46,6 +46,6 @@ jobs:
             gh release upload "$RELEASE_TAG" "$APK_NAME" --clobber
           else
             gh release create "$RELEASE_TAG" "$APK_NAME" \
-              --title "Moser Off-Grid Setting App ${RELEASE_TAG}" \
+              --title "Off-Grid+ ${RELEASE_TAG}" \
               --generate-notes
           fi

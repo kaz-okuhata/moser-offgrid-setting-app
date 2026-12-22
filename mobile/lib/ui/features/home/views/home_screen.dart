@@ -44,6 +44,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   bool _onboardingPrompted = false;
   final TipJarService _tipJar = TipJarService();
   List<TipTier> _tipTiers = TipJarService.defaultTiers;
+  bool _tipStoreLoaded = false;
+  bool _tipLoading = false;
   String? _buyingTipId;
   String? _tipStatusMsg;
   bool _tipStatusSuccess = false;
@@ -64,10 +66,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _loadTipJarProducts() async {
+    if (!_tipJar.isSupportedPlatform) return;
+    if (mounted) setState(() => _tipLoading = true);
     final res = await _tipJar.loadTiers();
     if (!mounted) return;
     setState(() {
       _tipTiers = res.tiers;
+      _tipStoreLoaded = res.storeLoaded;
+      _tipLoading = false;
     });
   }
 
@@ -2310,6 +2316,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildTipJarCard(AppStrings s, MoserPalette p) {
+    if (!_tipJar.isSupportedPlatform) return const SizedBox.shrink();
+
     String labelFor(String id) {
       return switch (id) {
         TipJarService.coffeeId => s.tipCoffee,
@@ -2317,6 +2325,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _ => s.tipPatron,
       };
     }
+
+    final availableTiers = _tipTiers.where((t) => t.storePrice != null).toList();
 
     return Card(
       child: Padding(
@@ -2343,73 +2353,95 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.45),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                for (int i = 0; i < _tipTiers.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: _buyingTipId != null ? null : () => _handleTipTap(_tipTiers[i], s),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              p.accent.withValues(alpha: i == 1 ? 0.16 : 0.08),
-                              MoserPalette.card2,
+            if (_tipStoreLoaded && availableTiers.isNotEmpty)
+              Row(
+                children: [
+                  for (int i = 0; i < availableTiers.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: _buyingTipId != null ? null : () => _handleTipTap(availableTiers[i], s),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                p.accent.withValues(alpha: i == 1 ? 0.16 : 0.08),
+                                MoserPalette.card2,
+                              ],
+                            ),
+                            border: Border.all(
+                              color: p.accent.withValues(alpha: i == 1 ? 0.55 : 0.28),
+                              width: 1,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                labelFor(availableTiers[i].id),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: MoserPalette.muted,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              if (_buyingTipId == availableTiers[i].id)
+                                SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: p.accent,
+                                  ),
+                                )
+                              else
+                                Text(
+                                  availableTiers[i].storePrice!,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: p.accent,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
                             ],
                           ),
-                          border: Border.all(
-                            color: p.accent.withValues(alpha: i == 1 ? 0.55 : 0.28),
-                            width: 1,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              labelFor(_tipTiers[i].id),
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: MoserPalette.muted,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 4),
-                            if (_buyingTipId == _tipTiers[i].id)
-                              SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: p.accent,
-                                ),
-                              )
-                            else
-                              Text(
-                                _tipTiers[i].displayPrice,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: p.accent,
-                                  letterSpacing: 0.3,
-                                ),
-                              ),
-                          ],
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
-            ),
+              )
+            else
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: p.accent,
+                  side: BorderSide(color: p.accent.withValues(alpha: 0.35)),
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: _tipLoading ? null : _loadTipJarProducts,
+                icon: _tipLoading
+                    ? SizedBox(
+                        width: 13,
+                        height: 13,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: p.accent),
+                      )
+                    : MoserIcon(MoserSvgs.refresh, size: 14, color: p.accent),
+                label: Text(
+                  _tipLoading ? '...' : s.retryBtn,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
             if (_tipStatusMsg != null) ...[
               const SizedBox(height: 10),
               Text(

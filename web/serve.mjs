@@ -109,7 +109,27 @@ function readJsonBody(req, maxBytes = 4096) {
   });
 }
 
+const AI_RATE_WINDOW_MS = 60_000;
+const AI_RATE_MAX = 20;
+const aiRateBuckets = new Map();
+
+function isAiRateLimited(req) {
+  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  const now = Date.now();
+  const list = (aiRateBuckets.get(ip) || []).filter((ts) => now - ts < AI_RATE_WINDOW_MS);
+  if (list.length >= AI_RATE_MAX) {
+    aiRateBuckets.set(ip, list);
+    return true;
+  }
+  list.push(now);
+  aiRateBuckets.set(ip, list);
+  return false;
+}
+
 async function handleAiParse(req, res) {
+  if (isAiRateLimited(req)) {
+    return sendJson(res, 429, { error: "Too many AI requests. Please wait a minute.", fallback: true });
+  }
   if (!OPENAI_API_KEY) {
     return sendJson(res, 501, {
       error: "OPENAI_API_KEY is not configured on Railway.",
@@ -232,6 +252,9 @@ const server = http.createServer(async (req, res) => {
       "Cache-Control": route.cache,
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer",
+      "Permissions-Policy": "camera=(), geolocation=()",
+      "Content-Security-Policy": "default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' https:; img-src 'self' data: blob:;",
     });
     res.end(body);
   } catch {
