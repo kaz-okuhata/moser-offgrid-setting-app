@@ -30,7 +30,7 @@
   <rect x="1" y="1" width="1118" height="558" rx="21" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
 
   <!-- Header -->
-  <text x="36" y="44" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="20" font-weight="800" letter-spacing="1.2">OFF-GRID+ · SYSTEM ARCHITECTURE (v0.6.17)</text>
+  <text x="36" y="44" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="20" font-weight="800" letter-spacing="1.2">OFF-GRID+ · SYSTEM ARCHITECTURE (v1.0.0)</text>
   <text x="36" y="66" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5">Unofficial Calibre D10 / Off-Grid Companion — Native iOS / Android (Flutter) &amp; Self-Hosted Web PWA</text>
 
   <!-- Column 1: CI / Cloud / BYOK AI -->
@@ -80,7 +80,7 @@
   <text x="418" y="396" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="800">Self-Hosted Web PWA (web/ · Single HTML)</text>
   <text x="418" y="414" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="600">Chrome / Edge / iOS Bluefy Web Bluetooth</text>
   <text x="418" y="435" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Parity 5-Tab UI + Web Speech API + Canvas Wave</text>
-  <text x="418" y="452" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Service Worker (offline PWA cache v0.6.17)</text>
+  <text x="418" y="452" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Service Worker (offline PWA cache v1.0.0)</text>
   <text x="418" y="469" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Web Audio Chime + Deep Link (?in=15 / ?q=...)</text>
   <text x="418" y="486" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">• m1_user_id stored in localStorage only</text>
 

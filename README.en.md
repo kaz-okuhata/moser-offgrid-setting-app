@@ -1,4 +1,4 @@
-# Off-Grid+ (`offgrid-plus` · `v0.6.17`)
+# Off-Grid+ (`offgrid-plus` · `v1.0.0`)
 
 > [!WARNING]
 > **Disclaimer (Unofficial Project — Use at Your Own Risk)**
@@ -8,12 +8,12 @@
 
 > **Language / 言語**: [日本語](./README.md) | **English**
 > **App Name**: `Off-Grid+` (Calibre D10 Companion)
-> **Structure**: [`web/`](./web) (Web App Edition `v0.6.17`) / [`mobile/`](./mobile) (Flutter iOS & Android Native Edition `v0.6.17`)
+> **Structure**: [`web/`](./web) (Web App Edition `v1.0.0`) / [`mobile/`](./mobile) (Flutter iOS & Android Native Edition `v1.0.0`)
 
 <!-- Quick Navigation Menu -->
 | Documents | Jump to Section | Code & Releases |
 | :--- | :--- | :--- |
-| [English README](./README.en.md) · [日本語](./README.md) | [Why I Built It](#why-i-built-off-grid) · [Key Features](#key-features-ios--android--web-parity-v0617) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
+| [English README](./README.en.md) · [日本語](./README.md) | [Why I Built It](#why-i-built-off-grid) · [Key Features](#key-features-ios--android--web-parity-v100) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
 | [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [Architecture](#system-architecture) · [Getting Started](#getting-started-end-users) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
 | [License (AGPL-3.0)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Product Page (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
 
@@ -40,10 +40,10 @@ I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giv
 
 ---
 
-## Key Features (iOS / Android / Web Parity `v0.6.17`)
+## Key Features (iOS / Android / Web Parity `v1.0.0`)
 
 <p align="center">
-  <img src="./docs/ui-overview.svg" alt="Off-Grid+ v0.6.17 UI/UX Design System" width="100%" />
+  <img src="./docs/ui-overview.svg" alt="Off-Grid+ v1.0.0 UI/UX Design System" width="100%" />
 </p>
 
 | Category | Capabilities |
@@ -64,7 +64,7 @@ I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giv
 ```mermaid
 flowchart LR
   subgraph Deploy["CI / Hosting & Releases"]
-    GH["GitHub Repo\n(main / v0.6.17)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
+    GH["GitHub Repo\n(main / v1.0.0)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
     GH -->|"tag v*"| REL["GitHub Releases\nrelease.yml (Android .apk)"]
     CI -->|"Wait for CI"| RW["Railway\nweb/serve.mjs (Basic Auth / PUBLIC_MODE)"]
     WAI["OpenAI API\ngpt-6-luna (Web Optional)"]
@@ -82,7 +82,7 @@ flowchart LR
   end
 
   subgraph Web["Web PWA (web/ · Single HTML)"]
-    SW["Service Worker\nweb/sw.js (offgrid-web-v0.6.17-r2)"]
+    SW["Service Worker\nweb/sw.js (offgrid-web-v1.0.0)"]
     WUI["web/index.html\n5 Tabs · Canvas Wave · Web Audio"]
     SW <--> WUI
   end
@@ -101,7 +101,7 @@ flowchart LR
 ## Getting Started (End Users)
 
 ### Mobile Native Edition (iOS / Android)
-- **Android (Beta — untested on physical hardware)**: Download **`offgrid-plus-v0.6.17-android.apk`** from GitHub Releases (`v0.6.17`). *(Verified on physical iOS hardware; Android APK is CI-built community beta.)*
+- **Android (Beta — untested on physical hardware)**: Download **`offgrid-plus-v1.0.0-android.apk`** from GitHub Releases (`v1.0.0`). *(Verified on physical iOS hardware; Android APK is CI-built community beta.)*
 - **iOS**: Open `mobile/ios/Runner.xcodeproj` in Xcode, select your Apple Developer Team, and deploy to your iPhone (**100% Swift Package Manager — zero CocoaPods**).
 
 ### Web Edition (Self-Hosted / For Developers)
@@ -155,8 +155,8 @@ flowchart LR
 ### Web Edition (`web/`)
 | Path | Purpose |
 | :--- | :--- |
-| `web/index.html` | **Off-Grid+ Web Edition (`v0.6.17`)** — 5-tab UI, authentic Off-Grid SVG dial, horological gauge, Web Speech + Canvas 3-layer waveform, morphing AI composer, `MoserBLE`, 37 cities, 6-language `I18N`, Web Audio chime, `0x180A` device info, offline NL regex parser |
-| `web/sw.js` | Offline Service Worker (Network-first + Cache fallback, skips `/api/*`). Always bump `CACHE_NAME` (currently `offgrid-web-v0.6.17-r2`) on updates |
+| `web/index.html` | **Off-Grid+ Web Edition (`v1.0.0`)** — 5-tab UI, authentic Off-Grid SVG dial, horological gauge, Web Speech + Canvas 3-layer waveform, morphing AI composer, `MoserBLE`, 37 cities, 6-language `I18N`, Web Audio chime, `0x180A` device info, offline NL regex parser |
+| `web/sw.js` | Offline Service Worker (Network-first + Cache fallback, skips `/api/*`). Always bump `CACHE_NAME` (currently `offgrid-web-v1.0.0`) on updates |
 | `web/manifest.json` / `web/icon.svg` | PWA manifest (`Off-Grid+`) & Off-Grid Fumé dial icon |
 | `web/serve.mjs` | Zero-dependency Node.js static + optional AI proxy server |
 | `web/test.mjs` | Automated Web CI test suite |
@@ -199,7 +199,7 @@ flowchart LR
 | `SECURITY.md` | Vulnerability disclosure policy and security design summary |
 | `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | Bilingual luxury marketing LP (JSON-LD, `robots.txt`, `sitemap.xml`, 18s product video, 5-screenshot gallery) |
 | `docs/appstore-screenshots/01..05.png` / `docs/APP_STORE_LAUNCH_KIT.md` | 5 App Store Connect 6.9" PNG screenshots (1320×2868) + submission copy & launch templates |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | Latest `Off-Grid+ v0.6.17` architecture, UI/UX design system, and BLE onboarding/Demo Mode flow diagrams (English) |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | Latest `Off-Grid+ v1.0.0` architecture, UI/UX design system, and BLE onboarding/Demo Mode flow diagrams (English) |
 
 > **Strict Privacy Rule**: Local files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, **`mobile/ios/Flutter/LocalSigning.xcconfig`**) are `.gitignore`d. **NEVER commit personal `m1_user_id`, watch MAC/suffix, personal Railway URL, or personal Apple Team ID / Bundle ID** (always put iOS local signing in `LocalSigning.xcconfig`, never in `project.pbxproj`).
 

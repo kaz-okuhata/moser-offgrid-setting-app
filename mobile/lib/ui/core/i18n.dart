@@ -1,6 +1,6 @@
 import '../../domain/models/moser_protocol.dart';
 
-/// Complete 6-language localization (JA / EN / FR / DE / IT / ES) matching Web Edition v0.6.17.
+/// Complete 6-language localization (JA / EN / FR / DE / IT / ES) matching Web Edition v1.0.0.
 class AppStrings {
   const AppStrings({
     required this.code,
