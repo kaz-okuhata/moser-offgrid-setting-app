@@ -1,0 +1,35 @@
+name: Auto-close external PRs
+
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close-external-pr:
+    if: github.event.pull_request.user.login != github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment and close external PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: [
+                'Thank you for your interest in **Off-Grid+**!',
+                '',
+                'This repository is maintained as a personal project and does not accept external pull requests.',
+                'If you found a bug or have a feature idea, please open an **Issue** instead, or feel free to fork the repository under the MIT License.'
+              ].join('\n')
+            });
+            await github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              state: 'closed'
+            });
