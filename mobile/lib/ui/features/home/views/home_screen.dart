@@ -2271,7 +2271,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       if (info?.firmware != null && info!.firmware!.isNotEmpty) ('Firmware', info.firmware!),
       if (info?.hardware != null && info!.hardware!.isNotEmpty) ('Hardware', info.hardware!),
       if (info?.software != null && info!.software!.isNotEmpty) ('Software', info.software!),
-      if (info?.serial != null && info!.serial!.isNotEmpty) ('Serial', info.serial!),
     ];
     return Card(
       child: Padding(

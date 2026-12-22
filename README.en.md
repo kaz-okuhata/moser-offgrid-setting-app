@@ -54,7 +54,7 @@ I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giv
 | **BYOK Multi-Provider AI (Mobile)** | Direct device-to-provider HTTPS (no proxy server). Curated dropdowns for **OpenAI** (`GPT-6.3 Astra / 6.2 Sol / 6.1 Terra / 6 Luna`), **Google Gemini** (`4 Carbon / 4 Neon / 3.8 Flash / 3.5 Flash-Lite`), **Anthropic Claude** (`Opus 5.6 / Sonnet 5.6 / Haiku 5.5`), and **Custom**. API keys are stored encrypted in **iOS Keychain / Android Keystore** and **never revealed again (Write-Only)** |
 | **Alarms 1 & 2** | 1-tap ON/OFF toggle + bottom sheet editor (`HH:MM`, Sun–Sat / Every day / Weekdays / Weekends, ON/OFF) |
 | **GMT / World Time** | All 37 Moser cities supported. Clean View Mode / Edit Mode for Home + GMT 1–5 (up to 6 cities), `↑Home` promotion, and **Set Current City as Home** |
-| **Precision RTC Sync & Device Info** | **Whole-second boundary RTC sync (−35ms BLE latency compensation)** for `±0s` accuracy · 24H/12H & Auto DST toggles · Offline confirmation chime (PCM WAV on mobile, Web Audio on Web) · **Watch Device Info card (`0x180A`: Manufacturer / Model / FW / HW / SW / Serial)** |
+| **Precision RTC Sync & Device Info** | **Whole-second boundary RTC sync (−35ms BLE latency compensation)** for `±0s` accuracy · 24H/12H & Auto DST toggles · Offline confirmation chime (PCM WAV on mobile, Web Audio on Web) · **Watch Device Info card (`0x180A`: Manufacturer / Model / FW / HW / SW)** |
 | **Seamless Auto-Connect & 6 Languages** | Triggering any action while disconnected auto-connects and **hydrates battery, watch status, alarms, and device info**. Full **JA / EN / FR / DE / IT / ES** localization with zero system emojis (Option C Custom SVGs) |
 
 ---
@@ -203,7 +203,7 @@ flowchart LR
 
 - **Primary Custom Service**: `9b898526-b17d-4048-96d8-a84da9733dd1`
 - **Battery Service**: `0000180f-0000-1000-8000-00805f9b34fb` (Char `00002a19-...`, 1B `uint8` 0..100%)
-- **Device Information Service (Read-Only)**: `0000180a-0000-1000-8000-00805f9b34fb` (`2a29` Manufacturer / `2a24` Model / `2a26` FW / `2a27` HW / `2a28` SW / `2a25` Serial)
+- **Device Information Service (Read-Only)**: `0000180a-0000-1000-8000-00805f9b34fb` (`2a29` Manufacturer / `2a24` Model / `2a26` FW / `2a27` HW / `2a28` SW)
 - **OTA Service (NEVER WRITE)**: `00002760-08c2-11e1-9073-0e8ac72e1001` (Ambiq firmware OTA — brick risk)
 
 | Characteristic | Role | Protocol |

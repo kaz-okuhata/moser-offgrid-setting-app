@@ -54,7 +54,7 @@
 | **BYOK マルチ AI（モバイル版）** | 端末から各 AI API へ直接通信（仲介サーバー不要）。**OpenAI**（`GPT-6.3 Astra / 6.2 Sol / 6.1 Terra / 6 Luna`）・**Google Gemini**（`4 Carbon / 4 Neon / 3.8 Flash / 3.5 Flash-Lite`）・**Anthropic Claude**（`Opus 5.6 / Sonnet 5.6 / Haiku 5.5`）・**Custom** 対応。API キーは **iOS Keychain / Android Keystore に暗号化保存＆設定後は完全非表示（Write-Only）** |
 | **アラーム 1 & 2 詳細** | 1タップ ON/OFF トグル＋ボトムシート編集（時刻・日〜土／毎日／平日／週末・ON/OFF） |
 | **GMT / ワールドタイム** | 全37都市対応。Home（基準都市）＋ GMT 1〜5 の最大6都市を表示モード／編集モードで管理・`↑Home` 入替・**「スマホ現在地を Home に設定」** |
-| **高精度 RTC 同期 & 時計設定** | **正秒（`.000`）境界ジャスト送信（通信遅延補正 −35ms）** で `±0秒` 精度の UTC RTC 同期・24時間/12時間切替・Auto DST 切替・完了音（モバイルはオフライン生成 PCM WAV、Web は Web Audio）・**時計の端末情報表示（BLE `0x180A`: Manufacturer / Model / FW / HW / SW / Serial）** |
+| **高精度 RTC 同期 & 時計設定** | **正秒（`.000`）境界ジャスト送信（通信遅延補正 −35ms）** で `±0秒` 精度の UTC RTC 同期・24時間/12時間切替・Auto DST 切替・完了音（モバイルはオフライン生成 PCM WAV、Web は Web Audio）・**時計の端末情報表示（BLE `0x180A`: Manufacturer / Model / FW / HW / SW）** |
 | **シームレス自動接続 & 6言語** | 未接続のまま操作しても自動 BLE 接続し、**バッテリー残量・都市・アラーム・端末情報まで一括同期**。**JA / EN / FR / DE / IT / ES** の6言語完全対応（システム絵文字ゼロ・案CカスタムSVG） |
 
 ---
@@ -225,7 +225,7 @@ sequenceDiagram
   App->>Watch: Write ...ecdd: [0x21] → Read (24H, DST, Active City[17])
   App->>Watch: Write ...ecd8: [0x05] → Read (Home + GMT 1..5)
   App->>Watch: Write ...ecd9: [0xA0] → Read (12B: Alarm 1 & 2)
-  App->>Watch: Read 0x180A (Manufacturer / Model / FW / HW / SW / Serial)
+  App->>Watch: Read 0x180A (Manufacturer / Model / FW / HW / SW)
 
   Note over App,Watch: アラーム書き込み（Notify 0xAA 受信後のみ完了音＆発光）
   App->>Watch: startNotifications(...ecd9)
@@ -237,7 +237,7 @@ sequenceDiagram
 
 - **Primary Custom Service UUID**: `9b898526-b17d-4048-96d8-a84da9733dd1`
 - **Battery Service**: `0000180f-0000-1000-8000-00805f9b34fb`（Char `00002a19-...`, 1B `uint8` 0..100%）
-- **Device Information Service（読取専用）**: `0000180a-0000-1000-8000-00805f9b34fb`（`2a29` Manufacturer / `2a24` Model / `2a26` FW / `2a27` HW / `2a28` SW / `2a25` Serial）
+- **Device Information Service（読取専用）**: `0000180a-0000-1000-8000-00805f9b34fb`（`2a29` Manufacturer / `2a24` Model / `2a26` FW / `2a27` HW / `2a28` SW）
 - **OTA Service（絶対書込禁止）**: `00002760-08c2-11e1-9073-0e8ac72e1001`（Ambiq 系ファームウェア更新用）
 
 | Characteristic UUID | 役割 | Read / Write フォーマット |
