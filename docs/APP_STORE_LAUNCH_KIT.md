@@ -51,6 +51,8 @@ Capture clean iPhone screenshots in **Cosmic Blue** (slides 1–3, 5) and all 3 
 
 ## 3. Watch Collector Community Launch Posts (15-Second Demo Video)
 
+> **Ready-to-post 15s Promo Video (9:16 · 1080×1920 · 30fps · Chime Audio)**: [`docs/demo-15s.mp4`](./demo-15s.mp4) (also live at `https://kaz-okuhata.github.io/moser-offgrid-setting-app/demo-15s.mp4`)
+
 ### Short Demo Video Shot List (15 seconds, vertical 9:16)
 - `0:00–0:04`: Wrist shot of the watch next to iPhone showing matching **Off-Grid+ Fumé dial**.
 - `0:04–0:09`: Slide the **36-tick Horological Gauge** to `+7m` (`Once`) → tap **Set** → soft two-tone chime + watch confirms.
