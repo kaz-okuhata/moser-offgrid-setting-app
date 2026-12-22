@@ -156,6 +156,24 @@ void main() {
         const AiConfig(
           provider: AiProvider.custom,
           apiKey: 'sk-test',
+          customBaseUrl: 'http://insecure.example.com/v1',
+          model: 'test-model',
+        ).isConfigured,
+        isFalse,
+      );
+      expect(
+        const AiConfig(
+          provider: AiProvider.custom,
+          apiKey: 'sk-test',
+          customBaseUrl: 'http://localhost:11434/v1',
+          model: 'llama3',
+        ).isConfigured,
+        isTrue,
+      );
+      expect(
+        const AiConfig(
+          provider: AiProvider.custom,
+          apiKey: 'sk-test',
           customBaseUrl: 'https://openrouter.ai/api/v1',
           model: 'anthropic/claude-sonnet-4',
         ).isConfigured,

@@ -493,7 +493,7 @@ class AppStrings {
       aiKeyReplaceHint: '変更する場合のみ新しいキーを入力',
       onboardTitle: 'Off-Grid+ クイックセットアップ',
       onboardSteps: [
-        '純正 Moser アプリが裏で開いている場合は完全に終了してください（BLE は1対1接続のため）。',
+        '純正の時計アプリが裏で開いている場合は完全に終了してください（BLE は1対1接続のため）。',
         '純正アプリを使わず単独運用する場合は、時計を未紐付けにすれば ID は 0（ゲスト）のまま使えます。',
         '下の「時計を探す」を押して Bluetooth を許可すると、すぐ操作できます。',
       ],
@@ -501,7 +501,7 @@ class AppStrings {
       onboardSkipBtn: 'あとで設定する',
       troubleNotFoundTitle: '時計が見つかりませんでした',
       troubleNotFoundSteps: [
-        '純正 Moser アプリをタスクキル（完全終了）しましたか？',
+        '純正の時計アプリをタスクキル（完全終了）しましたか？',
         '時計本体のプッシャーを1回押してスリープを解除しましたか？',
         'スマホの Bluetooth が ON になっていて、時計が近くにありますか？',
       ],
@@ -619,7 +619,7 @@ class AppStrings {
       aiKeyReplaceHint: 'Enter new API key only to replace',
       onboardTitle: 'Off-Grid+ Quick Setup',
       onboardSteps: [
-        'Force-quit the official Moser app if open in the background (BLE allows one connection at a time).',
+        'Force-quit the official watch app if open in the background (BLE allows one connection at a time).',
         'Recommended: if unbound from the official app, Guest Mode (m1_user_id = 0) works immediately with zero ID lookup.',
         'Tap "Find Watch" below and allow Bluetooth to connect.',
       ],
@@ -627,7 +627,7 @@ class AppStrings {
       onboardSkipBtn: 'Later',
       troubleNotFoundTitle: 'No Watch Found',
       troubleNotFoundSteps: [
-        'Did you force-quit the official Moser app?',
+        'Did you force-quit the official watch app?',
         'Did you press the watch pusher once to wake it up?',
         'Is Bluetooth ON and is the watch close to your phone?',
       ],
@@ -745,7 +745,7 @@ class AppStrings {
       aiKeyReplaceHint: 'Saisir une nouvelle clé pour remplacer',
       onboardTitle: 'Configuration rapide Off-Grid+',
       onboardSteps: [
-        'Fermez complètement l’app officielle Moser en arrière-plan (BLE est 1-à-1).',
+        'Fermez complètement l’app officielle de la montre en arrière-plan (BLE est 1-à-1).',
         'Recommandé : sans app officielle, le mode invité (m1_user_id = 0) fonctionne sans chercher d’ID.',
         'Appuyez sur « Chercher la montre » ci-dessous et autorisez le Bluetooth.',
       ],
@@ -753,7 +753,7 @@ class AppStrings {
       onboardSkipBtn: 'Plus tard',
       troubleNotFoundTitle: 'Montre introuvable',
       troubleNotFoundSteps: [
-        'Avez-vous fermé l’app officielle Moser ?',
+        'Avez-vous fermé l’app officielle de la montre ?',
         'Avez-vous appuyé une fois sur le poussoir de la montre ?',
         'Le Bluetooth est-il activé et la montre proche ?',
       ],
@@ -871,7 +871,7 @@ class AppStrings {
       aiKeyReplaceHint: 'Neuen Schlüssel nur zum Ersetzen eingeben',
       onboardTitle: 'Off-Grid+ Schnellstart',
       onboardSteps: [
-        'Beenden Sie die offizielle Moser-App vollständig im Hintergrund (BLE ist 1-zu-1).',
+        'Beenden Sie die offizielle Uhr-App vollständig im Hintergrund (BLE ist 1-zu-1).',
         'Empfohlen: Ohne offizielle App funktioniert der Gastmodus (m1_user_id = 0) sofort.',
         'Tippen Sie unten auf „Uhr suchen“ und erlauben Sie Bluetooth.',
       ],
@@ -879,7 +879,7 @@ class AppStrings {
       onboardSkipBtn: 'Später',
       troubleNotFoundTitle: 'Keine Uhr gefunden',
       troubleNotFoundSteps: [
-        'Wurde die offizielle Moser-App vollständig beendet?',
+        'Wurde die offizielle Uhr-App vollständig beendet?',
         'Wurde der Drücker der Uhr einmal betätigt?',
         'Ist Bluetooth aktiv und die Uhr in der Nähe?',
       ],
@@ -997,7 +997,7 @@ class AppStrings {
       aiKeyReplaceHint: 'Inserisci una nuova chiave solo per sostituire',
       onboardTitle: 'Configurazione rapida Off-Grid+',
       onboardSteps: [
-        'Chiudi completamente l’app ufficiale Moser in background (BLE è 1-a-1).',
+        'Chiudi completamente l’app ufficiale dell’orologio in background (BLE è 1-a-1).',
         'Consigliato: senza app ufficiale, la modalità ospite (m1_user_id = 0) funziona subito.',
         'Tocca «Cerca orologio» qui sotto e consenti il Bluetooth.',
       ],
@@ -1005,7 +1005,7 @@ class AppStrings {
       onboardSkipBtn: 'Dopo',
       troubleNotFoundTitle: 'Orologio non trovato',
       troubleNotFoundSteps: [
-        'Hai chiuso completamente l’app ufficiale Moser?',
+        'Hai chiuso completamente l’app ufficiale dell’orologio?',
         'Hai premuto una volta il pulsante dell’orologio?',
         'Il Bluetooth è attivo e l’orologio è vicino?',
       ],
@@ -1123,7 +1123,7 @@ class AppStrings {
       aiKeyReplaceHint: 'Ingresa una nueva clave solo para reemplazar',
       onboardTitle: 'Inicio rápido de Off-Grid+',
       onboardSteps: [
-        'Cierra por completo la app oficial de Moser en segundo plano (BLE es 1 a 1).',
+        'Cierra por completo la app oficial del reloj en segundo plano (BLE es 1 a 1).',
         'Recomendado: sin la app oficial, el modo invitado (m1_user_id = 0) funciona al instante.',
         'Pulsa «Buscar reloj» abajo y permite el Bluetooth.',
       ],
@@ -1131,7 +1131,7 @@ class AppStrings {
       onboardSkipBtn: 'Más tarde',
       troubleNotFoundTitle: 'Reloj no encontrado',
       troubleNotFoundSteps: [
-        '¿Cerraste por completo la app oficial de Moser?',
+        '¿Cerraste por completo la app oficial del reloj?',
         '¿Pulsaste el botón del reloj una vez para activarlo?',
         '¿Está el Bluetooth activado y el reloj cerca?',
       ],

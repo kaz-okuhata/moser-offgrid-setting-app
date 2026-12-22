@@ -62,8 +62,19 @@ class AiConfig {
   bool get isConfigured {
     if (provider == AiProvider.none) return false;
     if (apiKey.trim().isEmpty) return false;
-    if (provider == AiProvider.custom && customBaseUrl.trim().isEmpty) return false;
+    if (provider == AiProvider.custom && !isSafeCustomBaseUrl(customBaseUrl)) return false;
     return effectiveModel.isNotEmpty;
+  }
+
+  /// Require HTTPS for custom endpoints (allow plain HTTP only for localhost / 127.0.0.1 dev servers).
+  static bool isSafeCustomBaseUrl(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return false;
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return false;
+    if (uri.scheme == 'https') return true;
+    if (uri.scheme == 'http' && (uri.host == 'localhost' || uri.host == '127.0.0.1')) return true;
+    return false;
   }
 
   AiConfig copyWith({
@@ -204,6 +215,9 @@ Always return valid JSON only, with no markdown code fences.
   }
 
   static String _normalizeCustomUrl(String base) {
+    if (!AiConfig.isSafeCustomBaseUrl(base)) {
+      throw StateError('HTTPS is required for custom AI endpoints (plain HTTP is only allowed for localhost).');
+    }
     final trimmed = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
     if (trimmed.endsWith('/chat/completions')) return trimmed;
     return '$trimmed/chat/completions';
