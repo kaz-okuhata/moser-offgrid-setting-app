@@ -116,6 +116,14 @@ class AppStrings {
     required this.demoModeBtn,
     required this.demoExitBtn,
     required this.demoStartedMsg,
+    required this.tipTitle,
+    required this.tipDesc,
+    required this.tipCoffee,
+    required this.tipLunch,
+    required this.tipPatron,
+    required this.tipThanks,
+    required this.tipPending,
+    required this.tipUnavailable,
   });
 
   final String code;
@@ -231,6 +239,14 @@ class AppStrings {
   final String demoModeBtn;
   final String demoExitBtn;
   final String demoStartedMsg;
+  final String tipTitle;
+  final String tipDesc;
+  final String tipCoffee;
+  final String tipLunch;
+  final String tipPatron;
+  final String tipThanks;
+  final String tipPending;
+  final String tipUnavailable;
 
   String msgAiParsing(String provider, String model) => switch (code) {
         'ja' => '$provider ($model) で解析中...',
@@ -518,6 +534,14 @@ class AppStrings {
       demoModeBtn: 'デモモードで試す',
       demoExitBtn: 'デモ終了',
       demoStartedMsg: '仮想時計（デモモード）に接続しました',
+      tipTitle: '開発者を応援する（Tip Jar）',
+      tipDesc: 'Off-Grid+ は全機能が完全無料・広告なしです。気に入っていただけたら、個人開発を続けるための任意チップで応援できます。',
+      tipCoffee: 'コーヒー',
+      tipLunch: 'ランチ',
+      tipPatron: 'パトロン',
+      tipThanks: '温かいご支援ありがとうございます！今後の開発の励みにします。',
+      tipPending: 'App Store で決済の承認待ちです。',
+      tipUnavailable: 'App Store 決済の準備中です（App Store 公開後に利用可能になります）。',
     ),
     'en': AppStrings(
       code: 'en',
@@ -644,6 +668,14 @@ class AppStrings {
       demoModeBtn: 'Try Demo Mode',
       demoExitBtn: 'Exit Demo',
       demoStartedMsg: 'Connected to Virtual Watch (Demo Mode)',
+      tipTitle: 'Support Off-Grid+ (Tip Jar)',
+      tipDesc: 'Every feature of Off-Grid+ is 100% free with no ads or subscriptions. Optional tips help support independent development.',
+      tipCoffee: 'Coffee',
+      tipLunch: 'Lunch',
+      tipPatron: 'Patron',
+      tipThanks: 'Thank you so much for supporting Off-Grid+!',
+      tipPending: 'Payment is pending approval in the App Store.',
+      tipUnavailable: 'App Store Tip Jar is being prepared and will activate upon release.',
     ),
     'fr': AppStrings(
       code: 'fr',
@@ -770,6 +802,14 @@ class AppStrings {
       demoModeBtn: 'Mode démo',
       demoExitBtn: 'Quitter démo',
       demoStartedMsg: 'Connecté à la montre virtuelle (Démo)',
+      tipTitle: 'Soutenir Off-Grid+ (Tip Jar)',
+      tipDesc: 'Toutes les fonctions d’Off-Grid+ sont 100% gratuites et sans pub. Un pourboire optionnel soutient le développement indépendant.',
+      tipCoffee: 'Café',
+      tipLunch: 'Déjeuner',
+      tipPatron: 'Mécène',
+      tipThanks: 'Merci beaucoup pour votre soutien à Off-Grid+ !',
+      tipPending: 'Paiement en attente d’approbation sur l’App Store.',
+      tipUnavailable: 'Le Tip Jar App Store est en cours de préparation.',
     ),
     'de': AppStrings(
       code: 'de',
@@ -896,6 +936,14 @@ class AppStrings {
       demoModeBtn: 'Demo-Modus',
       demoExitBtn: 'Demo beenden',
       demoStartedMsg: 'Mit virtueller Uhr verbunden (Demo)',
+      tipTitle: 'Off-Grid+ unterstützen (Tip Jar)',
+      tipDesc: 'Alle Funktionen sind 100% kostenlos und werbefrei. Optionale Trinkgelder unterstützen die unabhängige Weiterentwicklung.',
+      tipCoffee: 'Kaffee',
+      tipLunch: 'Mittagessen',
+      tipPatron: 'Förderer',
+      tipThanks: 'Vielen Dank für Ihre Unterstützung von Off-Grid+!',
+      tipPending: 'Zahlung wartet im App Store auf Freigabe.',
+      tipUnavailable: 'App Store Tip Jar wird derzeit vorbereitet.',
     ),
     'it': AppStrings(
       code: 'it',
@@ -1022,6 +1070,14 @@ class AppStrings {
       demoModeBtn: 'Modalità demo',
       demoExitBtn: 'Esci da demo',
       demoStartedMsg: 'Connesso all’orologio virtuale (Demo)',
+      tipTitle: 'Supporta Off-Grid+ (Tip Jar)',
+      tipDesc: 'Tutte le funzioni di Off-Grid+ sono 100% gratuite e senza pubblicità. Una mancia opzionale sostiene lo sviluppo indipendente.',
+      tipCoffee: 'Caffè',
+      tipLunch: 'Pranzo',
+      tipPatron: 'Sostenitore',
+      tipThanks: 'Grazie mille per il tuo supporto a Off-Grid+!',
+      tipPending: 'Pagamento in attesa di approvazione su App Store.',
+      tipUnavailable: 'Il Tip Jar di App Store è in preparazione.',
     ),
     'es': AppStrings(
       code: 'es',
@@ -1148,6 +1204,14 @@ class AppStrings {
       demoModeBtn: 'Modo demo',
       demoExitBtn: 'Salir de demo',
       demoStartedMsg: 'Conectado al reloj virtual (Demo)',
+      tipTitle: 'Apoyar Off-Grid+ (Tip Jar)',
+      tipDesc: 'Todas las funciones de Off-Grid+ son 100% gratis y sin anuncios. Las propinas opcionales apoyan el desarrollo independiente.',
+      tipCoffee: 'Café',
+      tipLunch: 'Almuerzo',
+      tipPatron: 'Mecenas',
+      tipThanks: '¡Muchas gracias por apoyar a Off-Grid+!',
+      tipPending: 'El pago está pendiente de aprobación en la App Store.',
+      tipUnavailable: 'El Tip Jar de la App Store está en preparación.',
     ),
   };
 }

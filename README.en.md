@@ -171,6 +171,7 @@ flowchart LR
 | `mobile/lib/data/services/moser_ble_service.dart` | `flutter_blue_plus` driver (awaits `BluetoothAdapterState.on`, checks `systemDevices`, 3-way scan matching, reconnect char binding guard, whole-second boundary RTC sync, `0x180A` device info reader) |
 | `mobile/lib/data/services/ai_watch_parser_service.dart` | BYOK Multi-Provider AI parser (OpenAI / Gemini / Claude / Custom, curated `AiModelOption` dropdowns, omits `temperature`) |
 | `mobile/lib/data/services/voice_input_service.dart` | Zero-dependency native voice bridge (`MethodChannel('moser/voice')`, live `onPartial` + `onLevel` RMS callbacks) |
+| `mobile/lib/data/services/tip_jar_service.dart` | Zero-dependency iOS StoreKit 2 consumable Tip Jar bridge (`MethodChannel('offgrid/tipjar')`, USD `$2.99` / `$7.99` / `$14.99`) |
 | `mobile/lib/data/services/local_prefs_service.dart` | `SharedPreferences` + `flutter_secure_storage: ^11.2.0` (Keychain/Keystore encrypted API key storage) |
 | `mobile/lib/ui/features/home/view_models/watch_view_model.dart` | Full state management (auto-connect full hydration, optimistic toggle with error rollback, expired one-shot Alarm 2 auto-OFF, voice & AI history) |
 | `mobile/lib/ui/features/home/views/home_screen.dart` | 5-tab UI (custom dark-glass Moser toggle, locked view/edit API key & `m1_user_id`, Device Info card, instant zero-ghosting tab switch) |
@@ -179,7 +180,8 @@ flowchart LR
 | `mobile/lib/ui/core/voice_wave.dart` | 60fps real-time RMS audio-reactive 3-layer undulating waveform visualizer |
 | `mobile/lib/ui/core/chime_player.dart` | Offline 16-bit PCM WAV two-tone chime (`C6 → G6`, `audioplayers` + iOS `playback / mixWithOthers`) |
 | `mobile/lib/ui/core/i18n.dart` / `moser_icons.dart` / `theme.dart` | 6-language strings, Option C Custom SVGs, 3 Fumé themes |
-| `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` live RMS metering & main-thread `onPartial`/`onLevel` streaming (1.6s silence auto-stop) |
+| `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` live RMS metering & StoreKit 2 consumable Tip Jar (`offgrid/tipjar`) native bridge |
+| `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode local StoreKit 2 test configuration (USD `$2.99` / `$7.99` / `$14.99`) |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` implementation of `moser/voice` |
 | `mobile/test/widget_test.dart` | Protocol, BYOK AI, 6-language, `#XXXX` extraction, Demo Mode, and UI toggle regression tests (10 tests) |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ Privacy Manifest (zero tracking/collection, `UserDefaults` `CA92.1`, bundled into `Runner.app` via `project.pbxproj`) |
@@ -191,6 +193,7 @@ flowchart LR
 | :--- | :--- |
 | `.github/workflows/ci-deploy.yml` | Runs Web tests, Flutter analyze/test, and Android/iOS compile verification on push/PR (no Actions Artifact uploads) |
 | `.github/workflows/release.yml` | Builds and attaches Android `.apk` directly to GitHub Releases on `v*` tag push |
+| `.github/FUNDING.yml` | GitHub repository `♥ Sponsor` button config (GitHub Sponsors enabled + Buy Me a Coffee / Ko-fi template) |
 | `docs/index.html` / `docs/icon.svg` / `docs/og-card.png` | Bilingual luxury marketing landing page (GitHub Pages Marketing URL), favicon, and 1200×630 OGP card image |
 | `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | Latest `Off-Grid+ v0.5` architecture, UI/UX design system, and BLE onboarding/Demo Mode flow diagrams (English) |
 
@@ -248,6 +251,18 @@ xcodebuild -project Runner.xcodeproj -scheme Runner -configuration Release \
 xcrun devicectl device install app --device <YOUR_IPHONE_UDID> \
   "$(find ~/Library/Developer/Xcode/DerivedData/Runner-*/Build/Products/Release-iphoneos/Runner.app -maxdepth 0 | head -n 1)"
 ```
+
+---
+
+## Donationware & In-App Tip Jar (USD)
+
+Off-Grid+ is **100% free, ad-free, and subscription-free** donationware:
+
+- **iOS In-App Tip Jar (Apple StoreKit 2 Consumable IAP)**: Located subtly at the bottom of Settings (zero external payment links inside the app, 100% compliant with App Store Guideline 3.1.1). Register these 3 Consumable Product IDs in App Store Connect (USD base pricing):
+  - `offgrid_tip_coffee` — `$2.99 USD` (Coffee)
+  - `offgrid_tip_lunch` — `$7.99 USD` (Lunch)
+  - `offgrid_tip_patron` — `$14.99 USD` (Watchmaker Patron)
+- **GitHub & Landing Page**: Configured via [`.github/FUNDING.yml`](./.github/FUNDING.yml) and [docs/index.html](./docs/index.html) for GitHub Sponsors (and optional Buy Me a Coffee / Ko-fi).
 
 ---
 

@@ -35,6 +35,9 @@ class MoserIcon extends StatelessWidget {
 }
 
 abstract final class MoserSvgs {
+  static const heart =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="CURRENT_STROKE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.7-9.5-9.2C1.1 8.5 3.1 5 6.8 5c2 0 3.7 1 5.2 2.7C13.5 6 15.2 5 17.2 5c3.7 0 5.7 3.5 4.3 6.8C19.5 16.3 12 21 12 21z"/></svg>';
+
   static const globe =
       '<svg viewBox="0 0 24 24" fill="none" stroke="CURRENT_STROKE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>';
 

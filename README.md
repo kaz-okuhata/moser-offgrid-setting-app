@@ -177,6 +177,7 @@ flowchart LR
 | `mobile/lib/data/services/moser_ble_service.dart` | `flutter_blue_plus` ドライバ（`BluetoothAdapterState.on` 待機、`systemDevices` 確認、名前/Manufacturer ID `0x61C2`/Service UUID 3重マッチ、再接続時 Char バインド保証、正秒境界 RTC 同期、`0x180A` 端末情報読み取り） |
 | `mobile/lib/data/services/ai_watch_parser_service.dart` | BYOK マルチプロバイダー AI パーサー（OpenAI / Gemini / Claude / Custom、`AiModelOption` プルダウン定義、`temperature` 非送信） |
 | `mobile/lib/data/services/voice_input_service.dart` | 依存ゼロのネイティブ音声認識ブリッジ（`MethodChannel('moser/voice')`、`onPartial` リアルタイム文字起こし＋`onLevel` 音量 RMS 配信） |
+| `mobile/lib/data/services/tip_jar_service.dart` | 依存ゼロの iOS StoreKit 2 消耗型 Tip Jar ブリッジ（`MethodChannel('offgrid/tipjar')`、USD `$2.99` / `$7.99` / `$14.99` 基準） |
 | `mobile/lib/data/services/local_prefs_service.dart` | `SharedPreferences`（設定・履歴・1回だけアラーム自動OFFメタ）＋ `flutter_secure_storage: ^11.2.0`（Keychain/Keystore 暗号化 API キー保存） |
 | `mobile/lib/ui/features/home/view_models/watch_view_model.dart` | 全状態管理（未接続時自動接続＋全状態ハイドレーション、即時反映トグル＋失敗時ロールバック、1回だけ Alarm 2 次回接続自動 OFF、音声・AI 履歴） |
 | `mobile/lib/ui/features/home/views/home_screen.dart` | 5タブ画面本体（カスタムダークグラス・モーザートグル、ロック表示/編集モードの API キー & `m1_user_id`、端末情報カード、残像ゼロの即時タブ切替） |
@@ -185,7 +186,8 @@ flowchart LR
 | `mobile/lib/ui/core/voice_wave.dart` | 60fps リアルタイム RMS 音量連動・3層うにょうにょ音声波形ビジュアライザー |
 | `mobile/lib/ui/core/chime_player.dart` | 完全オフライン 16-bit PCM WAV 2音チャイム（`C6 → G6`、`audioplayers` + iOS `playback / mixWithOthers`） |
 | `mobile/lib/ui/core/i18n.dart` / `moser_icons.dart` / `theme.dart` | 6言語完全辞書・案CカスタムSVG・3種フュメテーマ |
-| `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` リアルタイム RMS 計測＆メインスレッド `onPartial`/`onLevel` 配信（1.6秒無音自動確定） |
+| `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` リアルタイム RMS 計測＆StoreKit 2 消耗型 Tip Jar（`offgrid/tipjar`）ネイティブ実装 |
+| `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode ローカル課金テスト用 StoreKit Configuration（USD `$2.99` / `$7.99` / `$14.99`） |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` による `moser/voice` 実装 |
 | `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・デモモード・UI トグル回帰テスト（全10テスト） |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ 必須の Privacy Manifest（トラッキングなし・`UserDefaults` `CA92.1` 宣言、`project.pbxproj` で `Runner.app` へバンドル済み） |
@@ -197,6 +199,7 @@ flowchart LR
 | :--- | :--- |
 | `.github/workflows/ci-deploy.yml` | push / PR ごとに Web テスト・Flutter analyze/test・Android/iOS ビルド検証（Actions Artifact 容量制限回避のため Artifact アップロードなし） |
 | `.github/workflows/release.yml` | `v*` タグプッシュ時に Android `.apk` を自動ビルドし GitHub Releases へ直接添付 |
+| `.github/FUNDING.yml` | GitHub リポジトリ上部の `♥ Sponsor` ボタン設定（GitHub Sponsors 標準設定・Buy Me a Coffee / Ko-fi 追加ガイド付き） |
 | `docs/index.html` / `docs/icon.svg` / `docs/og-card.png` | 日英切替対応ランディングページ（GitHub Pages 公開用 Marketing URL）・ファビコン・1200×630 OGP カード画像 |
 | `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | 最新 `Off-Grid+ v0.5` システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解（英語版） |
 | `README.md` / `README.en.md` | 日本語 / 英語 100% 引き継ぎドキュメント |
@@ -306,6 +309,18 @@ xcodebuild -project Runner.xcodeproj -scheme Runner -configuration Release \
 xcrun devicectl device install app --device <YOUR_IPHONE_UDID> \
   "$(find ~/Library/Developer/Xcode/DerivedData/Runner-*/Build/Products/Release-iphoneos/Runner.app -maxdepth 0 | head -n 1)"
 ```
+
+---
+
+## ドネーションウェア & App Store 審査（Tip Jar）
+
+Off-Grid+ は**全機能完全無料・広告なし・サブスクリプションなし**のドネーションウェアです。
+
+- **iOS アプリ内（Apple 公式 StoreKit 2 消耗型 IAP）**：設定画面最下部の **Support Off-Grid+ (Tip Jar)** から任意で応援可能（外部決済リンクは審査ガイドライン 3.1.1 準拠のため非設置）。App Store Connect には以下の 3 つの消耗型（Consumable）Product ID を USD 基準で登録します：
+  - `offgrid_tip_coffee` — `$2.99 USD`（Coffee）
+  - `offgrid_tip_lunch` — `$7.99 USD`（Lunch）
+  - `offgrid_tip_patron` — `$14.99 USD`（Watchmaker Patron）
+- **GitHub / LP**：[`.github/FUNDING.yml`](./.github/FUNDING.yml) および [docs/index.html](./docs/index.html) にて GitHub Sponsors（および任意の Buy Me a Coffee / Ko-fi）へ対応。
 
 ---
 

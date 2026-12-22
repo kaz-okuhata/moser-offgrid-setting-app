@@ -1,11 +1,14 @@
 import AVFoundation
 import Flutter
 import Speech
+import StoreKit
 import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var voiceChannel: FlutterMethodChannel?
+  private var tipJarChannel: FlutterMethodChannel?
+  private var transactionUpdatesTask: Task<Void, Never>?
   private let audioEngine = AVAudioEngine()
   private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
   private var recognitionTask: SFSpeechRecognitionTask?
@@ -40,6 +43,99 @@ import UIKit
         result(nil)
       default:
         result(FlutterMethodNotImplemented)
+      }
+    }
+
+    let tipChannel = FlutterMethodChannel(
+      name: "offgrid/tipjar",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    tipJarChannel = tipChannel
+    startTransactionUpdatesListener()
+    tipChannel.setMethodCallHandler { [weak self] call, result in
+      guard let self else { return }
+      switch call.method {
+      case "fetchProducts":
+        let args = call.arguments as? [String: Any]
+        let ids = (args?["ids"] as? [String]) ?? []
+        self.fetchTipProducts(ids: ids, result: result)
+      case "purchase":
+        let args = call.arguments as? [String: Any]
+        guard let productId = args?["id"] as? String, !productId.isEmpty else {
+          result(FlutterError(code: "INVALID_ARG", message: "Missing product id", details: nil))
+          return
+        }
+        self.purchaseTipProduct(id: productId, result: result)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func startTransactionUpdatesListener() {
+    transactionUpdatesTask?.cancel()
+    transactionUpdatesTask = Task.detached(priority: .background) {
+      for await verification in Transaction.updates {
+        if case .verified(let transaction) = verification {
+          await transaction.finish()
+        }
+      }
+    }
+  }
+
+  private func fetchTipProducts(ids: [String], result: @escaping FlutterResult) {
+    Task {
+      do {
+        let products = try await Product.products(for: ids)
+        let sorted = products.sorted { $0.price < $1.price }
+        let payload: [[String: Any]] = sorted.map { p in
+          [
+            "id": p.id,
+            "displayName": p.displayName,
+            "displayPrice": p.displayPrice,
+            "price": NSDecimalNumber(decimal: p.price).doubleValue,
+          ]
+        }
+        DispatchQueue.main.async {
+          result(payload)
+        }
+      } catch {
+        DispatchQueue.main.async {
+          result(FlutterError(code: "STOREKIT_ERR", message: error.localizedDescription, details: nil))
+        }
+      }
+    }
+  }
+
+  private func purchaseTipProduct(id: String, result: @escaping FlutterResult) {
+    Task {
+      do {
+        let products = try await Product.products(for: [id])
+        guard let product = products.first else {
+          DispatchQueue.main.async { result("not_found") }
+          return
+        }
+        let purchaseResult = try await product.purchase()
+        switch purchaseResult {
+        case .success(let verification):
+          switch verification {
+          case .verified(let transaction):
+            await transaction.finish()
+            DispatchQueue.main.async { result("purchased") }
+          case .unverified(_, _):
+            DispatchQueue.main.async { result("unverified") }
+          }
+        case .userCancelled:
+          DispatchQueue.main.async { result("cancelled") }
+        case .pending:
+          DispatchQueue.main.async { result("pending") }
+        @unknown default:
+          DispatchQueue.main.async { result("cancelled") }
+        }
+      } catch {
+        DispatchQueue.main.async {
+          result(FlutterError(code: "PURCHASE_ERR", message: error.localizedDescription, details: nil))
+        }
       }
     }
   }

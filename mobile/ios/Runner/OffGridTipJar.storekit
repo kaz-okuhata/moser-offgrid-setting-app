@@ -1,0 +1,81 @@
+{
+  "identifier" : "A8F3C210-7D44-4B9E-9A12-10F0D10B0001",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "OFFGRID001",
+      "localizations" : [
+        {
+          "description" : "Buy the indie developer a coffee to support Off-Grid+.",
+          "displayName" : "Coffee Tip",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Off-Grid+ の個人開発者にコーヒー1杯を贈って応援します。",
+          "displayName" : "コーヒーで応援",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "offgrid_tip_coffee",
+      "referenceName" : "Coffee Tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "7.99",
+      "familyShareable" : false,
+      "internalID" : "OFFGRID002",
+      "localizations" : [
+        {
+          "description" : "Treat the developer to lunch and fuel future updates.",
+          "displayName" : "Lunch Tip",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "ランチ1回分で Off-Grid+ の継続開発を応援します。",
+          "displayName" : "ランチで応援",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "offgrid_tip_lunch",
+      "referenceName" : "Lunch Tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "14.99",
+      "familyShareable" : false,
+      "internalID" : "OFFGRID003",
+      "localizations" : [
+        {
+          "description" : "Generous patronage for independent horological software.",
+          "displayName" : "Watchmaker Patron",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "独立時計ソフトウェア開発のパトロンとして応援します。",
+          "displayName" : "パトロン応援",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "offgrid_tip_patron",
+      "referenceName" : "Watchmaker Patron",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "OFFGRIDAPP",
+    "_developerTeamID" : "",
+    "_locale" : "en_US",
+    "_storefront" : "USA"
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

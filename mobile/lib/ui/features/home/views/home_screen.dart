@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/services/ai_watch_parser_service.dart';
 import '../../../../data/services/moser_ble_service.dart';
+import '../../../../data/services/tip_jar_service.dart';
 import '../../../../domain/models/moser_protocol.dart';
 import '../../../../domain/models/watch_models.dart';
 import '../../../core/fume_dial.dart';
@@ -41,6 +42,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   int _lastCelebration = 0;
   int _lastTroubleshoot = 0;
   bool _onboardingPrompted = false;
+  final TipJarService _tipJar = TipJarService();
+  List<TipTier> _tipTiers = TipJarService.defaultTiers;
+  String? _buyingTipId;
+  String? _tipStatusMsg;
+  bool _tipStatusSuccess = false;
 
   @override
   void initState() {
@@ -48,10 +54,48 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _flashController = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
     _uidController.text = widget.vm.userId.toString();
     widget.vm.addListener(_onVmChanged);
+    _loadTipJarProducts();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !_onboardingPrompted && widget.vm.needsOnboarding) {
         _onboardingPrompted = true;
         _showOnboardingSheet();
+      }
+    });
+  }
+
+  Future<void> _loadTipJarProducts() async {
+    final res = await _tipJar.loadTiers();
+    if (!mounted) return;
+    setState(() {
+      _tipTiers = res.tiers;
+    });
+  }
+
+  Future<void> _handleTipTap(TipTier tier, AppStrings s) async {
+    if (_buyingTipId != null) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _buyingTipId = tier.id;
+      _tipStatusMsg = null;
+    });
+    final outcome = await _tipJar.purchase(tier.id);
+    if (!mounted) return;
+    setState(() {
+      _buyingTipId = null;
+      switch (outcome) {
+        case TipPurchaseOutcome.purchased:
+          _tipStatusSuccess = true;
+          _tipStatusMsg = s.tipThanks;
+          HapticFeedback.mediumImpact();
+        case TipPurchaseOutcome.pending:
+          _tipStatusSuccess = false;
+          _tipStatusMsg = s.tipPending;
+        case TipPurchaseOutcome.cancelled:
+          _tipStatusMsg = null;
+        case TipPurchaseOutcome.notAvailable:
+        case TipPurchaseOutcome.error:
+          _tipStatusSuccess = false;
+          _tipStatusMsg = s.tipUnavailable;
       }
     });
   }
@@ -2237,6 +2281,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        _buildTipJarCard(s, p),
         const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -2260,6 +2306,125 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildTipJarCard(AppStrings s, MoserPalette p) {
+    String labelFor(String id) {
+      return switch (id) {
+        TipJarService.coffeeId => s.tipCoffee,
+        TipJarService.lunchId => s.tipLunch,
+        _ => s.tipPatron,
+      };
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                MoserIcon(MoserSvgs.heart, size: 15, color: p.accent),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    s.tipTitle,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: MoserPalette.muted),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              s.tipDesc,
+              style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.45),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                for (int i = 0; i < _tipTiers.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: _buyingTipId != null ? null : () => _handleTipTap(_tipTiers[i], s),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              p.accent.withValues(alpha: i == 1 ? 0.16 : 0.08),
+                              MoserPalette.card2,
+                            ],
+                          ),
+                          border: Border.all(
+                            color: p.accent.withValues(alpha: i == 1 ? 0.55 : 0.28),
+                            width: 1,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              labelFor(_tipTiers[i].id),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: MoserPalette.muted,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 4),
+                            if (_buyingTipId == _tipTiers[i].id)
+                              SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: p.accent,
+                                ),
+                              )
+                            else
+                              Text(
+                                _tipTiers[i].displayPrice,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: p.accent,
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            if (_tipStatusMsg != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _tipStatusMsg!,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: _tipStatusSuccess ? p.accent : MoserPalette.muted,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
