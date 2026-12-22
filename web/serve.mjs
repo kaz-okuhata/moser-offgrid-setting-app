@@ -216,7 +216,7 @@ const server = http.createServer(async (req, res) => {
 
   if (HAS_AUTH && !isAuthorized(req)) {
     res.writeHead(401, {
-      "WWW-Authenticate": 'Basic realm="Moser Off-Grid", charset="UTF-8"',
+      "WWW-Authenticate": 'Basic realm="Off-Grid+", charset="UTF-8"',
       "Content-Type": "text/plain; charset=utf-8",
     });
     res.end("Authentication required.");
@@ -266,6 +266,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, "0.0.0.0", () => {
   const modeLabel = HAS_AUTH ? "basic-auth" : PUBLIC_MODE ? "public" : "LOCKED";
   console.log(
-    `Moser Off-Grid server listening on :${PORT} (mode=${modeLabel}, openai=${OPENAI_API_KEY && HAS_AUTH ? OPENAI_MODEL : "off"})`
+    `Off-Grid+ server listening on :${PORT} (mode=${modeLabel}, openai=${OPENAI_API_KEY && HAS_AUTH ? OPENAI_MODEL : "off"})`
   );
 });

@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
-/// Authentic H. Moser & Cie. Off-Grid circular Fumé dial:
+/// Calibre D10 / Off-Grid circular Fumé dial:
 /// crisp white outer ring, 12 bold rounded-pill batons (double at 12),
-/// calligraphic "H. Moser & Cie." signature, stepped syringe hands, and concentric center hub.
+/// calligraphic "Off-Grid+" signature, stepped syringe hands, and concentric center hub.
 class FumeDial extends StatelessWidget {
   const FumeDial({
     super.key,

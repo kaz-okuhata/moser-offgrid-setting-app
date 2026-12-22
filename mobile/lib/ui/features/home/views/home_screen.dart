@@ -47,7 +47,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   final TipJarService _tipJar = TipJarService();
   List<TipTier> _tipTiers = TipJarService.defaultTiers;
   bool _tipStoreLoaded = false;
-  bool _tipLoading = false;
   String? _buyingTipId;
   String? _tipStatusMsg;
   bool _tipStatusSuccess = false;
@@ -69,13 +68,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Future<void> _loadTipJarProducts() async {
     if (!_tipJar.isSupportedPlatform) return;
-    if (mounted) setState(() => _tipLoading = true);
     final res = await _tipJar.loadTiers();
     if (!mounted) return;
     setState(() {
       _tipTiers = res.tiers;
       _tipStoreLoaded = res.storeLoaded;
-      _tipLoading = false;
     });
   }
 
@@ -391,10 +388,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ? '• 開発者によるデータ収集・トラッキング・広告は一切ありません。\n'
                         '• 設定・履歴・API キーはすべて端末内（Keychain / Keystore）にのみ保存されます。\n'
                         '• AI アシスタントを有効にした場合、入力した指示テキストのみが選択した AI プロバイダー（OpenAI / Gemini / Claude / Custom）へ直接送信されます。\n'
+                        '• 任意のアプリ内 Tip Jar 決済は Apple App Store 経由で処理され、開発者が決済情報を受け取ることはありません。\n'
                         '• 本アプリは個人開発の非公式アプリ（MIT ライセンス・無保証）であり、時計メーカーとは一切関係ありません。'
                     : '• Zero developer data collection, analytics, or tracking.\n'
                         '• All preferences and API keys are stored strictly on-device (Keychain / Keystore).\n'
                         '• When BYOK AI is enabled, only your command text is sent directly to your chosen AI provider (OpenAI / Gemini / Claude / Custom).\n'
+                        '• Optional In-App Tip Jar payments are processed exclusively by Apple through the App Store; the developer never receives payment details.\n'
                         '• Unofficial personal project under the MIT License (AS IS), unaffiliated with any watch manufacturer.',
                 style: const TextStyle(fontSize: 12.5, color: MoserPalette.muted, height: 1.55),
               ),
@@ -2289,18 +2288,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
-        const SizedBox(height: 12),
         TipJarCard(
           supportedPlatform: _tipJar.isSupportedPlatform,
           storeLoaded: _tipStoreLoaded,
-          loading: _tipLoading,
           tiers: _tipTiers,
           buyingTipId: _buyingTipId,
           statusMsg: _tipStatusMsg,
           statusSuccess: _tipStatusSuccess,
           strings: s,
           palette: p,
-          onReload: _loadTipJarProducts,
           onSelectTier: (tier) => _handleTipTap(tier, s),
         ),
         const SizedBox(height: 10),

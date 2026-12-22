@@ -80,7 +80,7 @@
   <text x="418" y="396" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="800">Web App PWA (web/ · Single HTML)</text>
   <text x="418" y="414" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="600">Chrome / Edge / iOS Bluefy Web Bluetooth</text>
   <text x="418" y="435" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Parity 5-Tab UI + Web Speech API + Canvas Wave</text>
-  <text x="418" y="452" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Service Worker (moser-offgrid-web-v0.6.16)</text>
+  <text x="418" y="452" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Service Worker (offline PWA cache v0.6.17)</text>
   <text x="418" y="469" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Web Audio Chime + Deep Link (?in=15 / ?q=...)</text>
   <text x="418" y="486" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">• m1_user_id stored in localStorage only</text>
 
@@ -89,7 +89,7 @@
   <text x="810" y="122" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1">3. WATCH HARDWARE (BLE 5.3)</text>
 
   <rect x="808" y="138" width="260" height="72" rx="13" fill="#090e18" stroke="rgba(255,255,255,0.16)"/>
-  <text x="824" y="162" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="800">H. Moser &amp; Cie. Off-Grid</text>
+  <text x="824" y="162" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="800">Calibre D10 / Off-Grid Watch</text>
   <text x="824" y="180" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">Calibre D10 / Sequent Platform</text>
   <text x="824" y="197" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5">Direct GATT (No OS Pairing Required)</text>
 

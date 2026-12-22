@@ -114,7 +114,7 @@ class MoserBleService {
         Guid(MoserProtocol.serviceUuid),
       ]);
       for (final d in sysDevices) {
-        final name = d.platformName.isNotEmpty ? d.platformName : 'MOSER Off-Grid';
+        final name = d.platformName.isNotEmpty ? d.platformName : 'Calibre D10 Watch';
         found[d.remoteId.str] = DiscoveredWatch(
           device: d,
           name: name,
@@ -145,7 +145,7 @@ class MoserBleService {
           final existing = found[id];
           found[id] = DiscoveredWatch(
             device: r.device,
-            name: rawName.isNotEmpty ? rawName : (existing?.name ?? 'MOSER Off-Grid'),
+            name: rawName.isNotEmpty ? rawName : (existing?.name ?? 'Calibre D10 Watch'),
             code4: code4 ?? existing?.code4,
             rssi: r.rssi,
             isSaved: id == savedRemoteId,
