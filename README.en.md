@@ -15,7 +15,7 @@
 | :--- | :--- | :--- |
 | [English README](./README.en.md) · [日本語](./README.md) | [Why I Built It](#why-i-built-off-grid) · [Key Features](#key-features-ios--android--web-parity-v0617) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
 | [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [Architecture](#system-architecture) · [Getting Started](#getting-started-end-users) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
-| [License (MIT)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Product Page (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
+| [License (AGPL-3.0)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Product Page (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
 
 <p align="center">
   <img src="./docs/architecture.svg" alt="Off-Grid+ System Architecture" width="100%" />
@@ -274,4 +274,4 @@ Off-Grid+ is **100% free, ad-free, and subscription-free** donationware:
 
 - **Support Page**: [SUPPORT.md](./SUPPORT.md) (ready to use directly as the App Store Connect Support URL)
 - **Privacy Policy**: [PRIVACY.md](./PRIVACY.md) (ready to use directly as the App Store Connect Privacy Policy URL; includes iOS `PrivacyInfo.xcprivacy` and `ITSAppUsesNonExemptEncryption = NO`)
-- **License**: [MIT License](./LICENSE) — Free for personal use, modification, and redistribution, provided **AS IS** without warranty, entirely at your own risk.
+- **License**: [AGPL-3.0 License](./LICENSE) — Free for personal and open-source use, provided **AS IS** without warranty. **Commercial Licensing / Watchmakers & Partners**: Dual commercial licensing and custom horological BLE companion integration are available upon inquiry via [GitHub](https://github.com/kaz-okuhata).

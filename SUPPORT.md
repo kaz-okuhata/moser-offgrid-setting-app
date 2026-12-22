@@ -52,7 +52,7 @@
 ご質問・ご要望・不具合のご報告は、GitHub Issues よりお知らせください：
 - **GitHub Issues**: https://github.com/kaz-okuhata/offgrid-plus/issues
 - **プライバシーポリシー**: [PRIVACY.md](./PRIVACY.md)
-- **ライセンス / 免責事項**: [MIT License](./LICENSE)（個人開発の非公式アプリ・無保証）
+- **ライセンス / 免責事項**: [AGPL-3.0 License](./LICENSE)（個人利用・OSS は無料／商用ライセンスは別途相談・無保証）
 
 ---
 
@@ -79,4 +79,4 @@ Welcome to the official support page for **Off-Grid+** (Unofficial Calibre D10 /
 ### Contact & Links
 - **Report an Issue / Ask a Question**: https://github.com/kaz-okuhata/offgrid-plus/issues
 - **Privacy Policy**: [PRIVACY.md](./PRIVACY.md)
-- **License / Disclaimer**: [MIT License](./LICENSE) (Unofficial personal project, provided AS IS)
+- **License / Disclaimer**: [AGPL-3.0 License](./LICENSE) (Free open-source for personal use; commercial dual-licensing available; provided AS IS)

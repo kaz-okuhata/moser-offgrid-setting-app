@@ -24,7 +24,7 @@ jobs:
                 'Thank you for your interest in **Off-Grid+**!',
                 '',
                 'This repository is maintained as a personal project and does not accept external pull requests.',
-                'If you found a bug or have a feature idea, please open an **Issue** instead, or feel free to fork the repository under the MIT License.'
+                'If you found a bug or have a feature idea, please open an **Issue** instead, or feel free to fork the repository under the AGPL-3.0 License.'
               ].join('\n')
             });
             await github.rest.pulls.update({

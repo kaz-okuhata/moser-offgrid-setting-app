@@ -15,7 +15,7 @@
 | :--- | :--- | :--- |
 | [日本語 README](./README.md) · [English](./README.en.md) | [なぜ作ったのか](#なぜこのアプリを作ったのかwhy-i-built-off-grid) · [主な機能](#主な機能ios--android--web-共通-v05) | [Web 版 (`web/`)](./web) · [モバイル版 (`mobile/`)](./mobile) |
 | [サポート / FAQ](./SUPPORT.md) · [プライバシー](./PRIVACY.md) | [システム構成](#システム構成図) · [使い方 & ゲストモード](#使い方エンドユーザー向け) | [図解 (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
-| [ライセンス (MIT)](./LICENSE) | [ファイルマップ](#リポジトリ構成全ファイルマップ) · [引き継ぎ仕様](#ai-エージェント開発者向け-100-引き継ぎ技術仕様) | [紹介ページ (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
+| [ライセンス (AGPL-3.0)](./LICENSE) | [ファイルマップ](#リポジトリ構成全ファイルマップ) · [引き継ぎ仕様](#ai-エージェント開発者向け-100-引き継ぎ技術仕様) | [紹介ページ (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
 
 <p align="center">
   <img src="./docs/architecture.svg" alt="Off-Grid+ System Architecture" width="100%" />
@@ -332,4 +332,4 @@ Off-Grid+ は**全機能完全無料・広告なし・サブスクリプショ�
 
 - **サポートページ**: [SUPPORT.md](./SUPPORT.md)（App Store Connect の Support URL としてそのまま利用可能）
 - **プライバシーポリシー**: [PRIVACY.md](./PRIVACY.md)（App Store Connect の Privacy Policy URL としてそのまま利用可能。iOS `PrivacyInfo.xcprivacy` および `ITSAppUsesNonExemptEncryption = NO` 同梱済み）
-- **ライセンス**: [MIT License](./LICENSE) — 個人利用・改変・再配布は自由ですが、**無保証（AS IS）・自己責任** でのご利用となります。
+- **ライセンス**: [AGPL-3.0 License](./LICENSE) — 個人利用・オープンソースでの利用や改変は自由ですが、**無保証（AS IS）・自己責任** でのご利用となります。クローズドな商用アプリ／企業・時計ブランドでの採用やカスタマイズをご希望の場合は、デュアルライセンス（商用ライセンス）として個別にご相談いただけます（[GitHub Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) またはプロフィールよりご連絡ください）。

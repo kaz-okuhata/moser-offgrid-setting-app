@@ -31,7 +31,7 @@ All settings are stored strictly on your device:
 - If you choose to send an optional tip on iOS, payment processing is handled entirely by Apple through the App Store (StoreKit). The developer never receives your payment details, billing address, or Apple ID.
 
 ### 6. Unofficial Disclaimer
-Off-Grid+ is an independent personal project and is not affiliated with, endorsed by, or sponsored by any watch manufacturer. Provided "AS IS" under the [MIT License](./LICENSE).
+Off-Grid+ is an independent personal project and is not affiliated with, endorsed by, or sponsored by any watch manufacturer. Provided "AS IS" under the [AGPL-3.0 License](./LICENSE) (commercial dual-licensing available upon inquiry).
 
 ### 7. Contact
 For questions or issues, please open an issue on the GitHub repository:
@@ -64,7 +64,7 @@ For questions or issues, please open an issue on the GitHub repository:
 - iOS アプリ内で任意のチップ（Tip Jar）を贈る場合、決済処理はすべて Apple（App Store / StoreKit）によって行われます。クレジットカード情報・請求先住所・Apple ID などの決済情報が開発者へ送信されることはありません。
 
 ### 6. 非公式アプリに関する免責事項
-本アプリは個人開発の非公式ソフトウェアであり、いかなる時計メーカーとも関係ありません。[MIT License](./LICENSE) に基づき無保証（AS IS）・自己責任にて提供されます。
+本アプリは個人開発の非公式ソフトウェアであり、いかなる時計メーカーとも関係ありません。[AGPL-3.0 License](./LICENSE) に基づき無保証（AS IS）・自己責任にて提供されます（商用ライセンスは別途ご相談ください）。
 
 ### 7. お問い合わせ
 ご質問・不具合報告は GitHub リポジトリの Issues までお願いいたします：
