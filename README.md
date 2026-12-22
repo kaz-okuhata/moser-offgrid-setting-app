@@ -82,7 +82,7 @@ flowchart LR
   end
 
   subgraph Web["Web PWA (web/ · Single HTML)"]
-    SW["Service Worker\nweb/sw.js (moser-offgrid-web-v0.6.16)"]
+    SW["Service Worker\nweb/sw.js (offgrid-web-v0.6.17-r2)"]
     WUI["web/index.html\n5 Tabs · Canvas Wave · Web Audio"]
     SW <--> WUI
   end
@@ -162,7 +162,7 @@ flowchart LR
 | パス | 役割 |
 | :--- | :--- |
 | `web/index.html` | **Off-Grid+ Web 版 (`v0.6.17`)** 本体（5タブ UI・実機 Off-Grid SVG 文字盤・ホロジカルゲージ・Web Speech + Canvas 3層音声波形・兼用AIコンポーザー・`MoserBLE`・37都市・6言語 `I18N`・Web Audio 完了音・`0x180A` 端末情報・ローカル正規表現パーサー） |
-| `web/sw.js` | オフライン Service Worker（Network-first + Cache fallback、`/api/*` 除外）。更新時は必ず `CACHE_NAME`（現在 `moser-offgrid-web-v0.6.16`）をインクリメント |
+| `web/sw.js` | オフライン Service Worker（Network-first + Cache fallback、`/api/*` 除外）。更新時は必ず `CACHE_NAME`（現在 `offgrid-web-v0.6.17-r2`）をインクリメント |
 | `web/manifest.json` / `web/icon.svg` | PWA マニフェスト（`Off-Grid+`）＆実機 Off-Grid フュメ文字盤アイコン |
 | `web/serve.mjs` | 依存ゼロの Node.js 静的配信＋Optional AI プロキシサーバー |
 | `web/test.mjs` | Web 版 CI 自動テスト |
@@ -179,7 +179,8 @@ flowchart LR
 | `mobile/lib/data/services/tip_jar_service.dart` | 依存ゼロの iOS StoreKit 2 消耗型 Tip Jar ブリッジ（`MethodChannel('offgrid/tipjar')`、USD `$2.99` / `$7.99` / `$14.99` 基準） |
 | `mobile/lib/data/services/local_prefs_service.dart` | `SharedPreferences`（設定・履歴・1回だけアラーム自動OFFメタ）＋ `flutter_secure_storage: ^11.2.0`（Keychain/Keystore 暗号化 API キー保存） |
 | `mobile/lib/ui/features/home/view_models/watch_view_model.dart` | 全状態管理（未接続時自動接続＋全状態ハイドレーション、即時反映トグル＋失敗時ロールバック、1回だけ Alarm 2 次回接続自動 OFF、音声・AI 履歴） |
-| `mobile/lib/ui/features/home/views/home_screen.dart` | 5タブ画面本体（カスタムダークグラス・モーザートグル、ロック表示/編集モードの API キー & `m1_user_id`、端末情報カード、残像ゼロの即時タブ切替） |
+| `mobile/lib/ui/features/home/views/home_screen.dart` | 5タブ画面本体（カスタムダークグラス・モーザートグル、ロック表示/編集モードの API キー & `m1_user_id`、残像ゼロの即時タブ切替） |
+| `mobile/lib/ui/features/home/views/widgets/tip_jar_card.dart` / `device_info_card.dart` | 設定タブ用の独立ウィジェット（StoreKit 2 実価格取得時のみ表示する Tip Jar カード・BLE `0x180A` 端末情報カード） |
 | `mobile/lib/ui/core/fume_dial.dart` | 実機 Off-Grid 再現 `CustomPainter` 文字盤（12本丸バトン・ダブル12・筆記体ロゴ・段差シリンジ針・同心円ハブ） |
 | `mobile/lib/ui/core/horological_slider.dart` | 36目盛り精密クロノグラフ・ホロジカルゲージスライダー（リュウズ型金属ノブ＋ハプティクス） |
 | `mobile/lib/ui/core/voice_wave.dart` | 60fps リアルタイム RMS 音量連動・3層うにょうにょ音声波形ビジュアライザー |
@@ -189,6 +190,7 @@ flowchart LR
 | `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode ローカル課金テスト用 StoreKit Configuration（USD `$2.99` / `$7.99` / `$14.99`） |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` による `moser/voice` 実装 |
 | `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・デモモード・UI トグル回帰テスト（全10テスト） |
+| `mobile/ios/Flutter/Debug.xcconfig` / `Release.xcconfig` | `TARGETED_DEVICE_FAMILY = 1`・デフォルト Bundle ID 設定＋`#include? "LocalSigning.xcconfig"`（個人署名は `.gitignore` 済みローカルファイルへ完全分離） |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ 必須の Privacy Manifest（トラッキングなし・`UserDefaults` `CA92.1` 宣言、`project.pbxproj` で `Runner.app` へバンドル済み） |
 | `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Bluetooth / マイク / 音声認識の iOS 権限ダイアログ 6言語ローカライズ（`project.pbxproj` の `PBXVariantGroup` で `Runner.app` へバンドル済み） |
 | `PRIVACY.md` / `SUPPORT.md` | 日英併記のプライバシーポリシー＆サポートガイド（App Store Connect の Privacy Policy URL / Support URL として使用可能） |
@@ -196,14 +198,17 @@ flowchart LR
 ### CI / ドキュメント
 | パス | 役割 |
 | :--- | :--- |
-| `.github/workflows/ci-deploy.yml` | push / PR ごとに Web テスト・Flutter analyze/test・Android/iOS ビルド検証（Actions Artifact 容量制限回避のため Artifact アップロードなし） |
-| `.github/workflows/release.yml` | `v*` タグプッシュ時に Android `.apk` を自動ビルドし GitHub Releases へ直接添付 |
-| `.github/FUNDING.yml` | GitHub リポジトリ上部の `♥ Sponsor` ボタン設定（GitHub Sponsors 標準設定・Buy Me a Coffee / Ko-fi 追加ガイド付き） |
-| `docs/index.html` / `docs/icon.svg` / `docs/og-card.png` | 日英切替対応ランディングページ（GitHub Pages 公開用 Marketing URL）・ファビコン・1200×630 OGP カード画像 |
+| `.github/workflows/ci-deploy.yml` | push / PR ごとに Web テスト・Flutter analyze/test・Android/iOS ビルド検証（`permissions: contents: read` 最小権限） |
+| `.github/workflows/release.yml` | `v*` タグプッシュ時に Android `.apk`（`offgrid-plus-v*-android.apk`）を自動ビルドし GitHub Releases へ添付 |
+| `.github/workflows/auto-close-prs.yml` / `.github/PULL_REQUEST_TEMPLATE.md` | オーナー＆`dependabot[bot]` 以外の外部 PR を案内コメント付きで自動クローズ |
+| `.github/dependabot.yml` / `.github/FUNDING.yml` | 週次依存脆弱性チェック（GitHub Actions / Flutter pub）および GitHub Sponsors 設定 |
+| `SECURITY.md` | Public リポジトリ向け脆弱性報告ポリシー・セキュリティ設計要約 |
+| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | 日英切替対応ランディングページ（JSON-LD / `robots.txt` / `sitemap.xml` / 18秒動画 / 5枚スクリーンショットギャラリー付き） |
+| `docs/appstore-screenshots/01..05.png` / `docs/APP_STORE_LAUNCH_KIT.md` | App Store Connect 提出用 6.9インチ PNG 5枚（1320×2868）＆申請メタデータ・SNS ローンチキット |
 | `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | 最新 `Off-Grid+ v0.6.17` システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解（英語版） |
 | `README.md` / `README.en.md` | 日本語 / 英語 100% 引き継ぎドキュメント |
 
-> **プライバシー厳守ルール**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py` 等の個人調査ファイルは `.gitignore` 済み。**個人の `m1_user_id`、時計 MAC アドレス／末尾4桁、個人 Railway URL、および `mobile/ios/Runner.xcodeproj/project.pbxproj` 内の個人 Apple Team ID / Bundle ID は絶対に Git にコミットしないこと。**
+> **プライバシー厳守ルール**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, **`mobile/ios/Flutter/LocalSigning.xcconfig`** は `.gitignore` 済み。**個人の `m1_user_id`、時計 MAC アドレス／末尾4桁、個人 Railway URL、および個人 Apple Team ID / Bundle ID は絶対に Git にコミットしないこと**（iOS 実機署名は必ず `LocalSigning.xcconfig` に記載し、`project.pbxproj` を汚さないこと）。
 
 ---
 
@@ -215,7 +220,7 @@ flowchart LR
 sequenceDiagram
   autonumber
   participant App as Off-Grid+ (Mobile / Web)
-  participant Watch as MOSER Off-Grid (Calibre D10)
+  participant Watch as Calibre D10 / Off-Grid Watch
 
   App->>Watch: Connect GATT (+350-400ms wait)
   App->>Watch: startNotifications(...ecda)
@@ -278,7 +283,7 @@ sequenceDiagram
      - タブ切替に `AnimatedSwitcher` を使わないこと（高さ違いによる残像・ガタつき防止）。
      - API キーは Write-Only（保存後は一切再表示不可）、Custom AI エンドポイントは `https://` 必須（ローカル開発用の `http://localhost` / `http://127.0.0.1` のみ例外）、`m1_user_id` はロック表示＋編集ボタン展開を維持すること。
      - BLE `0x180A` の `Serial`（`0x2A25`）は実機でハードウェア番号と同じ値が返るため、Watch Device Info では非表示を維持すること。
-     - **App Store 審査対応**：`PrivacyInfo.xcprivacy`（`Runner.app` バンドル済み）、`ITSAppUsesNonExemptEncryption = false`、`TARGETED_DEVICE_FAMILY = 1`（iPhone 専用）、6言語 `InfoPlist.strings`（`Runner.app` バンドル済み）、`PRIVACY.md`、`SUPPORT.md`、ダーク `LaunchScreen.storyboard`、仮想時計 **Demo Mode（`Calibre D10 (Demo)`）**、BLE `connectionState` 自動切断検知、オンボーディング文言の商標非使用を維持すること。
+     - **App Store 審査 & セキュリティ対応**：`PrivacyInfo.xcprivacy`（`Runner.app` バンドル済み）、`ITSAppUsesNonExemptEncryption = false`、`TARGETED_DEVICE_FAMILY = 1`（iPhone 専用）、縦画面固定（Portrait のみ）、6言語 `InfoPlist.strings`（`Runner.app` バンドル済み）、`PRIVACY.md`、`SUPPORT.md`、`SECURITY.md`、iOS Keychain `first_unlock_this_device`、Android `allowBackup="false"` & `usesCleartextTraffic="false"`、Tip Jar は StoreKit 実価格取得時のみ表示、ダーク `LaunchScreen.storyboard`、仮想時計 **Demo Mode（`Calibre D10 (Demo)`）**、BLE `connectionState` 自動切断検知、UI 文言の第三者商標非使用を維持すること。
      - `web/index.html` 更新時は必ず `web/sw.js` の `CACHE_NAME` をインクリメントすること。
 
 ---

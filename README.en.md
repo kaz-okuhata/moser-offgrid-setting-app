@@ -82,7 +82,7 @@ flowchart LR
   end
 
   subgraph Web["Web PWA (web/ · Single HTML)"]
-    SW["Service Worker\nweb/sw.js (moser-offgrid-web-v0.6.16)"]
+    SW["Service Worker\nweb/sw.js (offgrid-web-v0.6.17-r2)"]
     WUI["web/index.html\n5 Tabs · Canvas Wave · Web Audio"]
     SW <--> WUI
   end
@@ -156,7 +156,7 @@ flowchart LR
 | Path | Purpose |
 | :--- | :--- |
 | `web/index.html` | **Off-Grid+ Web Edition (`v0.6.17`)** — 5-tab UI, authentic Off-Grid SVG dial, horological gauge, Web Speech + Canvas 3-layer waveform, morphing AI composer, `MoserBLE`, 37 cities, 6-language `I18N`, Web Audio chime, `0x180A` device info, offline NL regex parser |
-| `web/sw.js` | Offline Service Worker (Network-first + Cache fallback, skips `/api/*`). Always bump `CACHE_NAME` (currently `moser-offgrid-web-v0.6.16`) on updates |
+| `web/sw.js` | Offline Service Worker (Network-first + Cache fallback, skips `/api/*`). Always bump `CACHE_NAME` (currently `offgrid-web-v0.6.17-r2`) on updates |
 | `web/manifest.json` / `web/icon.svg` | PWA manifest (`Off-Grid+`) & Off-Grid Fumé dial icon |
 | `web/serve.mjs` | Zero-dependency Node.js static + optional AI proxy server |
 | `web/test.mjs` | Automated Web CI test suite |
@@ -173,7 +173,8 @@ flowchart LR
 | `mobile/lib/data/services/tip_jar_service.dart` | Zero-dependency iOS StoreKit 2 consumable Tip Jar bridge (`MethodChannel('offgrid/tipjar')`, USD `$2.99` / `$7.99` / `$14.99`) |
 | `mobile/lib/data/services/local_prefs_service.dart` | `SharedPreferences` + `flutter_secure_storage: ^11.2.0` (Keychain/Keystore encrypted API key storage) |
 | `mobile/lib/ui/features/home/view_models/watch_view_model.dart` | Full state management (auto-connect full hydration, optimistic toggle with error rollback, expired one-shot Alarm 2 auto-OFF, voice & AI history) |
-| `mobile/lib/ui/features/home/views/home_screen.dart` | 5-tab UI (custom dark-glass Moser toggle, locked view/edit API key & `m1_user_id`, Device Info card, instant zero-ghosting tab switch) |
+| `mobile/lib/ui/features/home/views/home_screen.dart` | 5-tab UI (custom dark-glass Moser toggle, locked view/edit API key & `m1_user_id`, instant zero-ghosting tab switch) |
+| `mobile/lib/ui/features/home/views/widgets/tip_jar_card.dart` / `device_info_card.dart` | Modular Settings cards (StoreKit 2 Tip Jar hidden when offline/unavailable, BLE `0x180A` Device Info card) |
 | `mobile/lib/ui/core/fume_dial.dart` | Authentic Off-Grid `CustomPainter` dial (12 pill batons, double 12, script logo, stepped syringe hands, concentric hub) |
 | `mobile/lib/ui/core/horological_slider.dart` | 36-tick horological precision gauge slider (metallic crown knob + haptics) |
 | `mobile/lib/ui/core/voice_wave.dart` | 60fps real-time RMS audio-reactive 3-layer undulating waveform visualizer |
@@ -183,6 +184,7 @@ flowchart LR
 | `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode local StoreKit 2 test configuration (USD `$2.99` / `$7.99` / `$14.99`) |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` implementation of `moser/voice` |
 | `mobile/test/widget_test.dart` | Protocol, BYOK AI, 6-language, `#XXXX` extraction, Demo Mode, and UI toggle regression tests (10 tests) |
+| `mobile/ios/Flutter/Debug.xcconfig` / `Release.xcconfig` | `TARGETED_DEVICE_FAMILY = 1`, default Bundle ID, and optional `#include? "LocalSigning.xcconfig"` (keeps personal signing cleanly gitignored) |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ Privacy Manifest (zero tracking/collection, `UserDefaults` `CA92.1`, bundled into `Runner.app` via `project.pbxproj`) |
 | `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Localized iOS Bluetooth / Microphone / Speech Recognition permission prompts (6 languages, bundled into `Runner.app` via `PBXVariantGroup`) |
 | `PRIVACY.md` / `SUPPORT.md` | Bilingual (EN/JA) Privacy Policy & Support Guide ready for App Store Connect Privacy Policy / Support URLs |
@@ -190,13 +192,16 @@ flowchart LR
 ### CI & Documentation
 | Path | Purpose |
 | :--- | :--- |
-| `.github/workflows/ci-deploy.yml` | Runs Web tests, Flutter analyze/test, and Android/iOS compile verification on push/PR (no Actions Artifact uploads) |
-| `.github/workflows/release.yml` | Builds and attaches Android `.apk` directly to GitHub Releases on `v*` tag push |
-| `.github/FUNDING.yml` | GitHub repository `♥ Sponsor` button config (GitHub Sponsors enabled + Buy Me a Coffee / Ko-fi template) |
-| `docs/index.html` / `docs/icon.svg` / `docs/og-card.png` | Bilingual luxury marketing landing page (GitHub Pages Marketing URL), favicon, and 1200×630 OGP card image |
+| `.github/workflows/ci-deploy.yml` | Runs Web tests, Flutter analyze/test, and Android/iOS compile verification on push/PR (`permissions: contents: read`) |
+| `.github/workflows/release.yml` | Builds and attaches Android `.apk` (`offgrid-plus-v*-android.apk`) to GitHub Releases on `v*` tag push |
+| `.github/workflows/auto-close-prs.yml` / `.github/PULL_REQUEST_TEMPLATE.md` | Auto-closes external PRs (excluding owner & `dependabot[bot]`) with a polite redirect to Issues |
+| `.github/dependabot.yml` / `.github/FUNDING.yml` | Weekly dependency security updates (`github-actions` / `pub`) and GitHub Sponsors config |
+| `SECURITY.md` | Vulnerability disclosure policy and security design summary |
+| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | Bilingual luxury marketing LP (JSON-LD, `robots.txt`, `sitemap.xml`, 18s product video, 5-screenshot gallery) |
+| `docs/appstore-screenshots/01..05.png` / `docs/APP_STORE_LAUNCH_KIT.md` | 5 App Store Connect 6.9" PNG screenshots (1320×2868) + submission copy & launch templates |
 | `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | Latest `Off-Grid+ v0.6.17` architecture, UI/UX design system, and BLE onboarding/Demo Mode flow diagrams (English) |
 
-> **Strict Privacy Rule**: Local inspection files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`) are `.gitignore`d. **NEVER commit personal `m1_user_id`, watch MAC/suffix, personal Railway URL, or personal Apple Team ID / Bundle ID (`project.pbxproj`) to tracked files.**
+> **Strict Privacy Rule**: Local files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, **`mobile/ios/Flutter/LocalSigning.xcconfig`**) are `.gitignore`d. **NEVER commit personal `m1_user_id`, watch MAC/suffix, personal Railway URL, or personal Apple Team ID / Bundle ID** (always put iOS local signing in `LocalSigning.xcconfig`, never in `project.pbxproj`).
 
 ---
 
@@ -228,7 +233,7 @@ flowchart LR
    - Use `package:material_ui/material_ui.dart` (Flutter 3.50+).
    - Dispatch all `SFSpeechRecognizer` callbacks and `Timer` on `DispatchQueue.main.async`.
    - Always check characteristic bindings in `connectAndAuth` even when `device.isConnected` is already true (`systemDevices`).
-   - **UI/UX & App Store Review Invariants**: Keep the dial calligraphic logo as **`Off-Grid+`** and header as **`OFF-GRID+ / Calibre D10 Companion`** (IP-safe, no third-party brand names in onboarding/troubleshooting); keep all buttons, toggles, badges, and waves unified to the **Dark Luminous Glass + Active Fumé Theme** design language; avoid `AnimatedSwitcher` on tab switches; keep API keys write-only, enforce `https://` on Custom AI endpoints (except `localhost`/`127.0.0.1`), and keep `m1_user_id` behind View/Edit mode; keep BLE `0x180A` `Serial` (`0x2A25`) hidden in Watch Device Info (the watch returns the hardware revision there); maintain `PrivacyInfo.xcprivacy` & 6-language `InfoPlist.strings` bundled in `Runner.app`, `ITSAppUsesNonExemptEncryption = false`, `TARGETED_DEVICE_FAMILY = 1` (iPhone-only), `PRIVACY.md`, `SUPPORT.md`, dark `LaunchScreen`, virtual watch **Demo Mode**, and BLE `connectionState` auto-disconnect; bump `web/sw.js` `CACHE_NAME` whenever `web/index.html` changes.
+   - **UI/UX, Security & App Store Review Invariants**: Keep the dial calligraphic logo as **`Off-Grid+`** and header as **`OFF-GRID+ / Calibre D10 Companion`** (IP-safe, no third-party brand names in UI strings); keep all buttons, toggles, badges, and waves unified to the **Dark Luminous Glass + Active Fumé Theme** design language; avoid `AnimatedSwitcher` on tab switches; keep API keys write-only in Keychain (`first_unlock_this_device`) / Keystore, enforce `https://` on Custom AI endpoints (except `localhost`/`127.0.0.1`), enforce Android `allowBackup="false"` & `usesCleartextTraffic="false"`, and keep `m1_user_id` behind View/Edit mode; keep BLE `0x180A` `Serial` (`0x2A25`) hidden in Watch Device Info; hide Tip Jar card when offline or StoreKit products are unavailable; maintain `PrivacyInfo.xcprivacy` & 6-language `InfoPlist.strings` bundled in `Runner.app`, `ITSAppUsesNonExemptEncryption = false`, `TARGETED_DEVICE_FAMILY = 1` (iPhone-only), Portrait-only orientation, `LocalSigning.xcconfig` separation, `PRIVACY.md`, `SUPPORT.md`, `SECURITY.md`, dark `LaunchScreen`, virtual watch **Demo Mode**, and BLE `connectionState` auto-disconnect; bump `web/sw.js` `CACHE_NAME` whenever `web/index.html` changes.
 
 ---
 
