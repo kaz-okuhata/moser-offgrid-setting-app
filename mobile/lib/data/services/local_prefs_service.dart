@@ -7,7 +7,12 @@ import 'ai_watch_parser_service.dart';
 
 class LocalPrefsService {
   LocalPrefsService({FlutterSecureStorage? secureStorage})
-      : _secure = secureStorage ?? const FlutterSecureStorage();
+      : _secure = secureStorage ??
+            const FlutterSecureStorage(
+              iOptions: IOSOptions(
+                accessibility: KeychainAccessibility.first_unlock_this_device,
+              ),
+            );
 
   final FlutterSecureStorage _secure;
 

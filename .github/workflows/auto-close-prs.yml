@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   close-external-pr:
-    if: github.event.pull_request.user.login != github.repository_owner
+    if: github.event.pull_request.user.login != github.repository_owner && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Comment and close external PR
