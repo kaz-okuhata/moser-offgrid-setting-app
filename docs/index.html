@@ -200,13 +200,125 @@
     .bento-card h3 { font-size: 17px; font-weight: 800; }
     .bento-card p { font-size: 13.5px; color: var(--muted); }
 
-    /* Showcase Images */
+    /* Showcase Video, App Screenshot Gallery & Lightbox */
+    .video-stage {
+      display: grid; grid-template-columns: 270px 1fr; gap: 36px; align-items: center;
+      background: linear-gradient(145deg, rgba(16, 22, 35, 0.96), rgba(10, 14, 24, 0.92));
+      border: 1px solid var(--border); border-radius: 26px; padding: 28px 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); margin-bottom: 36px;
+    }
+    .video-bezel {
+      border-radius: 30px; padding: 6px;
+      background: linear-gradient(160deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 40px var(--accent-soft);
+    }
+    .video-bezel video {
+      width: 100%; display: block; border-radius: 24px; background: #07090f;
+    }
+    .gallery-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 12px; margin-bottom: 18px;
+    }
+    .gallery-hint { font-size: 12px; color: var(--muted); }
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px;
+      margin-bottom: 40px;
+    }
+    .screen-card {
+      position: relative; background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; padding: 10px 10px 14px; cursor: zoom-in;
+      text-align: left; color: var(--text); font: inherit;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .screen-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 28px var(--accent-soft);
+    }
+    .screen-thumb {
+      position: relative; border-radius: 15px; overflow: hidden;
+      background: #07090f; border: 1px solid rgba(255,255,255,0.06);
+    }
+    .screen-thumb img {
+      width: 100%; height: auto; display: block;
+      transition: transform 0.35s ease;
+    }
+    .screen-card:hover .screen-thumb img { transform: scale(1.025); }
+    .screen-zoom {
+      position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px;
+      border-radius: 999px; background: rgba(7, 9, 15, 0.78);
+      border: 1px solid rgba(255,255,255,0.2); color: #f8fafc;
+      display: flex; align-items: center; justify-content: center; font-size: 13px;
+      backdrop-filter: blur(8px); opacity: 0.85; transition: opacity 0.2s, border-color 0.2s;
+    }
+    .screen-card:hover .screen-zoom { opacity: 1; border-color: var(--accent); color: var(--accent); }
+    .screen-meta {
+      display: flex; align-items: center; gap: 7px; margin-top: 10px; padding: 0 4px;
+    }
+    .screen-num {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+    }
+    .screen-label {
+      font-size: 12px; font-weight: 700; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .showcase-grid { display: grid; gap: 22px; }
     .shot-frame {
       background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 14px;
-      box-shadow: 0 18px 44px rgba(0,0,0,0.4);
+      box-shadow: 0 18px 44px rgba(0,0,0,0.4); cursor: zoom-in;
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
+    .shot-frame:hover { border-color: rgba(255,255,255,0.22); transform: translateY(-2px); }
     .shot-frame img { width: 100%; height: auto; display: block; border-radius: 14px; }
+
+    /* Premium Dark Glass Lightbox Modal */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center;
+      background: rgba(4, 6, 12, 0.86); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease; padding: 24px;
+    }
+    .lightbox.open { opacity: 1; pointer-events: auto; }
+    .lb-inner {
+      position: relative; max-width: min(92vw, 960px); max-height: 92vh;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      transform: scale(0.95); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lightbox.open .lb-inner { transform: scale(1); }
+    .lb-img {
+      max-width: 100%; max-height: 78vh; width: auto; height: auto;
+      border-radius: 24px; border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 32px 90px rgba(0,0,0,0.75); display: block; background: #07090f;
+    }
+    .lb-close {
+      position: fixed; top: 20px; right: 22px; width: 44px; height: 44px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(16, 22, 35, 0.85);
+      color: #f8fafc; font-size: 22px; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .lb-close:hover { border-color: var(--accent); color: var(--accent); transform: scale(1.06); }
+    .lb-nav {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      width: 46px; height: 46px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(16, 22, 35, 0.82);
+      color: #f8fafc; font-size: 24px; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .lb-nav:hover { border-color: var(--accent); color: var(--accent); }
+    .lb-prev { left: 20px; }
+    .lb-next { right: 20px; }
+    .lb-bar {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
+      background: rgba(16, 22, 35, 0.82); border: 1px solid rgba(255,255,255,0.12);
+      padding: 8px 18px; border-radius: 999px; font-size: 13px; color: #e2e8f0;
+    }
+    .lb-count { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .lb-dots { display: flex; gap: 6px; }
+    .lb-dot {
+      width: 7px; height: 7px; border-radius: 999px; border: 0; padding: 0; cursor: pointer;
+      background: rgba(255,255,255,0.25); transition: all 0.2s;
+    }
+    .lb-dot.active { width: 20px; background: var(--accent); }
 
     /* Platforms */
     .plat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -228,7 +340,17 @@
     .disclaimer { font-size: 11.5px; color: #64748b; line-height: 1.6; }
 
     @media (max-width: 860px) {
-      .hero-grid, .story-card, .bento, .plat-grid { grid-template-columns: 1fr; }
+      .hero-grid, .story-card, .bento, .plat-grid, .video-stage { grid-template-columns: 1fr; }
+      .video-stage { padding: 22px; gap: 22px; }
+      .video-bezel { max-width: 260px; margin: 0 auto; }
+      .gallery-grid {
+        display: flex; overflow-x: auto; gap: 14px; padding-bottom: 12px;
+        scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+      }
+      .screen-card { flex: 0 0 210px; scroll-snap-align: center; }
+      .lb-nav { width: 38px; height: 38px; font-size: 20px; }
+      .lb-prev { left: 10px; }
+      .lb-next { right: 10px; }
       .bento-card.wide { grid-column: span 1; }
       .nav-links { display: none; }
       .hero { padding: 44px 0 36px; }
@@ -390,31 +512,82 @@
       <div class="container">
         <div class="sec-eyebrow" data-i18n="show_eyebrow">DESIGN &amp; ARCHITECTURE</div>
         <h2 class="sec-title" data-i18n="show_title">Inside Off-Grid+</h2>
-        <div class="plat-card" style="margin-bottom: 24px; gap: 28px; align-items: center; flex-wrap: wrap;">
-          <div style="flex: 0 0 auto; margin: 0 auto;">
-            <video src="./demo.mp4" controls playsinline autoplay muted loop preload="metadata" style="width: 260px; max-width: 100%; border-radius: 28px; border: 1.5px solid rgba(255,255,255,0.14); box-shadow: 0 24px 60px rgba(0,0,0,0.55); display: block; background: #07090f;"></video>
+        <div class="video-stage">
+          <div class="video-bezel">
+            <video src="./demo.mp4" controls playsinline autoplay muted loop preload="metadata"></video>
           </div>
-          <div style="flex: 1 1 300px; min-width: 260px;">
+          <div>
             <span class="bento-tag" data-i18n="vid_tag">18-SECOND PRODUCT TOUR</span>
-            <h3 style="font-size: 24px; margin: 10px 0 12px;" data-i18n="vid_title">See One-Shot Timers, Voice Alarms &amp; GMT in Motion.</h3>
-            <p style="color: var(--muted); font-size: 14.5px; line-height: 1.7; margin: 0 0 16px;" data-i18n="vid_desc">Watch the 36-tick horological gauge set a 7-minute pasta timer, command Alarm 2 and London GMT by voice with live audio waveforms, and switch across all 3 Fumé dial themes—complete with the offline two-tone confirmation chime.</p>
+            <h3 style="font-size: 24px; margin: 12px 0 12px;" data-i18n="vid_title">See One-Shot Timers, Voice Alarms &amp; GMT in Motion.</h3>
+            <p style="color: var(--muted); font-size: 14.5px; line-height: 1.75; margin: 0 0 20px;" data-i18n="vid_desc">Watch the 36-tick horological gauge set a 7-minute pasta timer, command Alarm 2 and London GMT by voice with live audio waveforms, and switch across all 3 Fumé dial themes—complete with the offline two-tone confirmation chime.</p>
             <a class="pill-btn ghost" href="./demo.mp4" download="offgrid-plus-demo.mp4" data-i18n="vid_dl">Download Demo MP4 →</a>
           </div>
         </div>
-        <div style="margin: 28px 0 32px;">
-          <div class="sec-eyebrow" style="margin-bottom: 12px;" data-i18n="gal_eyebrow">APP SCREENSHOTS (iOS · 6.9")</div>
-          <div style="display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;">
-            <a href="./appstore-screenshots/01-timer.png" target="_blank" rel="noopener" style="flex: 0 0 210px; scroll-snap-align: start;"><img src="./appstore-screenshots/01-timer.png" alt="1-Second One-Shot Timer" loading="lazy" style="width: 100%; border-radius: 22px; border: 1px solid var(--border); display: block;" /></a>
-            <a href="./appstore-screenshots/02-voice.png" target="_blank" rel="noopener" style="flex: 0 0 210px; scroll-snap-align: start;"><img src="./appstore-screenshots/02-voice.png" alt="Voice &amp; BYOK AI Commands" loading="lazy" style="width: 100%; border-radius: 22px; border: 1px solid var(--border); display: block;" /></a>
-            <a href="./appstore-screenshots/03-gmt.png" target="_blank" rel="noopener" style="flex: 0 0 210px; scroll-snap-align: start;"><img src="./appstore-screenshots/03-gmt.png" alt="37 GMT Cities &amp; ±0s RTC Sync" loading="lazy" style="width: 100%; border-radius: 22px; border: 1px solid var(--border); display: block;" /></a>
-            <a href="./appstore-screenshots/04-themes.png" target="_blank" rel="noopener" style="flex: 0 0 210px; scroll-snap-align: start;"><img src="./appstore-screenshots/04-themes.png" alt="3 Iconic Fumé Dial Themes" loading="lazy" style="width: 100%; border-radius: 22px; border: 1px solid var(--border); display: block;" /></a>
-            <a href="./appstore-screenshots/05-privacy-demo.png" target="_blank" rel="noopener" style="flex: 0 0 210px; scroll-snap-align: start;"><img src="./appstore-screenshots/05-privacy-demo.png" alt="100% Offline, Privacy &amp; Demo Mode" loading="lazy" style="width: 100%; border-radius: 22px; border: 1px solid var(--border); display: block;" /></a>
+
+        <div class="gallery-header">
+          <div>
+            <div class="sec-eyebrow" style="margin-bottom: 4px;" data-i18n="gal_eyebrow">APP SCREENSHOTS (iOS · 6.9")</div>
+            <div class="gallery-hint" data-i18n="gal_hint">Click any screen to inspect in full-screen lightbox</div>
           </div>
         </div>
+        <div class="gallery-grid" id="screenGallery">
+          <button type="button" class="screen-card" onclick="openLightbox('screens', 0)">
+            <div class="screen-thumb">
+              <img src="./appstore-screenshots/01-timer.png" alt="1-Second One-Shot Timer" loading="lazy" />
+              <span class="screen-zoom" aria-hidden="true">⤢</span>
+            </div>
+            <div class="screen-meta">
+              <span class="screen-num">01</span>
+              <span class="screen-label" data-i18n="sc_1">One-Shot Timer</span>
+            </div>
+          </button>
+          <button type="button" class="screen-card" onclick="openLightbox('screens', 1)">
+            <div class="screen-thumb">
+              <img src="./appstore-screenshots/02-voice.png" alt="Voice &amp; BYOK AI Commands" loading="lazy" />
+              <span class="screen-zoom" aria-hidden="true">⤢</span>
+            </div>
+            <div class="screen-meta">
+              <span class="screen-num">02</span>
+              <span class="screen-label" data-i18n="sc_2">Voice &amp; AI</span>
+            </div>
+          </button>
+          <button type="button" class="screen-card" onclick="openLightbox('screens', 2)">
+            <div class="screen-thumb">
+              <img src="./appstore-screenshots/03-gmt.png" alt="37 GMT Cities &amp; ±0s RTC Sync" loading="lazy" />
+              <span class="screen-zoom" aria-hidden="true">⤢</span>
+            </div>
+            <div class="screen-meta">
+              <span class="screen-num">03</span>
+              <span class="screen-label" data-i18n="sc_3">37 GMT &amp; RTC</span>
+            </div>
+          </button>
+          <button type="button" class="screen-card" onclick="openLightbox('screens', 3)">
+            <div class="screen-thumb">
+              <img src="./appstore-screenshots/04-themes.png" alt="3 Iconic Fumé Dial Themes" loading="lazy" />
+              <span class="screen-zoom" aria-hidden="true">⤢</span>
+            </div>
+            <div class="screen-meta">
+              <span class="screen-num">04</span>
+              <span class="screen-label" data-i18n="sc_4">3 Fumé Themes</span>
+            </div>
+          </button>
+          <button type="button" class="screen-card" onclick="openLightbox('screens', 4)">
+            <div class="screen-thumb">
+              <img src="./appstore-screenshots/05-privacy-demo.png" alt="100% Offline, Privacy &amp; Demo Mode" loading="lazy" />
+              <span class="screen-zoom" aria-hidden="true">⤢</span>
+            </div>
+            <div class="screen-meta">
+              <span class="screen-num">05</span>
+              <span class="screen-label" data-i18n="sc_5">Offline &amp; Demo</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="sec-eyebrow" style="margin-bottom: 14px;" data-i18n="bp_eyebrow">TECHNICAL BLUEPRINTS (CLICK TO EXPAND)</div>
         <div class="showcase-grid">
-          <div class="shot-frame"><img src="./ui-overview.svg" alt="Off-Grid+ UI/UX Design System" /></div>
-          <div class="shot-frame"><img src="./onboarding-demo-flow.svg" alt="Off-Grid+ Onboarding and Demo Mode Flow" /></div>
-          <div class="shot-frame"><img src="./architecture.svg" alt="Off-Grid+ System Architecture" /></div>
+          <div class="shot-frame" onclick="openLightbox('blueprints', 0)"><img src="./ui-overview.svg" alt="Off-Grid+ UI/UX Design System" /></div>
+          <div class="shot-frame" onclick="openLightbox('blueprints', 1)"><img src="./onboarding-demo-flow.svg" alt="Off-Grid+ Onboarding and Demo Mode Flow" /></div>
+          <div class="shot-frame" onclick="openLightbox('blueprints', 2)"><img src="./architecture.svg" alt="Off-Grid+ System Architecture" /></div>
         </div>
       </div>
     </section>
@@ -485,6 +658,21 @@
     </div>
   </footer>
 
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <button type="button" class="lb-close" onclick="closeLightbox()" aria-label="Close">×</button>
+    <button type="button" class="lb-nav lb-prev" onclick="stepLightbox(-1)" aria-label="Previous">‹</button>
+    <button type="button" class="lb-nav lb-next" onclick="stepLightbox(1)" aria-label="Next">›</button>
+    <div class="lb-inner">
+      <img id="lbImg" class="lb-img" src="" alt="" />
+      <div class="lb-bar">
+        <span id="lbCount" class="lb-count">1 / 5</span>
+        <span id="lbCaption"></span>
+        <div id="lbDots" class="lb-dots"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const THEMES = ["blue", "green", "red"];
     let curTheme = "blue";
@@ -537,6 +725,9 @@
         vid_desc: "Watch the 36-tick horological gauge set a 7-minute pasta timer, command Alarm 2 and London GMT by voice with live audio waveforms, and switch across all 3 Fumé dial themes—complete with the offline two-tone confirmation chime.",
         vid_dl: "Download Demo MP4 →",
         gal_eyebrow: "APP SCREENSHOTS (iOS · 6.9\")",
+        gal_hint: "Click any screen to inspect in full-screen lightbox",
+        sc_1: "One-Shot Timer", sc_2: "Voice & AI", sc_3: "37 GMT & RTC", sc_4: "3 Fumé Themes", sc_5: "Offline & Demo",
+        bp_eyebrow: "TECHNICAL BLUEPRINTS (CLICK TO EXPAND)",
         plat_eyebrow: "OPEN-SOURCE SUITE", plat_title: "iOS, Android & Self-Hosted Web",
         plat_desc: "Ready-to-use apps are provided for iOS and Android. The Web Edition is a self-hosted option for developers who can deploy and run it on their own Railway or Node.js environment (no public hosted Web URL is provided).",
         p_ios: "100% Swift Package Manager (zero CocoaPods), native SFSpeechRecognizer + live RMS waveform, Keychain write-only storage, iPhone-only target, and Privacy Manifest included.",
@@ -581,6 +772,9 @@
         vid_desc: "36目盛りホロジカルゲージでの7分タイマー設定から、声でのアラーム2設定・ロンドンGMT切替、3種フュメテーマ切替まで。オフライン2音チャイム付きで Off-Grid+ の操作感を18秒に凝縮しました。",
         vid_dl: "デモ動画 MP4 を保存 →",
         gal_eyebrow: "アプリ画面ギャラリー（iOS · 6.9インチ）",
+        gal_hint: "各画面をクリックすると拡大表示されます（← / → キー・スワイプ対応）",
+        sc_1: "1回だけタイマー", sc_2: "音声 & AI", sc_3: "37都市GMT & RTC", sc_4: "3種フュメテーマ", sc_5: "オフライン & デモ",
+        bp_eyebrow: "設計図・アーキテクチャ（クリックで拡大）",
         plat_eyebrow: "OPEN-SOURCE SUITE", plat_title: "iOS・Android・セルフホスト Web 版",
         plat_desc: "そのまま使いたい方は iOS / Android ネイティブ版をご利用ください。Web 版は一般向けの公開 URL を提供しておらず、Railway やローカル Node.js 等でご自身で環境構築・デプロイできる開発者向けです。",
         p_ios: "100% Swift Package Manager（CocoaPods不要）、ネイティブ音声認識＋RMS波形、Keychain Write-Only保存、iPhone専用設計、Privacy Manifest同梱。",
@@ -620,6 +814,77 @@
       applyLang();
     }
     applyLang();
+
+    const LIGHTBOX_SETS = {
+      screens: [
+        { src: "./appstore-screenshots/01-timer.png", en: "1-Second One-Shot Timer · 36-Tick Horological Gauge", ja: "1秒でセットできる単発タイマー · 36目盛りホロジカルゲージ" },
+        { src: "./appstore-screenshots/02-voice.png", en: "Voice Commands & BYOK AI · Audio-Reactive Waveform", ja: "声と自然なことばで操作 · 3層音声波形 & BYOK AI" },
+        { src: "./appstore-screenshots/03-gmt.png", en: "37 GMT Cities & ±0s Whole-Second RTC Sync", ja: "全37都市 GMT & ±0秒の正秒境界 RTC 同期" },
+        { src: "./appstore-screenshots/04-themes.png", en: "3 Iconic Fumé Dial Themes · Cosmic Blue / Forest Green / Burgundy", ja: "3種のフュメ文字盤テーマ · Blue / Green / Burgundy" },
+        { src: "./appstore-screenshots/05-privacy-demo.png", en: "100% Offline BLE · Keychain Write-Only · Virtual Demo Mode", ja: "完全オフライン BLE · 端末内暗号化 · 仮想デモモード内蔵" }
+      ],
+      blueprints: [
+        { src: "./ui-overview.svg", en: "Off-Grid+ UI / UX Design System (v0.6.17)", ja: "Off-Grid+ UI / UX デザインシステム (v0.6.17)" },
+        { src: "./onboarding-demo-flow.svg", en: "BLE Onboarding, Recovery & Demo Mode Flow", ja: "初回 BLE オンボーディング＆デモモード遷移図" },
+        { src: "./architecture.svg", en: "Off-Grid+ System Architecture (v0.6.17)", ja: "Off-Grid+ システム全体構成図 (v0.6.17)" }
+      ]
+    };
+
+    let lbGroup = "screens";
+    let lbIndex = 0;
+    let lbTouchStartX = 0;
+
+    function renderLightbox() {
+      const items = LIGHTBOX_SETS[lbGroup];
+      const item = items[lbIndex];
+      const img = document.getElementById("lbImg");
+      img.src = item.src;
+      img.alt = item[lang];
+      document.getElementById("lbCount").textContent = `${lbIndex + 1} / ${items.length}`;
+      document.getElementById("lbCaption").textContent = item[lang];
+      const dots = document.getElementById("lbDots");
+      dots.innerHTML = items.map((_, i) =>
+        `<button type="button" class="lb-dot${i === lbIndex ? " active" : ""}" onclick="goLightbox(${i})" aria-label="Slide ${i + 1}"></button>`
+      ).join("");
+    }
+    function openLightbox(group, index) {
+      lbGroup = group;
+      lbIndex = index;
+      renderLightbox();
+      const lb = document.getElementById("lightbox");
+      lb.classList.add("open");
+      lb.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+    function closeLightbox() {
+      const lb = document.getElementById("lightbox");
+      lb.classList.remove("open");
+      lb.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+    function stepLightbox(delta) {
+      const len = LIGHTBOX_SETS[lbGroup].length;
+      lbIndex = (lbIndex + delta + len) % len;
+      renderLightbox();
+    }
+    function goLightbox(i) {
+      lbIndex = i;
+      renderLightbox();
+    }
+    document.addEventListener("keydown", (e) => {
+      const lb = document.getElementById("lightbox");
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") stepLightbox(-1);
+      else if (e.key === "ArrowRight") stepLightbox(1);
+    });
+    const lbEl = document.getElementById("lightbox");
+    lbEl.addEventListener("click", (e) => { if (e.target === lbEl) closeLightbox(); });
+    lbEl.addEventListener("touchstart", (e) => { lbTouchStartX = e.touches[0].clientX; }, { passive: true });
+    lbEl.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - lbTouchStartX;
+      if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
+    }, { passive: true });
   </script>
 </body>
 </html>
