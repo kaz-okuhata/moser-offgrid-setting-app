@@ -13,7 +13,7 @@
 <!-- Quick Navigation Menu -->
 | Documents | Jump to Section | Code & Releases |
 | :--- | :--- | :--- |
-| [English README](./README.en.md) · [日本語](./README.md) | [Why I Built It](#why-i-built-off-grid) · [Key Features](#key-features-ios--android--web-parity-v05) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
+| [English README](./README.en.md) · [日本語](./README.md) | [Why I Built It](#why-i-built-off-grid) · [Key Features](#key-features-ios--android--web-parity-v0617) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
 | [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [Architecture](#system-architecture) · [Getting Started](#getting-started-end-users) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/moser-offgrid-setting-app/releases) |
 | [License (MIT)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Product Page (LP)](https://kaz-okuhata.github.io/moser-offgrid-setting-app/) · [Issues](https://github.com/kaz-okuhata/moser-offgrid-setting-app/issues) |
 
@@ -104,10 +104,9 @@ flowchart LR
 - **Android**: Download **`moser-offgrid-setting-app-v0.6.17-android.apk`** directly from GitHub Releases (`v0.6.17`).
 - **iOS**: Open `mobile/ios/Runner.xcodeproj` in Xcode, select your Apple Developer Team, and deploy to your iPhone (**100% Swift Package Manager — zero CocoaPods**).
 
-### Web Edition (Browser / PWA)
-- **iPhone (iOS)**: Free browser app **[Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)** (iOS Safari does not support Web Bluetooth).
-- **Android**: **Chrome** ("Add to Home Screen" for full offline PWA).
-- **macOS / Windows**: **Chrome / Edge**.
+### Web Edition (Self-Hosted / For Developers)
+> **Note**: No public hosted Web URL is provided. The Web edition requires self-hosting on your own Node.js environment or Railway (with your own Basic Auth credentials). End users who want an install-and-go experience should use the **iOS / Android Native Edition**.
+- **Supported Browsers**: iPhone (**[Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)**) / Android (**Chrome**) / macOS & Windows (**Chrome / Edge**).
 
 ### Recommended Default Flow: Guest Mode (`m1_user_id = 0`)
 

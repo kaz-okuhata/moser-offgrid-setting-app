@@ -104,10 +104,9 @@ flowchart LR
 - **Android**: GitHub Releases の `v0.6.17` から **`moser-offgrid-setting-app-v0.6.17-android.apk`** をダウンロードしてインストール
 - **iOS**: `mobile/ios/Runner.xcodeproj` を Xcode で開き、自分の Apple Developer Team で署名して実機転送（**100% Swift Package Manager・CocoaPods 不要**）
 
-### Web 版（ブラウザ / PWA）
-- **iPhone (iOS)**: 無料ブラウザアプリ **[Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)**（iOS Safari は Web Bluetooth 非対応のため）
-- **Android**: 標準 **Chrome**（「ホーム画面に追加」で完全オフライン PWA 化可能）
-- **Mac / Windows**: **Chrome / Edge**
+### Web 版（セルフホスト・開発者向け / ブラウザ PWA）
+> **ご注意**: Web 版は一般向けの常時公開サーバーを提供していません。ご自身の PC（ローカル Node.js）または Railway 等へセルフホスト（デプロイ＆Basic 認証設定）して利用する開発者向けエディションです。そのまま使いたい場合は **iOS / Android モバイル版** をご利用ください。
+- **対応ブラウザ**: iPhone（**[Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)**）/ Android（**Chrome**）/ Mac・Windows（**Chrome / Edge**）
 
 ### `m1_user_id` の運用方針（基本導線：ゲストモード `0` 推奨）
 

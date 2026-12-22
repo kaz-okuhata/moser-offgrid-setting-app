@@ -263,7 +263,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow" data-i18n="hero_eyebrow">Unofficial Open-Source Companion · iOS · Android · Web PWA</div>
+          <div class="eyebrow" data-i18n="hero_eyebrow">Unofficial Open-Source Companion · iOS · Android · Self-Hosted Web</div>
           <h1 data-i18n-html="hero_h1">Fine Horology Meets <span>Effortless</span> Everyday Control.</h1>
           <p class="lead" data-i18n="hero_lead">
             Wear a timeless Swiss Calibre D10 timepiece without giving up smartwatch convenience. Set true one-shot timers in one swipe, command your watch by voice, and switch 37 GMT cities—100% offline, with zero cloud lock-in.
@@ -431,10 +431,10 @@
           </div>
           <div class="plat-card">
             <div>
-              <h3>Web Bluetooth PWA</h3>
-              <p data-i18n="p_web">Zero-install offline-first PWA for Chrome, Edge, and iOS Bluefy. Includes Fail-Closed Basic Auth server (Node.js) and deep links like <code>?in=15</code>.</p>
+              <h3 data-i18n="p_web_title">Web Bluetooth PWA (Self-Hosted)</h3>
+              <p data-i18n="p_web">For developers who want to self-host on Railway or local Node.js (no public hosted URL is provided). Supports Chrome, Edge, and iOS Bluefy with Fail-Closed Basic Auth.</p>
             </div>
-            <a class="pill-btn ghost" href="https://github.com/kaz-okuhata/moser-offgrid-setting-app/tree/main/web" target="_blank" rel="noopener">Explore Web →</a>
+            <a class="pill-btn ghost" href="https://github.com/kaz-okuhata/moser-offgrid-setting-app#railway-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4web-%E7%89%88%E3%81%A8%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3" target="_blank" rel="noopener" data-i18n="p_web_btn">Self-Host Guide →</a>
           </div>
         </div>
       </div>
@@ -498,7 +498,7 @@
     const COPY = {
       en: {
         nav_story: "Story", nav_features: "Features", nav_showcase: "Design", nav_platforms: "Platforms", nav_support: "Support",
-        hero_eyebrow: "Unofficial Open-Source Companion · iOS · Android · Web PWA",
+        hero_eyebrow: "Unofficial Open-Source Companion · iOS · Android · Self-Hosted Web",
         hero_h1: "Fine Horology Meets <span>Effortless</span> Everyday Control.",
         hero_lead: "Wear a timeless Swiss Calibre D10 timepiece without giving up smartwatch convenience. Set true one-shot timers in one swipe, command your watch by voice, and switch 37 GMT cities—100% offline, with zero cloud lock-in.",
         cta_demo: "▶ Watch 18s Demo", cta_apk: "Download Android APK (v0.6.17)", cta_github: "GitHub",
@@ -528,7 +528,9 @@
         plat_eyebrow: "OPEN-SOURCE SUITE", plat_title: "iOS, Android & Offline Web PWA",
         p_ios: "100% Swift Package Manager (zero CocoaPods), native SFSpeechRecognizer + live RMS waveform, Keychain write-only storage, iPhone-only target, and Privacy Manifest included.",
         p_and: "Direct BluetoothGatt driver, Keystore encrypted BYOK keys, native voice input, and pre-built signed Release APKs automatically published on GitHub Releases.",
-        p_web: "Zero-install offline-first PWA for Chrome, Edge, and iOS Bluefy. Includes Fail-Closed Basic Auth server (Node.js) and deep links like ?in=15.",
+        p_web_title: "Web Bluetooth PWA (Self-Hosted)",
+        p_web: "For developers who want to self-host on Railway or local Node.js (no public hosted URL is provided). Supports Chrome, Edge, and iOS Bluefy with Fail-Closed Basic Auth.",
+        p_web_btn: "Self-Host Guide →",
         don_eyebrow: "100% FREE · DONATIONWARE", don_title: "No Subscriptions. No Ads. Supported by Watch Owners.",
         don_desc: "Every feature of Off-Grid+ is completely free forever. If it makes your timepiece more enjoyable every day, you can optionally support ongoing independent development via the in-app Tip Jar ($2.99 / $7.99 / $14.99 USD on iOS) or GitHub Sponsors.",
         don_sponsor: "♥ Sponsor on GitHub", don_star: "★ Star Repository",
@@ -537,7 +539,7 @@
       },
       ja: {
         nav_story: "開発の想い", nav_features: "特徴", nav_showcase: "デザイン", nav_platforms: "対応環境", nav_support: "サポート",
-        hero_eyebrow: "非公式オープンソース・コンパニオン · iOS · Android · Web PWA",
+        hero_eyebrow: "非公式オープンソース・コンパニオン · iOS · Android · セルフホスト Web",
         hero_h1: "高級時計の美しさに、<span>スマートウォッチ</span>の気軽さを。",
         hero_lead: "Calibre D10 互換の腕時計を、スマホから直感的に操作。パスタの7分タイマーも、声でのアラーム設定も、旅先での37都市GMT切替も——クラウド不要・完全オフラインで思いのまま。",
         cta_demo: "▶ 18秒デモ動画を見る", cta_apk: "Android APK を入手 (v0.6.17)", cta_github: "GitHub",
@@ -567,7 +569,9 @@
         plat_eyebrow: "OPEN-SOURCE SUITE", plat_title: "iOS・Android・オフライン Web PWA",
         p_ios: "100% Swift Package Manager（CocoaPods不要）、ネイティブ音声認識＋RMS波形、Keychain Write-Only保存、iPhone専用設計、Privacy Manifest同梱。",
         p_and: "BluetoothGatt 直接通信、Keystore 暗号化 BYOK、ネイティブ音声入力。GitHub Releases からビルド済み APK をすぐ入手可能。",
-        p_web: "Chrome / Edge / iOS Bluefy 対応の完全オフライン PWA。Fail-Closed Basic認証サーバーと ?in=15 ディープリンクを内蔵。",
+        p_web_title: "Web Bluetooth PWA（セルフホスト・開発者向け）",
+        p_web: "Railway やローカル Node.js でご自身でデプロイ・起動して利用するセルフホスト版です（一般向けの公開 URL は提供していません）。Chrome / Edge / iOS Bluefy 対応、Fail-Closed Basic 認証内蔵。",
+        p_web_btn: "セルフホスト手順 →",
         don_eyebrow: "完全無料 · ドネーションウェア", don_title: "サブスクなし・広告なし。任意の応援で支える個人開発。",
         don_desc: "Off-Grid+ の全機能は永続的に無料です。日々の時計体験が少しでも楽しくなったら、iOS アプリ内の任意 Tip Jar（$2.99 / $7.99 / $14.99 USD）または GitHub Sponsors で継続開発を応援していただけます。",
         don_sponsor: "♥ GitHub Sponsors で応援", don_star: "★ GitHub でスターを付ける",
