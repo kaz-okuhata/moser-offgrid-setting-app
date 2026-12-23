@@ -1213,21 +1213,39 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ? '● DEMO · ${vm.activeCity.name}'
         : (vm.isConnected ? '● ${vm.activeCity.name}' : s.disconnected);
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: MoserPalette.border),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(p.accent.withValues(alpha: 0.03), MoserPalette.card),
-            MoserPalette.card,
-          ],
-        ),
-      ),
-      child: Column(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: p.accent.withValues(alpha: 0.28), width: 1.0),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                MoserPalette.bg.withValues(alpha: 0.68),
+                p.dial2.withValues(alpha: 0.76),
+                MoserPalette.card.withValues(alpha: 0.64),
+              ],
+            ),
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              gradient: RadialGradient(
+                center: Alignment.topLeft,
+                radius: 1.15,
+                colors: [
+                  p.accent.withValues(alpha: 0.20),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
@@ -1308,6 +1326,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             isActive: vm.isConnected,
           ),
         ],
+      ),
+            ),
+          ),
+        ),
       ),
     );
   }

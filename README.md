@@ -53,9 +53,9 @@
 
 | カテゴリ | できること |
 | :--- | :--- |
-| **Dynamic Island & Live Activity (`v1.1.0`)** | クイック Alarm 2（`Once / 1回だけ`）をセットした瞬間に、**回転ベゼル風リアルタイム円形カウントダウンリング＋鳴動予定時刻を指すフュメ文字盤＋21目盛りクロノグラフ・スケールバー**を Dynamic Island（Compact / Minimal / Expanded）およびロック画面バナーに表示。時計本体の `:00` 秒鳴動＆RTC ズレ補正（`rtcDriftSec`）に完全同期し、鳴動後 `+2秒` で自動終了。タップするとアプリ内 Quick タブ最上部の **ライブカウントダウン・カード（1タップ `停止 / STOP` 付き）** が開く |
-| **Home & Lock Screen ウィジェット (`v1.1.0`)** | 1種類の洗練された `Off-Grid+` ウィジェットで **Small / Medium / Lock Screen（Circular・Rectangular・Inline）** に対応。純粋フュメ文字盤・接続状態（未接続時は赤 `NO WATCH` / `Watch Disconnected` で音声ボタンを自動無効化）・Medium サイズの **Solar Horizon Arc（日の出・日の入り太陽軌道＋月齢）**・ワンタップ音声入力起動（BYOK 設定時は `Voice AI`、未設定時は `Voice` / `On-Device` 表示）・**省予算 App Group 同期によるフュメテーマ即時連動** |
-| **Solar Horizon & 3D 月齢コンプリケーション (`v1.1.0`)** | GPS・ネットワーク一切不要の **オフライン NOAA 天文計算**（全37都市対応）。アプリ本体の文字盤下部に 64px の立体太陽軌道アーク（12条太陽オーブ／夜間ムーンオーブ）＋ 30px 3D パールシルバー月齢ディスク（月の海・クレーター表現付き）を搭載。満月/新月は `±12時間` 以内のみ `FULL MOON` / `NEW MOON`、それ以外は正確な月齢 `MOON 14.1` を表示 |
+| **Dynamic Island & Live Activity (`v1.1.0`)** | クイック Alarm 2（`Once / 1回だけ`）をセットした瞬間に、**回転ベゼル風リアルタイム円形カウントダウンリング＋鳴動予定時刻を指すフュメ文字盤＋21目盛りクロノグラフ・スケールバー**を Dynamic Island（Compact / Minimal / Expanded）およびロック画面バナーに表示。時計本体の `:00` 秒鳴動＆RTC ズレ補正（`rtcDriftSec`）に完全同期し、鳴動後 `+2秒` で自動終了。タップするとアプリ内 Quick タブ最上部の **ライブカウントダウン・カード（毎秒滑らか更新・1タップ `停止 / STOP` 付き）** が開く。設定タブにデフォルト OFF の **「iPhone にも通知（クイックアラーム）」**（`UNUserNotificationCenter` 完全オフラインローカル通知）も搭載 |
+| **Home & Lock Screen ウィジェット (`v1.1.0`)** | 1種類の洗練された `Off-Grid+` ウィジェットで **Small / Medium / Lock Screen（Circular・Rectangular・Inline）** に対応。純粋フュメ文字盤・接続状態（未接続時は赤 `NO WATCH` / `Watch Disconnected` で音声ボタンを自動無効化）・Medium サイズの **Solar Horizon Arc（昼：太陽軌道／夜：季節＆南北半球の代表星座＋漆黒夜空ドーム）＋月齢**・ワンタップ音声入力起動（BYOK 設定時は `Voice AI`、未設定時は `Voice` / `On-Device` 表示）・**App Group 同期によるフュメテーマ即時連動** |
+| **Solar Horizon・季節星座 & 3D 月齢 (`v1.1.0`)** | GPS・ネットワーク一切不要の **オフライン NOAA 天文計算＋季節＆南北半球 6 星座エンジン**（全37都市対応）。アプリ本体の透過ダークグラス・文字盤カード下部に 64px の太陽軌道アーク（昼：12条太陽オーブ／夜：漆黒夜空ドーム＋季節の代表星座＋極小星座名印字）＋ 30px 3D パールシルバー月齢ディスク（漆黒シャドウ `#03050A`＋クレーター表現）を搭載。満月/新月は `±12時間` 以内のみ `FULL MOON` / `NEW MOON`、それ以外は正確な月齢 `MOON 14.1` を表示 |
 | **実機再現フュメ文字盤 & 5タブ UI** | 実機 Off-Grid の造形を再現した**円形フュメ文字盤**（12時ダブル縦バー＋全12本丸バトン・筆記体 *Off-Grid+* ロゴ・段差シリンジ針・同心円ハブ）・3種のフュメカラー（**Funky Blue / Cosmic Green / Fiery Red**）・接続状態が一目で分かるヘッダーピル（接続時：落ち着いた1行 `● 接続中`、未接続時：赤2行 `未接続 / タップで接続`）・下部固定5タブ（`Quick / AI / Alarms / GMT / Settings`） |
 | **Quick Alarm 2（ホロジカル・ゲージ）** | 36本の精密クロノグラフ目盛り＋リュウズ型金属ノブ＋ハプティクス付き非線形ゲージ（`1〜15分` は1分刻み、`20〜120分` は5分刻み）・**3モード切替（`1回だけ / 毎日 / 平日`）**・実機検証済み **`mask=0x00, enabled=1`（1回だけ鳴動・±30秒以内の四捨五入丸め）＋次回接続時の自動 OFF** |
 | **オンデバイス自然語 & 音声認識 (`v1.1.0` 強化)** | **AI・APIキー不要・完全オフライン・0ms** で 6 言語の自然な指示を実行可能（下記詳細一覧参照）。さらに AI タブヘッダーに **アプリ表示言語とは独立した音声認識言語セレクタ（JA/EN/FR/DE/IT/ES）** を搭載し、英語 UI のまま日本語で話す等の使い方も可能 |
@@ -373,18 +373,35 @@ sequenceDiagram
      - `web/index.html` 更新時は必ず `web/sw.js` の `CACHE_NAME` をインクリメントすること。
 6. **【`v1.1.0` 必須不変条件】WidgetKit / Live Activity / 天文コンプリケーション引き継ぎ仕様**
    - **App Group ID の完全分離（個人情報保護）**: `OFFGRID_APP_GROUP_ID` は `Debug.xcconfig` / `Release.xcconfig` にプレースホルダ（`group.com.offgridplus.app`）のみ置き、個人用 App Group ID は必ず `.gitignore` 済みの `mobile/ios/Flutter/LocalSigning.xcconfig` に記載すること。`Runner.entitlements` と `OffGridWidgetExtension.entitlements` の双方で `$(OFFGRID_APP_GROUP_ID)` を参照する。`PrivacyInfo.xcprivacy` には App Group `UserDefaults` 用に `1C8F.1` を宣言済み。
-   - **WidgetKit 24時間リロード予算（`chronod` スロットリング）対策**:
-     - iOS はアプリ単位で 24 時間あたり約 40〜70 回の `reloadTimelines` 予算を持ち、起動・BLE接続時の連打で上限に達するとテーマ変更も無視される（ウィジェット再配置ではリセットされない）。
-     - そのため `OffGridSharedSnapshot.widgetVisibleEquals` でウィジェット表示項目のみを比較し、**起動・BLE接続・バッテリー更新では `reloadTimelines` を即撃ちせず `hasPendingWidgetReload = true` として `sceneWillResignActive` に 1 回だけ集約**、**ユーザーによるテーマ変更（`forceReload: true`）時のみ即座に 1 回だけ `reloadTimelines(ofKind: "OffGridHomeWidget")` を実行**すること。
+   - **WidgetKit リロード同期（`chronod` 対策）**:
+     - `OffGridSharedSnapshot.widgetVisibleEquals` でウィジェット表示項目のみを比較し、**起動・BLE接続・バッテリー更新では `reloadAllTimelines()` を即撃ちせず `hasPendingWidgetReload = true` として `sceneWillResignActive` に集約**（`UIApplication.shared.beginBackgroundTask` で XPC 送信完了を保護）。
+     - **ユーザーによるテーマ変更（`forceReload: true`）時は即座に `WidgetCenter.shared.reloadAllTimelines()` を実行**し、さらに `hasPendingWidgetReload = true` としてホーム遷移時にも確実にフラッシュすること（`reloadTimelines(ofKind:)` 単体より `reloadAllTimelines()` の方が実機で安定）。
      - `OffGridWidgetEntryView` の `.id(renderIdentity)` と `offGridGlassBackground` の `bg.id(palette.id)` を維持すること（`Canvas` と `.containerBackground` の差分描画スキップ防止）。
      - App Group 共有は `UserDefaults` と `Library/Caches/offgrid_widget_snapshot_v1.json` の二重アトミック保存とし、`updatedAt` が新しい方を採用する。
    - **Deep Link とコールドスタート競合防止**:
      - iOS `.systemSmall` ウィジェットは `Link(destination:)` を無視するため必ず `.widgetURL(...)` を使うこと。Medium ウィジェットは左/全体 `.widgetURL`（`quick` または `connect`）、右 Voice ピル専用 `Link`（`voice`）で分離する。
      - `AppDelegate.isFlutterWidgetBridgeReady` は Dart 側が `consumePendingDeepLink` を呼ぶまで `false` を維持し、コールドスタート時の URL を取りこぼさないこと。
-   - **Live Activity の精度と自動終了**:
-     - `WatchViewModel.computeWatchAlarmRingDate` で `:00` 秒境界＆`rtcDriftSec` を補正し、`startedAt` を明示送信する。鳴動 `+2秒` 後のタイマー、`sceneWillEnterForeground` / `sceneDidBecomeActive`、`staleDate`（`DONE` 表示）、Flutter `_clockTimer` の 4 重ガードで自動終了を保証する。
-   - **オフライン天文計算（Solar Horizon & 月齢）**:
-     - `OffGridAstronomyInfo`（Swift）と `AstronomyInfo`（Dart）は同じ NOAA 計算式・37都市座標・月齢表示ルール（`±12時間` 以内のみ `FULL MOON` / `NEW MOON`、それ以外は `MOON XX.X`）を維持すること。
+   - **Live Activity & 任意 iPhone ローカル通知**:
+     - `WatchViewModel.computeWatchAlarmRingDate` で `:00` 秒境界＆`rtcDriftSec` を補正し、`startedAt` を明示送信する。鳴動 `+2秒` 後のタイマー、`sceneWillEnterForeground` / `sceneDidBecomeActive`、`staleDate`（`DONE` 表示）、Flutter `_countdownTimer`（稼働中のみ 500ms 更新・終了時自動停止）で自動終了を保証する。
+     - 「iPhone にも通知（クイックアラーム）」は必ず **デフォルト OFF** を維持し、ON にした瞬間だけ `UNUserNotificationCenter` の許可を要求、途中停止（`cancelQuickOnceAlarm` / Alarm 2 OFF）時に予約通知を即キャンセルすること。
+   - **オフライン天体コンプリケーション（Solar Horizon・季節星座・月齢）1:1 完全仕様**:
+     - Swift（`OffGridAstronomyInfo` / `OffGridSolarHorizonView` in `mobile/ios/Shared/OffGridSharedState.swift`）と Dart（`AstronomyInfo` in `mobile/lib/domain/models/astronomy.dart`, `SolarHorizonWidget` in `mobile/lib/ui/core/solar_horizon.dart`）で **完全に同じ計算式・37都市緯度経度・星座座標・月齢ルール** を維持すること。
+     - **日の出・日の入り**: NOAA 太陽赤緯・均時差式（天頂角 `90.833°`）で 100% オフライン計算。
+     - **昼間の表現（`sunrise <= now <= sunset`）**: 上向き太陽軌道アーチ＋フュメ発光グラデーション＋動く太陽オーブ（アプリ 12 条・ウィジェット 8 条）。
+     - **夜間の表現（日没後〜日の出前）**: 動く白い丸は描かず、アーチ内を **深い漆黒の夜空ドーム（`#02040A` 84% → `#050914` 50% → 透過）** で塗りつぶし、右端（日没点）に控えめなフュメ残照を添え、中央に **季節 × 南北半球の代表星座**（4 芒星主星＋繊細な星座ライン）を描画する。アプリ本体のみ右上に極小トラッキング（`8.5px, letterSpacing: 1.4`）で星座名を印字し、ウィジェットはミニマルにシルエットのみとする。
+     - **季節 × 南北半球の代表星座マッピング（全 6 星座）**:
+
+       | 半球（アクティブ都市の緯度 `lat`） | 対象月 | 星座 ID / 印字名 | 特徴・星構成 | 対象となる主な搭載都市 |
+       | :--- | :--- | :--- | :--- | :--- |
+       | **北半球** (`lat >= 0`) | **12〜2月（冬）** | `ORION` | 砂時計型 4 星（ベテルギウス・ベラトリックス・サイフ・リゲル）＋中央の斜め三つ星（7星・8線） | 東京・シンガポール・香港・ロンドン・パリ・シャフハウゼン・NY 等（30都市） |
+       | **北半球** (`lat >= 0`) | **3〜5月（春）** | `URSA MAJOR` | 北斗七星・ひしゃく型（7星・7線） | 同上 |
+       | **北半球** (`lat >= 0`) | **6〜8月（夏）** | `CYGNUS` | はくちょう座・北十字（デネブ・サドル・アルビレオ・両翼：5星・4線） | 同上 |
+       | **北半球** (`lat >= 0`) | **9〜11月（秋）** | `CASSIOPEIA` | カシオペヤ座・象徴的な W 字型（5星・4線） | 同上 |
+       | **南半球** (`lat < 0`) | **12〜5月** | `CRUX` | 南十字星（ガクルクス・アクルクス・ミモザ・イマイ＋エプシロン：5星・2線） | シドニー・オークランド・サンパウロ・ラパス・ヌメア・アピア・S. GEORGIA（7都市） |
+       | **南半球** (`lat < 0`) | **6〜11月** | `SCORPIUS` | さそり座（アンタレス＋優美な曲線尾：7星・6線） | 同上 |
+
+     - **月齢ディスク＆ラベル**: 基準新月 `2000-01-06 18:14:00 UTC`（Epoch `947182440`）・朔望月 `29.53058867日` で計算。影側は背景より一段暗い漆黒 **`#03050A`**＋くっきりしたシルバー外周リム（アプリ `62% / 1.2px`・ウィジェット `68% / 1.1pt`）＋光側クレーター（月の海）表現で欠け方を明確化する。ラベルは `±12時間` 以内（`phase < 0.017 || >= 0.983` または `0.483..0.517`）のみ `NEW MOON` / `FULL MOON`、それ以外は正確な月齢 `MOON XX.X` を表示する。
+     - **Hero カード背景統一**: アプリ本体の `_buildHeroDialCard` は `BackdropFilter(sigma: 18)` の透過ダークグラス＋ウィジェットと同一のフュメグラデーション＆左上放射グローを維持すること。
 
 ---
 

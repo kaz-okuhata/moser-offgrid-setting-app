@@ -455,6 +455,15 @@ public struct OffGridMiniDialView: View {
 
 // MARK: - Offline Horological Astronomy (Sunrise / Sunset / Moon Phase)
 
+public enum OffGridConstellation: String {
+  case orion = "ORION"
+  case ursaMajor = "URSA MAJOR"
+  case cygnus = "CYGNUS"
+  case cassiopeia = "CASSIOPEIA"
+  case crux = "CRUX"
+  case scorpius = "SCORPIUS"
+}
+
 public struct OffGridAstronomyInfo {
   public let sunriseText: String
   public let sunsetText: String
@@ -463,6 +472,7 @@ public struct OffGridAstronomyInfo {
   public let currentMinutes: Double
   public let moonAgeDays: Double
   public let moonPhase: Double // 0.0 = New, 0.5 = Full, 1.0 = New
+  public let constellation: OffGridConstellation
 
   /// Astronomically honest horological moon label:
   /// Shows "FULL MOON" / "NEW MOON" only within ±12h of exact syzygy,
@@ -602,6 +612,20 @@ public struct OffGridAstronomyInfo {
       setMinOpt = setLocal
     }
 
+    let month = cal.component(.month, from: date)
+    let constellation: OffGridConstellation
+    if coords.lat < 0 {
+      constellation = (month >= 6 && month <= 11) ? .scorpius : .crux
+    } else if month == 12 || month <= 2 {
+      constellation = .orion
+    } else if month <= 5 {
+      constellation = .ursaMajor
+    } else if month <= 8 {
+      constellation = .cygnus
+    } else {
+      constellation = .cassiopeia
+    }
+
     return OffGridAstronomyInfo(
       sunriseText: sunriseStr,
       sunsetText: sunsetStr,
@@ -609,7 +633,8 @@ public struct OffGridAstronomyInfo {
       sunsetMinutes: setMinOpt,
       currentMinutes: curMin,
       moonAgeDays: age,
-      moonPhase: phase
+      moonPhase: phase,
+      constellation: constellation
     )
   }
 
@@ -640,8 +665,8 @@ public struct OffGridMoonPhaseView: View {
       let r = min(canvasSize.width, canvasSize.height) / 2 - 0.8
       let rect = CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)
 
-      // Dark lunar body with subtle horological contrast
-      context.fill(Path(ellipseIn: rect), with: .color(Color.white.opacity(0.08)))
+      // Pitch-obsidian lunar shadow side so the dark portion clearly contrasts against the widget background
+      context.fill(Path(ellipseIn: rect), with: .color(Color(hex: 0x03050A)))
 
       // Compute illuminated limb using phase angle (0..2pi)
       let p = phase.truncatingRemainder(dividingBy: 1.0)
@@ -691,11 +716,11 @@ public struct OffGridMoonPhaseView: View {
         }
       }
 
-      // Fine horological outer rim
+      // Crisp horological outer rim so the dark shadowed portion is unmistakable
       context.stroke(
         Path(ellipseIn: rect),
-        with: .color(tint.opacity(0.38)),
-        lineWidth: 0.9
+        with: .color(tint.opacity(0.68)),
+        lineWidth: 1.1
       )
     }
     .frame(width: size, height: size)
@@ -811,33 +836,96 @@ public struct OffGridSolarHorizonView: View {
               with: .color(OffGridFumePalette.text)
             )
           } else {
-            // Nighttime: subtle traveled night arc + moving lunar glow marker
-            let prog = astro.lunarNightProgress
-            var traveled = Path()
-            let progSteps = max(2, Int(Double(steps) * prog))
-            for i in 0...progSteps {
-              let t = (Double(i) / Double(progSteps)) * prog
-              let pt = arcPoint(t)
-              if i == 0 { traveled.move(to: pt) } else { traveled.addLine(to: pt) }
+            // Nighttime: deep midnight night-sky dome + crisp constellation stars;
+            // Moon Phase disc below takes center stage.
+            var domeFill = Path()
+            domeFill.move(to: CGPoint(x: padX, y: horizonY))
+            for i in 0...steps {
+              let pt = arcPoint(Double(i) / Double(steps))
+              domeFill.addLine(to: pt)
             }
-            context.stroke(
-              traveled,
-              with: .color(activeColor.opacity(0.55)),
-              style: StrokeStyle(lineWidth: 1.8, lineCap: .round)
+            domeFill.closeSubpath()
+            let nightDomeGrad = Gradient(colors: [
+              Color(hex: 0x02040A).opacity(0.84),
+              Color(hex: 0x050914).opacity(0.50),
+              Color.clear,
+            ])
+            context.fill(
+              domeFill,
+              with: .linearGradient(
+                nightDomeGrad,
+                startPoint: CGPoint(x: w / 2, y: peakY),
+                endPoint: CGPoint(x: w / 2, y: horizonY)
+              )
             )
 
-            let moonPt = arcPoint(prog)
-            let haloR: CGFloat = 10
-            let haloGrad = Gradient(colors: [Color.white.opacity(0.32), Color.clear])
+            // Subtle dusk afterglow at right (sunset) anchor
+            let sunsetPt = arcPoint(1.0)
+            let duskR: CGFloat = 7.0
+            let duskGrad = Gradient(colors: [activeColor.opacity(0.28), activeColor.opacity(0.0)])
             context.fill(
-              Path(ellipseIn: CGRect(x: moonPt.x - haloR, y: moonPt.y - haloR, width: haloR * 2, height: haloR * 2)),
-              with: .radialGradient(haloGrad, center: moonPt, startRadius: 1, endRadius: haloR)
+              Path(ellipseIn: CGRect(x: sunsetPt.x - duskR, y: sunsetPt.y - duskR, width: duskR * 2, height: duskR * 2)),
+              with: .radialGradient(duskGrad, center: sunsetPt, startRadius: 0.5, endRadius: duskR)
             )
-            let dotR: CGFloat = 3.5
-            context.fill(
-              Path(ellipseIn: CGRect(x: moonPt.x - dotR, y: moonPt.y - dotR, width: dotR * 2, height: dotR * 2)),
-              with: .color(OffGridFumePalette.text)
+
+            // Seasonal & hemisphere-aware constellation inside the night sky dome
+            let spec = Self.constellationSpec(astro.constellation)
+            let pts = spec.stars.map { st in
+              CGPoint(x: padX + spanW * CGFloat(st.u), y: horizonY - arcH * CGFloat(st.v))
+            }
+
+            var constPath = Path()
+            for edge in spec.edges {
+              constPath.move(to: pts[edge.0])
+              constPath.addLine(to: pts[edge.1])
+            }
+            context.stroke(
+              constPath,
+              with: .color(Color.white.opacity(0.24)),
+              style: StrokeStyle(lineWidth: 0.65, lineCap: .round)
             )
+
+            // Subtle flank stardust
+            for bg in [(0.18, 0.34), (0.84, 0.32)] {
+              let bx = padX + spanW * CGFloat(bg.0)
+              let by = horizonY - arcH * CGFloat(bg.1)
+              context.fill(
+                Path(ellipseIn: CGRect(x: bx - 0.85, y: by - 0.85, width: 1.7, height: 1.7)),
+                with: .color(Color.white.opacity(0.45))
+              )
+            }
+
+            for (idx, st) in spec.stars.enumerated() {
+              let pt = pts[idx]
+              let r: CGFloat = st.major ? 2.4 : 1.15
+              if st.major {
+                let glowR = r * 2.3
+                let starGlow = Gradient(colors: [
+                  Color.white.opacity(0.42),
+                  activeColor.opacity(0.18),
+                  Color.clear,
+                ])
+                context.fill(
+                  Path(ellipseIn: CGRect(x: pt.x - glowR, y: pt.y - glowR, width: glowR * 2, height: glowR * 2)),
+                  with: .radialGradient(starGlow, center: pt, startRadius: 0.4, endRadius: glowR)
+                )
+                var starPath = Path()
+                starPath.move(to: CGPoint(x: pt.x, y: pt.y - r * 1.45))
+                starPath.addLine(to: CGPoint(x: pt.x, y: pt.y + r * 1.45))
+                starPath.move(to: CGPoint(x: pt.x - r * 1.45, y: pt.y))
+                starPath.addLine(to: CGPoint(x: pt.x + r * 1.45, y: pt.y))
+                context.stroke(
+                  starPath,
+                  with: .color(Color.white.opacity(0.96)),
+                  style: StrokeStyle(lineWidth: 0.9, lineCap: .round)
+                )
+              }
+              let dotR: CGFloat = st.major ? 1.2 : r
+              context.fill(
+                Path(ellipseIn: CGRect(x: pt.x - dotR, y: pt.y - dotR, width: dotR * 2, height: dotR * 2)),
+                with: .color(Color.white.opacity(st.major ? 1.0 : 0.85))
+              )
+            }
           }
       }
       .frame(height: 30)
@@ -846,20 +934,21 @@ public struct OffGridSolarHorizonView: View {
       HStack(alignment: .center, spacing: 4) {
         Text(astro.sunriseText)
           .font(.system(size: 10, weight: .semibold, design: .monospaced))
-          .foregroundColor(OffGridFumePalette.text.opacity(0.88))
+          .foregroundColor(OffGridFumePalette.text.opacity(astro.isDaytime ? 0.88 : 0.65))
 
         Spacer(minLength: 4)
 
         HStack(spacing: 4) {
           OffGridMoonPhaseView(
             phase: astro.moonPhase,
-            size: 13,
+            size: astro.isDaytime ? 13 : 14.5,
             tint: Color(hex: 0xF8FAFC)
           )
+          .shadow(color: astro.isDaytime ? .clear : Color.white.opacity(0.45), radius: 4, x: 0, y: 0)
           Text(astro.moonPhaseShortName)
             .font(.system(size: 8, weight: .bold, design: .rounded))
             .tracking(0.4)
-            .foregroundColor(OffGridFumePalette.muted)
+            .foregroundColor(astro.isDaytime ? OffGridFumePalette.muted : OffGridFumePalette.text.opacity(0.90))
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
@@ -868,9 +957,88 @@ public struct OffGridSolarHorizonView: View {
 
         Text(astro.sunsetText)
           .font(.system(size: 10, weight: .semibold, design: .monospaced))
-          .foregroundColor(OffGridFumePalette.text.opacity(0.88))
+          .foregroundColor(OffGridFumePalette.text.opacity(astro.isDaytime ? 0.88 : 0.65))
       }
       .padding(.horizontal, 2)
+    }
+  }
+
+  private static func constellationSpec(
+    _ c: OffGridConstellation
+  ) -> (stars: [(u: Double, v: Double, major: Bool)], edges: [(Int, Int)]) {
+    switch c {
+    case .orion:
+      return (
+        stars: [
+          (0.38, 0.82, true),
+          (0.60, 0.78, false),
+          (0.45, 0.50, false),
+          (0.50, 0.53, true),
+          (0.55, 0.56, false),
+          (0.40, 0.20, false),
+          (0.62, 0.24, true),
+        ],
+        edges: [(0, 1), (0, 2), (1, 4), (2, 3), (3, 4), (2, 5), (4, 6), (5, 6)]
+      )
+    case .ursaMajor:
+      return (
+        stars: [
+          (0.26, 0.62, false),
+          (0.35, 0.68, false),
+          (0.44, 0.60, false),
+          (0.53, 0.52, true),
+          (0.55, 0.26, false),
+          (0.71, 0.28, false),
+          (0.73, 0.58, true),
+        ],
+        edges: [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 3)]
+      )
+    case .cygnus:
+      return (
+        stars: [
+          (0.50, 0.86, true),
+          (0.50, 0.54, true),
+          (0.50, 0.18, false),
+          (0.31, 0.60, false),
+          (0.69, 0.48, false),
+        ],
+        edges: [(0, 1), (1, 2), (3, 1), (1, 4)]
+      )
+    case .cassiopeia:
+      return (
+        stars: [
+          (0.28, 0.68, false),
+          (0.39, 0.34, true),
+          (0.50, 0.60, true),
+          (0.61, 0.32, false),
+          (0.72, 0.70, true),
+        ],
+        edges: [(0, 1), (1, 2), (2, 3), (3, 4)]
+      )
+    case .crux:
+      return (
+        stars: [
+          (0.50, 0.84, true),
+          (0.50, 0.20, true),
+          (0.38, 0.54, true),
+          (0.62, 0.58, false),
+          (0.44, 0.38, false),
+        ],
+        edges: [(0, 1), (2, 3)]
+      )
+    case .scorpius:
+      return (
+        stars: [
+          (0.30, 0.72, false),
+          (0.37, 0.62, true),
+          (0.45, 0.52, false),
+          (0.51, 0.34, false),
+          (0.60, 0.22, false),
+          (0.69, 0.28, true),
+          (0.72, 0.42, false),
+        ],
+        edges: [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6)]
+      )
     }
   }
 }

@@ -1,5 +1,17 @@
 import 'dart:math' as math;
 
+enum SeasonalConstellation {
+  orion('ORION'),
+  ursaMajor('URSA MAJOR'),
+  cygnus('CYGNUS'),
+  cassiopeia('CASSIOPEIA'),
+  crux('CRUX'),
+  scorpius('SCORPIUS');
+
+  const SeasonalConstellation(this.label);
+  final String label;
+}
+
 /// Offline horological astronomy engine (NOAA solar equation + synodic lunar cycle)
 /// matching the iOS WidgetKit OffGridAstronomyInfo 1:1.
 class AstronomyInfo {
@@ -11,6 +23,7 @@ class AstronomyInfo {
     required this.currentMinutes,
     required this.moonAgeDays,
     required this.moonPhase,
+    required this.constellation,
   });
 
   final String sunriseText;
@@ -20,6 +33,7 @@ class AstronomyInfo {
   final double currentMinutes;
   final double moonAgeDays;
   final double moonPhase; // 0.0 = New, 0.5 = Full, 1.0 = New
+  final SeasonalConstellation constellation;
 
   static const double _synodicMonth = 29.53058867;
   static const double _knownNewMoonEpochSec = 947182440.0; // 2000-01-06 18:14:00 UTC
@@ -156,6 +170,11 @@ class AstronomyInfo {
       sunsetStr = _formatMinutes(setLocal);
     }
 
+    final constellation = _selectConstellation(
+      lat: coords.lat,
+      month: cityLocalTime.month,
+    );
+
     return AstronomyInfo(
       sunriseText: sunriseStr,
       sunsetText: sunsetStr,
@@ -164,7 +183,23 @@ class AstronomyInfo {
       currentMinutes: curMin,
       moonAgeDays: age,
       moonPhase: phase,
+      constellation: constellation,
     );
+  }
+
+  static SeasonalConstellation _selectConstellation({
+    required double lat,
+    required int month,
+  }) {
+    if (lat < 0) {
+      return (month >= 6 && month <= 11)
+          ? SeasonalConstellation.scorpius
+          : SeasonalConstellation.crux;
+    }
+    if (month == 12 || month <= 2) return SeasonalConstellation.orion;
+    if (month <= 5) return SeasonalConstellation.ursaMajor;
+    if (month <= 8) return SeasonalConstellation.cygnus;
+    return SeasonalConstellation.cassiopeia;
   }
 
   static String _formatMinutes(double rawMinutes) {

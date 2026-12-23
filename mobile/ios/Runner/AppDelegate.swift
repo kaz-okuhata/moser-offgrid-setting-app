@@ -165,7 +165,20 @@ import ActivityKit
     DispatchQueue.main.async {
       guard hasPendingWidgetReload else { return }
       hasPendingWidgetReload = false
-      WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")
+      var bgTask: UIBackgroundTaskIdentifier = .invalid
+      bgTask = UIApplication.shared.beginBackgroundTask(withName: "OffGridWidgetReload") {
+        if bgTask != .invalid {
+          UIApplication.shared.endBackgroundTask(bgTask)
+          bgTask = .invalid
+        }
+      }
+      WidgetCenter.shared.reloadAllTimelines()
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        if bgTask != .invalid {
+          UIApplication.shared.endBackgroundTask(bgTask)
+          bgTask = .invalid
+        }
+      }
     }
   }
 
@@ -207,11 +220,10 @@ import ActivityKit
     let hasVisibleChange = !snapshot.widgetVisibleEquals(previous)
     snapshot.save()
     if forceReload {
-      // Explicit user theme change: fire immediately as the sole reload in this session
-      // so startup/BLE bursts never burn chronod's short-term cooldown window.
-      AppDelegate.hasPendingWidgetReload = false
+      // Explicit user theme change: reload immediately and also ensure flush on resign active.
+      AppDelegate.hasPendingWidgetReload = true
       DispatchQueue.main.async {
-        WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")
+        WidgetCenter.shared.reloadAllTimelines()
       }
     } else if hasVisibleChange {
       // Defer non-theme updates (startup / BLE connect / battery) until leaving the app.

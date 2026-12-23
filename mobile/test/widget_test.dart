@@ -294,6 +294,12 @@ void main() {
     expect(info.isDaytime, isTrue);
     expect(info.moonAgeDays, inInclusiveRange(0.0, 29.54));
     expect(info.moonLabel, isNotEmpty);
+    expect(info.constellation, SeasonalConstellation.orion);
+
+    final sydney = kCityByIndex[33]!;
+    final sydneyDt = sydney.nowInCity(baseUtc: DateTime.utc(2026, 12, 23, 12, 0, 0));
+    final sydneyInfo = AstronomyInfo.compute(cityName: sydney.name, cityLocalTime: sydneyDt);
+    expect(sydneyInfo.constellation, SeasonalConstellation.crux);
   });
 
   testWidgets('WatchViewModel.setTheme syncs theme with forceReload=true to iOS widget channel', (tester) async {

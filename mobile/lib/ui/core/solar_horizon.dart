@@ -414,37 +414,207 @@ class _SolarHorizonPainter extends CustomPainter {
           ..style = PaintingStyle.stroke,
       );
     } else {
-      final prog = astro.lunarNightProgress;
-      final progSteps = math.max(2, (steps * prog).round());
-      final traveledPath = Path();
-      for (var i = 0; i <= progSteps; i++) {
-        final pt = arcPoint((i / progSteps) * prog);
-        if (i == 0) {
-          traveledPath.moveTo(pt.dx, pt.dy);
-        } else {
-          traveledPath.lineTo(pt.dx, pt.dy);
-        }
+      // Nighttime: deep midnight night-sky dome + crisp constellation stars;
+      // 3D Moon Phase complication below takes center stage.
+      final domePath = Path()..moveTo(arcPoint(0).dx, horizonY);
+      for (var i = 0; i <= steps; i++) {
+        final pt = arcPoint(i / steps);
+        domePath.lineTo(pt.dx, pt.dy);
       }
+      domePath
+        ..lineTo(arcPoint(1).dx, horizonY)
+        ..close();
       canvas.drawPath(
-        traveledPath,
+        domePath,
         Paint()
-          ..color = accent.withValues(alpha: 0.55)
-          ..strokeWidth = 2.0
-          ..strokeCap = StrokeCap.round
-          ..style = PaintingStyle.stroke,
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xD602040A),
+              Color(0x80050914),
+              Color(0x00050914),
+            ],
+          ).createShader(Rect.fromLTRB(padX, peakY, w - padX, horizonY)),
       );
 
-      final moonPt = arcPoint(prog);
-      const haloR = 15.0;
+      // Subtle dusk afterglow at right (sunset) anchor
+      final sunsetPt = arcPoint(1.0);
+      const duskR = 13.0;
       canvas.drawCircle(
-        moonPt,
-        haloR,
+        sunsetPt,
+        duskR,
         Paint()
           ..shader = RadialGradient(
-            colors: [Colors.white.withValues(alpha: 0.34), Colors.transparent],
-          ).createShader(Rect.fromCircle(center: moonPt, radius: haloR)),
+            colors: [accent.withValues(alpha: 0.28), accent.withValues(alpha: 0.0)],
+          ).createShader(Rect.fromCircle(center: sunsetPt, radius: duskR)),
       );
-      canvas.drawCircle(moonPt, 5.2, Paint()..color = MoserPalette.text);
+
+      // Seasonal & hemisphere-aware constellation inside the night sky dome
+      final spec = _constellationSpec(astro.constellation);
+      final pts = spec.stars
+          .map((st) => Offset(padX + spanW * st.$1, horizonY - arcH * st.$2))
+          .toList();
+
+      // Delicate constellation lines
+      final linePaint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.24)
+        ..strokeWidth = 0.85
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke;
+      for (final edge in spec.edges) {
+        canvas.drawLine(pts[edge.$1], pts[edge.$2], linePaint);
+      }
+
+      // Subtle background stardust near dome flanks
+      for (final bg in const [(0.19, 0.34, 1.1), (0.83, 0.32, 1.1)]) {
+        canvas.drawCircle(
+          Offset(padX + spanW * bg.$1, horizonY - arcH * bg.$2),
+          bg.$3,
+          Paint()..color = Colors.white.withValues(alpha: 0.42),
+        );
+      }
+
+      // Constellation stars (major stars with 4-point sparkle + Fumé halo)
+      for (var i = 0; i < spec.stars.length; i++) {
+        final pt = pts[i];
+        final isMajor = spec.stars[i].$3;
+        final r = isMajor ? 3.8 : 1.7;
+        if (isMajor) {
+          canvas.drawCircle(
+            pt,
+            r * 2.4,
+            Paint()
+              ..shader = RadialGradient(
+                colors: [
+                  Colors.white.withValues(alpha: 0.42),
+                  accent.withValues(alpha: 0.20),
+                  Colors.transparent,
+                ],
+              ).createShader(Rect.fromCircle(center: pt, radius: r * 2.4)),
+          );
+          final rayPaint = Paint()
+            ..color = Colors.white.withValues(alpha: 0.96)
+            ..strokeWidth = 1.15
+            ..strokeCap = StrokeCap.round;
+          canvas.drawLine(Offset(pt.dx, pt.dy - r * 1.45), Offset(pt.dx, pt.dy + r * 1.45), rayPaint);
+          canvas.drawLine(Offset(pt.dx - r * 1.45, pt.dy), Offset(pt.dx + r * 1.45, pt.dy), rayPaint);
+        }
+        canvas.drawCircle(
+          pt,
+          isMajor ? 1.8 : r,
+          Paint()..color = Colors.white.withValues(alpha: isMajor ? 1.0 : 0.84),
+        );
+      }
+
+      // Horological dial-style micro constellation engraving in upper right
+      final tp = TextPainter(
+        text: TextSpan(
+          text: astro.constellation.label,
+          style: TextStyle(
+            fontSize: 8.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.4,
+            color: Colors.white.withValues(alpha: 0.54),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(w - padX - tp.width + 4, 2));
+    }
+  }
+
+  static ({List<(double, double, bool)> stars, List<(int, int)> edges}) _constellationSpec(
+    SeasonalConstellation c,
+  ) {
+    switch (c) {
+      case SeasonalConstellation.orion:
+        // Betelgeuse, Bellatrix, Belt (3), Saiph, Rigel
+        return (
+          stars: const [
+            (0.38, 0.82, true),
+            (0.60, 0.78, false),
+            (0.45, 0.50, false),
+            (0.50, 0.53, true),
+            (0.55, 0.56, false),
+            (0.40, 0.20, false),
+            (0.62, 0.24, true),
+          ],
+          edges: const [
+            (0, 1),
+            (0, 2),
+            (1, 4),
+            (2, 3),
+            (3, 4),
+            (2, 5),
+            (4, 6),
+            (5, 6),
+          ],
+        );
+      case SeasonalConstellation.ursaMajor:
+        // Big Dipper (7 stars)
+        return (
+          stars: const [
+            (0.26, 0.62, false),
+            (0.35, 0.68, false),
+            (0.44, 0.60, false),
+            (0.53, 0.52, true),
+            (0.55, 0.26, false),
+            (0.71, 0.28, false),
+            (0.73, 0.58, true),
+          ],
+          edges: const [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 3)],
+        );
+      case SeasonalConstellation.cygnus:
+        // Northern Cross (Deneb, Sadr, Albireo, Left/Right wings)
+        return (
+          stars: const [
+            (0.50, 0.86, true),
+            (0.50, 0.54, true),
+            (0.50, 0.18, false),
+            (0.31, 0.60, false),
+            (0.69, 0.48, false),
+          ],
+          edges: const [(0, 1), (1, 2), (3, 1), (1, 4)],
+        );
+      case SeasonalConstellation.cassiopeia:
+        // Iconic W-shape (5 stars)
+        return (
+          stars: const [
+            (0.28, 0.68, false),
+            (0.39, 0.34, true),
+            (0.50, 0.60, true),
+            (0.61, 0.32, false),
+            (0.72, 0.70, true),
+          ],
+          edges: const [(0, 1), (1, 2), (2, 3), (3, 4)],
+        );
+      case SeasonalConstellation.crux:
+        // Southern Cross (Gacrux, Acrux, Mimosa, Imai, Epsilon)
+        return (
+          stars: const [
+            (0.50, 0.84, true),
+            (0.50, 0.20, true),
+            (0.38, 0.54, true),
+            (0.62, 0.58, false),
+            (0.44, 0.38, false),
+          ],
+          edges: const [(0, 1), (2, 3)],
+        );
+      case SeasonalConstellation.scorpius:
+        // Antares + curved scorpion tail
+        return (
+          stars: const [
+            (0.30, 0.72, false),
+            (0.37, 0.62, true),
+            (0.45, 0.52, false),
+            (0.51, 0.34, false),
+            (0.60, 0.22, false),
+            (0.69, 0.28, true),
+            (0.72, 0.42, false),
+          ],
+          edges: const [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6)],
+        );
     }
   }
 
@@ -452,6 +622,7 @@ class _SolarHorizonPainter extends CustomPainter {
   bool shouldRepaint(covariant _SolarHorizonPainter oldDelegate) {
     return oldDelegate.astro.currentMinutes != astro.currentMinutes ||
         oldDelegate.astro.sunriseText != astro.sunriseText ||
+        oldDelegate.astro.constellation != astro.constellation ||
         oldDelegate.accent != accent;
   }
 }
@@ -480,8 +651,8 @@ class _MoonPhasePainter extends CustomPainter {
         ).createShader(Rect.fromCircle(center: center, radius: r + 3.0)),
     );
 
-    // Deep obsidian lunar shadow side
-    canvas.drawCircle(center, r, Paint()..color = const Color(0xFF0B1120));
+    // Pitch-obsidian lunar shadow side (clearly darker than card background so waning/waxing shadow stands out)
+    canvas.drawCircle(center, r, Paint()..color = const Color(0xFF03050A));
 
     var normalized = phase % 1.0;
     if (normalized < 0) normalized += 1.0;
@@ -539,13 +710,13 @@ class _MoonPhasePainter extends CustomPainter {
     }
     canvas.restore();
 
-    // Fine metallic horological bezel
+    // Crisp metallic horological bezel so the full circular silhouette clearly reveals the dark shadowed portion
     canvas.drawCircle(
       center,
       r,
       Paint()
-        ..color = Colors.white.withValues(alpha: 0.34)
-        ..strokeWidth = 1.0
+        ..color = Colors.white.withValues(alpha: 0.62)
+        ..strokeWidth = 1.2
         ..style = PaintingStyle.stroke,
     );
   }
