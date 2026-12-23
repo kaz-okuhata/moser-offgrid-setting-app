@@ -39,6 +39,15 @@ class GmtCity {
     }
   }
 
+  /// Computes the minute-resolution watch alarm target for `+addMinutes` using
+  /// nearest-minute rounding (rounds up +1 min when current seconds >= 30) so
+  /// the actual `:00`-second ring time stays within ±30 seconds of `addMinutes`.
+  DateTime quickTargetInCity({DateTime? baseUtc, required int addMinutes}) {
+    final base = nowInCity(baseUtc: baseUtc);
+    final roundBump = base.second >= 30 ? 1 : 0;
+    return nowInCity(baseUtc: baseUtc, addMinutes: addMinutes + roundBump);
+  }
+
   String utcOffsetLabel() {
     try {
       final loc = tz.getLocation(tzName);
@@ -184,15 +193,26 @@ class WatchDeviceInfo {
       (software == null || software!.isEmpty);
 }
 
-enum NaturalCommandType { alarmIn, alarmSet, alarmDisable }
+enum NaturalCommandType {
+  alarmIn,
+  alarmSet,
+  alarmDisable,
+  setHomeCity,
+  set24h,
+  setDst,
+  syncTime,
+}
 
 class NaturalCommand {
   const NaturalCommand({
     required this.type,
-    required this.slot,
+    this.slot = 2,
     this.minutes,
     this.hour,
     this.minute,
+    this.repeatMask,
+    this.cityIndex,
+    this.enabled,
   });
 
   final NaturalCommandType type;
@@ -200,4 +220,7 @@ class NaturalCommand {
   final int? minutes;
   final int? hour;
   final int? minute;
+  final int? repeatMask;
+  final int? cityIndex;
+  final bool? enabled;
 }

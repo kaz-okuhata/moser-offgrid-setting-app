@@ -18,6 +18,14 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		A10000012F00000100AA0001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A10000022F00000100AA0001 /* PrivacyInfo.xcprivacy */; };
 		A10000032F00000100AA0001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A10000042F00000100AA0001 /* InfoPlist.strings */; };
+		B10001012F00000100AA0001 /* OffGridSharedState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000022F00000100AA0001 /* OffGridSharedState.swift */; };
+		B10001022F00000100AA0001 /* OffGridAlarmAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000032F00000100AA0001 /* OffGridAlarmAttributes.swift */; };
+		B10001032F00000100AA0001 /* OffGridSharedState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000022F00000100AA0001 /* OffGridSharedState.swift */; };
+		B10001042F00000100AA0001 /* OffGridAlarmAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000032F00000100AA0001 /* OffGridAlarmAttributes.swift */; };
+		B10001052F00000100AA0001 /* OffGridLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000042F00000100AA0001 /* OffGridLiveActivity.swift */; };
+		B10001062F00000100AA0001 /* OffGridHomeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000052F00000100AA0001 /* OffGridHomeWidget.swift */; };
+		B10001072F00000100AA0001 /* OffGridWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000062F00000100AA0001 /* OffGridWidgetBundle.swift */; };
+		B10001082F00000100AA0001 /* OffGridWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B10000092F00000100AA0001 /* OffGridWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,6 +35,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
+		};
+		B10002012F00000100AA0001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B10005012F00000100AA0001;
+			remoteInfo = OffGridWidgetExtension;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -39,6 +54,17 @@
 			files = (
 			);
 			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10003012F00000100AA0001 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B10001082F00000100AA0001 /* OffGridWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -68,6 +94,15 @@
 		A10000142F00000100AA0001 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A10000152F00000100AA0001 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A10000162F00000100AA0001 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		B10000012F00000100AA0001 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
+		B10000022F00000100AA0001 /* OffGridSharedState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OffGridSharedState.swift; sourceTree = "<group>"; };
+		B10000032F00000100AA0001 /* OffGridAlarmAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OffGridAlarmAttributes.swift; sourceTree = "<group>"; };
+		B10000042F00000100AA0001 /* OffGridLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OffGridLiveActivity.swift; sourceTree = "<group>"; };
+		B10000052F00000100AA0001 /* OffGridHomeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OffGridHomeWidget.swift; sourceTree = "<group>"; };
+		B10000062F00000100AA0001 /* OffGridWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OffGridWidgetBundle.swift; sourceTree = "<group>"; };
+		B10000072F00000100AA0001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000082F00000100AA0001 /* OffGridWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OffGridWidgetExtension.entitlements; sourceTree = "<group>"; };
+		B10000092F00000100AA0001 /* OffGridWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OffGridWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -76,6 +111,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10005032F00000100AA0001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -107,6 +149,8 @@
 			children = (
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
+				B10004012F00000100AA0001 /* Shared */,
+				B10004022F00000100AA0001 /* OffGridWidgetExtension */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
 			);
@@ -117,6 +161,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+				B10000092F00000100AA0001 /* OffGridWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -128,6 +173,7 @@
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
+				B10000012F00000100AA0001 /* Runner.entitlements */,
 				A10000022F00000100AA0001 /* PrivacyInfo.xcprivacy */,
 				A10000042F00000100AA0001 /* InfoPlist.strings */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
@@ -137,6 +183,27 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		B10004012F00000100AA0001 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				B10000022F00000100AA0001 /* OffGridSharedState.swift */,
+				B10000032F00000100AA0001 /* OffGridAlarmAttributes.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		B10004022F00000100AA0001 /* OffGridWidgetExtension */ = {
+			isa = PBXGroup;
+			children = (
+				B10000042F00000100AA0001 /* OffGridLiveActivity.swift */,
+				B10000052F00000100AA0001 /* OffGridHomeWidget.swift */,
+				B10000062F00000100AA0001 /* OffGridWidgetBundle.swift */,
+				B10000072F00000100AA0001 /* Info.plist */,
+				B10000082F00000100AA0001 /* OffGridWidgetExtension.entitlements */,
+			);
+			path = OffGridWidgetExtension;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -168,11 +235,13 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				B10003012F00000100AA0001 /* Embed Foundation Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B10002022F00000100AA0001 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -181,6 +250,23 @@
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B10005012F00000100AA0001 /* OffGridWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B10006002F00000100AA0001 /* Build configuration list for PBXNativeTarget "OffGridWidgetExtension" */;
+			buildPhases = (
+				B10005022F00000100AA0001 /* Sources */,
+				B10005032F00000100AA0001 /* Frameworks */,
+				B10005042F00000100AA0001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OffGridWidgetExtension;
+			productName = OffGridWidgetExtension;
+			productReference = B10000092F00000100AA0001 /* OffGridWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -200,7 +286,18 @@
 						CreatedOnToolsVersion = 7.3.1;
 						LastSwiftMigration = 1100;
 						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
 							com.apple.InAppPurchase = {
+								enabled = 1;
+							};
+						};
+					};
+					B10005012F00000100AA0001 = {
+						CreatedOnToolsVersion = 15.0;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
 								enabled = 1;
 							};
 						};
@@ -230,6 +327,7 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
+				B10005012F00000100AA0001 /* OffGridWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -252,6 +350,13 @@
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				A10000012F00000100AA0001 /* PrivacyInfo.xcprivacy in Resources */,
 				A10000032F00000100AA0001 /* InfoPlist.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10005042F00000100AA0001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -307,6 +412,20 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
+				B10001012F00000100AA0001 /* OffGridSharedState.swift in Sources */,
+				B10001022F00000100AA0001 /* OffGridAlarmAttributes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10005022F00000100AA0001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10001032F00000100AA0001 /* OffGridSharedState.swift in Sources */,
+				B10001042F00000100AA0001 /* OffGridAlarmAttributes.swift in Sources */,
+				B10001052F00000100AA0001 /* OffGridLiveActivity.swift in Sources */,
+				B10001062F00000100AA0001 /* OffGridHomeWidget.swift in Sources */,
+				B10001072F00000100AA0001 /* OffGridWidgetBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -317,6 +436,11 @@
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
+		};
+		B10002022F00000100AA0001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B10005012F00000100AA0001 /* OffGridWidgetExtension */;
+			targetProxy = B10002012F00000100AA0001 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -412,6 +536,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -592,6 +718,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -613,6 +741,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -626,6 +756,82 @@
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;
+		};
+		B10006012F00000100AA0001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = OffGridWidgetExtension/OffGridWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OffGridWidgetExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B10006022F00000100AA0001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = OffGridWidgetExtension/OffGridWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OffGridWidgetExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B10006032F00000100AA0001 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = OffGridWidgetExtension/OffGridWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OffGridWidgetExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Profile;
 		};
 /* End XCBuildConfiguration section */
 
@@ -656,6 +862,16 @@
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B10006002F00000100AA0001 /* Build configuration list for PBXNativeTarget "OffGridWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B10006012F00000100AA0001 /* Debug */,
+				B10006022F00000100AA0001 /* Release */,
+				B10006032F00000100AA0001 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

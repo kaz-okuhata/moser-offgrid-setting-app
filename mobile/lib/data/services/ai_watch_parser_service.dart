@@ -11,7 +11,7 @@ class AiModelOption {
 }
 
 enum AiProvider {
-  none('none', 'Offline (Local)', '', []),
+  none('none', 'On-Device', '', []),
   openai('openai', 'OpenAI (ChatGPT)', 'gpt-6-luna', [
     AiModelOption('gpt-6.3-astra', 'GPT-6.3 Astra — Flagship'),
     AiModelOption('gpt-6.2-sol', 'GPT-6.2 Sol — Balanced'),

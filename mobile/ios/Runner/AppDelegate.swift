@@ -3,12 +3,22 @@ import Flutter
 import Speech
 import StoreKit
 import UIKit
+import WidgetKit
+#if canImport(ActivityKit)
+import ActivityKit
+#endif
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private static weak var sharedInstance: AppDelegate?
+  private static var pendingDeepLinkURL: String?
+  private static var isFlutterWidgetBridgeReady = false
+
   private var voiceChannel: FlutterMethodChannel?
   private var tipJarChannel: FlutterMethodChannel?
+  private var widgetChannel: FlutterMethodChannel?
   private var transactionUpdatesTask: Task<Void, Never>?
+  private var liveActivityAutoEndTask: Task<Void, Never>?
   private let audioEngine = AVAudioEngine()
   private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
   private var recognitionTask: SFSpeechRecognitionTask?
@@ -21,11 +31,42 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    AppDelegate.sharedInstance = self
+    AppDelegate.endExpiredLiveActivitiesIfNeeded()
+    if let url = launchOptions?[.url] as? URL {
+      AppDelegate.handleIncomingDeepLink(url)
+    }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
+  override func application(
+    _ app: UIApplication,
+    open url: URL,
+    options: [UIApplication.OpenURLOptionsKey: Any] = [:]
+  ) -> Bool {
+    if url.scheme?.lowercased() == "offgridplus" {
+      AppDelegate.handleIncomingDeepLink(url)
+      return true
+    }
+    return super.application(app, open: url, options: options)
+  }
+
+  static func handleIncomingDeepLink(_ url: URL) {
+    guard url.scheme?.lowercased() == "offgridplus" else { return }
+    let urlString = url.absoluteString
+    DispatchQueue.main.async {
+      if isFlutterWidgetBridgeReady, let channel = sharedInstance?.widgetChannel {
+        channel.invokeMethod("onDeepLink", arguments: urlString)
+      } else {
+        pendingDeepLinkURL = urlString
+      }
+    }
+  }
+
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    AppDelegate.sharedInstance = self
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
     let channel = FlutterMethodChannel(
       name: "moser/voice",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
@@ -70,7 +111,215 @@ import UIKit
         result(FlutterMethodNotImplemented)
       }
     }
+
+    let wChannel = FlutterMethodChannel(
+      name: "offgrid/widget",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    widgetChannel = wChannel
+    wChannel.setMethodCallHandler { [weak self] call, result in
+      guard let self else { return }
+      switch call.method {
+      case "syncSnapshot":
+        let args = (call.arguments as? [String: Any]) ?? [:]
+        self.syncWidgetSnapshot(args: args)
+        result(true)
+      case "startLiveActivity":
+        let args = (call.arguments as? [String: Any]) ?? [:]
+        self.startOrUpdateLiveActivity(args: args, result: result)
+      case "endLiveActivity":
+        self.endLiveActivities(result: result)
+      case "consumePendingDeepLink":
+        AppDelegate.isFlutterWidgetBridgeReady = true
+        let pending = AppDelegate.pendingDeepLinkURL
+        AppDelegate.pendingDeepLinkURL = nil
+        result(pending)
+      case "getSyncedTheme":
+        let snap = OffGridSharedSnapshot.load()
+        result(snap.theme)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
   }
+
+  static func notifySyncedThemeIfNeeded() {
+    let theme = OffGridSharedSnapshot.load().theme
+    DispatchQueue.main.async {
+      sharedInstance?.widgetChannel?.invokeMethod("onSyncedTheme", arguments: theme)
+    }
+  }
+
+  // MARK: - WidgetKit & Live Activity Bridge
+
+  private func syncWidgetSnapshot(args: [String: Any]) {
+    let theme = (args["theme"] as? String) ?? "blue"
+    let activeCityName = (args["activeCityName"] as? String) ?? "TOKYO"
+    let activeCityTz = (args["activeCityTz"] as? String) ?? "Asia/Tokyo"
+    let activeCityOffset = (args["activeCityOffset"] as? String) ?? "UTC+9"
+    let nextAlarmLabel = (args["nextAlarmLabel"] as? String) ?? "NO ALARM"
+    let nextAlarmTime = (args["nextAlarmTime"] as? String) ?? "--:--"
+    let nextAlarmEnabled = (args["nextAlarmEnabled"] as? Bool) ?? false
+    let quickOnceTargetEpoch: Double? = (args["quickOnceTargetEpoch"] as? NSNumber)?.doubleValue
+    let quickOnceLabel = args["quickOnceLabel"] as? String
+    let batteryPercent = (args["batteryPercent"] as? NSNumber)?.intValue
+    let isConnected = (args["isConnected"] as? Bool) ?? false
+    let isDemoMode = (args["isDemoMode"] as? Bool) ?? false
+    let aiConfigured = (args["aiConfigured"] as? Bool) ?? false
+
+    let snapshot = OffGridSharedSnapshot(
+      theme: theme,
+      activeCityName: activeCityName,
+      activeCityTz: activeCityTz,
+      activeCityOffset: activeCityOffset,
+      nextAlarmLabel: nextAlarmLabel,
+      nextAlarmTime: nextAlarmTime,
+      nextAlarmEnabled: nextAlarmEnabled,
+      quickOnceTargetEpoch: quickOnceTargetEpoch,
+      quickOnceLabel: quickOnceLabel,
+      batteryPercent: batteryPercent,
+      isConnected: isConnected,
+      isDemoMode: isDemoMode,
+      aiConfigured: aiConfigured,
+      updatedAt: Date().timeIntervalSince1970
+    )
+    snapshot.save()
+    WidgetCenter.shared.reloadAllTimelines()
+
+    #if canImport(ActivityKit)
+    if #available(iOS 16.2, *) {
+      Task {
+        for activity in Activity<OffGridAlarmAttributes>.activities {
+          var nextState = activity.content.state
+          if nextState.themeId != theme || nextState.cityLabel != activeCityName {
+            nextState.themeId = theme
+            nextState.cityLabel = activeCityName
+            nextState.cityTz = activeCityTz
+            await activity.update(ActivityContent(state: nextState, staleDate: nextState.targetDate))
+          }
+        }
+      }
+    }
+    #endif
+  }
+
+  private func startOrUpdateLiveActivity(args: [String: Any], result: @escaping FlutterResult) {
+    #if canImport(ActivityKit)
+    guard #available(iOS 16.2, *) else {
+      result(false)
+      return
+    }
+    guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+      result(false)
+      return
+    }
+    guard let targetEpochMs = (args["targetEpochMs"] as? NSNumber)?.doubleValue else {
+      result(false)
+      return
+    }
+    let startDate: Date
+    if let startEpochMs = (args["startEpochMs"] as? NSNumber)?.doubleValue {
+      startDate = Date(timeIntervalSince1970: startEpochMs / 1000.0)
+    } else {
+      startDate = Date()
+    }
+    let targetDate = Date(timeIntervalSince1970: targetEpochMs / 1000.0)
+    let theme = (args["theme"] as? String) ?? "blue"
+    let cityLabel = (args["cityLabel"] as? String) ?? "TOKYO"
+    let cityTz = (args["cityTz"] as? String) ?? "Asia/Tokyo"
+    let alarmTimeText = (args["alarmTimeText"] as? String) ?? "--:--"
+    let minutesSet = (args["minutesSet"] as? NSNumber)?.intValue ?? 1
+    let presetLabel = args["presetLabel"] as? String
+
+    let state = OffGridAlarmAttributes.ContentState(
+      startedAt: startDate,
+      targetDate: targetDate,
+      themeId: theme,
+      cityLabel: cityLabel,
+      cityTz: cityTz,
+      alarmTimeText: alarmTimeText,
+      minutesSet: minutesSet,
+      presetLabel: presetLabel
+    )
+
+    Task {
+      let content = ActivityContent(state: state, staleDate: targetDate)
+      let existing = Activity<OffGridAlarmAttributes>.activities
+      if let first = existing.first {
+        await first.update(content)
+        for extra in existing.dropFirst() {
+          await extra.end(nil, dismissalPolicy: .immediate)
+        }
+        DispatchQueue.main.async {
+          self.scheduleLiveActivityAutoEnd(targetDate: targetDate)
+          result(true)
+        }
+        return
+      }
+      do {
+        _ = try Activity.request(
+          attributes: OffGridAlarmAttributes(alarmSlot: 2),
+          content: content,
+          pushType: nil
+        )
+        DispatchQueue.main.async {
+          self.scheduleLiveActivityAutoEnd(targetDate: targetDate)
+          result(true)
+        }
+      } catch {
+        DispatchQueue.main.async { result(false) }
+      }
+    }
+    #else
+    result(false)
+    #endif
+  }
+
+  private func scheduleLiveActivityAutoEnd(targetDate: Date) {
+    liveActivityAutoEndTask?.cancel()
+    let delaySec = max(1.0, targetDate.timeIntervalSinceNow + 2.0)
+    liveActivityAutoEndTask = Task {
+      try? await Task.sleep(nanoseconds: UInt64(delaySec * 1_000_000_000))
+      guard !Task.isCancelled else { return }
+      AppDelegate.endExpiredLiveActivitiesIfNeeded()
+    }
+  }
+
+  static func endExpiredLiveActivitiesIfNeeded() {
+    #if canImport(ActivityKit)
+    guard #available(iOS 16.2, *) else { return }
+    Task {
+      let now = Date()
+      for activity in Activity<OffGridAlarmAttributes>.activities {
+        if activity.content.state.targetDate <= now {
+          await activity.end(nil, dismissalPolicy: .immediate)
+        }
+      }
+      WidgetCenter.shared.reloadAllTimelines()
+    }
+    #endif
+  }
+
+  private func endLiveActivities(result: @escaping FlutterResult) {
+    liveActivityAutoEndTask?.cancel()
+    liveActivityAutoEndTask = nil
+    #if canImport(ActivityKit)
+    guard #available(iOS 16.2, *) else {
+      result(true)
+      return
+    }
+    Task {
+      for activity in Activity<OffGridAlarmAttributes>.activities {
+        await activity.end(nil, dismissalPolicy: .immediate)
+      }
+      DispatchQueue.main.async { result(true) }
+    }
+    #else
+    result(true)
+    #endif
+  }
+
+  // MARK: - StoreKit 2 Tip Jar
 
   private func startTransactionUpdatesListener() {
     transactionUpdatesTask?.cancel()
@@ -139,6 +388,8 @@ import UIKit
       }
     }
   }
+
+  // MARK: - Voice Recognition (SFSpeechRecognizer + RMS)
 
   private func startListening(localeId: String, result: @escaping FlutterResult) {
     finishListening()

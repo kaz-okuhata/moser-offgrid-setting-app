@@ -5,6 +5,9 @@ class AppStrings {
   const AppStrings({
     required this.code,
     required this.connect,
+    required this.watchDisconnected,
+    required this.tapToConnect,
+    required this.watchConnected,
     required this.reload,
     required this.disconnect,
     required this.disconnected,
@@ -128,6 +131,9 @@ class AppStrings {
 
   final String code;
   final String connect;
+  final String watchDisconnected;
+  final String tapToConnect;
+  final String watchConnected;
   final String reload;
   final String disconnect;
   final String disconnected;
@@ -406,12 +412,24 @@ class AppStrings {
 
   static const List<String> supportedCodes = ['ja', 'en', 'fr', 'de', 'it', 'es'];
 
+  static const Map<String, String> languageLabels = {
+    'ja': '日本語',
+    'en': 'English',
+    'fr': 'Français',
+    'de': 'Deutsch',
+    'it': 'Italiano',
+    'es': 'Español',
+  };
+
   static AppStrings of(String code) => _map[code] ?? _map['en']!;
 
   static const Map<String, AppStrings> _map = {
     'ja': AppStrings(
       code: 'ja',
       connect: 'BLE接続',
+      watchDisconnected: '未接続',
+      tapToConnect: 'タップで接続',
+      watchConnected: '接続中',
       reload: '再読込',
       disconnect: '切断',
       disconnected: '● 未接続',
@@ -431,7 +449,7 @@ class AppStrings {
       nlHint: '例:「パスタ8分後」「東京をホーム」「時刻同期」',
       nlHintLocal: '例:「8分後」「アラーム1 6:30」「アラーム2オフ」',
       nlGuide: 'AI有効：アラーム・Home都市・24H/DST・時刻同期をまとめて操作できます。',
-      nlGuideLocal: 'ローカル解析：アラームの設定（相対・時刻）と解除ができます。',
+      nlGuideLocal: 'オンデバイス：アラーム（相対・時刻・曜日・OFF）、GMT 都市、24H/DST、時刻同期に対応。',
       nlChipsAi: ['パスタ8分後', '平日6:30にアラーム1', '東京をホーム', '時刻同期'],
       nlChipsLocal: ['8分後', 'アラーム1 6:30', 'アラーム2オフ'],
       send: '送信',
@@ -494,8 +512,8 @@ class AppStrings {
       aiBaseUrlLbl: 'Base URL (OpenAI 互換)',
       aiSaveBtn: 'AI 設定を保存',
       aiSavedMsg: 'AI 設定を端末へ安全に保存しました',
-      aiHint: '※APIキーは iOS Keychain / Android Keystore に暗号化保存され、選択したAIプロバイダへ直接送信されます。オフライン時やエラー時は自動でローカル解析へ切り替わります。',
-      aiLocalBadge: 'ローカル解析',
+      aiHint: '※APIキーは iOS Keychain / Android Keystore に暗号化保存され、選択したAIプロバイダへ直接送信されます。オフライン時やエラー時は自動でオンデバイス処理へ切り替わります。',
+      aiLocalBadge: 'オンデバイス',
       errAiNoAction: '時計の操作として解釈できませんでした。',
       msgQuickAutoOff: '鳴動済みのクイック Alarm 2 を自動でOFFにしました',
       modeOnce: '1回だけ',
@@ -546,6 +564,9 @@ class AppStrings {
     'en': AppStrings(
       code: 'en',
       connect: 'Connect BLE',
+      watchDisconnected: 'DISCONNECTED',
+      tapToConnect: 'Tap to Connect',
+      watchConnected: 'CONNECTED',
       reload: 'Refresh',
       disconnect: 'Disconnect',
       disconnected: '● Disconnected',
@@ -565,7 +586,7 @@ class AppStrings {
       nlHint: 'e.g. "8 min for pasta", "Tokyo as Home", "Sync time"',
       nlHintLocal: 'e.g. "8 min", "Alarm 1 6:30", "Alarm 2 off"',
       nlGuide: 'AI active: set alarms, Home city, 24H/DST, and sync time in one phrase.',
-      nlGuideLocal: 'Local parser: set relative timers, alarm times, or turn alarms OFF.',
+      nlGuideLocal: 'On-Device: alarms (timers, time, repeat, OFF), GMT city, 24H/DST, and time sync.',
       nlChipsAi: ['8 min for pasta', 'Alarm 1 weekdays 6:30', 'Tokyo as Home', 'Sync time'],
       nlChipsLocal: ['8 min', 'Alarm 1 6:30', 'Alarm 2 off'],
       send: 'Send',
@@ -628,8 +649,8 @@ class AppStrings {
       aiBaseUrlLbl: 'Base URL (OpenAI-Compatible)',
       aiSaveBtn: 'Save AI Settings',
       aiSavedMsg: 'AI settings saved securely on device',
-      aiHint: 'Your API key is encrypted in iOS Keychain / Android Keystore and sent directly to your chosen provider. Automatically falls back to the offline local parser if unavailable.',
-      aiLocalBadge: 'Local Parser',
+      aiHint: 'Your API key is encrypted in iOS Keychain / Android Keystore and sent directly to your chosen provider. Automatically falls back to On-Device mode if unavailable.',
+      aiLocalBadge: 'On-Device',
       errAiNoAction: 'Could not interpret as a watch command.',
       msgQuickAutoOff: 'Auto-disabled expired quick Alarm 2',
       modeOnce: 'Once',
@@ -680,6 +701,9 @@ class AppStrings {
     'fr': AppStrings(
       code: 'fr',
       connect: 'Connexion BLE',
+      watchDisconnected: 'DÉCONNECTÉE',
+      tapToConnect: 'Toucher pour connecter',
+      watchConnected: 'CONNECTÉE',
       reload: 'Lire',
       disconnect: 'Déconnecter',
       disconnected: '● Déconnecté',
@@ -699,7 +723,7 @@ class AppStrings {
       nlHint: 'ex : « 8 min pâtes », « Tokyo en Home », « Sync heure »',
       nlHintLocal: 'ex : « 8 min », « Alarme 1 6:30 », « Alarme 2 off »',
       nlGuide: 'IA active : alarmes, ville Home, 24h/DST et synchro heure en une phrase.',
-      nlGuideLocal: 'Mode local : minuteur, heure d\'alarme ou désactivation.',
+      nlGuideLocal: 'On-Device : alarmes (minuteur, heure, répétition, OFF), ville GMT, 24H/DST et synchro.',
       nlChipsAi: ['8 min pâtes', 'Alarme 1 semaine 6:30', 'Tokyo en Home', 'Sync heure'],
       nlChipsLocal: ['8 min', 'Alarme 1 6:30', 'Alarme 2 off'],
       send: 'Envoyer',
@@ -762,8 +786,8 @@ class AppStrings {
       aiBaseUrlLbl: 'Base URL (Compatible OpenAI)',
       aiSaveBtn: 'Enregistrer IA',
       aiSavedMsg: 'Paramètres IA enregistrés en sécurité',
-      aiHint: 'Votre clé API est chiffrée dans Keychain / Keystore et envoyée directement au fournisseur. Retour automatique en mode local hors-ligne.',
-      aiLocalBadge: 'Local',
+      aiHint: 'Votre clé API est chiffrée dans Keychain / Keystore et envoyée directement au fournisseur. Retour automatique en mode On-Device hors-ligne.',
+      aiLocalBadge: 'On-Device',
       errAiNoAction: 'Impossible d\'interpréter comme commande de montre.',
       msgQuickAutoOff: 'Alarme rapide 2 expirée désactivée automatiquement',
       modeOnce: '1 fois',
@@ -814,6 +838,9 @@ class AppStrings {
     'de': AppStrings(
       code: 'de',
       connect: 'BLE verbinden',
+      watchDisconnected: 'GETRENNT',
+      tapToConnect: 'Zum Verbinden tippen',
+      watchConnected: 'VERBUNDEN',
       reload: 'Laden',
       disconnect: 'Trennen',
       disconnected: '● Getrennt',
@@ -833,7 +860,7 @@ class AppStrings {
       nlHint: 'z.B. „8 Min Pasta“, „Tokio als Home“, „Zeit sync“',
       nlHintLocal: 'z.B. „8 Min“, „Alarm 1 6:30“, „Alarm 2 aus“',
       nlGuide: 'KI aktiv: Wecker, Home-Stadt, 24h/DST und Zeitsync in einem Satz.',
-      nlGuideLocal: 'Lokal: Timer, Weckzeit stellen oder Wecker ausschalten.',
+      nlGuideLocal: 'On-Device: Wecker (Timer, Uhrzeit, Wiederholung, AUS), GMT-Stadt, 24H/DST & Zeitsync.',
       nlChipsAi: ['8 Min Pasta', 'Alarm 1 werktags 6:30', 'Tokio als Home', 'Zeit sync'],
       nlChipsLocal: ['8 Min', 'Alarm 1 6:30', 'Alarm 2 aus'],
       send: 'Senden',
@@ -896,8 +923,8 @@ class AppStrings {
       aiBaseUrlLbl: 'Base URL (OpenAI-kompatibel)',
       aiSaveBtn: 'KI-Setup speichern',
       aiSavedMsg: 'KI-Einstellungen sicher gespeichert',
-      aiHint: 'Dein API-Key wird in Keychain / Keystore verschlüsselt und direkt an den Anbieter gesendet. Offline wird automatisch lokal geparst.',
-      aiLocalBadge: 'Lokal',
+      aiHint: 'Dein API-Key wird in Keychain / Keystore verschlüsselt und direkt an den Anbieter gesendet. Offline wird automatisch On-Device verwendet.',
+      aiLocalBadge: 'On-Device',
       errAiNoAction: 'Konnte nicht als Uhr-Befehl gedeutet werden.',
       msgQuickAutoOff: 'Abgelaufener Schnell-Alarm 2 automatisch ausgeschaltet',
       modeOnce: 'Einmal',
@@ -948,6 +975,9 @@ class AppStrings {
     'it': AppStrings(
       code: 'it',
       connect: 'Connetti BLE',
+      watchDisconnected: 'DISCONNESSO',
+      tapToConnect: 'Tocca per connettere',
+      watchConnected: 'CONNESSO',
       reload: 'Leggi',
       disconnect: 'Disconnetti',
       disconnected: '● Disconnesso',
@@ -967,7 +997,7 @@ class AppStrings {
       nlHint: 'es: "8 min pasta", "Tokyo come Home", "Sincronizza ora"',
       nlHintLocal: 'es: "8 min", "Sveglia 1 6:30", "Sveglia 2 off"',
       nlGuide: 'IA attiva: sveglie, città Home, 24h/DST e sincronizzazione ora.',
-      nlGuideLocal: 'Locale: timer, orario sveglia o spegnimento sveglia.',
+      nlGuideLocal: 'On-Device: sveglie (timer, orario, ripetizione, OFF), città GMT, 24H/DST e sincronizzazione.',
       nlChipsAi: ['8 min pasta', 'Sveglia 1 feriali 6:30', 'Tokyo come Home', 'Sincronizza ora'],
       nlChipsLocal: ['8 min', 'Sveglia 1 6:30', 'Sveglia 2 off'],
       send: 'Invia',
@@ -1030,8 +1060,8 @@ class AppStrings {
       aiBaseUrlLbl: 'Base URL (Compatibile OpenAI)',
       aiSaveBtn: 'Salva impostazioni IA',
       aiSavedMsg: 'Impostazioni IA salvate in sicurezza',
-      aiHint: 'La chiave API è crittografata in Keychain / Keystore e inviata direttamente al provider. Fallback automatico locale offline.',
-      aiLocalBadge: 'Locale',
+      aiHint: 'La chiave API è crittografata in Keychain / Keystore e inviata direttamente al provider. Fallback automatico in modalità On-Device offline.',
+      aiLocalBadge: 'On-Device',
       errAiNoAction: 'Impossibile interpretare come comando dell\'orologio.',
       msgQuickAutoOff: 'Sveglia rapida 2 scaduta spenta automaticamente',
       modeOnce: '1 volta',
@@ -1082,6 +1112,9 @@ class AppStrings {
     'es': AppStrings(
       code: 'es',
       connect: 'Conectar BLE',
+      watchDisconnected: 'DESCONECTADO',
+      tapToConnect: 'Toca para conectar',
+      watchConnected: 'CONECTADO',
       reload: 'Leer',
       disconnect: 'Desconectar',
       disconnected: '● Desconectado',
@@ -1101,7 +1134,7 @@ class AppStrings {
       nlHint: 'ej: "8 min pasta", "Tokio en Home", "Sincronizar hora"',
       nlHintLocal: 'ej: "8 min", "Alarma 1 6:30", "Alarma 2 off"',
       nlGuide: 'IA activa: alarmas, ciudad Home, 24h/DST y sincronizar hora.',
-      nlGuideLocal: 'Local: temporizador, hora de alarma o apagar alarma.',
+      nlGuideLocal: 'On-Device: alarmas (temporizador, hora, repetición, OFF), ciudad GMT, 24H/DST y sincronización.',
       nlChipsAi: ['8 min pasta', 'Alarma 1 laborables 6:30', 'Tokio en Home', 'Sincronizar hora'],
       nlChipsLocal: ['8 min', 'Alarma 1 6:30', 'Alarma 2 off'],
       send: 'Enviar',
@@ -1164,8 +1197,8 @@ class AppStrings {
       aiBaseUrlLbl: 'Base URL (Compatible OpenAI)',
       aiSaveBtn: 'Guardar ajustes IA',
       aiSavedMsg: 'Ajustes de IA guardados con seguridad',
-      aiHint: 'Tu clave API se cifra en Keychain / Keystore y se envía directo al proveedor. Respaldo automático al modo local sin conexión.',
-      aiLocalBadge: 'Local',
+      aiHint: 'Tu clave API se cifra en Keychain / Keystore y se envía directo al proveedor. Respaldo automático al modo On-Device sin conexión.',
+      aiLocalBadge: 'On-Device',
       errAiNoAction: 'No se pudo interpretar como comando del reloj.',
       msgQuickAutoOff: 'Alarma rápida 2 expirada apagada automáticamente',
       modeOnce: '1 vez',

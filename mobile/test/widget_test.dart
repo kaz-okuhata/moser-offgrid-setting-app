@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moser_offgrid_mobile/data/services/ai_watch_parser_service.dart';
 import 'package:moser_offgrid_mobile/data/services/moser_ble_service.dart';
+import 'package:moser_offgrid_mobile/data/services/widget_bridge_service.dart';
+import 'package:moser_offgrid_mobile/ui/features/home/view_models/watch_view_model.dart';
 import 'package:moser_offgrid_mobile/domain/models/moser_protocol.dart';
 import 'package:moser_offgrid_mobile/domain/models/watch_models.dart';
 import 'package:moser_offgrid_mobile/main.dart';
@@ -101,6 +103,42 @@ void main() {
       final hm = MoserProtocol.parseNaturalLanguage('1h 20m');
       expect(hm?.type, NaturalCommandType.alarmIn);
       expect(hm?.minutes, 80);
+
+      final half = MoserProtocol.parseNaturalLanguage('1時間半後に鳴らして');
+      expect(half?.type, NaturalCommandType.alarmIn);
+      expect(half?.minutes, 90);
+
+      final pmWeekdays = MoserProtocol.parseNaturalLanguage('平日の午後7時半にアラーム1');
+      expect(pmWeekdays?.type, NaturalCommandType.alarmSet);
+      expect(pmWeekdays?.slot, 1);
+      expect(pmWeekdays?.hour, 19);
+      expect(pmWeekdays?.minute, 30);
+      expect(pmWeekdays?.repeatMask, MoserProtocol.weekdaysMask);
+
+      final oncePm = MoserProtocol.parseNaturalLanguage('Set alarm 2 to 8pm once');
+      expect(oncePm?.type, NaturalCommandType.alarmSet);
+      expect(oncePm?.hour, 20);
+      expect(oncePm?.minute, 0);
+      expect(oncePm?.repeatMask, 0x00);
+
+      final cityJa = MoserProtocol.parseNaturalLanguage('ロンドンをホームにして');
+      expect(cityJa?.type, NaturalCommandType.setHomeCity);
+      expect(cityJa?.cityIndex, 13);
+
+      final cityEn = MoserProtocol.parseNaturalLanguage('Set New York as home');
+      expect(cityEn?.type, NaturalCommandType.setHomeCity);
+      expect(cityEn?.cityIndex, 7);
+
+      final pref12h = MoserProtocol.parseNaturalLanguage('12時間表示にして');
+      expect(pref12h?.type, NaturalCommandType.set24h);
+      expect(pref12h?.enabled, isFalse);
+
+      final prefDst = MoserProtocol.parseNaturalLanguage('Auto DST off');
+      expect(prefDst?.type, NaturalCommandType.setDst);
+      expect(prefDst?.enabled, isFalse);
+
+      final sync = MoserProtocol.parseNaturalLanguage('時刻同期して');
+      expect(sync?.type, NaturalCommandType.syncTime);
     });
   });
 
@@ -185,6 +223,63 @@ void main() {
   test('MoserBleService.extractCode4 parses 4-char MAC suffix from 0x61C2 manufacturer data', () {
     expect(MoserBleService.extractCode4({0x61C2: [0x11, 0x22, 0x33, 0x44, 0xA1, 0xB2]}), 'A1B2');
     expect(MoserBleService.extractCode4({}), isNull);
+  });
+
+  test('WidgetDeepLinkAction.parse handles voice and quick timer URLs', () {
+    final voice = WidgetDeepLinkAction.parse('offgridplus://voice');
+    expect(voice?.kind, WidgetDeepLinkKind.voice);
+    expect(voice?.quickMinutes, isNull);
+
+    final quick15 = WidgetDeepLinkAction.parse('offgridplus://quick?minutes=15&label=MEET');
+    expect(quick15?.kind, WidgetDeepLinkKind.quick);
+    expect(quick15?.quickMinutes, 15);
+    expect(quick15?.presetLabel, 'MEET');
+
+    final gmt = WidgetDeepLinkAction.parse('offgridplus://gmt');
+    expect(gmt?.kind, WidgetDeepLinkKind.gmt);
+
+    final connect = WidgetDeepLinkAction.parse('offgridplus://connect');
+    expect(connect?.kind, WidgetDeepLinkKind.connect);
+
+    final quickPlain = WidgetDeepLinkAction.parse('offgridplus://quick');
+    expect(quickPlain?.kind, WidgetDeepLinkKind.quick);
+    expect(quickPlain?.quickMinutes, isNull);
+
+    expect(WidgetDeepLinkAction.parse('https://example.com/voice'), isNull);
+    expect(WidgetDeepLinkAction.parse('offgridplus://quick?minutes=999')?.quickMinutes, isNull);
+  });
+
+  test('WatchViewModel.computeWatchAlarmRingDate aligns to :00 second and compensates RTC drift', () {
+    final target = DateTime.utc(2026, 12, 23, 2, 8, 44, 500);
+    // No drift: alarm rings at exact 02:08:00Z
+    expect(
+      WatchViewModel.computeWatchAlarmRingDate(targetInCity: target),
+      DateTime.utc(2026, 12, 23, 2, 8, 0),
+    );
+    // Watch is +5s ahead of phone: watch hits 02:08:00 when phone is at 02:07:55Z
+    expect(
+      WatchViewModel.computeWatchAlarmRingDate(targetInCity: target, rtcDriftSec: 5),
+      DateTime.utc(2026, 12, 23, 2, 7, 55),
+    );
+  });
+
+  test('GmtCity.quickTargetInCity rounds to nearest minute within ±30 seconds', () {
+    final tokyo = kCityByIndex[31]!;
+    // 11:15:29 JST + 3 min -> 11:18 (no bump, rings in 2m31s)
+    final tLow = tokyo.quickTargetInCity(
+      baseUtc: DateTime.utc(2026, 12, 23, 2, 15, 29),
+      addMinutes: 3,
+    );
+    expect(tLow.hour, 11);
+    expect(tLow.minute, 18);
+
+    // 11:15:30 JST + 3 min -> 11:19 (+1 min bump, rings in 3m30s)
+    final tHigh = tokyo.quickTargetInCity(
+      baseUtc: DateTime.utc(2026, 12, 23, 2, 15, 30),
+      addMinutes: 3,
+    );
+    expect(tHigh.hour, 11);
+    expect(tHigh.minute, 19);
   });
 
   testWidgets('MoserOffGridApp enters Demo Mode and toggles Settings switch', (tester) async {

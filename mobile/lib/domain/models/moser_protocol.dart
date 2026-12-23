@@ -155,10 +155,120 @@ class MoserProtocol {
   static String toHex(List<int> bytes) =>
       bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
+  static const Map<String, int> _cityAliases = {
+    'ハワイ': 0, 'ホノルル': 0, 'honolulu': 0,
+    'アンカレッジ': 1,
+    'ロサンゼルス': 2, 'ロス': 2, 'la': 2,
+    'デンバー': 3,
+    'メキシコシティ': 4, 'メキシコ': 4,
+    'シカゴ': 5,
+    'ボゴタ': 6,
+    'ニューヨーク': 7, 'ny': 7, 'nyc': 7,
+    'トロント': 8,
+    'ラパス': 9,
+    'サンパウロ': 10,
+    'サウスジョージア': 11,
+    'アゾレス': 12,
+    'ロンドン': 13,
+    'シャフハウゼン': 14, 'チューリッヒ': 14, 'チューリヒ': 14, 'スイス': 14, 'zurich': 14,
+    'パリ': 15,
+    'ベルリン': 16,
+    'ミラノ': 17, 'ローマ': 17,
+    'マドリード': 18, 'マドリッド': 18,
+    'カイロ': 19,
+    'イスタンブール': 20,
+    'モスクワ': 21,
+    'ドバイ': 22,
+    'カラチ': 23,
+    'デリー': 24, 'ニューデリー': 24,
+    'ダッカ': 25,
+    'バンコク': 26,
+    'シンガポール': 27,
+    '香港': 28, 'ホンコン': 28,
+    '台北': 29, 'タイペイ': 29, '台湾': 29,
+    '北京': 30, 'ペキン': 30, '上海': 30, 'shanghai': 30,
+    '東京': 31, 'トウキョウ': 31, '日本': 31,
+    'ソウル': 32, '韓国': 32,
+    'シドニー': 33,
+    'ヌメア': 34,
+    'オークランド': 35,
+    'アピア': 36,
+  };
+
+  static String _normalizeDigits(String input) {
+    final buf = StringBuffer();
+    for (final code in input.codeUnits) {
+      if (code >= 0xFF10 && code <= 0xFF19) {
+        buf.writeCharCode(code - 0xFF10 + 0x30);
+      } else {
+        buf.writeCharCode(code);
+      }
+    }
+    return buf.toString();
+  }
+
+  static int? _matchCityIndex(String s) {
+    final lower = s.toLowerCase();
+    for (final c in kGmtCities) {
+      if (lower.contains(c.name.toLowerCase())) return c.index;
+    }
+    for (final entry in _cityAliases.entries) {
+      if (lower.contains(entry.key)) return entry.value;
+    }
+    return null;
+  }
+
   /// Local offline natural language parser supporting JA / EN / FR / DE / IT / ES.
+  /// Handles alarms (relative/absolute/disable/repeat), GMT home city, 24H/12H, Auto DST, and RTC sync.
   static NaturalCommand? parseNaturalLanguage(String input) {
-    final s = input.trim();
+    final s = _normalizeDigits(input.trim());
     if (s.isEmpty) return null;
+
+    // 1. RTC Time Sync
+    if (RegExp(
+      r'(時刻同期|時刻を?合わせ|時間を?合わせ|時計を?合わせ|rtc\s*同期|sync\s*(?:the\s*)?(?:time|clock|rtc)|time\s*sync|synchronis|sincroniz)',
+      caseSensitive: false,
+    ).hasMatch(s)) {
+      return const NaturalCommand(type: NaturalCommandType.syncTime);
+    }
+
+    // 2. 24H / 12H time format preference
+    if (RegExp(r'(12\s*(?:時間|h|hr|hour))', caseSensitive: false).hasMatch(s)) {
+      return const NaturalCommand(type: NaturalCommandType.set24h, enabled: false);
+    }
+    if (RegExp(r'(24\s*(?:時間|h|hr|hour))', caseSensitive: false).hasMatch(s)) {
+      final turnOff = RegExp(
+        r'(オフ|off|無効|disable|aus|spenta|apagar|解除)',
+        caseSensitive: false,
+      ).hasMatch(s);
+      return NaturalCommand(type: NaturalCommandType.set24h, enabled: !turnOff);
+    }
+
+    // 3. Auto DST preference
+    if (RegExp(r'(サマータイム|夏時間|\bdst\b|daylight\s*saving)', caseSensitive: false).hasMatch(s)) {
+      final turnOff = RegExp(
+        r'(オフ|off|無効|disable|aus|spenta|apagar|解除)',
+        caseSensitive: false,
+      ).hasMatch(s);
+      return NaturalCommand(type: NaturalCommandType.setDst, enabled: !turnOff);
+    }
+
+    // 4. GMT Home City switch (only when city is mentioned and no alarm keyword)
+    final hasAlarmWord = RegExp(
+      r'(アラーム|alarm|alarme|sveglia|alarma|鳴ら|タイマー|timer|後|分|時間)',
+      caseSensitive: false,
+    ).hasMatch(s);
+    final hasHomeIntent = RegExp(
+      r'(ホーム|home|基準都市|都市|gmt|にして|に変更|へ変更|切替|切り替|set\s+.*(?:home|city)|switch\s+to)',
+      caseSensitive: false,
+    ).hasMatch(s);
+    if (!hasAlarmWord && hasHomeIntent) {
+      final cityIdx = _matchCityIndex(s);
+      if (cityIdx != null) {
+        return NaturalCommand(type: NaturalCommandType.setHomeCity, cityIndex: cityIdx);
+      }
+    }
+
     final slot = RegExp(
       r'(アラーム\s*1|alarm\s*1|alarme\s*1|sveglia\s*1|alarma\s*1)',
       caseSensitive: false,
@@ -166,6 +276,7 @@ class MoserProtocol {
         ? 1
         : 2;
 
+    // 5. Alarm disable
     if (RegExp(
       r'(オフ|off|消し|止め|解除|disable|aus|spenta|apagar)',
       caseSensitive: false,
@@ -173,6 +284,21 @@ class MoserProtocol {
       return NaturalCommand(type: NaturalCommandType.alarmDisable, slot: slot);
     }
 
+    // 6. Relative: "X時間半" / "X.5 hours"
+    final hHalf = RegExp(
+      r'(\d+)\s*時間\s*半',
+      caseSensitive: false,
+    ).firstMatch(s);
+    if (hHalf != null) {
+      final mins = int.parse(hHalf.group(1)!) * 60 + 30;
+      return NaturalCommand(
+        type: NaturalCommandType.alarmIn,
+        slot: slot,
+        minutes: mins.clamp(1, 1440),
+      );
+    }
+
+    // 7. Relative: "X時間Y分" / "Xh Ym"
     final hm = RegExp(
       r'(\d+)\s*(?:時間|h|hr|hour|heure|stunde|ora|hora)s?\s*(\d+)\s*(?:分|m|min)',
       caseSensitive: false,
@@ -186,6 +312,7 @@ class MoserProtocol {
       );
     }
 
+    // 8. Relative: "X時間" / "X hours"
     final hr = RegExp(
       r'(\d+)\s*(?:時間後|時間|h|hr|hours?|heures?|stunden?|ore|horas?)\b',
       caseSensitive: false,
@@ -198,6 +325,7 @@ class MoserProtocol {
       );
     }
 
+    // 9. Relative: "X分後" / "+Xm" / "in X min"
     final mn = RegExp(
       r'\+?(\d+)\s*(?:分後|分|m|min|mins|minutes?|minuten?|minuti|minutos?)',
       caseSensitive: false,
@@ -210,16 +338,50 @@ class MoserProtocol {
       );
     }
 
-    final tm = RegExp(r'(\d{1,2})\s*[:：時hH]\s*(\d{1,2})?').firstMatch(s);
+    // 10. Absolute time: "7:30", "7時半", "午後7時", "7pm", "18h15"
+    final tm = RegExp(
+      r'(\d{1,2})\s*(?:[:：時hH]\s*(\d{1,2}|半)?|\s*(am|pm)\b)',
+      caseSensitive: false,
+    ).firstMatch(s);
     if (tm != null) {
-      final h = int.parse(tm.group(1)!).clamp(0, 23);
-      final m = (tm.group(2) != null ? int.parse(tm.group(2)!) : 0).clamp(0, 59);
+      var h = int.parse(tm.group(1)!);
+      final minToken = tm.group(2);
+      final m = minToken == '半'
+          ? 30
+          : (minToken != null ? int.parse(minToken) : 0).clamp(0, 59);
+      final ampmToken = tm.group(3)?.toLowerCase();
+      final isPm = ampmToken == 'pm' ||
+          RegExp(r'(午後|夕方|夜|\bpm\b)', caseSensitive: false).hasMatch(s);
+      final isAm = ampmToken == 'am' ||
+          RegExp(r'(午前|朝|\bam\b)', caseSensitive: false).hasMatch(s);
+      if (isPm && h >= 1 && h <= 11) {
+        h += 12;
+      } else if (isAm && h == 12) {
+        h = 0;
+      }
+      int mask = everydayMask;
+      if (RegExp(r'(1回だけ|一回だけ|1回のみ|\bonce\b)', caseSensitive: false).hasMatch(s)) {
+        mask = 0x00;
+      } else if (RegExp(r'(平日|weekdays?|月[〜~\-]金)', caseSensitive: false).hasMatch(s)) {
+        mask = weekdaysMask;
+      } else if (RegExp(r'(週末|土日|weekends?)', caseSensitive: false).hasMatch(s)) {
+        mask = weekendsMask;
+      }
       return NaturalCommand(
         type: NaturalCommandType.alarmSet,
         slot: slot,
-        hour: h,
+        hour: h.clamp(0, 23),
         minute: m,
+        repeatMask: mask,
       );
+    }
+
+    // 11. Fallback: bare city name with no alarm context -> switch Home city
+    if (!hasAlarmWord) {
+      final cityIdx = _matchCityIndex(s);
+      if (cityIdx != null) {
+        return NaturalCommand(type: NaturalCommandType.setHomeCity, cityIndex: cityIdx);
+      }
     }
 
     return null;

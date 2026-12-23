@@ -8,6 +8,7 @@ import '../../../../data/services/ai_watch_parser_service.dart';
 import '../../../../data/services/local_prefs_service.dart';
 import '../../../../data/services/moser_ble_service.dart';
 import '../../../../data/services/voice_input_service.dart';
+import '../../../../data/services/widget_bridge_service.dart';
 import '../../../../domain/models/moser_protocol.dart';
 import '../../../../domain/models/watch_models.dart';
 import '../../../core/chime_player.dart';
@@ -40,15 +41,18 @@ class WatchViewModel extends ChangeNotifier {
     required LocalPrefsService prefsService,
     AiWatchParserService? aiService,
     VoiceInputService? voiceService,
+    WidgetBridgeService? widgetBridge,
   })  : _ble = bleService,
         _prefs = prefsService,
         _ai = aiService ?? AiWatchParserService(),
-        _voice = voiceService ?? VoiceInputService() {
+        _voice = voiceService ?? VoiceInputService(),
+        _widgetBridge = widgetBridge ?? WidgetBridgeService() {
     _ble.onDisconnected = () {
       if (_isConnected) {
         _isConnected = false;
         _battery = null;
         _deviceInfo = null;
+        _syncWidgetSnapshot();
         _setStatus(strings.msgDisconnected, StatusKind.idle);
       }
     };
@@ -58,6 +62,7 @@ class WatchViewModel extends ChangeNotifier {
   final LocalPrefsService _prefs;
   final AiWatchParserService _ai;
   final VoiceInputService _voice;
+  final WidgetBridgeService _widgetBridge;
 
   static const List<int> sliderSteps = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
@@ -70,6 +75,7 @@ class WatchViewModel extends ChangeNotifier {
 
   MoserFumeTheme _theme = MoserFumeTheme.blue;
   String _langCode = 'ja';
+  String? _voiceLangOverride;
   int _userId = 0;
   bool _soundEnabled = true;
   AiConfig _aiConfig = const AiConfig();
@@ -107,10 +113,37 @@ class WatchViewModel extends ChangeNotifier {
   bool _onboardingDone = true;
   String? _troubleshootKind; // 'not_found' | 'auth_e1'
   int _troubleshootNonce = 0;
+  int? _quickOnceTargetEpochSec;
+  String? _quickOnceLabel;
+  WidgetDeepLinkAction? _pendingWidgetAction;
+  int _widgetActionNonce = 0;
+
+  WidgetDeepLinkAction? get pendingWidgetAction => _pendingWidgetAction;
+  int get widgetActionNonce => _widgetActionNonce;
+
+  void clearPendingWidgetAction() {
+    _pendingWidgetAction = null;
+  }
+
+  void _syncWidgetSnapshot() {
+    _widgetBridge.syncSnapshot(
+      theme: _theme,
+      activeCity: activeCity,
+      alarms: _alarms,
+      isConnected: _isConnected,
+      isDemoMode: _demoMode,
+      aiConfigured: _aiConfig.isConfigured,
+      batteryPercent: _battery,
+      quickOnceTargetEpochSec: _quickOnceTargetEpochSec,
+      quickOnceLabel: _quickOnceLabel,
+    );
+  }
 
   // Getters
   MoserFumeTheme get theme => _theme;
   String get langCode => _langCode;
+  String get effectiveVoiceLang => _voiceLangOverride ?? _langCode;
+  bool get isCustomVoiceLang => _voiceLangOverride != null && _voiceLangOverride != _langCode;
   AppStrings get strings => AppStrings.of(_langCode);
   int get userId => _userId;
   bool get soundEnabled => _soundEnabled;
@@ -150,7 +183,7 @@ class WatchViewModel extends ChangeNotifier {
   DateTime get currentWatchTime => activeCity.nowInCity(baseUtc: _now.toUtc());
 
   DateTime get sliderTargetTime =>
-      activeCity.nowInCity(baseUtc: (_watchStatus?.watchUtc ?? _now.toUtc()), addMinutes: sliderMinutes);
+      activeCity.quickTargetInCity(baseUtc: (_watchStatus?.watchUtc ?? _now.toUtc()), addMinutes: sliderMinutes);
 
   int get moodIndex {
     final m = sliderMinutes;
@@ -178,11 +211,42 @@ class WatchViewModel extends ChangeNotifier {
       final sys = PlatformDispatcher.instance.locale.languageCode.toLowerCase();
       _langCode = AppStrings.supportedCodes.contains(sys) ? sys : 'en';
     }
+    final savedVoiceLang = await _prefs.getVoiceLang();
+    if (savedVoiceLang != null && AppStrings.supportedCodes.contains(savedVoiceLang)) {
+      _voiceLangOverride = savedVoiceLang;
+    }
     _statusMessage = strings.ready;
     _clockTimer = Timer.periodic(const Duration(seconds: 15), (_) {
       _now = DateTime.now();
+      if (_quickOnceTargetEpochSec != null &&
+          _now.millisecondsSinceEpoch >= _quickOnceTargetEpochSec! * 1000 + 2000) {
+        _quickOnceTargetEpochSec = null;
+        _quickOnceLabel = null;
+        _widgetBridge.endLiveActivity();
+        _syncWidgetSnapshot();
+      }
       notifyListeners();
     });
+    final savedOnceMeta = await _prefs.getQuickOneShotMeta();
+    final expiresAtMs = savedOnceMeta?['expiresAtMs'];
+    if (expiresAtMs != null && expiresAtMs > DateTime.now().millisecondsSinceEpoch) {
+      _quickOnceTargetEpochSec = (expiresAtMs - 60000) ~/ 1000;
+    }
+    await _widgetBridge.initialize(
+      onAction: (action) {
+        _pendingWidgetAction = action;
+        _widgetActionNonce++;
+        notifyListeners();
+      },
+      onThemeSynced: (synced) {
+        if (synced != _theme) {
+          _theme = synced;
+          _prefs.setThemeId(synced.id);
+          notifyListeners();
+        }
+      },
+    );
+    _syncWidgetSnapshot();
     notifyListeners();
   }
 
@@ -196,6 +260,7 @@ class WatchViewModel extends ChangeNotifier {
   void setTheme(MoserFumeTheme next) {
     _theme = next;
     _prefs.setThemeId(next.id);
+    _syncWidgetSnapshot();
     notifyListeners();
   }
 
@@ -209,6 +274,14 @@ class WatchViewModel extends ChangeNotifier {
       _statusMessage = strings.ready;
       _statusKind = StatusKind.idle;
     }
+    notifyListeners();
+  }
+
+  void setVoiceLang(String code) {
+    if (!AppStrings.supportedCodes.contains(code)) return;
+    _voiceLangOverride = code;
+    _prefs.setVoiceLang(code);
+    HapticFeedback.selectionClick();
     notifyListeners();
   }
 
@@ -228,6 +301,7 @@ class WatchViewModel extends ChangeNotifier {
   Future<void> saveAiConfig(AiConfig next) async {
     _aiConfig = next;
     await _prefs.setAiConfig(next);
+    _syncWidgetSnapshot();
     _setStatus(strings.aiSavedMsg, StatusKind.ok);
   }
 
@@ -473,6 +547,7 @@ class WatchViewModel extends ChangeNotifier {
     if (wt.cities.isNotEmpty) {
       _cityIndices = wt.cities.map((c) => c.index).toList();
     }
+    _syncWidgetSnapshot();
   }
 
   void _applyAlarms(List<AlarmItem> alarms) {
@@ -483,6 +558,12 @@ class WatchViewModel extends ChangeNotifier {
       _editMinute = cur.minute;
       _editMask = cur.repeatMask;
       _editEnabled = cur.enabled;
+      if (!_alarms[1].enabled && _quickOnceTargetEpochSec != null) {
+        _quickOnceTargetEpochSec = null;
+        _quickOnceLabel = null;
+        _widgetBridge.endLiveActivity();
+      }
+      _syncWidgetSnapshot();
     }
   }
 
@@ -523,6 +604,7 @@ class WatchViewModel extends ChangeNotifier {
       dstEnabled: _isDst,
       rtcDriftSec: 0,
     );
+    _syncWidgetSnapshot();
   }
 
   Future<void> connectAndRead({WatchPicker? picker}) async {
@@ -580,6 +662,7 @@ class WatchViewModel extends ChangeNotifier {
       _battery = null;
       _deviceInfo = null;
       _watchStatus = null;
+      _syncWidgetSnapshot();
       _setStatus(strings.msgDisconnected, StatusKind.idle);
       return;
     }
@@ -587,17 +670,33 @@ class WatchViewModel extends ChangeNotifier {
     _isConnected = false;
     _battery = null;
     _deviceInfo = null;
+    _syncWidgetSnapshot();
     _setStatus(strings.msgDisconnected, StatusKind.idle);
+  }
+
+  static DateTime computeWatchAlarmRingDate({
+    required DateTime targetInCity,
+    int rtcDriftSec = 0,
+  }) {
+    final targetMinuteUtc = targetInCity.toUtc().subtract(
+      Duration(
+        seconds: targetInCity.second,
+        milliseconds: targetInCity.millisecond,
+        microseconds: targetInCity.microsecond,
+      ),
+    );
+    return targetMinuteUtc.subtract(Duration(seconds: rtcDriftSec));
   }
 
   Future<void> setAlarm2InMinutes(
     int minutes, {
     WatchPicker? picker,
+    String? presetLabel,
   }) async {
     _setStatus(strings.msgAlarmInBusy(minutes), StatusKind.busy);
     if (_demoMode) {
       await Future<void>.delayed(const Duration(milliseconds: 160));
-      final target = activeCity.nowInCity(baseUtc: DateTime.now().toUtc(), addMinutes: minutes);
+      final target = activeCity.quickTargetInCity(baseUtc: DateTime.now().toUtc(), addMinutes: minutes);
       final mask = switch (_quickRepeatMode) {
         QuickRepeatMode.everyday => MoserProtocol.everydayMask,
         QuickRepeatMode.weekdays => MoserProtocol.weekdaysMask,
@@ -608,6 +707,24 @@ class WatchViewModel extends ChangeNotifier {
         _alarms[1].copyWith(hour: target.hour, minute: target.minute, repeatMask: mask, enabled: true),
       ]);
       final hhmm = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
+      if (_quickRepeatMode == QuickRepeatMode.once) {
+        final targetDate = computeWatchAlarmRingDate(targetInCity: target);
+        _quickOnceTargetEpochSec = targetDate.millisecondsSinceEpoch ~/ 1000;
+        _quickOnceLabel = presetLabel;
+        await _widgetBridge.startLiveActivity(
+          targetDate: targetDate,
+          theme: _theme,
+          activeCity: activeCity,
+          alarmTimeText: hhmm,
+          minutesSet: minutes,
+          presetLabel: presetLabel,
+        );
+      } else {
+        _quickOnceTargetEpochSec = null;
+        _quickOnceLabel = null;
+        await _widgetBridge.endLiveActivity();
+      }
+      _syncWidgetSnapshot();
       _setStatus(strings.msgAlarmInOk(hhmm, minutes), StatusKind.ok, celebrate: true);
       return;
     }
@@ -615,7 +732,7 @@ class WatchViewModel extends ChangeNotifier {
       if (!await _ensureConnected(picker)) return;
       final wt = await _ble.readWatchStatus();
       _applyStatus(wt);
-      final target = activeCity.nowInCity(baseUtc: wt.watchUtc ?? DateTime.now().toUtc(), addMinutes: minutes);
+      final target = activeCity.quickTargetInCity(baseUtc: wt.watchUtc ?? DateTime.now().toUtc(), addMinutes: minutes);
       final mask = switch (_quickRepeatMode) {
         QuickRepeatMode.everyday => MoserProtocol.everydayMask,
         QuickRepeatMode.weekdays => MoserProtocol.weekdaysMask,
@@ -629,17 +746,35 @@ class WatchViewModel extends ChangeNotifier {
         enabled: true,
       );
       _applyAlarms(alarms);
+      final hhmm = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
       if (_quickRepeatMode == QuickRepeatMode.once) {
+        final targetDate = computeWatchAlarmRingDate(
+          targetInCity: target,
+          rtcDriftSec: wt.rtcDriftSec ?? 0,
+        );
+        _quickOnceTargetEpochSec = targetDate.millisecondsSinceEpoch ~/ 1000;
+        _quickOnceLabel = presetLabel;
         await _prefs.setQuickOneShotMeta({
           'hour': target.hour,
           'minute': target.minute,
           'mask': mask,
-          'expiresAtMs': DateTime.now().millisecondsSinceEpoch + (minutes + 1) * 60000,
+          'expiresAtMs': targetDate.millisecondsSinceEpoch + 60000,
         });
+        await _widgetBridge.startLiveActivity(
+          targetDate: targetDate,
+          theme: _theme,
+          activeCity: activeCity,
+          alarmTimeText: hhmm,
+          minutesSet: minutes,
+          presetLabel: presetLabel,
+        );
       } else {
+        _quickOnceTargetEpochSec = null;
+        _quickOnceLabel = null;
         await _prefs.setQuickOneShotMeta(null);
+        await _widgetBridge.endLiveActivity();
       }
-      final hhmm = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
+      _syncWidgetSnapshot();
       _setStatus(strings.msgAlarmInOk(hhmm, minutes), StatusKind.ok, celebrate: true);
     } catch (e) {
       _setStatus('${strings.errPrefix}: $e', StatusKind.error);
@@ -855,7 +990,7 @@ class WatchViewModel extends ChangeNotifier {
     _setStatus(strings.voiceListening, StatusKind.busy);
     try {
       final spoken = await _voice.listenOnce(
-        _langCode,
+        effectiveVoiceLang,
         onPartial: (partial) {
           _liveTranscript = partial;
           onTranscribed?.call(partial);
@@ -945,9 +1080,31 @@ class WatchViewModel extends ChangeNotifier {
         _selectedAlarmSlot = cmd.slot;
         _editHour = cmd.hour ?? 7;
         _editMinute = cmd.minute ?? 0;
-        _editMask = MoserProtocol.everydayMask;
+        _editMask = cmd.repeatMask ?? MoserProtocol.everydayMask;
         _editEnabled = true;
         await saveSelectedAlarm(picker: picker);
+      case NaturalCommandType.setHomeCity:
+        final idx = cmd.cityIndex;
+        if (idx != null && kCityByIndex.containsKey(idx)) {
+          final rest = _cityIndices.where((i) => i != idx).toList();
+          _cityIndices = [idx, ...rest].take(6).toList();
+          notifyListeners();
+          await saveCities(picker: picker);
+        }
+      case NaturalCommandType.set24h:
+        if (cmd.enabled != null && cmd.enabled != _is24h) {
+          await togglePref(is24hPref: true, picker: picker);
+        } else {
+          _setStatus(strings.msgPrefsOk, StatusKind.ok);
+        }
+      case NaturalCommandType.setDst:
+        if (cmd.enabled != null && cmd.enabled != _isDst) {
+          await togglePref(is24hPref: false, picker: picker);
+        } else {
+          _setStatus(strings.msgPrefsOk, StatusKind.ok);
+        }
+      case NaturalCommandType.syncTime:
+        await syncRtc(picker: picker);
     }
     final isErr = _statusKind == StatusKind.error;
     await _recordAiHistory(trimmed, _statusMessage, isError: isErr);

@@ -19,6 +19,7 @@ class LocalPrefsService {
   static const _kUserId = 'moser_m1_user_id';
   static const _kTheme = 'moser_theme';
   static const _kLang = 'moser_lang';
+  static const _kVoiceLang = 'moser_voice_lang';
   static const _kSound = 'moser_sound_enabled';
   static const _kAiProvider = 'moser_ai_provider';
   static const _kAiApiKey = 'moser_ai_api_key';
@@ -57,6 +58,20 @@ class LocalPrefsService {
   Future<void> setLang(String code) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kLang, code);
+  }
+
+  Future<String?> getVoiceLang() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_kVoiceLang);
+  }
+
+  Future<void> setVoiceLang(String? code) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (code == null || code.isEmpty) {
+      await prefs.remove(_kVoiceLang);
+    } else {
+      await prefs.setString(_kVoiceLang, code);
+    }
   }
 
   Future<bool> getSoundEnabled() async {
