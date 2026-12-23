@@ -62,6 +62,15 @@ I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giv
 | **Optional BYOK Multi-Provider AI (Mobile)** | Direct device-to-provider HTTPS (no proxy server) for multi-action conversational prompts across **OpenAI**, **Google Gemini**, **Anthropic Claude**, and **Custom** endpoints. Keys are stored encrypted in **iOS Keychain / Android Keystore (Write-Only)**. |
 | **Alarms 1 & 2 / GMT / Precision RTC** | 1-tap ON/OFF & bottom-sheet editor, all 37 Moser GMT cities (Home + GMT 1–5, Set Current City as Home), **whole-second boundary (−35ms) `±0s` UTC RTC sync**, 24H/12H & Auto DST toggles, and BLE `0x180A` Device Info. |
 
+> [!NOTE]
+> **Why Quick Alarm (`+N min`) Can Vary by up to `±30 Seconds` (and What Exact Time Gets Set)**
+> - **Hardware Reason**: The Calibre D10 / Off-Grid watch stores alarms at **hour & minute resolution only** and always rings at **`:00` seconds** (the watch firmware has no second-level countdown timer).
+> - **Actual Scheduled Time (Nearest-Minute Rounding)**: To keep the real wait as close as possible to your chosen duration, Off-Grid+ rounds the current seconds to the nearest minute (`00–29s` rounds down; `30–59s` rounds up by `+1 min`).
+> - **Example (`+3 min` set)**:
+>   - Set at `12:00:10` (00–29s) → Scheduled for **`12:03:00`** (actual wait: **2m 50s**)
+>   - Set at `12:00:40` (30–59s) → Rounded up to **`12:04:00`** (actual wait: **3m 20s**)
+> - As a result, a `+3 min` alarm always rings in **2m 31s – 3m 30s (within `±30s`)**. Because Dynamic Island and the in-app Live Countdown Card sync to the watch's exact `:00`-second ring time (plus RTC drift compensation), starting at `2:50` or `3:20` is **intentional and matches the physical watch alarm to the second**.
+
 ---
 
 ## On-Device Natural Language Guide (Zero AI Key · 100% Offline)

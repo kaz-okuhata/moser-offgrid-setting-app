@@ -32,9 +32,12 @@
 - **おすすめ（ID 調査不要）**: 純正アプリ側で時計の登録を解除すれば、`Off-Grid+` の `m1_user_id = 0`（ゲスト）のまま単独で利用できます。
 - **純正アプリと併用したい場合**: [README.md](./README.md) の手順で一度だけ `m1_user_id` を取得し、設定タブの「時計アカウント認証」へ入力してください。
 
-### Q3. クイック Alarm 2 の「1回だけ」設定はどう動きますか？
+### Q3. クイック Alarm 2 の「1回だけ」設定はどう動きますか？なぜ 3 分設定でも少しズレるのですか？
 - 指定時刻に 1回だけ鳴動するように書き込み（`mask=0x00, enabled=1`）、鳴動時刻を過ぎた後の次回接続時にアプリ側で自動的に OFF へ戻します。パスタのタイマーやパワーナップなど、日常の単発タイマーとして安心してお使いいただけます。
-- **ご注意（`±30秒` の丸め誤差）**: 時計本体のアラーム仕様は「時・分」単位（`:00` 秒鳴動）のため、`+N分` 設定時は現在秒が 30 秒以上なら `+1分` 繰り上げる四捨五入を行い、実鳴動との差を常に **±30秒以内** に収めています（Dynamic Island のカウントダウンも時計の実際の鳴動秒に一致します）。
+- **ご注意（時計の性質による `±30秒` の丸め誤差と実際の設定時刻）**:
+  - 時計本体のアラームは **「時・分」単位のみ** で保存され、**毎分ちょうど `:00` 秒に鳴動** するハードウェア仕様です（秒単位タイマーはありません）。
+  - そのため `+N分` 設定時は、現在時刻の秒を四捨五入します（`00〜29秒` は切り捨て、`30〜59秒` は `+1分` 繰り上げ）。
+  - **例（`+3分` 設定時）**: `12:00:10` にセット → **`12:03:00`**（待ち時間 **2分50秒**）／`12:00:40` にセット → **`12:04:00`**（待ち時間 **3分20秒**）。実際の待ち時間は常に **設定分数 ±30秒以内**（`+3分` なら **2分31秒〜3分30秒**）になり、Dynamic Island のカウントダウンもこの実鳴動時刻に正確に一致します。
 
 ### Q4. AI アシスタントの API キーは安全ですか？
 - API キーは **iOS Keychain / Android Keystore に端末内暗号化保存** され、設定後は画面上から二度と閲覧できない Write-Only 設計です。開発者のサーバーへは一切送信されません（オフライン時は内蔵パーサーで自動動作します）。
@@ -72,7 +75,7 @@ Welcome to the official support page for **Off-Grid+** (Unofficial Calibre D10 /
 
 - **Watch Not Found**: Ensure the official app is force-quit, press the watch pusher once to wake it up, and keep Bluetooth enabled nearby.
 - **Auth Mismatch (`0xE1`)**: The watch is bound to an official app account ID. Either unpair the watch in the official app to use Guest Mode (`0`), or set your `m1_user_id` under **Settings → Watch Account Auth** (see [README.en.md](./README.en.md)).
-- **One-Shot ("Once") Quick Alarm 2**: Writes `mask=0x00, enabled=1` so it rings once at the target time, and automatically turns Alarm 2 OFF on your next reconnect after expiration. Because the watch hardware stores alarms at 1-minute resolution (ringing at `:00` seconds), `+N min` uses nearest-minute rounding (`+1 min` when current seconds ≥ 30) so the actual ring time stays within **±30 seconds** (and Dynamic Island counts down to that exact ring second).
+- **One-Shot ("Once") Quick Alarm 2 & Why `+3 min` Can Vary by `±30s`**: Writes `mask=0x00, enabled=1` so it rings once at the target time, and automatically turns Alarm 2 OFF on your next reconnect after expiration. Because the watch hardware stores alarms at 1-minute resolution only (always ringing at `:00` seconds), `+N min` rounds current seconds to the nearest minute (`00–29s` rounds down; `30–59s` rounds up `+1 min`). For example, setting `+3 min` at `12:00:10` schedules `12:03:00` (2m 50s wait), while setting it at `12:00:40` schedules `12:04:00` (3m 20s wait). The actual wait is always within **±30 seconds** (`2m 31s – 3m 30s` for `+3m`), and Dynamic Island counts down to that exact watch ring second.
 - **BYOK AI API Key Privacy**: Stored encrypted in iOS Keychain / Android Keystore (write-only; never revealed again). Command text goes directly from your device to your chosen AI provider, never to the developer.
 - **Switching Watches**: Go to **Settings → Switch Watch** to forget the remembered watch and scan again (multi-watch pickers show `#XXXX` and sort by proximity).
 - **In-App Tip Jar & Refunds**: Every feature of Off-Grid+ is **100% free** with no ads or subscriptions. The iOS Tip Jar is strictly optional. Because all payments are processed by Apple, any refund requests must be submitted through [reportaproblem.apple.com](https://reportaproblem.apple.com/).
