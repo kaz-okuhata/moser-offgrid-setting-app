@@ -14,7 +14,7 @@
 <!-- Quick Navigation Menu -->
 | Documents | Jump to Section | Code & Releases |
 | :--- | :--- | :--- |
-| [English README](./README.en.md) · [日本語](./README.md) | [Key Features](#key-features-v110-ios-widgetkit--live-activity--ephemeris) · [On-Device Commands](#on-device-natural-language-commands-zero-ai-key--100-offline) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
+| [English README](./README.en.md) · [日本語](./README.md) | [Key Features](#key-features-v110-ios-widgetkit--live-activity--ephemeris) · [On-Device Guide](#on-device-natural-language-guide-zero-ai-key--100-offline) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
 | [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [Architecture](#system-architecture) · [Getting Started](#getting-started-end-users) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
 | [License (AGPL-3.0)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Product Page (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
 
@@ -64,25 +64,50 @@ I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giv
 
 ---
 
-## On-Device Natural Language Commands (Zero AI Key · 100% Offline)
+## On-Device Natural Language Guide (Zero AI Key · 100% Offline)
 
-Even **without configuring any cloud AI API key**, Off-Grid+ runs a deterministic **On-Device 6-language parser** ([moser_protocol.dart](./mobile/lib/domain/models/moser_protocol.dart) `parseNaturalLanguage`) locally at **0ms latency and 100% offline** (full-width digits and phrasing variations are normalized automatically):
+Even **without configuring any cloud AI API key (OpenAI / Gemini / Claude)**, Off-Grid+ includes a deterministic **On-Device 6-language parser** ([moser_protocol.dart](./mobile/lib/domain/models/moser_protocol.dart) `parseNaturalLanguage`) that handles almost all everyday watch operations **100% offline, free, and at 0ms latency**.
+
+Whether you are in Airplane Mode, underground, or traveling abroad without mobile data, simply tap the microphone in the AI tab (or the `Voice` pill on the Home Screen widget) and speak naturally. Full-width digits and multilingual phrasing variations are normalized automatically.
+
+### What You Can Do (With Ready-to-Use Phrases)
+
+1. **Quick Relative Timers (`+N min` / `+N hours` from now)**
+   - Speak how many minutes or hours from now you want the watch to ring (up to 24 hours / 1440 min). Defaults to **Alarm 2** (which also launches the **Dynamic Island live countdown** on iPhone), or specify `alarm 1`.
+   - **Examples**: `in 15 minutes` / `+10m` / `1h 30m` / `2 hours` / `alarm 1 in 5 min` / `15分後` / `1時間半後`
+2. **Exact-Time Alarms (With Repeat Rules)**
+   - Supports `HH:mm`, `7pm`, `6:30am`, `18h15`, and Japanese time phrasing. Add **`once`** (`0x00`), **`weekdays`** (`0x3E`), or **`weekends`** (`0x41`) to set repeat masks automatically (defaults to `everyday` `0x7F`).
+   - **Examples**: `7:30 weekdays` / `7pm once` / `alarm 1 at 6:30am` / `9:00 weekends` / `平日7時半` / `午後6時15分に1回だけ`
+3. **Cancel / Disable Alarms**
+   - Turn Alarm 1 or Alarm 2 OFF instantly by voice (cancelling Alarm 2 also ends any active Dynamic Island Live Activity).
+   - **Examples**: `turn off alarm` / `disable alarm 1` / `alarm 2 off` / `アラームオフ` / `アラーム1を消して`
+4. **Switch GMT Home City (All 37 Moser Cities)**
+   - Promote any of the 37 supported cities to Home in one phrase—or even just say the **bare city name** (e.g., `London`, `Tokyo`, `Schaffhausen`) when no alarm words are present.
+   - **Examples**: `set London as home` / `switch to New York` / `Paris` / `ロンドンをホームにして` / `シンガポール`
+5. **Watch Display Preferences (24H / 12H & Auto DST)**
+   - Toggle 24-hour display (`0x24`) or Automatic Daylight Saving Time (`0x25`) without opening the Settings tab.
+   - **Examples**: `24 hour format` / `24h off` / `12h mode` / `enable DST` / `daylight saving off` / `24時間表示` / `サマータイムオフ`
+6. **Precision RTC Time Sync (`±0s`)**
+   - Sync the watch's internal UTC clock to your phone's exact whole-second boundary (−35ms compensation).
+   - **Examples**: `sync time` / `sync the clock` / `time sync` / `時刻同期` / `時計を合わせて`
+
+### Quick Reference Table (6 Languages: JA / EN / FR / DE / IT / ES)
 
 | Category | Watch Action | English / Multilingual Examples | Japanese Examples |
 | :--- | :--- | :--- | :--- |
-| **1. Relative Timer (Minutes)** | Sets Alarm `+N min` from now (defaults to Alarm 2; supports Alarm 1; 1–1440m) | `in 15 minutes` / `+10m` / `alarm 1 in 5 min` / `dans 15 minutes` | `15分後` / `3分後に鳴らして` / `アラーム1を20分後` / `+7分` |
-| **2. Relative Timer (Hours / Combined)** | Converts `Xh Ym`, `X.5h`, or `X hours` into minutes (up to 24h) | `1h 30m` / `2 hours` / `1 heure 15 min` / `2 Stunden` | `1時間半後` / `1時間20分後` / `2時間後` |
-| **3. Absolute Alarm (With Repeat Rules)** | Sets exact time (`HH:mm`, `7pm`, `18h15`, etc.) with `once` (`0x00`), `weekdays` (`0x3E`), `weekends` (`0x41`), or default `everyday` (`0x7F`) | `7:30 weekdays` / `7pm once` / `alarm 1 at 6:30am` / `9:00 weekends` / `18h15` | `朝7時にアラーム1` / `平日7時半` / `週末9時` / `午後6時15分に1回だけ` |
-| **4. Disable Alarm** | Turns OFF Alarm 1 or Alarm 2 (defaults to Alarm 2) | `turn off alarm` / `disable alarm 1` / `alarm 2 off` / `alarme 1 off` | `アラームオフ` / `アラーム1を消して` / `アラーム2を止めて` |
-| **5. GMT Home City Switch** | Promotes any of the 37 Moser cities to Home (also works with bare city names) | `set London as home` / `switch to New York` / `Schaffhausen` / `Paris` | `ロンドンをホームにして` / `東京に変更` / `シンガポール` |
-| **6. 24H / 12H Format** | Toggles watch 24-hour display (`0x24`) ON/OFF | `24 hour format` / `24h off` / `12h mode` | `24時間表示` / `24時間表示オフ` / `12時間表示にして` |
-| **7. Auto DST** | Toggles Automatic Daylight Saving Time (`0x25`) ON/OFF | `enable DST` / `daylight saving off` / `DST off` | `サマータイムオン` / `サマータイムオフ` / `DSTオフ` |
-| **8. Precision RTC Sync** | Syncs phone UTC time to the watch on the whole-second boundary (−35ms) | `sync time` / `sync the clock` / `time sync` / `synchroniser` | `時刻同期` / `時刻を合わせて` / `RTC同期` |
+| **Relative Timer (Minutes)** | Sets Alarm 2 (or 1) `+N min` from now (1–1440m) | `in 15 minutes` / `+10m` / `alarm 1 in 5 min` | `15分後` / `+7分` / `アラーム1を20分後` |
+| **Relative Timer (Hours)** | Converts `Xh Ym` / `X.5h` / `X hours` into minutes | `1h 30m` / `2 hours` / `1 heure 15 min` | `1時間半後` / `1時間20分後` / `2時間後` |
+| **Absolute Alarm** | Sets exact time + repeat (`once / weekdays / weekends / everyday`) | `7:30 weekdays` / `7pm once` / `18h15` | `平日7時半` / `午後6時15分に1回だけ` |
+| **Disable Alarm** | Turns OFF Alarm 1 or Alarm 2 | `turn off alarm` / `disable alarm 1` | `アラームオフ` / `アラーム1を消して` |
+| **GMT Home City** | Promotes any of the 37 cities to Home (bare city names supported) | `set London as home` / `New York` | `ロンドンをホームにして` / `シンガポール` |
+| **24H / 12H Format** | Toggles 24-hour display (`0x24`) ON/OFF | `24 hour format` / `12h mode` | `24時間表示` / `12時間表示にして` |
+| **Auto DST** | Toggles Auto DST (`0x25`) ON/OFF | `enable DST` / `daylight saving off` | `サマータイムオン` / `DSTオフ` |
+| **Precision RTC Sync** | Syncs UTC time on whole-second boundary (−35ms) | `sync time` / `sync the clock` | `時刻同期` / `時計を合わせて` |
 
 > [!TIP]
-> **On-Device vs. Optional BYOK Cloud AI**
-> - **On-Device (Default, Free, Offline)**: Handles all single-intent daily commands above with zero API keys. The widget displays `Voice` (`On-Device`).
-> - **BYOK Cloud AI (Optional)**: Adds multi-action conversational parsing (e.g., *"Set Alarm 1 for 7 AM weekdays, switch Home to London, and sync the clock"*). When configured, the widget pill automatically upgrades to `Voice AI`.
+> **On-Device vs. Optional BYOK Cloud AI & Independent Voice Language**
+> - **On-Device (Default, Free, Offline)**: Handles every single-intent command above with zero API keys. The widget displays `Voice` (`On-Device`).
+> - **BYOK Cloud AI (Optional)**: Only needed if you want multi-action conversational prompts (e.g., *"Set Alarm 1 for 7 AM weekdays, switch Home to London, and sync the clock"*). When configured, the widget pill automatically upgrades to `Voice AI`.
 > - **Independent Voice Language**: Pick your spoken recognition language (`JA / EN / FR / DE / IT / ES`) independently from the app UI language in the AI tab header.
 
 ---
