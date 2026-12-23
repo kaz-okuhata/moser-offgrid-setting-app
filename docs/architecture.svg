@@ -30,8 +30,8 @@
   <rect x="1" y="1" width="1118" height="558" rx="21" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
 
   <!-- Header -->
-  <text x="36" y="44" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="20" font-weight="800" letter-spacing="1.2">OFF-GRID+ · SYSTEM ARCHITECTURE (v1.0.0)</text>
-  <text x="36" y="66" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5">Unofficial Calibre D10 / Off-Grid Companion — Native iOS / Android (Flutter) &amp; Self-Hosted Web PWA</text>
+  <text x="36" y="44" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="20" font-weight="800" letter-spacing="1.2">OFF-GRID+ · SYSTEM ARCHITECTURE (v1.1.0)</text>
+  <text x="36" y="66" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5">Unofficial Calibre D10 / Off-Grid Companion — Native iOS / Android (Flutter), WidgetKit &amp; Live Activity, Self-Hosted Web PWA</text>
 
   <!-- Column 1: CI / Cloud / BYOK AI -->
   <rect x="34" y="92" width="300" height="432" rx="18" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.08)"/>
@@ -66,14 +66,14 @@
   <rect x="402" y="138" width="320" height="218" rx="14" fill="#090e18" stroke="rgba(56,189,248,0.4)"/>
   <text x="418" y="162" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="800">Mobile Native (mobile/ · Flutter)</text>
   <text x="418" y="180" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="600">iOS CoreBluetooth + Android BluetoothGatt</text>
-  <text x="418" y="201" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Layered MVVM: domain / data / ui (6 Langs)</text>
-  <text x="418" y="218" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Authentic Off-Grid Dial + Horological Gauge</text>
-  <text x="418" y="235" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Native Voice (moser/voice): SFSpeechRecognizer</text>
-  <text x="418" y="252" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">  + Real-time RMS Audio-Reactive Waveform</text>
-  <text x="418" y="269" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Offline 6-Lang Regex Fallback + PCM Chime</text>
+  <text x="418" y="201" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Layered MVVM + Offline NOAA Solar Horizon &amp; Moon</text>
+  <text x="418" y="218" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Authentic Off-Grid Dial + Live Countdown + Gauge</text>
+  <text x="418" y="235" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• WidgetKit + Dynamic Island (App Group, 0-1 reload)</text>
+  <text x="418" y="252" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Native Voice (Independent 6-Lang) + RMS Waveform</text>
+  <text x="418" y="269" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• On-Device 6-Lang NLP (Zero AI Key) + PCM Chime</text>
   <text x="418" y="286" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Fast Reconnect + Auto Disconnect + Demo Mode</text>
   <text x="418" y="303" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Whole-Second RTC (±0s) + StoreKit 2 Tip Jar</text>
-  <text x="418" y="320" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">flutter_blue_plus · flutter_secure_storage · audioplayers</text>
+  <text x="418" y="320" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">100% SwiftPM · MethodChannel(voice/widget/tipjar)</text>
   <text x="418" y="338" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10.5">Keychain (this_device) · Android allowBackup=false</text>
 
   <rect x="402" y="372" width="320" height="134" rx="14" fill="#090e18" stroke="rgba(255,255,255,0.12)"/>

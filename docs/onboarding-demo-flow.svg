@@ -22,7 +22,7 @@
   <rect width="1120" height="460" rx="22" fill="url(#bg)"/>
   <rect x="1" y="1" width="1118" height="458" rx="21" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
 
-  <text x="36" y="42" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="19" font-weight="800" letter-spacing="1.1">OFF-GRID+ · ONBOARDING, BLE AUTO-CONNECT &amp; DEMO MODE FLOW</text>
+  <text x="36" y="42" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="19" font-weight="800" letter-spacing="1.1">OFF-GRID+ · ONBOARDING, BLE AUTO-CONNECT &amp; DEMO MODE FLOW (v1.1.0)</text>
   <text x="36" y="64" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="12">Guest Mode (0) Default · Fast Direct Reconnect · #XXXX + RSSI Picker · Guided Recovery · App Store Review Demo Mode</text>
 
   <!-- Node 1: First Launch -->
@@ -50,14 +50,14 @@
   <text x="586" y="166" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Battery % (0x180F) + Icon</text>
   <text x="586" y="184" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• UTC RTC (±0s) + Active City</text>
   <text x="586" y="202" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Alarms 1&amp;2 + Expired Once OFF</text>
-  <text x="586" y="220" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Device Info (0x180A) + Auto Disc</text>
+  <text x="586" y="220" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Device Info (0x180A) + Widget Sync</text>
 
   <!-- Node 4: Live Disconnect Listener -->
   <rect x="860" y="96" width="224" height="148" rx="16" fill="url(#card)" stroke="rgba(255,255,255,0.14)"/>
   <text x="876" y="122" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">4. AUTO-DISCONNECT</text>
   <text x="876" y="144" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">connectionState Stream</text>
   <text x="876" y="166" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Out-of-range / sleep detected</text>
-  <text x="876" y="184" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Clears stale battery &amp; info</text>
+  <text x="876" y="184" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Clears stale state + Widget NO WATCH</text>
   <text x="876" y="202" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Next action auto-reconnects</text>
   <text x="876" y="220" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">  &amp; re-hydrates full watch state</text>
 
@@ -73,7 +73,7 @@
   <text x="678" y="312" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">VIRTUAL WATCH DEMO MODE (APP STORE REVIEW READY)</text>
   <text x="678" y="334" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">Calibre D10 (Demo) · No Physical Watch Required</text>
   <text x="678" y="356" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Launch from: Onboarding / Not Found Sheet / Settings</text>
-  <text x="678" y="375" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Simulates 88% battery, 6 cities, Alarms 1&amp;2, AI, RTC, 0x180A info</text>
+  <text x="678" y="375" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Simulates 88% battery, 6 cities, Live Activity, Widget, AI, RTC</text>
   <text x="678" y="394" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Plays real confirmation chime + glow · 1-tap Exit back to real BLE</text>
 
   <!-- Arrows -->
