@@ -1,4 +1,4 @@
-# Off-Grid+ (`offgrid-plus` · `v1.0.0`)
+# Off-Grid+ (`offgrid-plus` · `v1.1.0-dev`)
 
 > [!WARNING]
 > **ご注意（非公式アプリ・自己責任でのご利用について）**
@@ -8,12 +8,13 @@
 
 > **Language / 言語**: **日本語** | [English](./README.en.md)
 > **アプリ名**: `Off-Grid+`（Calibre D10 Companion）
-> **構成**: [`web/`](./web)（Webアプリ版 `v1.0.0`） / [`mobile/`](./mobile)（Flutter iOS & Android ネイティブ版 `v1.0.0`）
+> **構成**: [`web/`](./web)（Webアプリ版） / [`mobile/`](./mobile)（Flutter iOS & Android ネイティブ版 `v1.1.0-dev`）
+> **ブランチ運用**: `main` は `v1.0.0`（App Store 審査版）、`feat/v1.1-live-activity-widget` が次期 `v1.1.0` 開発ライン
 
 <!-- Quick Navigation Menu -->
 | ドキュメント | ページ内メニュー | リソース & リリース |
 | :--- | :--- | :--- |
-| [日本語 README](./README.md) · [English](./README.en.md) | [なぜ作ったのか](#なぜこのアプリを作ったのかwhy-i-built-off-grid) · [主な機能](#主な機能ios--android--web-共通-v05) | [Web 版 (`web/`)](./web) · [モバイル版 (`mobile/`)](./mobile) |
+| [日本語 README](./README.md) · [English](./README.en.md) | [主な機能](#主な機能v110-ios-widgetkit--live-activity--天文コンプリケーション) · [オンデバイス自然語](#オンデバイス自然語コマンド一覧aiapiキー不要完全オフライン) | [Web 版 (`web/`)](./web) · [モバイル版 (`mobile/`)](./mobile) |
 | [サポート / FAQ](./SUPPORT.md) · [プライバシー](./PRIVACY.md) | [システム構成](#システム構成図) · [使い方 & ゲストモード](#使い方エンドユーザー向け) | [図解 (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
 | [ライセンス (AGPL-3.0)](./LICENSE) | [ファイルマップ](#リポジトリ構成全ファイルマップ) · [引き継ぎ仕様](#ai-エージェント開発者向け-100-引き継ぎ技術仕様) | [紹介ページ (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
 
@@ -40,22 +41,49 @@
 
 ---
 
-## 主な機能（iOS / Android / Web 共通 `v1.0.0`）
+## 主な機能（`v1.1.0`: iOS WidgetKit / Live Activity / 天文コンプリケーション）
 
 <p align="center">
-  <img src="./docs/ui-overview.svg" alt="Off-Grid+ v1.0.0 UI/UX Design System" width="100%" />
+  <img src="./docs/v1.1-widget-live-activity.svg" alt="Off-Grid+ v1.1.0 Live Activity, WidgetKit, Solar Horizon & On-Device NLP" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./docs/ui-overview.svg" alt="Off-Grid+ UI/UX Design System" width="100%" />
 </p>
 
 | カテゴリ | できること |
 | :--- | :--- |
-| **実機再現フュメ文字盤 & 5タブ UI** | 実機 Off-Grid の造形を再現した**円形フュメ文字盤**（12時ダブル縦バー＋全12本丸バトン・筆記体 *Off-Grid+* ロゴ・段差シリンジ針・同心円ハブ）・3種のフュメカラー（**Funky Blue / Cosmic Green / Fiery Red**）・**ダークグラス発光トーンで完全統一されたボタン／トグル／バッジ**・ダーク起動スプラッシュ画面・下部固定5タブ（`Quick / AI / Alarms / GMT / Settings`） |
-| **Quick Alarm 2（ホロジカル・ゲージ）** | 36本の精密クロノグラフ目盛り＋リュウズ型金属ノブ＋ハプティクス付き非線形ゲージ（`1〜15分` は1分刻み、`20〜120分` は5分刻み）・**3モード切替（`1回だけ / 毎日 / 平日`）**・実機検証済み **`mask=0x00, enabled=1`（1回だけ鳴動）＋次回接続時の自動 OFF** |
-| **AI タブ（音声波形 & 兼用コンポーザー）** | **リアルタイム音量（RMS）連動の3層うにょうにょ音声波形**＋リアルタイム文字起こし・ChatGPT/Gemini 風の **1ボタン兼用コンポーザー（空→マイク / 録音中→停止 / 文字あり→送信）**・実行成功時のみ自動クリア・操作履歴タイムライン（1タップ再実行）・オフライン6言語正規表現フォールバック |
-| **BYOK マルチ AI（モバイル版）** | 端末から各 AI API へ直接通信（仲介サーバー不要）。**OpenAI**（`GPT-6.3 Astra / 6.2 Sol / 6.1 Terra / 6 Luna`）・**Google Gemini**（`4 Carbon / 4 Neon / 3.8 Flash / 3.5 Flash-Lite`）・**Anthropic Claude**（`Opus 5.6 / Sonnet 5.6 / Haiku 5.5`）・**Custom** 対応。API キーは **iOS Keychain / Android Keystore に暗号化保存＆設定後は完全非表示（Write-Only）** |
-| **アラーム 1 & 2 詳細** | 1タップ ON/OFF トグル＋ボトムシート編集（時刻・日〜土／毎日／平日／週末・ON/OFF） |
-| **GMT / ワールドタイム** | 全37都市対応。Home（基準都市）＋ GMT 1〜5 の最大6都市を表示モード／編集モードで管理・`↑Home` 入替・**「スマホ現在地を Home に設定」** |
-| **高精度 RTC 同期 & 時計設定** | **正秒（`.000`）境界ジャスト送信（通信遅延補正 −35ms）** で `±0秒` 精度の UTC RTC 同期・24時間/12時間切替・Auto DST 切替・完了音（モバイルはオフライン生成 PCM WAV、Web は Web Audio）・**時計の端末情報表示（BLE `0x180A`: Manufacturer / Model / FW / HW / SW）** |
-| **シームレス自動接続 & 6言語** | 未接続のまま操作しても自動 BLE 接続し、**バッテリー残量・都市・アラーム・端末情報まで一括同期**。**JA / EN / FR / DE / IT / ES** の6言語完全対応（システム絵文字ゼロ・案CカスタムSVG） |
+| **Dynamic Island & Live Activity (`v1.1.0`)** | クイック Alarm 2（`Once / 1回だけ`）をセットした瞬間に、**回転ベゼル風リアルタイム円形カウントダウンリング＋鳴動予定時刻を指すフュメ文字盤＋21目盛りクロノグラフ・スケールバー**を Dynamic Island（Compact / Minimal / Expanded）およびロック画面バナーに表示。時計本体の `:00` 秒鳴動＆RTC ズレ補正（`rtcDriftSec`）に完全同期し、鳴動後 `+2秒` で自動終了。タップするとアプリ内 Quick タブ最上部の **ライブカウントダウン・カード（1タップ `停止 / STOP` 付き）** が開く |
+| **Home & Lock Screen ウィジェット (`v1.1.0`)** | 1種類の洗練された `Off-Grid+` ウィジェットで **Small / Medium / Lock Screen（Circular・Rectangular・Inline）** に対応。純粋フュメ文字盤・接続状態（未接続時は赤 `NO WATCH` / `Watch Disconnected` で音声ボタンを自動無効化）・Medium サイズの **Solar Horizon Arc（日の出・日の入り太陽軌道＋月齢）**・ワンタップ音声入力起動（BYOK 設定時は `Voice AI`、未設定時は `Voice` / `On-Device` 表示）・**省予算 App Group 同期によるフュメテーマ即時連動** |
+| **Solar Horizon & 3D 月齢コンプリケーション (`v1.1.0`)** | GPS・ネットワーク一切不要の **オフライン NOAA 天文計算**（全37都市対応）。アプリ本体の文字盤下部に 64px の立体太陽軌道アーク（12条太陽オーブ／夜間ムーンオーブ）＋ 30px 3D パールシルバー月齢ディスク（月の海・クレーター表現付き）を搭載。満月/新月は `±12時間` 以内のみ `FULL MOON` / `NEW MOON`、それ以外は正確な月齢 `MOON 14.1` を表示 |
+| **実機再現フュメ文字盤 & 5タブ UI** | 実機 Off-Grid の造形を再現した**円形フュメ文字盤**（12時ダブル縦バー＋全12本丸バトン・筆記体 *Off-Grid+* ロゴ・段差シリンジ針・同心円ハブ）・3種のフュメカラー（**Funky Blue / Cosmic Green / Fiery Red**）・接続状態が一目で分かるヘッダーピル（接続時：落ち着いた1行 `● 接続中`、未接続時：赤2行 `未接続 / タップで接続`）・下部固定5タブ（`Quick / AI / Alarms / GMT / Settings`） |
+| **Quick Alarm 2（ホロジカル・ゲージ）** | 36本の精密クロノグラフ目盛り＋リュウズ型金属ノブ＋ハプティクス付き非線形ゲージ（`1〜15分` は1分刻み、`20〜120分` は5分刻み）・**3モード切替（`1回だけ / 毎日 / 平日`）**・実機検証済み **`mask=0x00, enabled=1`（1回だけ鳴動・±30秒以内の四捨五入丸め）＋次回接続時の自動 OFF** |
+| **オンデバイス自然語 & 音声認識 (`v1.1.0` 強化)** | **AI・APIキー不要・完全オフライン・0ms** で 6 言語の自然な指示を実行可能（下記詳細一覧参照）。さらに AI タブヘッダーに **アプリ表示言語とは独立した音声認識言語セレクタ（JA/EN/FR/DE/IT/ES）** を搭載し、英語 UI のまま日本語で話す等の使い方も可能 |
+| **BYOK マルチ AI（モバイル版・任意）** | より複雑な複合指示を使いたい場合のみ、端末から各 AI API へ直接通信（仲介サーバー不要）。**OpenAI** / **Google Gemini** / **Anthropic Claude** / **Custom** 対応。API キーは **iOS Keychain / Android Keystore に暗号化保存＆設定後は完全非表示（Write-Only）** |
+| **アラーム 1 & 2 / GMT / RTC 同期** | アラーム 1・2 の 1タップ ON/OFF＋詳細編集、全37都市の GMT 管理（Home＋GMT 1〜5・現在地を Home に設定）、**正秒（`.000`）境界 −35ms 送信による `±0秒` UTC RTC 同期**、24H/12H・Auto DST 切替、BLE `0x180A` 端末情報表示 |
+
+---
+
+## オンデバイス自然語コマンド一覧（AI・APIキー不要／完全オフライン）
+
+Off-Grid+ は **外部 AI（OpenAI / Gemini / Claude）を設定しなくても、オンデバイス（端末内）の 6 言語自然語パーサー**（[moser_protocol.dart](./mobile/lib/domain/models/moser_protocol.dart) `parseNaturalLanguage`）だけで日常の時計操作のほとんどを **完全オフライン・通信ゼロ・0ms** で実行できます。全角数字（例：`１５分後`）や表現ゆれも自動正規化されます。
+
+| カテゴリ | できること（時計の動作） | 日本語の入力・発話例 | 英語・他言語の入力・発話例 |
+| :--- | :--- | :--- | :--- |
+| **1. 相対タイマー（分）** | 今から `+N分` 後にアラーム（初期値は Alarm 2、`アラーム1` 指定可、1〜1440分） | `15分後` / `3分後に鳴らして` / `アラーム1を20分後` / `+7分` | `in 15 minutes` / `+10m` / `alarm 1 in 5 min` / `dans 15 minutes` |
+| **2. 相対タイマー（時間・複合）** | `X時間半` / `X時間Y分` / `X時間後` を自動換算してセット（最大24時間） | `1時間半後` / `1時間20分後` / `2時間後` | `1h 30m` / `2 hours` / `1 heure 15 min` / `2 Stunden` |
+| **3. 絶対時刻アラーム（詳細繰り返し対応）** | 指定時刻（`HH:mm` / `7時半` / `午後7時` / `7pm` / `18h15`）でセット。<br>繰り返し指定：`1回だけ`（`0x00`）/ `平日`（`0x3E`）/ `週末・土日`（`0x41`）/ 省略時は `毎日`（`0x7F`） | `朝7時にアラーム1` / `平日7時半` / `週末9時` / `午後6時15分に1回だけ` / `夜10時` | `7:30 weekdays` / `7pm once` / `alarm 1 at 6:30am` / `9:00 weekends` / `18h15` |
+| **4. アラーム解除（OFF）** | Alarm 1 または Alarm 2 を即座に OFF（スロット未指定時は Alarm 2） | `アラームオフ` / `アラーム1を消して` / `アラーム2を止めて` / `アラーム解除` | `turn off alarm` / `disable alarm 1` / `alarm 2 off` / `alarme 1 off` |
+| **5. GMT ホーム都市切替** | 全 37 都市（日・英・欧州表記に対応）から Home（基準都市）を即時切替。都市名単体の入力でも切替可能 | `ロンドンをホームにして` / `東京に変更` / `ニューヨークに切替` / `シンガポール` | `set London as home` / `switch to New York` / `Schaffhausen` / `Paris` |
+| **6. 24時間 / 12時間表示** | 時計の時刻表示フォーマット（`0x24`）を ON/OFF 切替 | `24時間表示` / `24時間表示オフ` / `12時間表示にして` | `24 hour format` / `24h off` / `12h mode` |
+| **7. Auto DST（サマータイム）** | 自動サマータイム補正（`0x25`）を ON/OFF 切替 | `サマータイムオン` / `サマータイムオフ` / `夏時間を無効` / `DSTオフ` | `enable DST` / `daylight saving off` / `DST off` |
+| **8. 高精度 RTC 時刻同期** | スマホの正確な UTC 時刻を正秒境界（−35ms 補正）で時計へ同期 | `時刻同期` / `時刻を合わせて` / `時計を合わせて` / `RTC同期` | `sync time` / `sync the clock` / `time sync` / `synchroniser` |
+
+> [!TIP]
+> **オンデバイス vs BYOK クラウド AI の使い分け**
+> - **オンデバイス（初期設定・APIキー不要）**: 上記の単発コマンドすべてを完全オフライン・無料で即実行。ウィジェットのボタン表示は `Voice`（サブ表示 `On-Device`）になります。
+> - **BYOK クラウド AI（任意設定）**: 「明日の朝7時にアラーム1をセットして、ついでにロンドンをホームにして時刻同期もして」のような **複数アクションを一度に指示する自然な会話文** を解釈可能。設定するとウィジェットのボタン表示が自動で `Voice AI` に切り替わります。
+> - **独立した音声認識言語**: 画面表示が英語（EN）のままでも、AI タブ右上の言語ピルを `JA` にすれば日本語で音声入力できます（逆も同様）。
 
 ---
 
@@ -64,7 +92,7 @@
 ```mermaid
 flowchart LR
   subgraph Deploy["CI / Hosting & Releases"]
-    GH["GitHub Repo\n(main / v1.0.0)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
+    GH["GitHub Repo\n(main: v1.0.0 / feat/v1.1)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
     GH -->|"tag v*"| REL["GitHub Releases\nrelease.yml (Android .apk)"]
     CI -->|"Wait for CI"| RW["Railway\nweb/serve.mjs (Basic Auth / PUBLIC_MODE)"]
     WAI["OpenAI API\ngpt-6-luna (Web Optional)"]
@@ -72,13 +100,23 @@ flowchart LR
   end
 
   subgraph Mobile["iOS / Android Native (mobile/ · Flutter)"]
-    MUI["Off-Grid+ MVVM\nOff-Grid Dial · Horological Gauge · 5 Tabs"]
-    MVOICE["Native Voice (moser/voice)\niOS SFSpeech + RMS Wave / Android Intent"]
-    MAI["BYOK Multi-AI\nOpenAI / Gemini / Claude / Custom\nWrite-Only Keychain / Keystore"]
+    MUI["Off-Grid+ MVVM\nOff-Grid Dial · Solar Horizon · Live Card · 5 Tabs"]
+    MVOICE["Native Voice (moser/voice)\niOS SFSpeech (6-Lang) + RMS Wave / Android Intent"]
+    MNLP["On-Device 6-Lang NLP\n0ms Offline Parser + Optional BYOK AI"]
+    MWB["WidgetBridgeService\nMethodChannel('offgrid/widget')"]
     MBLE["MoserBleService\nflutter_blue_plus (100% SwiftPM)"]
     MUI <--> MVOICE
-    MUI <--> MAI
+    MUI <--> MNLP
+    MUI <--> MWB
     MUI <--> MBLE
+  end
+
+  subgraph iOSExt["iOS WidgetKit & ActivityKit (OffGridWidgetExtension)"]
+    APPGRP["App Group Container\nUserDefaults + Library/Caches/*.json\n(Budget-Safe Single-Shot Reload)"]
+    WGT["OffGridHomeWidget\nSmall / Medium (Solar Arc) / Lock (3)"]
+    LA["OffGridLiveActivity\nDynamic Island (Bezel + Target Dial)\n& Lock Screen Chronograph"]
+    APPGRP --> WGT
+    APPGRP --> LA
   end
 
   subgraph Web["Web PWA (web/ · Single HTML)"]
@@ -91,6 +129,7 @@ flowchart LR
     BLE["Calibre D10 (BLE 5.3)\n9b898526-... · 0x180F · 0x180A"]
   end
 
+  MWB <-->|"Sync + offgridplus:// Deep Link"| APPGRP
   RW -. "HTTPS (初回ロード)" .-> SW
   MBLE <== "CoreBluetooth / BluetoothGatt" ==> BLE
   WUI <== "Web Bluetooth API (Direct GATT)" ==> BLE
@@ -186,10 +225,19 @@ flowchart LR
 | `mobile/lib/ui/core/voice_wave.dart` | 60fps リアルタイム RMS 音量連動・3層うにょうにょ音声波形ビジュアライザー |
 | `mobile/lib/ui/core/chime_player.dart` | 完全オフライン 16-bit PCM WAV 2音チャイム（`C6 → G6`、`audioplayers` + iOS `playback / mixWithOthers`） |
 | `mobile/lib/ui/core/i18n.dart` / `moser_icons.dart` / `theme.dart` | 6言語完全辞書・案CカスタムSVG・3種フュメテーマ |
-| `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` リアルタイム RMS 計測＆StoreKit 2 消耗型 Tip Jar（`offgrid/tipjar`）ネイティブ実装 |
+| `mobile/lib/domain/models/astronomy.dart` | **(`v1.1.0`)** GPS・通信不要のオフライン NOAA 太陽位置（日の出・日の入り・太陽高度進捗）＆月齢計算モデル（全37都市座標内蔵） |
+| `mobile/lib/data/services/widget_bridge_service.dart` | **(`v1.1.0`)** 依存ゼロの iOS WidgetKit / Live Activity ネイティブブリッジ（`MethodChannel('offgrid/widget')`、`offgridplus://` Deep Link パーサー、`forceReload` テーマ即時同期） |
+| `mobile/lib/ui/core/solar_horizon.dart` | **(`v1.1.0`)** アプリ本体向けの大型 64px Solar Horizon Arc（12条太陽オーブ＋夜間ムーンオーブ）＆ 30px 3D パールシルバー月齢コンプリケーション |
+| `mobile/ios/Shared/OffGridSharedState.swift` | **(`v1.1.0`)** Runner と Widget Extension 間で共有する App Group スナップショット（`UserDefaults`＋`Library/Caches/*.json` アトミック二重保存、`widgetVisibleEquals`）・3フュメパレット・ミニ文字盤・NOAA 天文計算＆Solar Horizon View |
+| `mobile/ios/Shared/OffGridAlarmAttributes.swift` | **(`v1.1.0`)** ActivityKit `ActivityAttributes` 定義（`startedAt` / `targetDate` / `themeId` / `cityLabel` / `alarmTimeText` / `minutesSet` / `presetLabel`） |
+| `mobile/ios/OffGridWidgetExtension/OffGridHomeWidget.swift` | **(`v1.1.0`)** 統合ホーム＆ロック画面ウィジェット（Small / Medium / Lock 3種、`contentMarginsDisabled()`、`.id(renderIdentity)` 強制再描画） |
+| `mobile/ios/OffGridWidgetExtension/OffGridLiveActivity.swift` | **(`v1.1.0`)** Dynamic Island（Compact / Minimal / Expanded）＆ロック画面ライブアクティビティ（回転ベゼルリング＋鳴動時刻ダイヤル＋21目盛りスケールバー） |
+| `mobile/ios/OffGridWidgetExtension/OffGridWidgetBundle.swift` | **(`v1.1.0`)** Widget Extension エントリポイント（`OffGridHomeWidget` + `OffGridLiveActivity`） |
+| `mobile/ios/Runner/SceneDelegate.swift` | **(`v1.1.0`)** Deep Link（`offgridplus://`）受信、フォアグラウンド復帰時の期限切れ Live Activity 清掃、`sceneWillResignActive` での遅延ウィジェット同期フラッシュ |
+| `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` リアルタイム RMS 計測、StoreKit 2 消耗型 Tip Jar（`offgrid/tipjar`）、**WidgetKit 省予算同期＆ActivityKit 制御（`offgrid/widget`）** ネイティブ実装 |
 | `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode ローカル課金テスト用 StoreKit Configuration（USD `$2.99` / `$7.99` / `$14.99`） |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` による `moser/voice` 実装 |
-| `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・デモモード・UI トグル回帰テスト（全10テスト） |
+| `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・Deep Link・`:00`秒＆RTCズレ補正・四捨五入・天文計算・**テーマ連動＆ライブカウントダウン**・デモモード回帰テスト（**全15テスト**） |
 | `mobile/ios/Flutter/Debug.xcconfig` / `Release.xcconfig` | `TARGETED_DEVICE_FAMILY = 1`・デフォルト Bundle ID 設定＋`#include? "LocalSigning.xcconfig"`（個人署名は `.gitignore` 済みローカルファイルへ完全分離） |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ 必須の Privacy Manifest（トラッキングなし・`UserDefaults` `CA92.1` 宣言、`project.pbxproj` で `Runner.app` へバンドル済み） |
 | `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Bluetooth / マイク / 音声認識の iOS 権限ダイアログ 6言語ローカライズ（`project.pbxproj` の `PBXVariantGroup` で `Runner.app` へバンドル済み） |
@@ -205,7 +253,7 @@ flowchart LR
 | `SECURITY.md` | Public リポジトリ向け脆弱性報告ポリシー・セキュリティ設計要約 |
 | `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | 日英切替対応ランディングページ（JSON-LD / `robots.txt` / `sitemap.xml` / 18秒動画 / 5枚スクリーンショットギャラリー付き） |
 | `docs/appstore-screenshots/01..05.png` / `docs/APP_STORE_LAUNCH_KIT.md` | App Store Connect 提出用 6.9インチ PNG 5枚（1320×2868）＆申請メタデータ・SNS ローンチキット |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | 最新 `Off-Grid+ v1.0.0` システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解（英語版） |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` / `docs/v1.1-widget-live-activity.svg` | システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解・**`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon 図解** |
 | `README.md` / `README.en.md` | 日本語 / 英語 100% 引き継ぎドキュメント |
 
 > **プライバシー厳守ルール**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, **`mobile/ios/Flutter/LocalSigning.xcconfig`** は `.gitignore` 済み。**個人の `m1_user_id`、時計 MAC アドレス／末尾4桁、個人 Railway URL、および個人 Apple Team ID / Bundle ID は絶対に Git にコミットしないこと**（iOS 実機署名は必ず `LocalSigning.xcconfig` に記載し、`project.pbxproj` を汚さないこと）。
@@ -286,6 +334,20 @@ sequenceDiagram
      - BLE `0x180A` の `Serial`（`0x2A25`）は実機でハードウェア番号と同じ値が返るため、Watch Device Info では非表示を維持すること。
      - **App Store 審査 & セキュリティ対応**：`PrivacyInfo.xcprivacy`（`Runner.app` バンドル済み）、`ITSAppUsesNonExemptEncryption = false`、`TARGETED_DEVICE_FAMILY = 1`（iPhone 専用）、縦画面固定（Portrait のみ）、6言語 `InfoPlist.strings`（`Runner.app` バンドル済み）、`PRIVACY.md`、`SUPPORT.md`、`SECURITY.md`、iOS Keychain `first_unlock_this_device`、Android `allowBackup="false"` & `usesCleartextTraffic="false"`、Tip Jar は StoreKit 実価格取得時のみ表示、ダーク `LaunchScreen.storyboard`、仮想時計 **Demo Mode（`Calibre D10 (Demo)`）**、BLE `connectionState` 自動切断検知、UI 文言の第三者商標非使用を維持すること。
      - `web/index.html` 更新時は必ず `web/sw.js` の `CACHE_NAME` をインクリメントすること。
+6. **【`v1.1.0` 必須不変条件】WidgetKit / Live Activity / 天文コンプリケーション引き継ぎ仕様**
+   - **App Group ID の完全分離（個人情報保護）**: `OFFGRID_APP_GROUP_ID` は `Debug.xcconfig` / `Release.xcconfig` にプレースホルダ（`group.com.offgridplus.app`）のみ置き、個人用 App Group ID は必ず `.gitignore` 済みの `mobile/ios/Flutter/LocalSigning.xcconfig` に記載すること。`Runner.entitlements` と `OffGridWidgetExtension.entitlements` の双方で `$(OFFGRID_APP_GROUP_ID)` を参照する。`PrivacyInfo.xcprivacy` には App Group `UserDefaults` 用に `1C8F.1` を宣言済み。
+   - **WidgetKit 24時間リロード予算（`chronod` スロットリング）対策**:
+     - iOS はアプリ単位で 24 時間あたり約 40〜70 回の `reloadTimelines` 予算を持ち、起動・BLE接続時の連打で上限に達するとテーマ変更も無視される（ウィジェット再配置ではリセットされない）。
+     - そのため `OffGridSharedSnapshot.widgetVisibleEquals` でウィジェット表示項目のみを比較し、**起動・BLE接続・バッテリー更新では `reloadTimelines` を即撃ちせず `hasPendingWidgetReload = true` として `sceneWillResignActive` に 1 回だけ集約**、**ユーザーによるテーマ変更（`forceReload: true`）時のみ即座に 1 回だけ `reloadTimelines(ofKind: "OffGridHomeWidget")` を実行**すること。
+     - `OffGridWidgetEntryView` の `.id(renderIdentity)` と `offGridGlassBackground` の `bg.id(palette.id)` を維持すること（`Canvas` と `.containerBackground` の差分描画スキップ防止）。
+     - App Group 共有は `UserDefaults` と `Library/Caches/offgrid_widget_snapshot_v1.json` の二重アトミック保存とし、`updatedAt` が新しい方を採用する。
+   - **Deep Link とコールドスタート競合防止**:
+     - iOS `.systemSmall` ウィジェットは `Link(destination:)` を無視するため必ず `.widgetURL(...)` を使うこと。Medium ウィジェットは左/全体 `.widgetURL`（`quick` または `connect`）、右 Voice ピル専用 `Link`（`voice`）で分離する。
+     - `AppDelegate.isFlutterWidgetBridgeReady` は Dart 側が `consumePendingDeepLink` を呼ぶまで `false` を維持し、コールドスタート時の URL を取りこぼさないこと。
+   - **Live Activity の精度と自動終了**:
+     - `WatchViewModel.computeWatchAlarmRingDate` で `:00` 秒境界＆`rtcDriftSec` を補正し、`startedAt` を明示送信する。鳴動 `+2秒` 後のタイマー、`sceneWillEnterForeground` / `sceneDidBecomeActive`、`staleDate`（`DONE` 表示）、Flutter `_clockTimer` の 4 重ガードで自動終了を保証する。
+   - **オフライン天文計算（Solar Horizon & 月齢）**:
+     - `OffGridAstronomyInfo`（Swift）と `AstronomyInfo`（Dart）は同じ NOAA 計算式・37都市座標・月齢表示ルール（`±12時間` 以内のみ `FULL MOON` / `NEW MOON`、それ以外は `MOON XX.X`）を維持すること。
 
 ---
 

@@ -1,4 +1,4 @@
-# Off-Grid+ (`offgrid-plus` · `v1.0.0`)
+# Off-Grid+ (`offgrid-plus` · `v1.1.0-dev`)
 
 > [!WARNING]
 > **Disclaimer (Unofficial Project — Use at Your Own Risk)**
@@ -8,12 +8,13 @@
 
 > **Language / 言語**: [日本語](./README.md) | **English**
 > **App Name**: `Off-Grid+` (Calibre D10 Companion)
-> **Structure**: [`web/`](./web) (Web App Edition `v1.0.0`) / [`mobile/`](./mobile) (Flutter iOS & Android Native Edition `v1.0.0`)
+> **Structure**: [`web/`](./web) (Web App Edition) / [`mobile/`](./mobile) (Flutter iOS & Android Native Edition `v1.1.0-dev`)
+> **Branching**: `main` tracks `v1.0.0` (App Store review build); `feat/v1.1-live-activity-widget` is the `v1.1.0` development line
 
 <!-- Quick Navigation Menu -->
 | Documents | Jump to Section | Code & Releases |
 | :--- | :--- | :--- |
-| [English README](./README.en.md) · [日本語](./README.md) | [Why I Built It](#why-i-built-off-grid) · [Key Features](#key-features-ios--android--web-parity-v100) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
+| [English README](./README.en.md) · [日本語](./README.md) | [Key Features](#key-features-v110-ios-widgetkit--live-activity--ephemeris) · [On-Device Commands](#on-device-natural-language-commands-zero-ai-key--100-offline) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
 | [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [Architecture](#system-architecture) · [Getting Started](#getting-started-end-users) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
 | [License (AGPL-3.0)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Product Page (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
 
@@ -40,22 +41,49 @@ I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giv
 
 ---
 
-## Key Features (iOS / Android / Web Parity `v1.0.0`)
+## Key Features (`v1.1.0`: iOS WidgetKit, Live Activity & Ephemeris)
 
 <p align="center">
-  <img src="./docs/ui-overview.svg" alt="Off-Grid+ v1.0.0 UI/UX Design System" width="100%" />
+  <img src="./docs/v1.1-widget-live-activity.svg" alt="Off-Grid+ v1.1.0 Live Activity, WidgetKit, Solar Horizon & On-Device NLP" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./docs/ui-overview.svg" alt="Off-Grid+ UI/UX Design System" width="100%" />
 </p>
 
 | Category | Capabilities |
 | :--- | :--- |
-| **Authentic Off-Grid Dial & 5-Tab UI** | Faithful circular **Off-Grid Fumé dial** (12 o'clock double vertical baton + 12 bold pill indices, calligraphic *Off-Grid+* script, stepped syringe white hands, concentric hub) · 3 Fumé themes (**Funky Blue / Cosmic Green / Fiery Red**) · **Unified Dark Luminous Glass buttons, toggles, and badges** · Dark splash screen · Fixed 5-tab frosted bottom bar (`Quick / AI / Alarms / GMT / Settings`) |
-| **Quick Alarm 2 (Horological Gauge)** | Custom 36-tick precision chronograph gauge slider with brushed metallic crown knob & per-step haptics (`1–15m` by 1m, `20–120m` by 5m) · **3-way selector (`Once / Every day / Weekdays`)** · Hardware-verified **`mask=0x00, enabled=1` one-shot alarm + automatic OFF on next reconnect** |
-| **AI Tab (Audio-Reactive Voice & Unified Composer)** | **3-layer real-time RMS audio-reactive undulating waveform** + live transcript · ChatGPT/Gemini-style **single morphing action button (Empty→Mic / Listening→Stop / Text→Send)** · Auto-clears on success, keeps text on error · Execution timeline with 1-tap re-run · Automatic offline 6-language regex fallback |
-| **BYOK Multi-Provider AI (Mobile)** | Direct device-to-provider HTTPS (no proxy server). Curated dropdowns for **OpenAI** (`GPT-6.3 Astra / 6.2 Sol / 6.1 Terra / 6 Luna`), **Google Gemini** (`4 Carbon / 4 Neon / 3.8 Flash / 3.5 Flash-Lite`), **Anthropic Claude** (`Opus 5.6 / Sonnet 5.6 / Haiku 5.5`), and **Custom**. API keys are stored encrypted in **iOS Keychain / Android Keystore** and **never revealed again (Write-Only)** |
-| **Alarms 1 & 2** | 1-tap ON/OFF toggle + bottom sheet editor (`HH:MM`, Sun–Sat / Every day / Weekdays / Weekends, ON/OFF) |
-| **GMT / World Time** | All 37 Moser cities supported. Clean View Mode / Edit Mode for Home + GMT 1–5 (up to 6 cities), `↑Home` promotion, and **Set Current City as Home** |
-| **Precision RTC Sync & Device Info** | **Whole-second boundary RTC sync (−35ms BLE latency compensation)** for `±0s` accuracy · 24H/12H & Auto DST toggles · Offline confirmation chime (PCM WAV on mobile, Web Audio on Web) · **Watch Device Info card (`0x180A`: Manufacturer / Model / FW / HW / SW)** |
-| **Seamless Auto-Connect & 6 Languages** | Triggering any action while disconnected auto-connects and **hydrates battery, watch status, alarms, and device info**. Full **JA / EN / FR / DE / IT / ES** localization with zero system emojis (Option C Custom SVGs) |
+| **Dynamic Island & Live Activity (`v1.1.0`)** | Setting a one-shot Quick Alarm 2 (`Once`) instantly launches a **chronograph Live Activity** on Dynamic Island (Compact / Minimal / Expanded) and Lock Screen: rotating circular bezel countdown ring, Fumé dial pointing to the exact target alarm time, and a 21-tick chronograph scale bar. Synced to the watch's `:00`-second ring boundary + `rtcDriftSec`, auto-dismisses `+2s` after ringing, and opens the **in-app Live Countdown Card (with 1-tap `STOP`)** at the top of the Quick tab. |
+| **Home & Lock Screen Widget (`v1.1.0`)** | Consolidated `Off-Grid+` widget supporting **Small / Medium / Lock Screen (Circular, Rectangular, Inline)** with pure Fumé dial, connection status (red `NO WATCH` / `Watch Disconnected` disables voice launch when disconnected), Medium **Solar Horizon Arc + Moon Age**, dynamic `Voice` (`On-Device`) / `Voice AI` pill, and **budget-safe instant Fumé theme sync** via App Group. |
+| **Solar Horizon & 3D Moon Phase (`v1.1.0`)** | **100% offline NOAA solar & lunar ephemeris** across all 37 Moser cities (zero GPS / zero network). Featured in both the Medium widget and a grand 64px in-app complication (12-ray Sun orb / night Moon orb + 30px 3D pearl-silver Moon disc with lunar maria). Displays `FULL MOON` / `NEW MOON` only within `±12h`, otherwise exact lunar age (`MOON 14.1`). |
+| **Authentic Off-Grid Dial & 5-Tab UI** | Faithful circular **Off-Grid Fumé dial** (double 12 o'clock baton + 12 pill indices, calligraphic *Off-Grid+* script, stepped syringe hands, concentric hub) · 3 Fumé themes (**Funky Blue / Cosmic Green / Fiery Red**) · Clear connection header pill (calm 1-line `● CONNECTED` vs. red 2-line `DISCONNECTED / Tap to Connect`) · Fixed 5-tab bar (`Quick / AI / Alarms / GMT / Settings`). |
+| **Quick Alarm 2 (Horological Gauge)** | Custom 36-tick precision chronograph gauge slider with metallic crown knob & haptics (`1–15m` by 1m, `20–120m` by 5m) · **3-way selector (`Once / Every day / Weekdays`)** · Hardware-verified **`mask=0x00, enabled=1` one-shot alarm (nearest-minute rounding within `±30s`) + automatic OFF on next reconnect**. |
+| **On-Device Natural Language & Voice (`v1.1.0` Enhanced)** | **Zero AI key, 100% offline, 0ms** 6-language command parser covering daily watch operations (full table below). Includes an **independent Voice Recognition language selector** in the AI tab header so you can speak in any of the 6 languages regardless of UI language. |
+| **Optional BYOK Multi-Provider AI (Mobile)** | Direct device-to-provider HTTPS (no proxy server) for multi-action conversational prompts across **OpenAI**, **Google Gemini**, **Anthropic Claude**, and **Custom** endpoints. Keys are stored encrypted in **iOS Keychain / Android Keystore (Write-Only)**. |
+| **Alarms 1 & 2 / GMT / Precision RTC** | 1-tap ON/OFF & bottom-sheet editor, all 37 Moser GMT cities (Home + GMT 1–5, Set Current City as Home), **whole-second boundary (−35ms) `±0s` UTC RTC sync**, 24H/12H & Auto DST toggles, and BLE `0x180A` Device Info. |
+
+---
+
+## On-Device Natural Language Commands (Zero AI Key · 100% Offline)
+
+Even **without configuring any cloud AI API key**, Off-Grid+ runs a deterministic **On-Device 6-language parser** ([moser_protocol.dart](./mobile/lib/domain/models/moser_protocol.dart) `parseNaturalLanguage`) locally at **0ms latency and 100% offline** (full-width digits and phrasing variations are normalized automatically):
+
+| Category | Watch Action | English / Multilingual Examples | Japanese Examples |
+| :--- | :--- | :--- | :--- |
+| **1. Relative Timer (Minutes)** | Sets Alarm `+N min` from now (defaults to Alarm 2; supports Alarm 1; 1–1440m) | `in 15 minutes` / `+10m` / `alarm 1 in 5 min` / `dans 15 minutes` | `15分後` / `3分後に鳴らして` / `アラーム1を20分後` / `+7分` |
+| **2. Relative Timer (Hours / Combined)** | Converts `Xh Ym`, `X.5h`, or `X hours` into minutes (up to 24h) | `1h 30m` / `2 hours` / `1 heure 15 min` / `2 Stunden` | `1時間半後` / `1時間20分後` / `2時間後` |
+| **3. Absolute Alarm (With Repeat Rules)** | Sets exact time (`HH:mm`, `7pm`, `18h15`, etc.) with `once` (`0x00`), `weekdays` (`0x3E`), `weekends` (`0x41`), or default `everyday` (`0x7F`) | `7:30 weekdays` / `7pm once` / `alarm 1 at 6:30am` / `9:00 weekends` / `18h15` | `朝7時にアラーム1` / `平日7時半` / `週末9時` / `午後6時15分に1回だけ` |
+| **4. Disable Alarm** | Turns OFF Alarm 1 or Alarm 2 (defaults to Alarm 2) | `turn off alarm` / `disable alarm 1` / `alarm 2 off` / `alarme 1 off` | `アラームオフ` / `アラーム1を消して` / `アラーム2を止めて` |
+| **5. GMT Home City Switch** | Promotes any of the 37 Moser cities to Home (also works with bare city names) | `set London as home` / `switch to New York` / `Schaffhausen` / `Paris` | `ロンドンをホームにして` / `東京に変更` / `シンガポール` |
+| **6. 24H / 12H Format** | Toggles watch 24-hour display (`0x24`) ON/OFF | `24 hour format` / `24h off` / `12h mode` | `24時間表示` / `24時間表示オフ` / `12時間表示にして` |
+| **7. Auto DST** | Toggles Automatic Daylight Saving Time (`0x25`) ON/OFF | `enable DST` / `daylight saving off` / `DST off` | `サマータイムオン` / `サマータイムオフ` / `DSTオフ` |
+| **8. Precision RTC Sync** | Syncs phone UTC time to the watch on the whole-second boundary (−35ms) | `sync time` / `sync the clock` / `time sync` / `synchroniser` | `時刻同期` / `時刻を合わせて` / `RTC同期` |
+
+> [!TIP]
+> **On-Device vs. Optional BYOK Cloud AI**
+> - **On-Device (Default, Free, Offline)**: Handles all single-intent daily commands above with zero API keys. The widget displays `Voice` (`On-Device`).
+> - **BYOK Cloud AI (Optional)**: Adds multi-action conversational parsing (e.g., *"Set Alarm 1 for 7 AM weekdays, switch Home to London, and sync the clock"*). When configured, the widget pill automatically upgrades to `Voice AI`.
+> - **Independent Voice Language**: Pick your spoken recognition language (`JA / EN / FR / DE / IT / ES`) independently from the app UI language in the AI tab header.
 
 ---
 
@@ -64,7 +92,7 @@ I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giv
 ```mermaid
 flowchart LR
   subgraph Deploy["CI / Hosting & Releases"]
-    GH["GitHub Repo\n(main / v1.0.0)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
+    GH["GitHub Repo\n(main: v1.0.0 / feat/v1.1)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
     GH -->|"tag v*"| REL["GitHub Releases\nrelease.yml (Android .apk)"]
     CI -->|"Wait for CI"| RW["Railway\nweb/serve.mjs (Basic Auth / PUBLIC_MODE)"]
     WAI["OpenAI API\ngpt-6-luna (Web Optional)"]
@@ -72,13 +100,23 @@ flowchart LR
   end
 
   subgraph Mobile["iOS / Android Native (mobile/ · Flutter)"]
-    MUI["Off-Grid+ MVVM\nOff-Grid Dial · Horological Gauge · 5 Tabs"]
-    MVOICE["Native Voice (moser/voice)\niOS SFSpeech + RMS Wave / Android Intent"]
-    MAI["BYOK Multi-AI\nOpenAI / Gemini / Claude / Custom\nWrite-Only Keychain / Keystore"]
+    MUI["Off-Grid+ MVVM\nOff-Grid Dial · Solar Horizon · Live Card · 5 Tabs"]
+    MVOICE["Native Voice (moser/voice)\niOS SFSpeech (6-Lang) + RMS Wave / Android Intent"]
+    MNLP["On-Device 6-Lang NLP\n0ms Offline Parser + Optional BYOK AI"]
+    MWB["WidgetBridgeService\nMethodChannel('offgrid/widget')"]
     MBLE["MoserBleService\nflutter_blue_plus (100% SwiftPM)"]
     MUI <--> MVOICE
-    MUI <--> MAI
+    MUI <--> MNLP
+    MUI <--> MWB
     MUI <--> MBLE
+  end
+
+  subgraph iOSExt["iOS WidgetKit & ActivityKit (OffGridWidgetExtension)"]
+    APPGRP["App Group Container\nUserDefaults + Library/Caches/*.json\n(Budget-Safe Single-Shot Reload)"]
+    WGT["OffGridHomeWidget\nSmall / Medium (Solar Arc) / Lock (3)"]
+    LA["OffGridLiveActivity\nDynamic Island (Bezel + Target Dial)\n& Lock Screen Chronograph"]
+    APPGRP --> WGT
+    APPGRP --> LA
   end
 
   subgraph Web["Web PWA (web/ · Single HTML)"]
@@ -91,6 +129,7 @@ flowchart LR
     BLE["Calibre D10 (BLE 5.3)\n9b898526-... · 0x180F · 0x180A"]
   end
 
+  MWB <-->|"Sync + offgridplus:// Deep Link"| APPGRP
   RW -. "HTTPS (1st load)" .-> SW
   MBLE <== "CoreBluetooth / BluetoothGatt" ==> BLE
   WUI <== "Web Bluetooth API (Direct GATT)" ==> BLE
@@ -180,10 +219,19 @@ flowchart LR
 | `mobile/lib/ui/core/voice_wave.dart` | 60fps real-time RMS audio-reactive 3-layer undulating waveform visualizer |
 | `mobile/lib/ui/core/chime_player.dart` | Offline 16-bit PCM WAV two-tone chime (`C6 → G6`, `audioplayers` + iOS `playback / mixWithOthers`) |
 | `mobile/lib/ui/core/i18n.dart` / `moser_icons.dart` / `theme.dart` | 6-language strings, Option C Custom SVGs, 3 Fumé themes |
-| `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` live RMS metering & StoreKit 2 consumable Tip Jar (`offgrid/tipjar`) native bridge |
+| `mobile/lib/domain/models/astronomy.dart` | **(`v1.1.0`)** Offline NOAA solar position (sunrise/sunset/arc progress) & lunar age engine for all 37 Moser cities (zero GPS) |
+| `mobile/lib/data/services/widget_bridge_service.dart` | **(`v1.1.0`)** Zero-dependency iOS WidgetKit / Live Activity native bridge (`MethodChannel('offgrid/widget')`, `offgridplus://` deep link parser, `forceReload` theme sync) |
+| `mobile/lib/ui/core/solar_horizon.dart` | **(`v1.1.0`)** Grand 64px in-app Solar Horizon Arc (12-ray Sun / night Moon orb) & 30px 3D pearl-silver Moon Phase complication |
+| `mobile/ios/Shared/OffGridSharedState.swift` | **(`v1.1.0`)** App Group shared snapshot (`UserDefaults` + `Library/Caches/*.json` atomic dual store, `widgetVisibleEquals`), 3 Fumé palettes, mini dial, NOAA ephemeris & Solar Horizon View |
+| `mobile/ios/Shared/OffGridAlarmAttributes.swift` | **(`v1.1.0`)** ActivityKit `ActivityAttributes` (`startedAt`, `targetDate`, `themeId`, `cityLabel`, `alarmTimeText`, `minutesSet`, `presetLabel`) |
+| `mobile/ios/OffGridWidgetExtension/OffGridHomeWidget.swift` | **(`v1.1.0`)** Consolidated Home & Lock Screen widget (Small / Medium / Lock 3 families, `contentMarginsDisabled()`, `.id(renderIdentity)`) |
+| `mobile/ios/OffGridWidgetExtension/OffGridLiveActivity.swift` | **(`v1.1.0`)** Dynamic Island (Compact / Minimal / Expanded) & Lock Screen chronograph Live Activity (rotating bezel + target-time dial + 21-tick scale bar) |
+| `mobile/ios/OffGridWidgetExtension/OffGridWidgetBundle.swift` | **(`v1.1.0`)** Widget Extension entry point (`OffGridHomeWidget` + `OffGridLiveActivity`) |
+| `mobile/ios/Runner/SceneDelegate.swift` | **(`v1.1.0`)** `offgridplus://` deep link routing, expired Live Activity cleanup on foreground resume, and deferred widget reload flush on `sceneWillResignActive` |
+| `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` live RMS metering, StoreKit 2 Tip Jar (`offgrid/tipjar`), and **budget-safe WidgetKit / ActivityKit bridge (`offgrid/widget`)** |
 | `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode local StoreKit 2 test configuration (USD `$2.99` / `$7.99` / `$14.99`) |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` implementation of `moser/voice` |
-| `mobile/test/widget_test.dart` | Protocol, BYOK AI, 6-language, `#XXXX` extraction, Demo Mode, and UI toggle regression tests (10 tests) |
+| `mobile/test/widget_test.dart` | Protocol, BYOK AI, 6-language, `#XXXX` extraction, deep links, `:00`-sec/RTC drift, nearest-minute rounding, astronomy, **widget theme sync & live countdown**, and Demo Mode regression tests (**15 tests**) |
 | `mobile/ios/Flutter/Debug.xcconfig` / `Release.xcconfig` | `TARGETED_DEVICE_FAMILY = 1`, default Bundle ID, and optional `#include? "LocalSigning.xcconfig"` (keeps personal signing cleanly gitignored) |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ Privacy Manifest (zero tracking/collection, `UserDefaults` `CA92.1`, bundled into `Runner.app` via `project.pbxproj`) |
 | `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Localized iOS Bluetooth / Microphone / Speech Recognition permission prompts (6 languages, bundled into `Runner.app` via `PBXVariantGroup`) |
@@ -199,7 +247,7 @@ flowchart LR
 | `SECURITY.md` | Vulnerability disclosure policy and security design summary |
 | `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | Bilingual luxury marketing LP (JSON-LD, `robots.txt`, `sitemap.xml`, 18s product video, 5-screenshot gallery) |
 | `docs/appstore-screenshots/01..05.png` / `docs/APP_STORE_LAUNCH_KIT.md` | 5 App Store Connect 6.9" PNG screenshots (1320×2868) + submission copy & launch templates |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | Latest `Off-Grid+ v1.0.0` architecture, UI/UX design system, and BLE onboarding/Demo Mode flow diagrams (English) |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` / `docs/v1.1-widget-live-activity.svg` | System architecture, UI/UX design system, BLE onboarding/Demo Mode flow, and **`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon diagram** |
 
 > **Strict Privacy Rule**: Local files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, **`mobile/ios/Flutter/LocalSigning.xcconfig`**) are `.gitignore`d. **NEVER commit personal `m1_user_id`, watch MAC/suffix, personal Railway URL, or personal Apple Team ID / Bundle ID** (always put iOS local signing in `LocalSigning.xcconfig`, never in `project.pbxproj`).
 
@@ -234,6 +282,20 @@ flowchart LR
    - Dispatch all `SFSpeechRecognizer` callbacks and `Timer` on `DispatchQueue.main.async`.
    - Always check characteristic bindings in `connectAndAuth` even when `device.isConnected` is already true (`systemDevices`).
    - **UI/UX, Security & App Store Review Invariants**: Keep the dial calligraphic logo as **`Off-Grid+`** and header as **`OFF-GRID+ / Calibre D10 Companion`** (IP-safe, no third-party brand names in UI strings); keep all buttons, toggles, badges, and waves unified to the **Dark Luminous Glass + Active Fumé Theme** design language; avoid `AnimatedSwitcher` on tab switches; keep API keys write-only in Keychain (`first_unlock_this_device`) / Keystore, enforce `https://` on Custom AI endpoints (except `localhost`/`127.0.0.1`), enforce Android `allowBackup="false"` & `usesCleartextTraffic="false"`, and keep `m1_user_id` behind View/Edit mode; keep BLE `0x180A` `Serial` (`0x2A25`) hidden in Watch Device Info; hide Tip Jar card when offline or StoreKit products are unavailable; maintain `PrivacyInfo.xcprivacy` & 6-language `InfoPlist.strings` bundled in `Runner.app`, `ITSAppUsesNonExemptEncryption = false`, `TARGETED_DEVICE_FAMILY = 1` (iPhone-only), Portrait-only orientation, `LocalSigning.xcconfig` separation, `PRIVACY.md`, `SUPPORT.md`, `SECURITY.md`, dark `LaunchScreen`, virtual watch **Demo Mode**, and BLE `connectionState` auto-disconnect; bump `web/sw.js` `CACHE_NAME` whenever `web/index.html` changes.
+6. **`v1.1.0` iOS WidgetKit, Live Activity & Ephemeris Invariants**:
+   - **App Group ID Separation (Privacy)**: Keep only placeholder `OFFGRID_APP_GROUP_ID = group.com.offgridplus.app` in tracked `Debug.xcconfig` / `Release.xcconfig`; put personal App Group IDs exclusively in gitignored `mobile/ios/Flutter/LocalSigning.xcconfig`. Both `Runner.entitlements` and `OffGridWidgetExtension.entitlements` reference `$(OFFGRID_APP_GROUP_ID)`. `PrivacyInfo.xcprivacy` declares `1C8F.1` for App Group `UserDefaults`.
+   - **WidgetKit 24-Hour Budget (`chronod` Throttling) Protection**:
+     - iOS enforces a per-app daily reload budget (~40–70 reloads / 24h) that is NOT reset by removing/re-adding widgets. Firing reloads on startup/BLE bursts burns the budget and causes `chronod` to drop subsequent theme switches.
+     - Always compare only rendered widget fields via `OffGridSharedSnapshot.widgetVisibleEquals`; defer non-theme updates (startup / BLE connect / battery) to a single flush in `SceneDelegate.sceneWillResignActive`; fire an immediate single `WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")` only on explicit user theme changes (`forceReload: true`).
+     - Keep `.id(renderIdentity)` on `OffGridWidgetEntryView` and `bg.id(palette.id)` in `offGridGlassBackground` so SwiftUI `Canvas` and `.containerBackground` never skip re-rendering.
+     - Persist snapshots atomically to both App Group `UserDefaults` and `Library/Caches/offgrid_widget_snapshot_v1.json`, loading whichever has the newer `updatedAt`.
+   - **Deep Links & Cold-Start Queue**:
+     - iOS `.systemSmall` ignores `Link(destination:)` and must use `.widgetURL(...)`. Medium separates `.widgetURL` (`quick`/`connect`) from the Voice pill's `Link` (`voice`).
+     - Keep `AppDelegate.isFlutterWidgetBridgeReady` `false` until Dart calls `consumePendingDeepLink` so cold-start URLs are never dropped.
+   - **Live Activity Accuracy & Auto-Dismissal**:
+     - Align end time to watch `:00`-second ring boundary minus `rtcDriftSec` (`WatchViewModel.computeWatchAlarmRingDate`) and pass explicit `startedAt`. Auto-end via `+2s` timer, `sceneWillEnterForeground` / `sceneDidBecomeActive`, `staleDate` (`DONE`), and Flutter `_clockTimer`.
+   - **Offline Astronomy Parity**:
+     - Keep `OffGridAstronomyInfo` (Swift) and `AstronomyInfo` (Dart) aligned on NOAA formulas, 37 city coordinates, and Moon Age labeling (`FULL MOON` / `NEW MOON` only within `±12h`, otherwise `MOON XX.X`).
 
 ---
 
