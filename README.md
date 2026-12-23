@@ -55,7 +55,7 @@
 | :--- | :--- |
 | **Dynamic Island & Live Activity (`v1.1.0`)** | クイック Alarm 2（`Once / 1回だけ`）をセットした瞬間に、**回転ベゼル風リアルタイム円形カウントダウンリング＋鳴動予定時刻を指すフュメ文字盤＋21目盛りクロノグラフ・スケールバー**を Dynamic Island（Compact / Minimal / Expanded）およびロック画面バナーに表示。時計本体の `:00` 秒鳴動＆RTC ズレ補正（`rtcDriftSec`）に完全同期し、鳴動後 `+2秒` で自動終了。タップするとアプリ内 Quick タブ最上部の **ライブカウントダウン・カード（毎秒滑らか更新・1タップ `停止 / STOP` 付き）** が開く。設定タブにデフォルト OFF の **「iPhone にも通知（クイックアラーム）」**（`UNUserNotificationCenter` 完全オフラインローカル通知）も搭載 |
 | **Home & Lock Screen ウィジェット (`v1.1.0`)** | 1種類の洗練された `Off-Grid+` ウィジェットで **Small / Medium / Lock Screen（Circular・Rectangular・Inline）** に対応。純粋フュメ文字盤・接続状態（未接続時は赤 `NO WATCH` / `Watch Disconnected` で音声ボタンを自動無効化）・Medium サイズの **Solar Horizon Arc（昼：太陽軌道／夜：季節＆南北半球の代表星座＋漆黒夜空ドーム）＋月齢**・ワンタップ音声入力起動（BYOK 設定時は `Voice AI`、未設定時は `Voice` / `On-Device` 表示）・**App Group 同期によるフュメテーマ即時連動** |
-| **Solar Horizon・季節星座 & 3D 月齢 (`v1.1.0`)** | GPS・ネットワーク一切不要の **オフライン NOAA 天文計算＋季節＆南北半球 6 星座エンジン**（全37都市対応）。アプリ本体の透過ダークグラス・文字盤カード下部に 64px の太陽軌道アーク（昼：12条太陽オーブ／夜：漆黒夜空ドーム＋季節の代表星座＋極小星座名印字）＋ 30px 3D パールシルバー月齢ディスク（漆黒シャドウ `#03050A`＋クレーター表現）を搭載。満月/新月は `±12時間` 以内のみ `FULL MOON` / `NEW MOON`、それ以外は正確な月齢 `MOON 14.1` を表示 |
+| **Solar Horizon・季節星座 & アンティーク・ムーンフェイス (`v1.1.0`)** | GPS・ネットワーク一切不要の **オフライン NOAA 天文計算＋季節＆南北半球 6 星座エンジン**（全37都市対応）。アプリ本体の透過ダークグラス・文字盤カード下部に 64px の太陽軌道アーク（昼：12条太陽オーブ／夜：漆黒夜空ドーム＋季節の代表星座＋極小星座名印字）＋ **34px アンティーク・ムーンフェイス**（漆黒シャドウ `#03050A`＋光側 `litPath` クリップ彫刻・**月齢連動の4表情：新月／満ちる月／満月／欠ける月**）を搭載。満月/新月は `±12時間` 以内のみ `FULL MOON` / `NEW MOON`、それ以外は正確な月齢 `MOON 14.1` を表示 |
 | **実機再現フュメ文字盤 & 5タブ UI** | 実機 Off-Grid の造形を再現した**円形フュメ文字盤**（12時ダブル縦バー＋全12本丸バトン・筆記体 *Off-Grid+* ロゴ・段差シリンジ針・同心円ハブ）・3種のフュメカラー（**Funky Blue / Cosmic Green / Fiery Red**）・接続状態が一目で分かるヘッダーピル（接続時：落ち着いた1行 `● 接続中`、未接続時：赤2行 `未接続 / タップで接続`）・下部固定5タブ（`Quick / AI / Alarms / GMT / Settings`） |
 | **Quick Alarm 2（ホロジカル・ゲージ）** | 36本の精密クロノグラフ目盛り＋リュウズ型金属ノブ＋ハプティクス付き非線形ゲージ（`1〜15分` は1分刻み、`20〜120分` は5分刻み）・**3モード切替（`1回だけ / 毎日 / 平日`）**・実機検証済み **`mask=0x00, enabled=1`（1回だけ鳴動・±30秒以内の四捨五入丸め）＋次回接続時の自動 OFF** |
 | **オンデバイス自然語 & 音声認識 (`v1.1.0` 強化)** | **AI・APIキー不要・完全オフライン・0ms** で 6 言語の自然な指示を実行可能（下記詳細一覧参照）。さらに AI タブヘッダーに **アプリ表示言語とは独立した音声認識言語セレクタ（JA/EN/FR/DE/IT/ES）** を搭載し、英語 UI のまま日本語で話す等の使い方も可能 |
@@ -264,7 +264,7 @@ flowchart LR
 | `mobile/lib/ui/core/i18n.dart` / `moser_icons.dart` / `theme.dart` | 6言語完全辞書・案CカスタムSVG・3種フュメテーマ |
 | `mobile/lib/domain/models/astronomy.dart` | **(`v1.1.0`)** GPS・通信不要のオフライン NOAA 太陽位置（日の出・日の入り・太陽高度進捗）＆月齢計算モデル（全37都市座標内蔵） |
 | `mobile/lib/data/services/widget_bridge_service.dart` | **(`v1.1.0`)** 依存ゼロの iOS WidgetKit / Live Activity ネイティブブリッジ（`MethodChannel('offgrid/widget')`、`offgridplus://` Deep Link パーサー、`forceReload` テーマ即時同期） |
-| `mobile/lib/ui/core/solar_horizon.dart` | **(`v1.1.0`)** アプリ本体向けの大型 64px Solar Horizon Arc（12条太陽オーブ＋夜間ムーンオーブ）＆ 30px 3D パールシルバー月齢コンプリケーション |
+| `mobile/lib/ui/core/solar_horizon.dart` | **(`v1.1.0`)** アプリ本体向けの大型 64px Solar Horizon Arc（12条太陽オーブ／漆黒夜空＋季節・南北半球6星座）＆ 34px アンティーク・ムーンフェイス（月齢連動4表情） |
 | `mobile/ios/Shared/OffGridSharedState.swift` | **(`v1.1.0`)** Runner と Widget Extension 間で共有する App Group スナップショット（`UserDefaults`＋`Library/Caches/*.json` アトミック二重保存、`widgetVisibleEquals`）・3フュメパレット・ミニ文字盤・NOAA 天文計算＆Solar Horizon View |
 | `mobile/ios/Shared/OffGridAlarmAttributes.swift` | **(`v1.1.0`)** ActivityKit `ActivityAttributes` 定義（`startedAt` / `targetDate` / `themeId` / `cityLabel` / `alarmTimeText` / `minutesSet` / `presetLabel`） |
 | `mobile/ios/OffGridWidgetExtension/OffGridHomeWidget.swift` | **(`v1.1.0`)** 統合ホーム＆ロック画面ウィジェット（Small / Medium / Lock 3種、`contentMarginsDisabled()`、`.id(renderIdentity)` 強制再描画） |
@@ -290,7 +290,7 @@ flowchart LR
 | `SECURITY.md` | Public リポジトリ向け脆弱性報告ポリシー・セキュリティ設計要約 |
 | `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | 日英切替対応ランディングページ（JSON-LD / `robots.txt` / `sitemap.xml` / 18秒動画 / 5枚スクリーンショットギャラリー付き） |
 | `docs/appstore-screenshots/01..05.png` / `docs/APP_STORE_LAUNCH_KIT.md` | App Store Connect 提出用 6.9インチ PNG 5枚（1320×2868）＆申請メタデータ・SNS ローンチキット |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` / `docs/v1.1-widget-live-activity.svg` | システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解・**`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon 図解** |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` / `docs/v1.1-widget-live-activity.svg` / `docs/v1.1-antique-moon-face.svg` | システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解・**`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon 図解・アンティーク・ムーンフェイス月齢4表情図解** |
 | `README.md` / `README.en.md` | 日本語 / 英語 100% 引き継ぎドキュメント |
 
 > **プライバシー厳守ルール**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, **`mobile/ios/Flutter/LocalSigning.xcconfig`** は `.gitignore` 済み。**個人の `m1_user_id`、時計 MAC アドレス／末尾4桁、個人 Railway URL、および個人 Apple Team ID / Bundle ID は絶対に Git にコミットしないこと**（iOS 実機署名は必ず `LocalSigning.xcconfig` に記載し、`project.pbxproj` を汚さないこと）。
@@ -400,7 +400,25 @@ sequenceDiagram
        | **南半球** (`lat < 0`) | **12〜5月** | `CRUX` | 南十字星（ガクルクス・アクルクス・ミモザ・イマイ＋エプシロン：5星・2線） | シドニー・オークランド・サンパウロ・ラパス・ヌメア・アピア・S. GEORGIA（7都市） |
        | **南半球** (`lat < 0`) | **6〜11月** | `SCORPIUS` | さそり座（アンタレス＋優美な曲線尾：7星・6線） | 同上 |
 
-     - **月齢ディスク＆ラベル**: 基準新月 `2000-01-06 18:14:00 UTC`（Epoch `947182440`）・朔望月 `29.53058867日` で計算。影側は背景より一段暗い漆黒 **`#03050A`**＋くっきりしたシルバー外周リム（アプリ `62% / 1.2px`・ウィジェット `68% / 1.1pt`）＋光側クレーター（月の海）表現で欠け方を明確化する。ラベルは `±12時間` 以内（`phase < 0.017 || >= 0.983` または `0.483..0.517`）のみ `NEW MOON` / `FULL MOON`、それ以外は正確な月齢 `MOON XX.X` を表示する。
+     - **アンティーク・ムーンフェイス（月齢連動 4 表情）＆ラベル仕様**:
+       <p align="center">
+         <img src="./docs/v1.1-antique-moon-face.svg" alt="Off-Grid+ v1.1.0 Antique Horological Moon Face & 4 Lunar-Phase Expressions" width="100%" />
+       </p>
+       - 基準新月 `2000-01-06 18:14:00 UTC`（Epoch `947182440`）・朔望月 `29.53058867日` で月齢と位相 `phase ∈ [0.0, 1.0)` を計算。
+       - 影側は背景より一段暗い漆黒 **`#03050A`**＋くっきりしたシルバー外周リム（アプリ `62% / 1.2px`・ウィジェット `68% / 1.1pt`）とし、クラシカルな高級時計（Breguet / Blancpain 等）に着想を得た **アンティーク・ムーンフェイス彫刻** を **光側半球（`litPath`）のみにクリップ描画**（欠けている部分は影に隠れ、満ちるにつれて表情が現れる）。
+       - **月齢による 4 段階の表情変化（Dart / Swift 共通境界）**:
+
+         | 位相フェーズ | `phase` 範囲（月齢目安） | 目の表現（アプリ 34px） | 目の表現（ウィジェット 15/16.5pt） | 口元・雰囲気 |
+         | :--- | :--- | :--- | :--- | :--- |
+         | **1. 新月（Slumber）** | `< 0.06` または `> 0.94`（0〜1.8日 / 27.8〜29.5日） | 下向きアーチの閉じた眠り目 | 下向きアーチの閉じた眠り目 | 控えめな静かな微笑み（大半が漆黒 `#03050A` に隠れる） |
+         | **2. 満ちる月（Awakening）** | `0.06 < phase < 0.42`（1.8〜12.4日） | 上向き半開きのアーモンド目＋控えめな瞳 | 落ち着いた点目（`0.09r`） | やわらかな微笑み（右側の光から徐々に顔が現れる） |
+         | **3. 満月（Radiant）** | `0.42 <= phase <= 0.58`（12.4〜17.1日） | 気品ある開いたアンティーク目（上瞼アーチ＋瞳 `0.062r`） | くっきりした点目（`0.11r`） | 深く温かな満面の微笑み（`w=±0.29r` / `depth=0.16r`） |
+         | **4. 欠ける月（Repose）** | `0.58 < phase <= 0.94`（17.1〜27.8日） | 下向きアーチの穏やかな眠り目 | 下向きアーチの閉じた眠り目 | 安らかな微睡みの口元（左側の光が徐々に影へ戻る） |
+
+       - **パーツ比率（半径 `r` 基準・中央密集を避けたクラシック広配分）**:
+         - **アプリ（`34px` · `solar_horizon.dart`）**: 7パーツ完全彫刻 — 眉（`x=±0.17..±0.58r, y=-0.34r`）・目（`x=±0.37r, y=-0.15r`）・頬の陰影（`x=±0.52r, y=+0.16r, r*0.16`）・繊細な鼻筋（`y=-0.22r..+0.14r`）・口（`y=+0.38r`）・顎えくぼ（`y=+0.59r`）。インク色 `#0F172A` 68% / 補助線 `#1E293B` 36%。
+         - **ウィジェット（昼 `15pt` / 夜 `16.5pt` · `OffGridSharedState.swift`）**: 小サイズ視認性のため目（`x=±0.37r, y=-0.16r`）と口（`y=+0.36r`）の 2 パーツに厳選し、インク `#0F172A` 72% でくっきり描画。
+       - **ラベル**: `±12時間` 以内（`phase < 0.017 || >= 0.983` または `0.483..0.517`）のみ `NEW MOON` / `FULL MOON`、それ以外は正確な月齢 `MOON XX.X` を表示する。
      - **Hero カード背景統一**: アプリ本体の `_buildHeroDialCard` は `BackdropFilter(sigma: 18)` の透過ダークグラス＋ウィジェットと同一のフュメグラデーション＆左上放射グローを維持すること。
 
 ---

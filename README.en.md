@@ -55,7 +55,7 @@ I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giv
 | :--- | :--- |
 | **Dynamic Island & Live Activity (`v1.1.0`)** | Setting a one-shot Quick Alarm 2 (`Once`) instantly launches a **chronograph Live Activity** on Dynamic Island (Compact / Minimal / Expanded) and Lock Screen: rotating circular bezel countdown ring, Fumé dial pointing to the exact target alarm time, and a 21-tick chronograph scale bar. Synced to the watch's `:00`-second ring boundary + `rtcDriftSec`, auto-dismisses `+2s` after ringing, and opens the **in-app Live Countdown Card (smooth 1s updates + 1-tap `STOP`)** at the top of the Quick tab. Includes an optional **Also Notify on iPhone (Quick Alarm)** toggle (default OFF, offline `UNUserNotificationCenter`). |
 | **Home & Lock Screen Widget (`v1.1.0`)** | Consolidated `Off-Grid+` widget supporting **Small / Medium / Lock Screen (Circular, Rectangular, Inline)** with pure Fumé dial, connection status (red `NO WATCH` / `Watch Disconnected` disables voice launch when disconnected), Medium **Solar Horizon Arc (Day: solar arc / Night: deep starry sky with seasonal & hemisphere constellation) + Moon Age**, dynamic `Voice` (`On-Device`) / `Voice AI` pill, and **instant Fumé theme sync** via App Group. |
-| **Solar Horizon, Seasonal Constellations & 3D Moon (`v1.1.0`)** | **100% offline NOAA solar & lunar ephemeris + 6-constellation seasonal/hemisphere engine** across all 37 Moser cities (zero GPS / zero network). Featured in both the Medium widget and the app's translucent dark-glass Hero card (64px solar/starry dome + micro constellation engraving + 30px 3D pearl-silver Moon disc with pitch-obsidian `#03050A` shadow). Displays `FULL MOON` / `NEW MOON` only within `±12h`, otherwise exact lunar age (`MOON 14.1`). |
+| **Solar Horizon, Seasonal Constellations & Antique Moon Face (`v1.1.0`)** | **100% offline NOAA solar & lunar ephemeris + 6-constellation seasonal/hemisphere engine** across all 37 Moser cities (zero GPS / zero network). Featured in both the Medium widget and the app's translucent dark-glass Hero card: 64px solar/starry dome + micro constellation engraving + **34px Antique Horological Moon Face** (pitch-obsidian `#03050A` shadow + `litPath`-clipped engraving with **4 lunar-phase expressions: New / Waxing / Full / Waning**). Displays `FULL MOON` / `NEW MOON` only within `±12h`, otherwise exact lunar age (`MOON 14.1`). |
 | **Authentic Off-Grid Dial & 5-Tab UI** | Faithful circular **Off-Grid Fumé dial** (double 12 o'clock baton + 12 pill indices, calligraphic *Off-Grid+* script, stepped syringe hands, concentric hub) · 3 Fumé themes (**Funky Blue / Cosmic Green / Fiery Red**) · Clear connection header pill (calm 1-line `● CONNECTED` vs. red 2-line `DISCONNECTED / Tap to Connect`) · Fixed 5-tab bar (`Quick / AI / Alarms / GMT / Settings`). |
 | **Quick Alarm 2 (Horological Gauge)** | Custom 36-tick precision chronograph gauge slider with metallic crown knob & haptics (`1–15m` by 1m, `20–120m` by 5m) · **3-way selector (`Once / Every day / Weekdays`)** · Hardware-verified **`mask=0x00, enabled=1` one-shot alarm (nearest-minute rounding within `±30s`) + automatic OFF on next reconnect**. |
 | **On-Device Natural Language & Voice (`v1.1.0` Enhanced)** | **Zero AI key, 100% offline, 0ms** 6-language command parser covering daily watch operations (full table below). Includes an **independent Voice Recognition language selector** in the AI tab header so you can speak in any of the 6 languages regardless of UI language. |
@@ -255,7 +255,7 @@ flowchart LR
 | `mobile/lib/ui/core/i18n.dart` / `moser_icons.dart` / `theme.dart` | 6-language strings, Option C Custom SVGs, 3 Fumé themes |
 | `mobile/lib/domain/models/astronomy.dart` | **(`v1.1.0`)** Offline NOAA solar position (sunrise/sunset/arc progress) & lunar age engine for all 37 Moser cities (zero GPS) |
 | `mobile/lib/data/services/widget_bridge_service.dart` | **(`v1.1.0`)** Zero-dependency iOS WidgetKit / Live Activity native bridge (`MethodChannel('offgrid/widget')`, `offgridplus://` deep link parser, `forceReload` theme sync) |
-| `mobile/lib/ui/core/solar_horizon.dart` | **(`v1.1.0`)** Grand 64px in-app Solar Horizon Arc (12-ray Sun / night Moon orb) & 30px 3D pearl-silver Moon Phase complication |
+| `mobile/lib/ui/core/solar_horizon.dart` | **(`v1.1.0`)** Grand 64px in-app Solar Horizon Arc (12-ray Sun / starry night dome + 6 seasonal constellations) & 34px Antique Horological Moon Face complication (4 lunar-phase expressions) |
 | `mobile/ios/Shared/OffGridSharedState.swift` | **(`v1.1.0`)** App Group shared snapshot (`UserDefaults` + `Library/Caches/*.json` atomic dual store, `widgetVisibleEquals`), 3 Fumé palettes, mini dial, NOAA ephemeris & Solar Horizon View |
 | `mobile/ios/Shared/OffGridAlarmAttributes.swift` | **(`v1.1.0`)** ActivityKit `ActivityAttributes` (`startedAt`, `targetDate`, `themeId`, `cityLabel`, `alarmTimeText`, `minutesSet`, `presetLabel`) |
 | `mobile/ios/OffGridWidgetExtension/OffGridHomeWidget.swift` | **(`v1.1.0`)** Consolidated Home & Lock Screen widget (Small / Medium / Lock 3 families, `contentMarginsDisabled()`, `.id(renderIdentity)`) |
@@ -281,7 +281,7 @@ flowchart LR
 | `SECURITY.md` | Vulnerability disclosure policy and security design summary |
 | `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | Bilingual luxury marketing LP (JSON-LD, `robots.txt`, `sitemap.xml`, 18s product video, 5-screenshot gallery) |
 | `docs/appstore-screenshots/01..05.png` / `docs/APP_STORE_LAUNCH_KIT.md` | 5 App Store Connect 6.9" PNG screenshots (1320×2868) + submission copy & launch templates |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` / `docs/v1.1-widget-live-activity.svg` | System architecture, UI/UX design system, BLE onboarding/Demo Mode flow, and **`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon diagram** |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` / `docs/v1.1-widget-live-activity.svg` / `docs/v1.1-antique-moon-face.svg` | System architecture, UI/UX design system, BLE onboarding/Demo Mode flow, **`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon diagram, and Antique Moon Face 4-expression diagram** |
 
 > **Strict Privacy Rule**: Local files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, **`mobile/ios/Flutter/LocalSigning.xcconfig`**) are `.gitignore`d. **NEVER commit personal `m1_user_id`, watch MAC/suffix, personal Railway URL, or personal Apple Team ID / Bundle ID** (always put iOS local signing in `LocalSigning.xcconfig`, never in `project.pbxproj`).
 
@@ -344,7 +344,24 @@ flowchart LR
        | **Southern** (`lat < 0`) | **Dec–May** | `CRUX` | Southern Cross (Gacrux, Acrux, Mimosa, Imai + Epsilon: 5 stars, 2 edges) | Sydney, Auckland, Sao Paulo, La Paz, Noumea, Apia, S. Georgia (7 cities) |
        | **Southern** (`lat < 0`) | **Jun–Nov** | `SCORPIUS` | Antares + curved tail (7 stars, 6 edges) | Same as above |
 
-     - **Moon Phase Disc & Label**: Computed from reference New Moon `2000-01-06 18:14:00 UTC` (`947182440`) and synodic month `29.53058867` days. Render the shadowed side in pitch-obsidian **`#03050A`** with a crisp metallic outer rim (`62% / 1.2px` app, `68% / 1.1pt` widget) and lunar maria craters clipped to the lit hemisphere. Show `NEW MOON` / `FULL MOON` only within `±12h`, otherwise exact lunar age (`MOON XX.X`).
+     - **Antique Horological Moon Face (4 Lunar-Phase Expressions) & Label**:
+       <p align="center">
+         <img src="./docs/v1.1-antique-moon-face.svg" alt="Off-Grid+ v1.1.0 Antique Horological Moon Face & 4 Lunar-Phase Expressions" width="100%" />
+       </p>
+       - Computed from reference New Moon `2000-01-06 18:14:00 UTC` (`947182440`) and synodic month `29.53058867` days (`phase ∈ [0.0, 1.0)`).
+       - Render the shadowed side in pitch-obsidian **`#03050A`** with a crisp metallic outer rim (`62% / 1.2px` app, `68% / 1.1pt` widget). Inside the illuminated hemisphere (`litPath` clip), engrave a classic Breguet/Blancpain-inspired **Antique Moon Face** whose expression evolves across the synodic cycle:
+
+         | Phase Stage | `phase` Range (Approx. Age) | Eyes (App `34px`) | Eyes (Widget `15 / 16.5pt`) | Smile & Mood |
+         | :--- | :--- | :--- | :--- | :--- |
+         | **1. New Moon (Slumber)** | `< 0.06` or `> 0.94` (0–1.8d / 27.8–29.5d) | Downward closed sleeping lids | Downward closed sleeping lids | Quiet repose (mostly veiled in `#03050A`) |
+         | **2. Waxing (Awakening)** | `0.06 < phase < 0.42` (1.8–12.4d) | Gentle half-open almond lids + subtle iris | Crisp dot eyes (`0.09r`) | Soft emerging smile from right lit limb |
+         | **3. Full Moon (Radiant)** | `0.42 <= phase <= 0.58` (12.4–17.1d) | Poised open antique lids + pupils (`0.062r`) | Crisp dot eyes (`0.11r`) | Warm serene smile (`w=±0.29r`, `depth=0.16r`) |
+         | **4. Waning (Repose)** | `0.58 < phase <= 0.94` (17.1–27.8d) | Downward closed sleeping lids | Downward closed sleeping lids | Peaceful drowsy smile receding into shadow |
+
+       - **Engraving Proportions (Normalized to radius `r`, generously spaced)**:
+         - **App (`34px`, `solar_horizon.dart`)**: Full 7-part relief — arched brows (`x=±0.17..±0.58r, y=-0.34r`), wide eyes (`x=±0.37r, y=-0.15r`), outer cheek shading (`x=±0.52r, y=+0.16r, r*0.16`), delicate nose bridge (`y=-0.22r..+0.14r`), serene smile (`y=+0.38r`), subtle chin dimple (`y=+0.59r`). Ink `#0F172A` 68% / soft `#1E293B` 36%.
+         - **Widget (`15pt` day / `16.5pt` night, `OffGridSharedState.swift`)**: Focused 2-part engraving — eyes (`x=±0.37r, y=-0.16r`) + smile (`y=+0.36r`) in `#0F172A` 72% for crystal-clear legibility at small widget scale.
+       - **Label**: Show `NEW MOON` / `FULL MOON` only within `±12h` (`phase < 0.017 || >= 0.983` or `0.483..0.517`), otherwise exact lunar age (`MOON XX.X`).
      - **Translucent Glass Parity**: Keep `_buildHeroDialCard` in `home_screen.dart` styled with `BackdropFilter(sigma: 18)` translucent dark glass matching the widget's Fumé gradient and top-left radial glow.
 
 ---

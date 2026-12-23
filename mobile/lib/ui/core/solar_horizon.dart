@@ -54,8 +54,8 @@ class SolarHorizonWidget extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
-                  width: 30,
-                  height: 30,
+                  width: 34,
+                  height: 34,
                   child: CustomPaint(
                     painter: _MoonPhasePainter(
                       phase: astro.moonPhase,
@@ -690,24 +690,106 @@ class _MoonPhasePainter extends CustomPainter {
         ).createShader(Rect.fromCircle(center: center, radius: r)),
     );
 
-    // Delicate lunar maria clipped to lit side
+    // Antique horological Moon Face engraving clipped to the illuminated hemisphere.
+    // Expression evolves gracefully across the lunar cycle:
+    //   New (slumbering) -> Waxing (awakening) -> Full (radiant serene smile) -> Waning (drowsy repose).
     canvas.save();
     canvas.clipPath(litPath);
-    final mariaPaint = Paint()..color = const Color(0xFF1E293B).withValues(alpha: 0.20);
-    const craters = [
-      (-0.24, -0.18, 0.25),
-      (0.22, -0.06, 0.20),
-      (-0.08, 0.25, 0.17),
-      (0.16, 0.28, 0.12),
-      (-0.32, 0.12, 0.11),
-    ];
-    for (final c in craters) {
-      canvas.drawCircle(
-        Offset(center.dx + r * c.$1, center.dy + r * c.$2),
-        r * c.$3,
-        mariaPaint,
-      );
+
+    final inkColor = const Color(0xFF0F172A).withValues(alpha: 0.68);
+    final softInk = const Color(0xFF1E293B).withValues(alpha: 0.36);
+    final cheekColor = const Color(0xFF64748B).withValues(alpha: 0.16);
+
+    final isFullWindow = normalized >= 0.42 && normalized <= 0.58;
+    final isWaxingWindow = normalized > 0.06 && normalized < 0.42;
+    // Waning (0.58..0.94) and New (<0.06 or >0.94) use serene closed/drowsy eyelids
+
+    final strokeFine = Paint()
+      ..color = inkColor
+      ..strokeWidth = math.max(0.85, r * 0.065)
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    final browPaint = Paint()
+      ..color = softInk
+      ..strokeWidth = math.max(0.7, r * 0.052)
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    // Subtle sculpted cheek shading near the outer contour (antique relief feel)
+    canvas.drawCircle(Offset(center.dx - r * 0.52, center.dy + r * 0.16), r * 0.16, Paint()..color = cheekColor);
+    canvas.drawCircle(Offset(center.dx + r * 0.52, center.dy + r * 0.16), r * 0.16, Paint()..color = cheekColor);
+
+    // Wide, graceful arched antique eyebrows
+    for (final side in const [-1.0, 1.0]) {
+      final brow = Path()
+        ..moveTo(center.dx + side * r * 0.17, center.dy - r * 0.34)
+        ..quadraticBezierTo(
+          center.dx + side * r * 0.37,
+          center.dy - r * 0.48,
+          center.dx + side * r * 0.58,
+          center.dy - r * 0.31,
+        );
+      canvas.drawPath(brow, browPaint);
     }
+
+    // Eyes: generously spaced, evolving by lunar phase
+    if (isFullWindow) {
+      // Full Moon: poised, serene open antique eyes with fine upper lid & pupil
+      for (final side in const [-1.0, 1.0]) {
+        final ex = center.dx + side * r * 0.37;
+        final ey = center.dy - r * 0.15;
+        final lid = Path()
+          ..moveTo(ex - r * 0.17, ey + r * 0.03)
+          ..quadraticBezierTo(ex, ey - r * 0.12, ex + r * 0.17, ey + r * 0.03);
+        canvas.drawPath(lid, strokeFine);
+        canvas.drawCircle(Offset(ex, ey + r * 0.01), r * 0.062, Paint()..color = inkColor);
+      }
+    } else if (isWaxingWindow) {
+      // Waxing: gentle awakening half-open eyes (upward almond curve + subtle iris)
+      for (final side in const [-1.0, 1.0]) {
+        final ex = center.dx + side * r * 0.37;
+        final ey = center.dy - r * 0.14;
+        final lid = Path()
+          ..moveTo(ex - r * 0.16, ey + r * 0.03)
+          ..quadraticBezierTo(ex, ey - r * 0.08, ex + r * 0.16, ey + r * 0.03);
+        canvas.drawPath(lid, strokeFine);
+        canvas.drawCircle(Offset(ex, ey + r * 0.02), r * 0.045, Paint()..color = inkColor.withValues(alpha: 0.85));
+      }
+    } else {
+      // Waning & New: peaceful sleeping / drowsy downward-curved eyelids
+      for (final side in const [-1.0, 1.0]) {
+        final ex = center.dx + side * r * 0.37;
+        final ey = center.dy - r * 0.13;
+        final closedLid = Path()
+          ..moveTo(ex - r * 0.17, ey - r * 0.02)
+          ..quadraticBezierTo(ex, ey + r * 0.11, ex + r * 0.17, ey - r * 0.02);
+        canvas.drawPath(closedLid, strokeFine);
+      }
+    }
+
+    // Classic delicate nose bridge (subtle antique curve)
+    final nose = Path()
+      ..moveTo(center.dx, center.dy - r * 0.22)
+      ..quadraticBezierTo(center.dx - r * 0.06, center.dy + r * 0.07, center.dx + r * 0.05, center.dy + r * 0.14);
+    canvas.drawPath(nose, browPaint);
+
+    // Mouth: warm serene smile spaced lower for classic antique proportions
+    final mouthY = center.dy + r * 0.38;
+    final smileDepth = isFullWindow ? r * 0.16 : (isWaxingWindow ? r * 0.12 : r * 0.07);
+    final mouthW = isFullWindow ? r * 0.29 : r * 0.23;
+    final mouth = Path()
+      ..moveTo(center.dx - mouthW, mouthY - r * 0.03)
+      ..quadraticBezierTo(center.dx, mouthY + smileDepth, center.dx + mouthW, mouthY - r * 0.03);
+    canvas.drawPath(mouth, strokeFine);
+
+    // Subtle antique chin dimple contour
+    final chin = Path()
+      ..moveTo(center.dx - r * 0.11, center.dy + r * 0.59)
+      ..quadraticBezierTo(center.dx, center.dy + r * 0.64, center.dx + r * 0.11, center.dy + r * 0.59);
+    canvas.drawPath(chin, browPaint);
+
     canvas.restore();
 
     // Crisp metallic horological bezel so the full circular silhouette clearly reveals the dark shadowed portion

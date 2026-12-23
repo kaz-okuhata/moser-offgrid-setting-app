@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="50%" stop-color="#0b1322"/>
+      <stop offset="100%" stop-color="#07090f"/>
+    </linearGradient>
+    <radialGradient id="topGlow" cx="50%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#07090f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#131b2c"/>
+      <stop offset="100%" stop-color="#0c121f"/>
+    </linearGradient>
+    <radialGradient id="pearlMoon" cx="38%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dce6f4"/>
+    </radialGradient>
+    <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="nightDome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#02040a" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#050914" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#050914" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Clip paths for the 4 lunar phase illustrations (radius = 44) -->
+    <!-- 1. New Moon (thin right crescent sliver, phase ~0.04) -->
+    <clipPath id="clipNew">
+      <path d="M 155 170 A 44 44 0 0 1 155 258 A 38 44 0 0 0 155 170 Z"/>
+    </clipPath>
+    <!-- 2. Waxing Gibbous / First Quarter+ (right ~64% lit, phase ~0.30) -->
+    <clipPath id="clipWaxing">
+      <path d="M 425 170 A 44 44 0 0 1 425 258 A 14 44 0 0 1 425 170 Z"/>
+    </clipPath>
+    <!-- 3. Full Moon (100% lit, phase = 0.50) -->
+    <clipPath id="clipFull">
+      <circle cx="695" cy="214" r="44"/>
+    </clipPath>
+    <!-- 4. Waning Gibbous (left ~64% lit, phase ~0.70) -->
+    <clipPath id="clipWaning">
+      <path d="M 965 170 A 44 44 0 0 0 965 258 A 14 44 0 0 0 965 170 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1120" height="620" rx="22" fill="url(#bg)"/>
+  <rect width="1120" height="620" rx="22" fill="url(#topGlow)"/>
+  <rect x="1" y="1" width="1118" height="618" rx="21" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="44" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="19.5" font-weight="800" letter-spacing="1.0">OFF-GRID+ v1.1.0 · ANTIQUE HOROLOGICAL MOON FACE &amp; LUNAR EXPRESSIONS</text>
+  <text x="36" y="66" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5">Illuminated-Hemisphere Clipped Engraving (litPath) · 4 Expressions Across 29.53-Day Synodic Cycle · App (34px) &amp; Widget (15 / 16.5pt) 1:1 Parity</text>
+
+  <!-- ========================================================= -->
+  <!-- ROW 1: FOUR LUNAR PHASE EXPRESSIONS                       -->
+  <!-- ========================================================= -->
+
+  <!-- CARD 1: NEW MOON -->
+  <rect x="32" y="88" width="246" height="248" rx="16" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.08)"/>
+  <text x="48" y="114" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.9">1. NEW MOON · SLUMBER</text>
+  <text x="48" y="131" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">phase &lt; 0.06 or &gt; 0.94</text>
+
+  <circle cx="155" cy="214" r="54" fill="url(#moonHalo)" opacity="0.45"/>
+  <circle cx="155" cy="214" r="44" fill="#03050a"/>
+  <g clip-path="url(#clipNew)">
+    <circle cx="155" cy="214" r="44" fill="url(#pearlMoon)"/>
+    <!-- Engraved face (clipped to thin sliver) -->
+    <circle cx="132" cy="221" r="7" fill="#64748b" fill-opacity="0.16"/>
+    <circle cx="178" cy="221" r="7" fill="#64748b" fill-opacity="0.16"/>
+    <path d="M 162.5 199 Q 171.3 192.9 180.5 200.4" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M 163.8 207.4 Q 171.3 213.1 178.8 207.4" fill="none" stroke="#0f172a" stroke-opacity="0.68" stroke-width="2.7" stroke-linecap="round"/>
+    <path d="M 144.9 229.4 Q 155 233.8 165.1 229.4" fill="none" stroke="#0f172a" stroke-opacity="0.68" stroke-width="2.7" stroke-linecap="round"/>
+  </g>
+  <circle cx="155" cy="214" r="44" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="1.6"/>
+  <text x="155" y="281" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="0.8">NEW MOON / MOON 1.2</text>
+  <text x="155" y="300" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">Closed sleeping lids · Quiet smile</text>
+  <text x="155" y="317" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">Mostly veiled in obsidian #03050A</text>
+
+  <!-- CARD 2: WAXING -->
+  <rect x="302" y="88" width="246" height="248" rx="16" fill="url(#cardGrad)" stroke="rgba(56,189,248,0.22)"/>
+  <text x="318" y="114" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.9">2. WAXING · AWAKENING</text>
+  <text x="318" y="131" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">0.06 &lt; phase &lt; 0.42</text>
+
+  <circle cx="425" cy="214" r="54" fill="url(#moonHalo)" opacity="0.72"/>
+  <circle cx="425" cy="214" r="44" fill="#03050a"/>
+  <g clip-path="url(#clipWaxing)">
+    <circle cx="425" cy="214" r="44" fill="url(#pearlMoon)"/>
+    <!-- Cheeks -->
+    <circle cx="402.1" cy="221.0" r="7" fill="#64748b" fill-opacity="0.16"/>
+    <circle cx="447.9" cy="221.0" r="7" fill="#64748b" fill-opacity="0.16"/>
+    <!-- Brows -->
+    <path d="M 417.5 199.0 Q 408.7 192.9 399.5 200.4" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M 432.5 199.0 Q 441.3 192.9 450.5 200.4" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Awakening half-open almond eyes + subtle iris -->
+    <path d="M 401.7 209.2 Q 408.7 204.3 415.7 209.2" fill="none" stroke="#0f172a" stroke-opacity="0.68" stroke-width="2.7" stroke-linecap="round"/>
+    <circle cx="408.7" cy="208.7" r="2.0" fill="#0f172a" fill-opacity="0.58"/>
+    <path d="M 434.3 209.2 Q 441.3 204.3 448.3 209.2" fill="none" stroke="#0f172a" stroke-opacity="0.68" stroke-width="2.7" stroke-linecap="round"/>
+    <circle cx="441.3" cy="208.7" r="2.0" fill="#0f172a" fill-opacity="0.58"/>
+    <!-- Nose -->
+    <path d="M 425 204.3 Q 422.4 217.1 427.2 220.2" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Gentle smile -->
+    <path d="M 414.9 229.4 Q 425 236.0 435.1 229.4" fill="none" stroke="#0f172a" stroke-opacity="0.68" stroke-width="2.7" stroke-linecap="round"/>
+    <!-- Chin -->
+    <path d="M 420.2 240.0 Q 425 242.2 429.8 240.0" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+  </g>
+  <circle cx="425" cy="214" r="44" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="1.6"/>
+  <text x="425" y="281" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="0.8">MOON 7.4 – 12.0</text>
+  <text x="425" y="300" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">Half-open almond eyes · Soft iris</text>
+  <text x="425" y="317" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">Right lit limb gradually reveals face</text>
+
+  <!-- CARD 3: FULL MOON -->
+  <rect x="572" y="88" width="246" height="248" rx="16" fill="url(#cardGrad)" stroke="rgba(56,189,248,0.48)" stroke-width="1.4"/>
+  <text x="588" y="114" fill="#7dd3fc" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.9">3. FULL MOON · RADIANT</text>
+  <text x="588" y="131" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">0.42 &lt;= phase &lt;= 0.58</text>
+
+  <circle cx="695" cy="214" r="58" fill="url(#moonHalo)" opacity="0.95"/>
+  <circle cx="695" cy="214" r="44" fill="#03050a"/>
+  <g clip-path="url(#clipFull)">
+    <circle cx="695" cy="214" r="44" fill="url(#pearlMoon)"/>
+    <!-- Sculpted Cheeks -->
+    <circle cx="672.1" cy="221.0" r="7" fill="#64748b" fill-opacity="0.16"/>
+    <circle cx="717.9" cy="221.0" r="7" fill="#64748b" fill-opacity="0.16"/>
+    <!-- Arched Brows -->
+    <path d="M 687.5 199.0 Q 678.7 192.9 669.5 200.4" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M 702.5 199.0 Q 711.3 192.9 720.5 200.4" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Poised Open Antique Eyes + Pupils -->
+    <path d="M 671.2 208.7 Q 678.7 202.1 686.2 208.7" fill="none" stroke="#0f172a" stroke-opacity="0.68" stroke-width="2.7" stroke-linecap="round"/>
+    <circle cx="678.7" cy="207.8" r="2.7" fill="#0f172a" fill-opacity="0.68"/>
+    <path d="M 703.8 208.7 Q 711.3 202.1 718.8 208.7" fill="none" stroke="#0f172a" stroke-opacity="0.68" stroke-width="2.7" stroke-linecap="round"/>
+    <circle cx="711.3" cy="207.8" r="2.7" fill="#0f172a" fill-opacity="0.68"/>
+    <!-- Nose Bridge -->
+    <path d="M 695 204.3 Q 692.4 217.1 697.2 220.2" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Warm Serene Smile -->
+    <path d="M 682.2 229.4 Q 695 237.8 707.8 229.4" fill="none" stroke="#0f172a" stroke-opacity="0.68" stroke-width="2.7" stroke-linecap="round"/>
+    <!-- Chin Dimple -->
+    <path d="M 690.2 240.0 Q 695 242.2 699.8 240.0" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+  </g>
+  <circle cx="695" cy="214" r="44" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.6"/>
+  <text x="695" y="281" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="0.8">FULL MOON (±12h)</text>
+  <text x="695" y="300" text-anchor="middle" fill="#e2e8f0" font-family="-apple-system, sans-serif" font-size="10.5">Poised open eyes · Warm full smile</text>
+  <text x="695" y="317" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">Full 7-part Breguet/Blancpain relief</text>
+
+  <!-- CARD 4: WANING -->
+  <rect x="842" y="88" width="246" height="248" rx="16" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.08)"/>
+  <text x="858" y="114" fill="#a5b4fc" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.9">4. WANING · REPOSE</text>
+  <text x="858" y="131" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">0.58 &lt; phase &lt;= 0.94</text>
+
+  <circle cx="965" cy="214" r="54" fill="url(#moonHalo)" opacity="0.62"/>
+  <circle cx="965" cy="214" r="44" fill="#03050a"/>
+  <g clip-path="url(#clipWaning)">
+    <circle cx="965" cy="214" r="44" fill="url(#pearlMoon)"/>
+    <!-- Cheeks -->
+    <circle cx="942.1" cy="221.0" r="7" fill="#64748b" fill-opacity="0.16"/>
+    <circle cx="987.9" cy="221.0" r="7" fill="#64748b" fill-opacity="0.16"/>
+    <!-- Brows -->
+    <path d="M 957.5 199.0 Q 948.7 192.9 939.5 200.4" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M 972.5 199.0 Q 981.3 192.9 990.5 200.4" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Peaceful Closed Sleeping Eyelids -->
+    <path d="M 941.2 207.4 Q 948.7 213.1 956.2 207.4" fill="none" stroke="#0f172a" stroke-opacity="0.68" stroke-width="2.7" stroke-linecap="round"/>
+    <path d="M 973.8 207.4 Q 981.3 213.1 988.8 207.4" fill="none" stroke="#0f172a" stroke-opacity="0.68" stroke-width="2.7" stroke-linecap="round"/>
+    <!-- Nose -->
+    <path d="M 965 204.3 Q 962.4 217.1 967.2 220.2" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Calm Repose Smile -->
+    <path d="M 954.9 229.4 Q 965 233.8 975.1 229.4" fill="none" stroke="#0f172a" stroke-opacity="0.68" stroke-width="2.7" stroke-linecap="round"/>
+    <!-- Chin -->
+    <path d="M 960.2 240.0 Q 965 242.2 969.8 240.0" fill="none" stroke="#1e293b" stroke-opacity="0.36" stroke-width="2.1" stroke-linecap="round"/>
+  </g>
+  <circle cx="965" cy="214" r="44" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="1.6"/>
+  <text x="965" y="281" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="0.8">MOON 17.5 – 27.5</text>
+  <text x="965" y="300" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">Downward sleeping lids · Calm smile</text>
+  <text x="965" y="317" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">Left lit limb recedes toward New Moon</text>
+
+  <!-- ========================================================= -->
+  <!-- ROW 2 LEFT: ENGRAVING PROPORTION BLUEPRINT                -->
+  <!-- ========================================================= -->
+  <rect x="32" y="354" width="530" height="236" rx="16" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.08)"/>
+  <text x="50" y="380" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" letter-spacing="0.9">ENGRAVING PROPORTION BLUEPRINT (NORMALIZED TO RADIUS r)</text>
+
+  <!-- Blueprint Enlarged Moon (cx=170, cy=484, r=70) -->
+  <circle cx="170" cy="484" r="70" fill="url(#pearlMoon)" stroke="rgba(255,255,255,0.75)" stroke-width="1.8"/>
+  <!-- Crosshair guides -->
+  <line x1="94" y1="484" x2="246" y2="484" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="170" y1="408" x2="170" y2="560" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- Wide antique face at r=70 -->
+  <circle cx="133.6" cy="495.2" r="11.2" fill="#64748b" fill-opacity="0.18"/>
+  <circle cx="206.4" cy="495.2" r="11.2" fill="#64748b" fill-opacity="0.18"/>
+  <path d="M 158.1 460.2 Q 144.1 450.4 129.4 462.3" fill="none" stroke="#1e293b" stroke-opacity="0.42" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 181.9 460.2 Q 195.9 450.4 210.6 462.3" fill="none" stroke="#1e293b" stroke-opacity="0.42" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 132.2 475.6 Q 144.1 465.1 156.0 475.6" fill="none" stroke="#0f172a" stroke-opacity="0.72" stroke-width="4.0" stroke-linecap="round"/>
+  <circle cx="144.1" cy="474.2" r="4.3" fill="#0f172a" fill-opacity="0.72"/>
+  <path d="M 184.0 475.6 Q 195.9 465.1 207.8 475.6" fill="none" stroke="#0f172a" stroke-opacity="0.72" stroke-width="4.0" stroke-linecap="round"/>
+  <circle cx="195.9" cy="474.2" r="4.3" fill="#0f172a" fill-opacity="0.72"/>
+  <path d="M 170 468.6 Q 165.8 488.9 173.5 493.8" fill="none" stroke="#1e293b" stroke-opacity="0.42" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 149.7 508.5 Q 170 521.8 190.3 508.5" fill="none" stroke="#0f172a" stroke-opacity="0.72" stroke-width="4.0" stroke-linecap="round"/>
+  <path d="M 162.3 525.3 Q 170 528.8 177.7 525.3" fill="none" stroke="#1e293b" stroke-opacity="0.42" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Callout lines & coordinate table -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2">
+    <line x1="210" y1="454" x2="270" y2="416" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="276" y="419" fill="#e2e8f0">Brows:  x=±0.17..±0.58r, y=-0.34r</text>
+
+    <line x1="208" y1="474" x2="270" y2="443" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="276" y="446" fill="#7dd3fc">Eyes:   x=±0.37r, y=-0.15r (wide)</text>
+
+    <line x1="216" y1="495" x2="270" y2="470" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="276" y="473" fill="#cbd5e1">Cheeks: x=±0.52r, y=+0.16r, r*0.16</text>
+
+    <line x1="176" y1="491" x2="270" y2="497" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="276" y="500" fill="#cbd5e1">Nose:   y=-0.22r → +0.14r curve</text>
+
+    <line x1="191" y1="511" x2="270" y2="524" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="276" y="527" fill="#7dd3fc">Smile:  y=+0.38r, w=±0.23..0.29r</text>
+
+    <line x1="178" y1="527" x2="270" y2="551" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="276" y="554" fill="#cbd5e1">Chin:   y=+0.59r · Clip: litPath</text>
+  </g>
+  <text x="50" y="576" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">Ink: #0F172A (68% app / 72% widget) · Shadow disc: Pitch-obsidian #03050A · Rim: White 62–68%</text>
+
+  <!-- ========================================================= -->
+  <!-- ROW 2 RIGHT: NIGHT SKY INTEGRATION & APP/WIDGET PARITY    -->
+  <!-- ========================================================= -->
+  <rect x="582" y="354" width="506" height="236" rx="16" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.08)"/>
+  <text x="600" y="380" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" letter-spacing="0.9">NIGHTTIME SOLAR HORIZON &amp; APP / WIDGET 1:1 PARITY</text>
+
+  <!-- Mini Night Sky Dome Preview -->
+  <rect x="600" y="394" width="470" height="92" rx="12" fill="#09101d" stroke="rgba(255,255,255,0.08)"/>
+  <!-- Horizon dashed line -->
+  <line x1="618" y1="454" x2="1052" y2="454" stroke="rgba(255,255,255,0.16)" stroke-width="1" stroke-dasharray="3.5 3.5"/>
+  <!-- Deep dark night sky dome -->
+  <path d="M 632 454 Q 835 372 1038 454 Z" fill="url(#nightDome)"/>
+  <path d="M 632 454 Q 835 372 1038 454" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.8"/>
+  <!-- Orion constellation inside dome -->
+  <g stroke="rgba(255,255,255,0.28)" stroke-width="0.9" stroke-linecap="round">
+    <line x1="788" y1="410" x2="862" y2="412"/>
+    <line x1="788" y1="410" x2="812" y2="429"/>
+    <line x1="862" y1="412" x2="846" y2="425"/>
+    <line x1="812" y1="429" x2="829" y2="427"/>
+    <line x1="829" y1="427" x2="846" y2="425"/>
+    <line x1="812" y1="429" x2="795" y2="446"/>
+    <line x1="846" y1="425" x2="869" y2="444"/>
+    <line x1="795" y1="446" x2="869" y2="444"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="788" cy="410" r="2.2"/>
+    <circle cx="862" cy="412" r="1.4"/>
+    <circle cx="812" cy="429" r="1.4"/>
+    <circle cx="829" cy="427" r="2.0"/>
+    <circle cx="846" cy="425" r="1.4"/>
+    <circle cx="795" cy="446" r="1.4"/>
+    <circle cx="869" cy="444" r="2.2"/>
+  </g>
+  <!-- Micro engraving -->
+  <text x="1054" y="410" text-anchor="end" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.4">ORION</text>
+  <!-- Bottom bar: Sunrise | Antique Moon | Sunset -->
+  <text x="618" y="476" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">06:47</text>
+  <circle cx="796" cy="472" r="10.5" fill="url(#pearlMoon)" stroke="rgba(255,255,255,0.68)" stroke-width="1"/>
+  <circle cx="792.1" cy="470.4" r="1.1" fill="#0f172a" fill-opacity="0.72"/>
+  <circle cx="799.9" cy="470.4" r="1.1" fill="#0f172a" fill-opacity="0.72"/>
+  <path d="M 792.8 475.5 Q 796 477.7 799.2 475.5" fill="none" stroke="#0f172a" stroke-opacity="0.72" stroke-width="1.0" stroke-linecap="round"/>
+  <text x="814" y="476" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" letter-spacing="0.6">MOON 14.1</text>
+  <text x="1052" y="476" text-anchor="end" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">16:33</text>
+
+  <!-- Parity Spec Rows -->
+  <g font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.8">
+    <text x="600" y="512" fill="#e2e8f0" font-weight="700">App (Dart · solar_horizon.dart)</text>
+    <text x="600" y="528" fill="#94a3b8">Size: 34px · Full 7-part engraving (brows, phase eyes, cheeks, nose, smile, chin)</text>
+
+    <text x="600" y="552" fill="#e2e8f0" font-weight="700">Widget (SwiftUI · OffGridSharedState.swift)</text>
+    <text x="600" y="568" fill="#94a3b8">Size: 15pt day / 16.5pt night · Crisp eyes (dot vs closed lid) + smile for legibility</text>
+  </g>
+</svg>

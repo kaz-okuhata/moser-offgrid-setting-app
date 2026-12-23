@@ -695,25 +695,48 @@ public struct OffGridMoonPhaseView: View {
 
       context.fill(litPath, with: .color(tint))
 
-      // Subtle lunar maria (craters) clipped to lit portion so even Full Moon reads as a Moon
+      // Antique horological Moon Face engraving clipped to the lit portion:
+      // Full/Waxing = poised serene eyes & warm smile; Waning/New = peaceful sleeping eyelids.
       context.drawLayer { layer in
         layer.clip(to: litPath)
-        let mariaColor = Color(hex: 0x0F172A).opacity(0.22)
-        let craters: [(dx: CGFloat, dy: CGFloat, cr: CGFloat)] = [
-          (-0.22, -0.18, 0.24),
-          (0.20, -0.05, 0.19),
-          (-0.06, 0.24, 0.16),
-          (0.14, 0.28, 0.11),
-        ]
-        for c in craters {
-          let cr = r * c.cr
-          let cx = center.x + r * c.dx
-          let cy = center.y + r * c.dy
-          layer.fill(
-            Path(ellipseIn: CGRect(x: cx - cr, y: cy - cr, width: cr * 2, height: cr * 2)),
-            with: .color(mariaColor)
-          )
+        let ink = Color(hex: 0x0F172A).opacity(0.72)
+        let isFullWindow = normalized >= 0.42 && normalized <= 0.58
+        let isWaxingWindow = normalized > 0.06 && normalized < 0.42
+        let strokeW = max(0.75, r * 0.11)
+
+        // Eyes (generously spaced for classic antique proportions)
+        for side in [-1.0, 1.0] {
+          let ex = center.x + CGFloat(side) * r * 0.37
+          let ey = center.y - r * 0.16
+          if isFullWindow || isWaxingWindow {
+            let dotR = r * (isFullWindow ? 0.11 : 0.09)
+            layer.fill(
+              Path(ellipseIn: CGRect(x: ex - dotR, y: ey - dotR, width: dotR * 2, height: dotR * 2)),
+              with: .color(ink)
+            )
+          } else {
+            // Peaceful closed / sleeping eyelid arc
+            var lid = Path()
+            lid.move(to: CGPoint(x: ex - r * 0.19, y: ey - r * 0.02))
+            lid.addQuadCurve(
+              to: CGPoint(x: ex + r * 0.19, y: ey - r * 0.02),
+              control: CGPoint(x: ex, y: ey + r * 0.14)
+            )
+            layer.stroke(lid, with: .color(ink), style: StrokeStyle(lineWidth: strokeW, lineCap: .round))
+          }
         }
+
+        // Delicate serene smile
+        let mouthY = center.y + r * 0.36
+        let mouthW = r * (isFullWindow ? 0.31 : 0.24)
+        let smileDepth = r * (isFullWindow ? 0.20 : (isWaxingWindow ? 0.14 : 0.09))
+        var mouth = Path()
+        mouth.move(to: CGPoint(x: center.x - mouthW, y: mouthY - r * 0.03))
+        mouth.addQuadCurve(
+          to: CGPoint(x: center.x + mouthW, y: mouthY - r * 0.03),
+          control: CGPoint(x: center.x, y: mouthY + smileDepth)
+        )
+        layer.stroke(mouth, with: .color(ink), style: StrokeStyle(lineWidth: strokeW, lineCap: .round))
       }
 
       // Crisp horological outer rim so the dark shadowed portion is unmistakable
@@ -941,7 +964,7 @@ public struct OffGridSolarHorizonView: View {
         HStack(spacing: 4) {
           OffGridMoonPhaseView(
             phase: astro.moonPhase,
-            size: astro.isDaytime ? 13 : 14.5,
+            size: astro.isDaytime ? 15 : 16.5,
             tint: Color(hex: 0xF8FAFC)
           )
           .shadow(color: astro.isDaytime ? .clear : Color.white.opacity(0.45), radius: 4, x: 0, y: 0)
