@@ -108,6 +108,63 @@ final Map<int, GmtCity> kCityByIndex = {
   for (final c in kGmtCities) c.index: c,
 };
 
+/// Finds the Moser GMT city closest to the device's current timezone offset
+/// (breaking ties with common timezone abbreviations when available).
+GmtCity findClosestCityToDevice({
+  Duration? offset,
+  String? timeZoneName,
+  DateTime? referenceUtc,
+}) {
+  final nowLocal = DateTime.now();
+  final targetOffset = offset ?? nowLocal.timeZoneOffset;
+  final tzHint = (timeZoneName ?? nowLocal.timeZoneName).toUpperCase();
+  final utc = referenceUtc ?? nowLocal.toUtc();
+
+  final exactMatches = <GmtCity>[];
+  GmtCity closest = kGmtCities[31]; // fallback TOKYO
+  var bestDiff = 1 << 30;
+
+  for (final city in kGmtCities) {
+    final cityOffset = city.nowInCity(baseUtc: utc).timeZoneOffset;
+    final diff = (cityOffset.inMinutes - targetOffset.inMinutes).abs();
+    if (diff == 0) {
+      exactMatches.add(city);
+    }
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      closest = city;
+    }
+  }
+
+  if (exactMatches.isEmpty) return closest;
+  if (exactMatches.length == 1) return exactMatches.first;
+
+  // Prefer matching city when timezone abbreviation disambiguates same-offset cities
+  const hintMap = <String, int>{
+    'SGT': 27, // SINGAPORE
+    'HKT': 28, // HONG KONG
+    'JST': 31, // TOKYO
+    'KST': 32, // SEOUL
+    'GMT': 13, // LONDON
+    'BST': 13, // LONDON
+    'CET': 14, // SCHAFFHAUSEN
+    'CEST': 14, // SCHAFFHAUSEN
+    'EST': 7, // NEW YORK
+    'EDT': 7, // NEW YORK
+    'PST': 2, // LOS ANGELES
+    'PDT': 2, // LOS ANGELES
+    'AEST': 33, // SYDNEY
+    'AEDT': 33, // SYDNEY
+  };
+  final preferredIdx = hintMap[tzHint];
+  if (preferredIdx != null) {
+    for (final city in exactMatches) {
+      if (city.index == preferredIdx) return city;
+    }
+  }
+  return exactMatches.first;
+}
+
 class AlarmItem {
   const AlarmItem({
     required this.slot,

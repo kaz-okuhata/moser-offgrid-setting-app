@@ -302,6 +302,29 @@ void main() {
     expect(sydneyInfo.constellation, SeasonalConstellation.crux);
   });
 
+  test('findClosestCityToDevice matches device timezone offset and abbreviation', () {
+    final ref = DateTime.utc(2026, 12, 23, 12, 0, 0);
+    expect(
+      findClosestCityToDevice(offset: const Duration(hours: 8), timeZoneName: 'SGT', referenceUtc: ref).name,
+      'SINGAPORE',
+    );
+    expect(
+      findClosestCityToDevice(offset: const Duration(hours: 8), timeZoneName: 'HKT', referenceUtc: ref).name,
+      'HONG KONG',
+    );
+    expect(
+      findClosestCityToDevice(offset: const Duration(hours: 9), timeZoneName: 'JST', referenceUtc: ref).name,
+      'TOKYO',
+    );
+    expect(
+      findClosestCityToDevice(offset: const Duration(hours: 1), timeZoneName: 'CET', referenceUtc: ref).name,
+      'SCHAFFHAUSEN',
+    );
+    // Non-exact offset falls back to nearest city (UTC+9:30 -> TOKYO/SEOUL or SYDNEY/ADELAIDE nearest)
+    final nearest = findClosestCityToDevice(offset: const Duration(hours: 5, minutes: 45), timeZoneName: 'NPT', referenceUtc: ref);
+    expect(nearest.name, 'DELHI');
+  });
+
   testWidgets('WatchViewModel.setTheme syncs theme with forceReload=true to iOS widget channel', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     final calls = <MethodCall>[];

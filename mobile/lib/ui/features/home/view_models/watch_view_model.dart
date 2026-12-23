@@ -283,6 +283,12 @@ class WatchViewModel extends ChangeNotifier {
     _aiConfig = await _prefs.getAiConfig();
     _lastWatchId = await _prefs.getLastWatchId();
     _onboardingDone = await _prefs.getOnboardingDone();
+    final savedCityIdx = await _prefs.getLastActiveCityIndex();
+    if (savedCityIdx != null && kCityByIndex.containsKey(savedCityIdx)) {
+      _cityIndices = [savedCityIdx];
+    } else {
+      _cityIndices = [findClosestCityToDevice().index];
+    }
     final savedHist = await _prefs.getAiHistory();
     _aiHistory = savedHist.map(AiLogEntry.fromJson).where((e) => e.query.isNotEmpty).toList();
     final savedLang = await _prefs.getLang();
@@ -509,17 +515,8 @@ class WatchViewModel extends ChangeNotifier {
   }
 
   void setLocalTimezoneAsHomeLocal() {
-    final nowOffset = DateTime.now().timeZoneOffset;
-    GmtCity? best;
-    for (final c in kGmtCities) {
-      final dt = c.nowInCity();
-      if (dt.timeZoneOffset == nowOffset) {
-        best = c;
-        break;
-      }
-    }
-    if (best == null) return;
-    final rest = _cityIndices.where((i) => i != best!.index).toList();
+    final best = findClosestCityToDevice();
+    final rest = _cityIndices.where((i) => i != best.index).toList();
     _cityIndices = [best.index, ...rest].take(6).toList();
     notifyListeners();
   }
@@ -655,6 +652,10 @@ class WatchViewModel extends ChangeNotifier {
     if (wt.dstEnabled != null) _isDst = wt.dstEnabled!;
     if (wt.cities.isNotEmpty) {
       _cityIndices = wt.cities.map((c) => c.index).toList();
+    }
+    final syncedCity = wt.effectiveCity;
+    if (!_demoMode && syncedCity != null) {
+      _prefs.setLastActiveCityIndex(syncedCity.index);
     }
     _syncWidgetSnapshot();
   }
