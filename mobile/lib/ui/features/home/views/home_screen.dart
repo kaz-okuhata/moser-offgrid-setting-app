@@ -1726,6 +1726,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ],
                 ),
+                const SizedBox(height: 9),
+                Text(
+                  s.quickRoundingNote,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: MoserPalette.muted.withValues(alpha: 0.78),
+                    height: 1.3,
+                  ),
+                ),
               ],
             ),
           ),

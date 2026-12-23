@@ -95,6 +95,7 @@ class AppStrings {
     required this.errAiNoAction,
     required this.msgQuickAutoOff,
     required this.modeOnce,
+    required this.quickRoundingNote,
     required this.tabAi,
     required this.aiHistoryTitle,
     required this.clearBtn,
@@ -221,6 +222,7 @@ class AppStrings {
   final String errAiNoAction;
   final String msgQuickAutoOff;
   final String modeOnce;
+  final String quickRoundingNote;
   final String tabAi;
   final String aiHistoryTitle;
   final String clearBtn;
@@ -517,6 +519,7 @@ class AppStrings {
       errAiNoAction: '時計の操作として解釈できませんでした。',
       msgQuickAutoOff: '鳴動済みのクイック Alarm 2 を自動でOFFにしました',
       modeOnce: '1回だけ',
+      quickRoundingNote: '※時計は毎分:00秒鳴動のため、最も近い分へ自動調整（±30秒以内）',
       tabAi: 'AI',
       aiHistoryTitle: '最近の操作（タップで再実行）',
       clearBtn: 'クリア',
@@ -654,6 +657,7 @@ class AppStrings {
       errAiNoAction: 'Could not interpret as a watch command.',
       msgQuickAutoOff: 'Auto-disabled expired quick Alarm 2',
       modeOnce: 'Once',
+      quickRoundingNote: 'Watch rings at :00 sec; rounded to nearest minute (±30s).',
       tabAi: 'AI',
       aiHistoryTitle: 'Recent Commands (Tap to re-run)',
       clearBtn: 'Clear',
@@ -791,6 +795,7 @@ class AppStrings {
       errAiNoAction: 'Impossible d\'interpréter comme commande de montre.',
       msgQuickAutoOff: 'Alarme rapide 2 expirée désactivée automatiquement',
       modeOnce: '1 fois',
+      quickRoundingNote: 'La montre sonne à :00 s ; arrondi à la minute la plus proche (±30 s).',
       tabAi: 'IA',
       aiHistoryTitle: 'Historique (Toucher pour relancer)',
       clearBtn: 'Effacer',
@@ -928,6 +933,7 @@ class AppStrings {
       errAiNoAction: 'Konnte nicht als Uhr-Befehl gedeutet werden.',
       msgQuickAutoOff: 'Abgelaufener Schnell-Alarm 2 automatisch ausgeschaltet',
       modeOnce: 'Einmal',
+      quickRoundingNote: 'Uhr läutet bei :00 Sek.; auf nächste Minute gerundet (±30 Sek.).',
       tabAi: 'KI',
       aiHistoryTitle: 'Verlauf (Tippen zum Wiederholen)',
       clearBtn: 'Löschen',
@@ -1065,6 +1071,7 @@ class AppStrings {
       errAiNoAction: 'Impossibile interpretare come comando dell\'orologio.',
       msgQuickAutoOff: 'Sveglia rapida 2 scaduta spenta automaticamente',
       modeOnce: '1 volta',
+      quickRoundingNote: 'L\'orologio suona a :00 s; arrotondato al minuto più vicino (±30 s).',
       tabAi: 'IA',
       aiHistoryTitle: 'Cronologia (Tocca per rieseguire)',
       clearBtn: 'Cancella',
@@ -1202,6 +1209,7 @@ class AppStrings {
       errAiNoAction: 'No se pudo interpretar como comando del reloj.',
       msgQuickAutoOff: 'Alarma rápida 2 expirada apagada automáticamente',
       modeOnce: '1 vez',
+      quickRoundingNote: 'El reloj suena a :00 s; redondeado al minuto más cercano (±30 s).',
       tabAi: 'IA',
       aiHistoryTitle: 'Recientes (Toca para repetir)',
       clearBtn: 'Limpiar',
