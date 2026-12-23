@@ -56,11 +56,11 @@
 | **Dynamic Island & Live Activity (`v1.1.0`)** | クイック Alarm 2（`Once / 1回だけ`）をセットした瞬間に、**回転ベゼル風リアルタイム円形カウントダウンリング＋鳴動予定時刻を指すフュメ文字盤＋21目盛りクロノグラフ・スケールバー**を Dynamic Island（Compact / Minimal / Expanded）およびロック画面バナーに表示。時計本体の `:00` 秒鳴動＆RTC ズレ補正（`rtcDriftSec`）に完全同期し、鳴動後 `+2秒` で自動終了。タップするとアプリ内 Quick タブ最上部の **ライブカウントダウン・カード（毎秒滑らか更新・1タップ `停止 / STOP` 付き）** が開く。設定タブにデフォルト OFF の **「iPhone にも通知（クイックアラーム）」**（`UNUserNotificationCenter` 完全オフラインローカル通知）も搭載 |
 | **Home & Lock Screen ウィジェット (`v1.1.0`)** | 1種類の洗練された `Off-Grid+` ウィジェットで **Small / Medium / Lock Screen（Circular・Rectangular・Inline）** に対応。純粋フュメ文字盤・接続状態（未接続時は赤 `NO WATCH` / `Watch Disconnected` で音声ボタンを自動無効化）・Medium サイズの **Solar Horizon Arc（昼：太陽軌道／夜：季節＆南北半球の代表星座＋漆黒夜空ドーム）＋月齢**・ワンタップ音声入力起動（BYOK 設定時は `Voice AI`、未設定時は `Voice` / `On-Device` 表示）・**App Group 同期によるフュメテーマ即時連動** |
 | **Solar Horizon・季節星座 & アンティーク・ムーンフェイス (`v1.1.0`)** | GPS・ネットワーク一切不要の **オフライン NOAA 天文計算＋季節＆南北半球 6 星座エンジン**（全37都市対応）。アプリ本体の透過ダークグラス・文字盤カード下部に 64px の太陽軌道アーク（昼：12条太陽オーブ／夜：漆黒夜空ドーム＋季節の代表星座＋極小星座名印字）＋ **34px アンティーク・ムーンフェイス**（漆黒シャドウ `#03050A`＋光側 `litPath` クリップ彫刻・**月齢連動の4表情：新月／満ちる月／満月／欠ける月**）を搭載。満月/新月は `±12時間` 以内のみ `FULL MOON` / `NEW MOON`、それ以外は正確な月齢 `MOON 14.1` を表示 |
-| **実機再現フュメ文字盤 & 5タブ UI** | 実機 Off-Grid の造形を再現した**円形フュメ文字盤**（12時ダブル縦バー＋全12本丸バトン・筆記体 *Off-Grid+* ロゴ・段差シリンジ針・同心円ハブ）・3種のフュメカラー（**Funky Blue / Cosmic Green / Fiery Red**）・接続状態が一目で分かるヘッダーピル（接続時：落ち着いた1行 `● 接続中`、未接続時：赤2行 `未接続 / タップで接続`）・下部固定5タブ（`Quick / AI / Alarms / GMT / Settings`） |
+| **実機再現フュメ文字盤 & 5タブ UI** | 実機 Off-Grid の造形を再現した**円形フュメ文字盤**（12時ダブル縦バー＋全12本丸バトン・筆記体 *Off-Grid+* ロゴ・段差シリンジ針・同心円ハブ）・3種のフュメカラー（**Funky Blue / Cosmic Green / Fiery Red**）・接続状態が一目で分かるヘッダーピル（接続時：落ち着いた1行 `● 接続中`、未接続時：赤2行 `未接続 / タップで接続`）・下部固定5タブ（`Quick / AI / Alarms / GMT / Settings`、**左右スワイプ切替＆タップ即時切替対応**） |
 | **Quick Alarm 2（ホロジカル・ゲージ）** | 36本の精密クロノグラフ目盛り＋リュウズ型金属ノブ＋ハプティクス付き非線形ゲージ（`1〜15分` は1分刻み、`20〜120分` は5分刻み）・**3モード切替（`1回だけ / 毎日 / 平日`）**・実機検証済み **`mask=0x00, enabled=1`（1回だけ鳴動・±30秒以内の四捨五入丸め）＋次回接続時の自動 OFF** |
 | **オンデバイス自然語 & 音声認識 (`v1.1.0` 強化)** | **AI・APIキー不要・完全オフライン・0ms** で 6 言語の自然な指示を実行可能（下記詳細一覧参照）。さらに AI タブヘッダーに **アプリ表示言語とは独立した音声認識言語セレクタ（JA/EN/FR/DE/IT/ES）** を搭載し、英語 UI のまま日本語で話す等の使い方も可能 |
 | **BYOK マルチ AI（モバイル版・任意）** | より複雑な複合指示を使いたい場合のみ、端末から各 AI API へ直接通信（仲介サーバー不要）。**OpenAI** / **Google Gemini** / **Anthropic Claude** / **Custom** 対応。API キーは **iOS Keychain / Android Keystore に暗号化保存＆設定後は完全非表示（Write-Only）** |
-| **アラーム 1 & 2 / GMT / RTC 同期** | アラーム 1・2 の 1タップ ON/OFF＋詳細編集、全37都市の GMT 管理（Home＋GMT 1〜5・現在地を Home に設定）、**正秒（`.000`）境界 −35ms 送信による `±0秒` UTC RTC 同期**、24H/12H・Auto DST 切替、BLE `0x180A` 端末情報表示 |
+| **アラーム 1 & 2 / GMT / 自動・手動 RTC 同期** | アラーム 1・2 の 1タップ ON/OFF＋詳細編集、全37都市の GMT 管理（Home＋GMT 1〜5・現在地を Home に設定・前回アクティブ都市保持＆初回のみ端末タイムゾーン自動選択）、**正秒（`.000`）境界 −35ms 送信による `±0秒` UTC RTC 同期**＋設定タブの **自動時刻同期（`±2秒` 以上ズレ検出で自動補正・デフォルト OFF）**、24H/12H・Auto DST 切替、BLE `0x180A` 端末情報表示 |
 
 > [!NOTE]
 > **クイックアラーム（`+N分`）で最大 `±30秒` の差が生じる理由と実際の設定時刻について**
@@ -255,11 +255,11 @@ flowchart LR
 | `mobile/lib/data/services/tip_jar_service.dart` | 依存ゼロの iOS StoreKit 2 消耗型 Tip Jar ブリッジ（`MethodChannel('offgrid/tipjar')`、USD `$2.99` / `$7.99` / `$14.99` 基準） |
 | `mobile/lib/data/services/local_prefs_service.dart` | `SharedPreferences`（設定・履歴・1回だけアラーム自動OFFメタ）＋ `flutter_secure_storage: ^11.2.0`（Keychain/Keystore 暗号化 API キー保存） |
 | `mobile/lib/ui/features/home/view_models/watch_view_model.dart` | 全状態管理（未接続時自動接続＋全状態ハイドレーション、即時反映トグル＋失敗時ロールバック、1回だけ Alarm 2 次回接続自動 OFF、音声・AI 履歴） |
-| `mobile/lib/ui/features/home/views/home_screen.dart` | 5タブ画面本体（カスタムダークグラス・モーザートグル、ロック表示/編集モードの API キー & `m1_user_id`、残像ゼロの即時タブ切替） |
+| `mobile/lib/ui/features/home/views/home_screen.dart` | 5タブ画面本体（`PageView.builder` 左右スワイプ＋タブタップ即時 `jumpToPage`、各タブ独立 `ScrollController`、カスタムダークグラス・モーザートグル、ロック表示/編集モードの API キー & `m1_user_id`、手動時刻同期は設定タブへ集約） |
 | `mobile/lib/ui/features/home/views/widgets/tip_jar_card.dart` / `device_info_card.dart` | 設定タブ用の独立ウィジェット（StoreKit 2 実価格取得時のみ表示する Tip Jar カード・BLE `0x180A` 端末情報カード） |
 | `mobile/lib/ui/core/fume_dial.dart` | 実機 Off-Grid 再現 `CustomPainter` 文字盤（12本丸バトン・ダブル12・筆記体ロゴ・段差シリンジ針・同心円ハブ） |
 | `mobile/lib/ui/core/horological_slider.dart` | 36目盛り精密クロノグラフ・ホロジカルゲージスライダー（リュウズ型金属ノブ＋ハプティクス） |
-| `mobile/lib/ui/core/voice_wave.dart` | 60fps リアルタイム RMS 音量連動・3層うにょうにょ音声波形ビジュアライザー |
+| `mobile/lib/ui/core/voice_wave.dart` | **(`v1.1.0` 刷新)** 60fps 高感度 RMS 連動・純粋音波リップル（極細5重同心円）＋2重即時 RMS 振動ハロー＋24目盛り極細コンパスリング（中央マイクアイコンなし・高さ `92px`・感度ブースト `((raw - 0.07) / 0.52)^0.72`） |
 | `mobile/lib/ui/core/chime_player.dart` | 完全オフライン 16-bit PCM WAV 2音チャイム（`C6 → G6`、`audioplayers` + iOS `playback / mixWithOthers`） |
 | `mobile/lib/ui/core/i18n.dart` / `moser_icons.dart` / `theme.dart` | 6言語完全辞書・案CカスタムSVG・3種フュメテーマ |
 | `mobile/lib/domain/models/astronomy.dart` | **(`v1.1.0`)** GPS・通信不要のオフライン NOAA 太陽位置（日の出・日の入り・太陽高度進捗）＆月齢計算モデル（全37都市座標内蔵） |
@@ -274,7 +274,7 @@ flowchart LR
 | `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` リアルタイム RMS 計測、StoreKit 2 消耗型 Tip Jar（`offgrid/tipjar`）、**WidgetKit 省予算同期＆ActivityKit 制御（`offgrid/widget`）** ネイティブ実装 |
 | `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode ローカル課金テスト用 StoreKit Configuration（USD `$2.99` / `$7.99` / `$14.99`） |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` による `moser/voice` 実装 |
-| `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・Deep Link・`:00`秒＆RTCズレ補正・四捨五入・天文計算・**端末タイムゾーン初期都市**・**テーマ連動＆ライブカウントダウン**・デモモード回帰テスト（**全16テスト**） |
+| `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・Deep Link・`:00`秒＆RTCズレ補正・四捨五入・天文計算・**端末タイムゾーン初期都市**・**自動時刻同期（±2秒以上）**・**テーマ連動＆ライブカウントダウン**・デモモード回帰テスト（**全17テスト**） |
 | `mobile/ios/Flutter/Debug.xcconfig` / `Release.xcconfig` | `TARGETED_DEVICE_FAMILY = 1`・デフォルト Bundle ID 設定＋`#include? "LocalSigning.xcconfig"`（個人署名は `.gitignore` 済みローカルファイルへ完全分離） |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ 必須の Privacy Manifest（トラッキングなし・`UserDefaults` `CA92.1` 宣言、`project.pbxproj` で `Runner.app` へバンドル済み） |
 | `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Bluetooth / マイク / 音声認識の iOS 権限ダイアログ 6言語ローカライズ（`project.pbxproj` の `PBXVariantGroup` で `Runner.app` へバンドル済み） |
@@ -420,6 +420,10 @@ sequenceDiagram
          - **ウィジェット（昼 `15pt` / 夜 `16.5pt` · `OffGridSharedState.swift`）**: 小サイズ視認性のため目（`x=±0.37r, y=-0.16r`）と口（`y=+0.36r`）の 2 パーツに厳選し、インク `#0F172A` 72% でくっきり描画。
        - **ラベル**: `±12時間` 以内（`phase < 0.017 || >= 0.983` または `0.483..0.517`）のみ `NEW MOON` / `FULL MOON`、それ以外は正確な月齢 `MOON XX.X` を表示する。
      - **Hero カード背景統一**: アプリ本体の `_buildHeroDialCard` は `BackdropFilter(sigma: 18)` の透過ダークグラス＋ウィジェットと同一のフュメグラデーション＆左上放射グローを維持すること。
+   - **UX 洗練仕様（`v1.1.0`）**:
+     - **自動時刻同期（`±2秒` 以上）**: 設定タブのトグル `pref-auto-rtc-switch`（`SharedPreferences: moser_auto_rtc_sync`、デフォルト OFF）を ON にすると、接続時（`connectAndRead` / `_ensureConnected`）および接続中の ON 切替時に `WatchViewModel.shouldAutoSyncRtc`（`|rtcDriftSec| >= 2`）で自動 `syncRtc()` を実行する。これに伴い、手動「時刻同期」ボタンは **設定タブのみ** に集約（クイックタブの時計カードおよびコンパクトバーには配置しない）。
+     - **5タブ左右スワイプ**: `home_screen.dart` は `PageView.builder`（5ページ・各ページ独立 `ScrollController`）で左右スワイプ移動に対応し、スワイプ切替時は `HapticFeedback.selectionClick()` とキーボード自動収納を行う。タブバータップは残像防止のため `jumpToPage` を維持し、クイックタブの `HorologicalGaugeSlider` 上の横ドラッグはスライダー側が優先される。
+     - **純粋音波リップル（音声入力ビジュアライザー）**: `voice_wave.dart` は中央のマイクアイコンや重い球体を置かず、微小発光中心点＋極細 5 重の同心円音波リップル＋2 重の逆回転即時 RMS 振動ハロー＋24 目盛り極細コンパスリングのみで構成する（高さ `92px`・高感度パーセプチュアルカーブ `((raw - 0.07) / 0.52)^0.72`）。
 
 ---
 

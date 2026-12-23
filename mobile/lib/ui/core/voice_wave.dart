@@ -2,15 +2,16 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Smooth, audio-reactive multi-ribbon undulating wave visualizer ("うにょうにょ")
-/// inspired by modern AI voice assistants and styled for Moser Fumé palettes.
+/// Pure acoustic ripple & fine RMS halo visualizer for live voice input.
+/// No center icon or heavy orb — only delicate concentric soundwave ripples,
+/// high-sensitivity RMS-reactive harmonic rings, and a fine horological scale.
 class VoiceWaveVisualizer extends StatefulWidget {
   const VoiceWaveVisualizer({
     super.key,
     required this.level,
     required this.primaryColor,
     required this.secondaryColor,
-    this.height = 44,
+    this.height = 92,
   });
 
   /// Normalized microphone input level in [0.0, 1.0].
@@ -26,8 +27,10 @@ class VoiceWaveVisualizer extends StatefulWidget {
 class _VoiceWaveVisualizerState extends State<VoiceWaveVisualizer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  double _smoothLevel = 0.18;
-  double _phase = 0.0;
+  double _smoothLevel = 0.04;
+  double _fastLevel = 0.04;
+  double _ripplePhase = 0.0;
+  double _harmonicPhase = 0.0;
   DateTime _lastTick = DateTime.now();
 
   @override
@@ -41,16 +44,31 @@ class _VoiceWaveVisualizerState extends State<VoiceWaveVisualizer>
       ..repeat();
   }
 
+  /// High-sensitivity perceptual curve: keeps quiet room calm near 0,
+  /// while boosting normal conversational speech strongly toward 0.7..1.0.
+  double _boostVoiceLevel(double raw) {
+    final clamped = raw.clamp(0.0, 1.0);
+    final gated = ((clamped - 0.07) / 0.52).clamp(0.0, 1.0);
+    return math.pow(gated, 0.72).toDouble();
+  }
+
   void _onTick() {
     final now = DateTime.now();
     final dt = (now.difference(_lastTick).inMicroseconds / 1e6).clamp(0.0, 0.05);
     _lastTick = now;
-    // Target amplitude: gentle organic breathing when silent, lively swell when speaking
-    final target = (0.18 + widget.level.clamp(0.0, 1.0) * 0.82);
-    // Fast attack, smooth release
-    final lerpFactor = target > _smoothLevel ? 0.28 : 0.12;
-    _smoothLevel += (target - _smoothLevel) * lerpFactor;
-    _phase += dt * (3.2 + _smoothLevel * 4.0);
+    final target = _boostVoiceLevel(widget.level);
+
+    // Smooth envelope for expanding ripples (snappy rise, graceful decay)
+    final slowLerp = target > _smoothLevel ? 0.42 : 0.14;
+    _smoothLevel += (target - _smoothLevel) * slowLerp;
+
+    // Ultra-snappy envelope for instantaneous RMS harmonic halo peaks
+    final fastLerp = target > _fastLevel ? 0.72 : 0.24;
+    _fastLevel += (target - _fastLevel) * fastLerp;
+
+    // Calm slow pulse when silent; energetic acoustic propagation when speaking
+    _ripplePhase = (_ripplePhase + dt * (0.36 + _smoothLevel * 1.15)) % 1.0;
+    _harmonicPhase += dt * (3.6 + _fastLevel * 10.5);
   }
 
   @override
@@ -67,9 +85,11 @@ class _VoiceWaveVisualizerState extends State<VoiceWaveVisualizer>
       child: AnimatedBuilder(
         animation: _controller,
         builder: (_, _) => CustomPaint(
-          painter: _VoiceWavePainter(
-            phase: _phase,
-            amplitude: _smoothLevel,
+          painter: _AcousticRipplePainter(
+            ripplePhase: _ripplePhase,
+            harmonicPhase: _harmonicPhase,
+            smoothLevel: _smoothLevel,
+            fastLevel: _fastLevel,
             primaryColor: widget.primaryColor,
             secondaryColor: widget.secondaryColor,
           ),
@@ -79,132 +99,194 @@ class _VoiceWaveVisualizerState extends State<VoiceWaveVisualizer>
   }
 }
 
-class _VoiceWavePainter extends CustomPainter {
-  const _VoiceWavePainter({
-    required this.phase,
-    required this.amplitude,
+class _AcousticRipplePainter extends CustomPainter {
+  const _AcousticRipplePainter({
+    required this.ripplePhase,
+    required this.harmonicPhase,
+    required this.smoothLevel,
+    required this.fastLevel,
     required this.primaryColor,
     required this.secondaryColor,
   });
 
-  final double phase;
-  final double amplitude;
+  final double ripplePhase;
+  final double harmonicPhase;
+  final double smoothLevel;
+  final double fastLevel;
   final Color primaryColor;
   final Color secondaryColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0) return;
-    final midY = size.height / 2;
-    final maxAmp = size.height * 0.42;
+    final center = Offset(size.width / 2, size.height / 2);
+    final maxBound = math.min(size.width, size.height) * 0.48;
 
-    // 3 layered undulating ribbons with distinct frequencies, phases, and glows
-    _drawWave(
-      canvas,
-      size,
-      midY,
-      maxAmp * amplitude * 0.72,
-      freq: 2.1,
-      speed: 0.85,
-      phaseOffset: 1.4,
-      color: secondaryColor.withValues(alpha: 0.34),
-      strokeWidth: 2.6,
-      fillAlpha: 0.10,
+    // 1. Dynamic Fumé atmospheric glow (calm when quiet, luminous bloom on speech)
+    final glowR = maxBound * (0.48 + fastLevel * 0.56);
+    canvas.drawCircle(
+      center,
+      glowR,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            primaryColor.withValues(alpha: 0.12 + fastLevel * 0.42),
+            secondaryColor.withValues(alpha: 0.04 + smoothLevel * 0.18),
+            Colors.transparent,
+          ],
+          stops: const [0.0, 0.52, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: glowR)),
     );
-    _drawWave(
+
+    // 2. Ultra-fine 24-tick horological acoustic reference ring (brightens on voice peaks)
+    final tickInner = maxBound * 0.89;
+    final tickOuter = maxBound * 0.98;
+    for (var i = 0; i < 24; i++) {
+      final angle = i * (math.pi / 12.0);
+      final isMajor = i % 6 == 0;
+      final isMid = i % 2 == 0;
+      final r0 = isMajor ? tickInner - 2.2 : (isMid ? tickInner - 0.6 : tickInner + 0.6);
+      canvas.drawLine(
+        Offset(center.dx + math.cos(angle) * r0, center.dy + math.sin(angle) * r0),
+        Offset(center.dx + math.cos(angle) * tickOuter, center.dy + math.sin(angle) * tickOuter),
+        Paint()
+          ..color = Color.lerp(Colors.white, primaryColor, fastLevel * 0.65)!.withValues(
+            alpha: (isMajor ? 0.15 : 0.06) + fastLevel * (isMajor ? 0.45 : 0.22),
+          )
+          ..strokeWidth = isMajor ? (1.0 + fastLevel * 0.4) : 0.65
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    // 3. Five fine staggered concentric acoustic ripple rings with wide dynamic expansion
+    const ringCount = 5;
+    final startR = 3.0;
+    final maxRippleR = maxBound * (0.50 + smoothLevel * 0.50);
+    for (var i = 0; i < ringCount; i++) {
+      final t = (ripplePhase + i / ringCount) % 1.0;
+      final eased = 1.0 - math.pow(1.0 - t, 2.0).toDouble();
+      final r = startR + (maxRippleR - startR) * eased;
+      final fade = math.pow(1.0 - t, 1.45).toDouble();
+      final alpha = (fade * (0.20 + smoothLevel * 0.78)).clamp(0.0, 0.98);
+      final ringColor = i.isEven ? primaryColor : secondaryColor;
+
+      if (alpha > 0.12) {
+        canvas.drawCircle(
+          center,
+          r,
+          Paint()
+            ..color = ringColor.withValues(alpha: alpha * (0.26 + fastLevel * 0.26))
+            ..strokeWidth = (2.2 + fastLevel * 1.4 - t * 1.3).clamp(0.8, 3.6)
+            ..style = PaintingStyle.stroke
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
+        );
+      }
+
+      canvas.drawCircle(
+        center,
+        r,
+        Paint()
+          ..color = ringColor.withValues(alpha: alpha)
+          ..strokeWidth = (1.35 + fastLevel * 0.85 - t * 0.95).clamp(0.55, 2.2)
+          ..style = PaintingStyle.stroke,
+      );
+    }
+
+    // 4. Primary instantaneous RMS harmonic halo (dramatic organic soundwave vibration)
+    _drawHarmonicHalo(
       canvas,
-      size,
-      midY,
-      maxAmp * amplitude * 0.88,
-      freq: 2.8,
-      speed: -1.15,
-      phaseOffset: 2.7,
-      color: primaryColor.withValues(alpha: 0.55),
-      strokeWidth: 2.2,
-      fillAlpha: 0.14,
-    );
-    _drawWave(
-      canvas,
-      size,
-      midY,
-      maxAmp * amplitude,
-      freq: 3.4,
-      speed: 1.35,
-      phaseOffset: 0.0,
-      color: primaryColor,
-      strokeWidth: 2.6,
-      fillAlpha: 0.0,
+      center,
+      baseR: maxBound * (0.21 + fastLevel * 0.50),
+      wobbleAmp: 0.35 + fastLevel * 9.2,
+      lobes: 5,
+      phase: harmonicPhase,
+      color: primaryColor.withValues(alpha: 0.34 + fastLevel * 0.64),
+      strokeWidth: 1.15 + fastLevel * 1.15,
       glow: true,
+    );
+
+    // 5. Secondary counter-rotating harmonic halo for rich acoustic shimmer
+    _drawHarmonicHalo(
+      canvas,
+      center,
+      baseR: maxBound * (0.34 + smoothLevel * 0.44),
+      wobbleAmp: 0.25 + fastLevel * 6.8,
+      lobes: 7,
+      phase: -harmonicPhase * 0.82 + 1.1,
+      color: secondaryColor.withValues(alpha: 0.18 + fastLevel * 0.56),
+      strokeWidth: 0.85 + fastLevel * 0.75,
+      glow: fastLevel > 0.25,
+    );
+
+    // 6. Delicate pinpoint acoustic focal dot (pulses sharply on voice peaks)
+    final dotR = 1.8 + fastLevel * 3.0;
+    canvas.drawCircle(
+      center,
+      dotR + 3.0 + fastLevel * 5.0,
+      Paint()
+        ..color = primaryColor.withValues(alpha: 0.20 + fastLevel * 0.52)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
+    );
+    canvas.drawCircle(
+      center,
+      dotR,
+      Paint()..color = Colors.white.withValues(alpha: 0.72 + fastLevel * 0.28),
     );
   }
 
-  void _drawWave(
+  void _drawHarmonicHalo(
     Canvas canvas,
-    Size size,
-    double midY,
-    double amp, {
-    required double freq,
-    required double speed,
-    required double phaseOffset,
+    Offset center, {
+    required double baseR,
+    required double wobbleAmp,
+    required int lobes,
+    required double phase,
     required Color color,
     required double strokeWidth,
-    required double fillAlpha,
-    bool glow = false,
+    required bool glow,
   }) {
+    const segments = 96;
     final path = Path();
-    final fillPath = Path();
-    const steps = 72;
-
-    for (var i = 0; i <= steps; i++) {
-      final t = i / steps; // 0.0 .. 1.0
-      final x = t * size.width;
-      // Hanning-style envelope so both ends taper smoothly to 0
-      final env = math.pow(math.sin(t * math.pi), 1.6).toDouble();
-      final y1 = math.sin(t * math.pi * 2 * freq + phase * speed + phaseOffset);
-      final y2 = math.sin(t * math.pi * 2 * (freq * 1.65) - phase * (speed * 0.7) + phaseOffset * 0.5) * 0.38;
-      final y = midY + (y1 + y2) * 0.74 * amp * env;
-
+    for (var i = 0; i <= segments; i++) {
+      final theta = (i / segments) * 2.0 * math.pi;
+      final mod = math.sin(theta * lobes + phase) * 0.60 +
+          math.cos(theta * (lobes + 2) - phase * 1.4) * 0.40;
+      final r = (baseR + mod * wobbleAmp).clamp(3.0, double.infinity);
+      final x = center.dx + math.cos(theta) * r;
+      final y = center.dy + math.sin(theta) * r;
       if (i == 0) {
         path.moveTo(x, y);
-        fillPath.moveTo(x, midY);
-        fillPath.lineTo(x, y);
       } else {
         path.lineTo(x, y);
-        fillPath.lineTo(x, y);
       }
     }
-
-    if (fillAlpha > 0) {
-      fillPath.lineTo(size.width, midY);
-      fillPath.close();
-      final fillPaint = Paint()
-        ..color = color.withValues(alpha: fillAlpha)
-        ..style = PaintingStyle.fill;
-      canvas.drawPath(fillPath, fillPaint);
-    }
+    path.close();
 
     if (glow) {
-      final glowPaint = Paint()
-        ..color = color.withValues(alpha: 0.38)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth + 4.5
-        ..strokeCap = StrokeCap.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
-      canvas.drawPath(path, glowPaint);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color.withValues(alpha: color.a * 0.44)
+          ..strokeWidth = strokeWidth + 2.6
+          ..style = PaintingStyle.stroke
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5),
+      );
     }
-
-    final strokePaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-    canvas.drawPath(path, strokePaint);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..strokeWidth = strokeWidth
+        ..style = PaintingStyle.stroke,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _VoiceWavePainter oldDelegate) =>
-      oldDelegate.phase != phase ||
-      oldDelegate.amplitude != amplitude ||
+  bool shouldRepaint(covariant _AcousticRipplePainter oldDelegate) =>
+      oldDelegate.ripplePhase != ripplePhase ||
+      oldDelegate.harmonicPhase != harmonicPhase ||
+      oldDelegate.smoothLevel != smoothLevel ||
+      oldDelegate.fastLevel != fastLevel ||
       oldDelegate.primaryColor != primaryColor ||
       oldDelegate.secondaryColor != secondaryColor;
 }

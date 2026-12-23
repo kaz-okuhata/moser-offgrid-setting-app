@@ -325,6 +325,17 @@ void main() {
     expect(nearest.name, 'DELHI');
   });
 
+  test('WatchViewModel.shouldAutoSyncRtc triggers only when enabled and |drift| >= 2s', () {
+    expect(WatchViewModel.shouldAutoSyncRtc(enabled: false, driftSec: 5), isFalse);
+    expect(WatchViewModel.shouldAutoSyncRtc(enabled: true, driftSec: null), isFalse);
+    expect(WatchViewModel.shouldAutoSyncRtc(enabled: true, driftSec: 0), isFalse);
+    expect(WatchViewModel.shouldAutoSyncRtc(enabled: true, driftSec: 1), isFalse);
+    expect(WatchViewModel.shouldAutoSyncRtc(enabled: true, driftSec: -1), isFalse);
+    expect(WatchViewModel.shouldAutoSyncRtc(enabled: true, driftSec: 2), isTrue);
+    expect(WatchViewModel.shouldAutoSyncRtc(enabled: true, driftSec: -2), isTrue);
+    expect(WatchViewModel.shouldAutoSyncRtc(enabled: true, driftSec: -7), isTrue);
+  });
+
   testWidgets('WatchViewModel.setTheme syncs theme with forceReload=true to iOS widget channel', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     final calls = <MethodCall>[];

@@ -80,6 +80,7 @@ class WatchViewModel extends ChangeNotifier {
   int _userId = 0;
   bool _soundEnabled = true;
   bool _phoneAlarmNotify = false;
+  bool _autoRtcSync = false;
   AiConfig _aiConfig = const AiConfig();
 
   bool _isConnected = false;
@@ -227,6 +228,16 @@ class WatchViewModel extends ChangeNotifier {
   int get userId => _userId;
   bool get soundEnabled => _soundEnabled;
   bool get phoneAlarmNotify => _phoneAlarmNotify;
+  bool get autoRtcSync => _autoRtcSync;
+
+  static const int autoRtcSyncThresholdSec = 2;
+
+  static bool shouldAutoSyncRtc({
+    required bool enabled,
+    required int? driftSec,
+    int thresholdSec = autoRtcSyncThresholdSec,
+  }) =>
+      enabled && driftSec != null && driftSec.abs() >= thresholdSec;
   AiConfig get aiConfig => _aiConfig;
   bool get isConnected => _isConnected;
   bool get isDemoMode => _demoMode;
@@ -280,6 +291,7 @@ class WatchViewModel extends ChangeNotifier {
     _theme = MoserFumeTheme.fromId(await _prefs.getThemeId());
     _soundEnabled = await _prefs.getSoundEnabled();
     _phoneAlarmNotify = await _prefs.getPhoneAlarmNotify();
+    _autoRtcSync = await _prefs.getAutoRtcSync();
     _aiConfig = await _prefs.getAiConfig();
     _lastWatchId = await _prefs.getLastWatchId();
     _onboardingDone = await _prefs.getOnboardingDone();
@@ -405,6 +417,15 @@ class WatchViewModel extends ChangeNotifier {
       await _widgetBridge.cancelQuickAlarmNotification();
     }
     notifyListeners();
+  }
+
+  Future<void> setAutoRtcSync(bool enabled, {WatchPicker? picker}) async {
+    _autoRtcSync = enabled;
+    await _prefs.setAutoRtcSync(enabled);
+    notifyListeners();
+    if (_isConnected && shouldAutoSyncRtc(enabled: enabled, driftSec: _watchStatus?.rtcDriftSec)) {
+      await syncRtc(picker: picker);
+    }
   }
 
   Future<void> saveUserId(int id) async {
@@ -635,6 +656,11 @@ class WatchViewModel extends ChangeNotifier {
       try {
         _applyStatus(await _ble.readWatchStatus());
       } catch (_) {}
+      if (shouldAutoSyncRtc(enabled: _autoRtcSync, driftSec: _watchStatus?.rtcDriftSec)) {
+        try {
+          _applyStatus(await _ble.syncRtc());
+        } catch (_) {}
+      }
       try {
         _applyAlarms(await _ble.readAlarms());
       } catch (_) {}
@@ -727,12 +753,22 @@ class WatchViewModel extends ChangeNotifier {
     try {
       if (!await _ensureConnected(picker, hydrate: false)) return;
       _battery = await _ble.readBattery();
-      _applyStatus(await _ble.readWatchStatus());
+      final initialStatus = await _ble.readWatchStatus();
+      _applyStatus(initialStatus);
       var alarms = await _ble.readAlarms();
       _applyAlarms(alarms);
       try {
         _deviceInfo = await _ble.readDeviceInfo();
       } catch (_) {}
+      int? autoSyncedFromDrift;
+      if (shouldAutoSyncRtc(enabled: _autoRtcSync, driftSec: initialStatus.rtcDriftSec)) {
+        try {
+          autoSyncedFromDrift = initialStatus.rtcDriftSec;
+          _applyStatus(await _ble.syncRtc());
+        } catch (_) {
+          autoSyncedFromDrift = null;
+        }
+      }
       // Auto-OFF expired one-shot quick Alarm 2 on reconnect
       final meta = await _prefs.getQuickOneShotMeta();
       if (meta != null && alarms.length >= 2) {
@@ -758,7 +794,11 @@ class WatchViewModel extends ChangeNotifier {
           await _prefs.setQuickOneShotMeta(null);
         }
       }
-      _setStatus(strings.msgConnected(_ble.deviceName), StatusKind.ok);
+      if (autoSyncedFromDrift != null) {
+        _setStatus(strings.msgAutoRtcOk(autoSyncedFromDrift), StatusKind.ok, celebrate: true);
+      } else {
+        _setStatus(strings.msgConnected(_ble.deviceName), StatusKind.ok);
+      }
     } catch (e) {
       _isConnected = _ble.isConnected;
       _setStatus('${strings.errPrefix}: $e', StatusKind.error);

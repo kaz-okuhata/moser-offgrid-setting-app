@@ -55,6 +55,8 @@ class AppStrings {
     required this.prefSoundSub,
     required this.prefPhoneNotify,
     required this.prefPhoneNotifySub,
+    required this.prefAutoRtc,
+    required this.prefAutoRtcSub,
     required this.prefRtc,
     required this.prefRtcSub,
     required this.syncNow,
@@ -184,6 +186,8 @@ class AppStrings {
   final String prefSoundSub;
   final String prefPhoneNotify;
   final String prefPhoneNotifySub;
+  final String prefAutoRtc;
+  final String prefAutoRtcSub;
   final String prefRtc;
   final String prefRtcSub;
   final String syncNow;
@@ -386,6 +390,18 @@ class AppStrings {
     };
   }
 
+  String msgAutoRtcOk(int sec) {
+    final s = '${sec >= 0 ? '+' : ''}$sec';
+    return switch (code) {
+      'ja' => '時刻のズレ（$s秒）を検出し、自動で ±0秒 に同期しました',
+      'fr' => 'Décalage détecté (${s}s) — heure synchronisée automatiquement (±0s)',
+      'de' => 'Abweichung erkannt (${s}s) — automatisch auf ±0s synchronisiert',
+      'it' => 'Scarto rilevato (${s}s) — ora sincronizzata automaticamente (±0s)',
+      'es' => 'Desfase detectado (${s}s) — hora sincronizada automáticamente (±0s)',
+      _ => 'Detected ${s}s drift — auto-synced watch time (±0s)',
+    };
+  }
+
   String errNlParse(String text) => switch (code) {
         'ja' => '解釈できませんでした: "$text"',
         'fr' => 'Commande incomprise : "$text"',
@@ -483,6 +499,8 @@ class AppStrings {
       prefSoundSub: '時計への設定成功時に音・振動・光でお知らせ',
       prefPhoneNotify: 'iPhone にも通知（クイックアラーム）',
       prefPhoneNotifySub: '鳴動時刻に端末でも通知・振動（マナー時は振動のみ）',
+      prefAutoRtc: '自動時刻同期（±2秒以上）',
+      prefAutoRtcSub: '接続時に2秒以上のズレがあれば自動で±0秒へ補正',
       prefRtc: '内部時刻 (RTC) 同期',
       prefRtcSub: 'UTC時刻をこの端末に合わせる',
       syncNow: '今すぐ同期',
@@ -623,6 +641,8 @@ class AppStrings {
       prefSoundSub: 'Sound, haptics & glow when watch confirms write',
       prefPhoneNotify: 'Also Notify on iPhone (Quick Alarm)',
       prefPhoneNotifySub: 'Alert & vibrate on iPhone at exact ring time',
+      prefAutoRtc: 'Auto Time Sync (≥2s Drift)',
+      prefAutoRtcSub: 'Automatically sync watch to ±0s on connect when off by ≥2s',
       prefRtc: 'Sync Internal Clock (RTC)',
       prefRtcSub: 'Match watch UTC time to this device',
       syncNow: 'Sync Now',
@@ -763,6 +783,8 @@ class AppStrings {
       prefSoundSub: 'Son, vibration et halo lors de la validation',
       prefPhoneNotify: 'Notifier aussi sur iPhone (Alarme rapide)',
       prefPhoneNotifySub: 'Alerte et vibration iPhone à l’heure exacte',
+      prefAutoRtc: 'Synchro auto de l’heure (≥2s)',
+      prefAutoRtcSub: 'Corrige automatiquement à ±0s à la connexion dès 2s d’écart',
       prefRtc: 'Synchroniser l\'heure (RTC)',
       prefRtcSub: 'Aligner l\'heure UTC sur cet appareil',
       syncNow: 'Synchroniser',
@@ -903,6 +925,8 @@ class AppStrings {
       prefSoundSub: 'Ton, Haptik & Leuchten bei Erfolg',
       prefPhoneNotify: 'Auch auf iPhone benachrichtigen',
       prefPhoneNotifySub: 'Hinweis & Vibration zur exakten Weckzeit',
+      prefAutoRtc: 'Auto-Zeitsync (≥2s Abweichung)',
+      prefAutoRtcSub: 'Bei Verbindung ab 2s Abweichung automatisch auf ±0s stellen',
       prefRtc: 'Uhrzeit synchronisieren (RTC)',
       prefRtcSub: 'UTC-Zeit mit diesem Gerät abgleichen',
       syncNow: 'Jetzt sync',
@@ -1043,6 +1067,8 @@ class AppStrings {
       prefSoundSub: 'Suono, vibrazione e luce alla conferma',
       prefPhoneNotify: 'Notifica anche su iPhone (Sveglia rapida)',
       prefPhoneNotifySub: 'Avviso e vibrazione iPhone all’ora esatta',
+      prefAutoRtc: 'Sincro ora automatica (≥2s)',
+      prefAutoRtcSub: 'Allinea automaticamente a ±0s alla connessione se ≥2s fuori',
       prefRtc: 'Sincronizza ora (RTC)',
       prefRtcSub: 'Allinea l\'ora UTC a questo dispositivo',
       syncNow: 'Sincronizza',
@@ -1183,6 +1209,8 @@ class AppStrings {
       prefSoundSub: 'Sonido, vibración y destello al guardar',
       prefPhoneNotify: 'Notificar también en iPhone (Alarma rápida)',
       prefPhoneNotifySub: 'Alerta y vibración en iPhone a la hora exacta',
+      prefAutoRtc: 'Sincro automática de hora (≥2s)',
+      prefAutoRtcSub: 'Ajusta automáticamente a ±0s al conectar si hay ≥2s de desfase',
       prefRtc: 'Sincronizar reloj (RTC)',
       prefRtcSub: 'Igualar hora UTC con este dispositivo',
       syncNow: 'Sincronizar',

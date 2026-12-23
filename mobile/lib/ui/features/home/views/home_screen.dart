@@ -43,7 +43,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   final TextEditingController _aiModelController = TextEditingController();
   final TextEditingController _aiKeyController = TextEditingController();
   final TextEditingController _aiBaseUrlController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
+  final List<ScrollController> _scrollControllers = List.generate(5, (_) => ScrollController());
+  late final PageController _pageController;
   late final AnimationController _flashController;
   int _lastCelebration = 0;
   int _lastTroubleshoot = 0;
@@ -59,6 +60,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
+    _pageController = PageController(initialPage: _tabIndex);
     _flashController = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
     _uidController.text = widget.vm.userId.toString();
     widget.vm.addListener(_onVmChanged);
@@ -215,7 +217,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _aiModelController.dispose();
     _aiKeyController.dispose();
     _aiBaseUrlController.dispose();
-    _scrollController.dispose();
+    _pageController.dispose();
+    for (final c in _scrollControllers) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -223,8 +228,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if (_tabIndex == index) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _tabIndex = index);
-    if (_scrollController.hasClients) {
-      _scrollController.jumpTo(0);
+    if (_pageController.hasClients) {
+      _pageController.jumpToPage(index);
+    }
+    final sc = _scrollControllers[index];
+    if (sc.hasClients) {
+      sc.jumpTo(0);
     }
   }
 
@@ -758,37 +767,49 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                     Expanded(
-                      child: SingleChildScrollView(
-                        controller: _scrollController,
-                        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: EdgeInsets.fromLTRB(16, 4, 16, keyboardOpen ? 24 : 118),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 520),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (_tabIndex == 0)
-                                  _buildHeroDialCard(vm, s, p)
-                                else
-                                  _buildCompactWatchStrip(vm, s, p),
-                                if (vm.watchStatus?.rtcDriftSec != null &&
-                                    vm.watchStatus!.rtcDriftSec!.abs() >= 30) ...[
-                                  const SizedBox(height: 10),
-                                  _buildWarnBanner(s.rtcDriftWarn(vm.watchStatus!.rtcDriftSec!)),
-                                ],
-                                const SizedBox(height: 14),
-                                switch (_tabIndex) {
-                                  0 => _buildQuickTab(vm, s, p),
-                                  1 => _buildAiTab(vm, s, p),
-                                  2 => _buildAlarmsTab(vm, s, p),
-                                  3 => _buildCitiesTab(vm, s, p),
-                                  _ => _buildSettingsTab(vm, s, p),
-                                },
-                              ],
+                      child: PageView.builder(
+                        controller: _pageController,
+                        itemCount: 5,
+                        onPageChanged: (index) {
+                          if (_tabIndex == index) return;
+                          FocusManager.instance.primaryFocus?.unfocus();
+                          HapticFeedback.selectionClick();
+                          setState(() => _tabIndex = index);
+                        },
+                        itemBuilder: (_, pageIndex) {
+                          return SingleChildScrollView(
+                            controller: _scrollControllers[pageIndex],
+                            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: EdgeInsets.fromLTRB(16, 4, 16, keyboardOpen ? 24 : 118),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 520),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (pageIndex == 0)
+                                      _buildHeroDialCard(vm, s, p)
+                                    else
+                                      _buildCompactWatchStrip(vm, s, p),
+                                    if (vm.watchStatus?.rtcDriftSec != null &&
+                                        vm.watchStatus!.rtcDriftSec!.abs() >= 30) ...[
+                                      const SizedBox(height: 10),
+                                      _buildWarnBanner(s.rtcDriftWarn(vm.watchStatus!.rtcDriftSec!)),
+                                    ],
+                                    const SizedBox(height: 14),
+                                    switch (pageIndex) {
+                                      0 => _buildQuickTab(vm, s, p),
+                                      1 => _buildAiTab(vm, s, p),
+                                      2 => _buildAlarmsTab(vm, s, p),
+                                      3 => _buildCitiesTab(vm, s, p),
+                                      _ => _buildSettingsTab(vm, s, p),
+                                    },
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -1185,19 +1206,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ],
             ),
           ),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              backgroundColor: p.accentSoft,
-              foregroundColor: p.accent,
-              side: BorderSide(color: p.accent.withValues(alpha: 0.35)),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              minimumSize: Size.zero,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            onPressed: () => vm.syncRtc(picker: _pickWatchDialog),
-            icon: MoserIcon(MoserSvgs.clock, size: 14, color: p.accent),
-            label: Text(s.syncBtn, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
-          ),
         ],
       ),
     );
@@ -1295,22 +1303,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           style: const TextStyle(fontSize: 12, color: MoserPalette.muted),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: p.accentSoft,
-                          foregroundColor: p.accent,
-                          side: BorderSide(color: p.accent.withValues(alpha: 0.35)),
-                          padding: const EdgeInsets.symmetric(vertical: 9),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        onPressed: () => vm.syncRtc(picker: _pickWatchDialog),
-                        icon: MoserIcon(MoserSvgs.clock, size: 15, color: p.accent),
-                        label: Text(s.syncBtn, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                      ),
                     ),
                   ],
                 ),
@@ -1913,7 +1905,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           level: vm.voiceLevel,
                           primaryColor: p.accent,
                           secondaryColor: p.accent2,
-                          height: 46,
+                          height: 92,
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -2613,6 +2605,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                     onPressed: () => vm.syncRtc(picker: _pickWatchDialog),
                     child: Text(s.syncNow, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+                const Divider(color: MoserPalette.border),
+                _prefRow(
+                  icon: MoserSvgs.clock,
+                  title: s.prefAutoRtc,
+                  subtitle: s.prefAutoRtcSub,
+                  p: p,
+                  trailing: _buildMoserSwitch(
+                    key: const ValueKey('pref-auto-rtc-switch'),
+                    value: vm.autoRtcSync,
+                    accent: p.accent,
+                    onChanged: (v) => vm.setAutoRtcSync(v, picker: _pickWatchDialog),
                   ),
                 ),
               ],
