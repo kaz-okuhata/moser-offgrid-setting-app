@@ -13,6 +13,7 @@ import ActivityKit
   private static weak var sharedInstance: AppDelegate?
   private static var pendingDeepLinkURL: String?
   private static var isFlutterWidgetBridgeReady = false
+  private static var hasPendingWidgetReload = false
 
   private var voiceChannel: FlutterMethodChannel?
   private var tipJarChannel: FlutterMethodChannel?
@@ -150,6 +151,14 @@ import ActivityKit
     }
   }
 
+  static func flushPendingWidgetReloadIfNeeded() {
+    DispatchQueue.main.async {
+      guard hasPendingWidgetReload else { return }
+      hasPendingWidgetReload = false
+      WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")
+    }
+  }
+
   // MARK: - WidgetKit & Live Activity Bridge
 
   private func syncWidgetSnapshot(args: [String: Any]) {
@@ -166,6 +175,7 @@ import ActivityKit
     let isConnected = (args["isConnected"] as? Bool) ?? false
     let isDemoMode = (args["isDemoMode"] as? Bool) ?? false
     let aiConfigured = (args["aiConfigured"] as? Bool) ?? false
+    let forceReload = (args["forceReload"] as? Bool) ?? false
 
     let snapshot = OffGridSharedSnapshot(
       theme: theme,
@@ -184,17 +194,24 @@ import ActivityKit
       updatedAt: Date().timeIntervalSince1970
     )
     let previous = OffGridSharedSnapshot.load()
-    let hasChanged = !snapshot.contentEquals(previous)
+    let hasVisibleChange = !snapshot.widgetVisibleEquals(previous)
     snapshot.save()
-    if hasChanged {
+    if forceReload {
+      // Explicit user theme change: fire immediately as the sole reload in this session
+      // so startup/BLE bursts never burn chronod's short-term cooldown window.
+      AppDelegate.hasPendingWidgetReload = false
       DispatchQueue.main.async {
         WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")
       }
+    } else if hasVisibleChange {
+      // Defer non-theme updates (startup / BLE connect / battery) until leaving the app.
+      AppDelegate.hasPendingWidgetReload = true
     }
 
     #if canImport(ActivityKit)
     if #available(iOS 16.2, *) {
       Task {
+        try? await Task.sleep(nanoseconds: 150_000_000)
         for activity in Activity<OffGridAlarmAttributes>.activities {
           var nextState = activity.content.state
           if nextState.themeId != theme || nextState.cityLabel != activeCityName {

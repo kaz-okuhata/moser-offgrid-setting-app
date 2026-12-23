@@ -158,16 +158,13 @@ public struct OffGridSharedSnapshot: Codable, Equatable {
     return target > Date() ? target : nil
   }
 
-  public func contentEquals(_ other: OffGridSharedSnapshot) -> Bool {
+  /// Compares only fields visually rendered by OffGridHomeWidget so hidden alarm
+  /// updates never trigger redundant WidgetKit timeline reloads.
+  public func widgetVisibleEquals(_ other: OffGridSharedSnapshot) -> Bool {
     theme == other.theme
       && activeCityName == other.activeCityName
       && activeCityTz == other.activeCityTz
       && activeCityOffset == other.activeCityOffset
-      && nextAlarmLabel == other.nextAlarmLabel
-      && nextAlarmTime == other.nextAlarmTime
-      && nextAlarmEnabled == other.nextAlarmEnabled
-      && quickOnceTargetEpoch == other.quickOnceTargetEpoch
-      && quickOnceLabel == other.quickOnceLabel
       && batteryPercent == other.batteryPercent
       && isConnected == other.isConnected
       && isDemoMode == other.isDemoMode

@@ -1329,6 +1329,243 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  Widget _buildLiveCountdownCard(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    final remaining = vm.activeQuickCountdownRemaining;
+    if (remaining == null) return const SizedBox.shrink();
+
+    final totalSec = remaining.inSeconds.clamp(0, 86400);
+    final hrs = totalSec ~/ 3600;
+    final mins = (totalSec % 3600) ~/ 60;
+    final secs = totalSec % 60;
+    final countdownText = hrs > 0
+        ? '$hrs:${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}'
+        : '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+
+    final progress = vm.activeQuickCountdownProgress;
+    final alarmTime = vm.activeQuickCountdownTimeText;
+    final preset = vm.activeQuickCountdownLabel;
+    final minSet = vm.activeQuickCountdownMinutesSet;
+    final tagText = (preset != null && preset.isNotEmpty)
+        ? '${preset.toUpperCase()}${minSet != null ? ' · +${minSet}m' : ''}'
+        : 'ONCE${minSet != null ? ' · +${minSet}m' : ''}';
+
+    final parts = alarmTime.split(':');
+    final targetHour = parts.length == 2 ? (int.tryParse(parts[0]) ?? 10) : 10;
+    final targetMin = parts.length == 2 ? (int.tryParse(parts[1]) ?? 10) : 10;
+    final targetDialDt = DateTime(2026, 1, 1, targetHour, targetMin);
+    final isJa = vm.langCode == 'ja';
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              MoserPalette.bg,
+              p.dial2.withValues(alpha: 0.92),
+              MoserPalette.card,
+            ],
+          ),
+          border: Border.all(color: p.accent.withValues(alpha: 0.45), width: 1.1),
+          boxShadow: [
+            BoxShadow(
+              color: p.accent.withValues(alpha: 0.18),
+              blurRadius: 18,
+              spreadRadius: 0,
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Rotating bezel progress ring + Fumé dial pointing at alarm target time
+                  SizedBox(
+                    width: 60,
+                    height: 60,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox(
+                          width: 58,
+                          height: 58,
+                          child: CircularProgressIndicator(
+                            value: progress,
+                            strokeWidth: 2.6,
+                            backgroundColor: Colors.white.withValues(alpha: 0.12),
+                            valueColor: AlwaysStoppedAnimation<Color>(p.accent),
+                            strokeCap: StrokeCap.round,
+                          ),
+                        ),
+                        FumeDial(time: targetDialDt, palette: p, size: 46),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: p.accent,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(color: p.accent.withValues(alpha: 0.85), blurRadius: 5),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'LIVE ALARM 2',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.2,
+                                  color: p.accent,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              alarmTime,
+                              style: const TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                vm.activeCity.name,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: MoserPalette.muted,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: p.accent.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: p.accent.withValues(alpha: 0.38), width: 0.7),
+                          ),
+                          child: Text(
+                            tagText,
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.4,
+                              color: p.accent,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        countdownText,
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                          color: p.accent,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          shadows: [
+                            Shadow(color: p.accent.withValues(alpha: 0.45), blurRadius: 10),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      GestureDetector(
+                        onTap: () => vm.cancelQuickOnceAlarm(picker: _pickWatchDialog),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: MoserPalette.danger.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: MoserPalette.danger.withValues(alpha: 0.45), width: 0.8),
+                          ),
+                          child: Text(
+                            isJa ? '停止' : 'STOP',
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                              color: MoserPalette.danger,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // 21-tick horological chronograph scale bar
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: List.generate(21, (idx) {
+                  final isMajor = idx % 5 == 0;
+                  return Container(
+                    width: isMajor ? 1.4 : 0.9,
+                    height: isMajor ? 6.0 : 3.2,
+                    decoration: BoxDecoration(
+                      color: isMajor
+                          ? p.accent.withValues(alpha: 0.68)
+                          : Colors.white.withValues(alpha: 0.20),
+                      borderRadius: BorderRadius.circular(1),
+                    ),
+                  );
+                }),
+              ),
+              const SizedBox(height: 4),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 4.5,
+                  backgroundColor: Colors.white.withValues(alpha: 0.12),
+                  valueColor: AlwaysStoppedAnimation<Color>(p.accent),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildQuickTab(WatchViewModel vm, AppStrings s, MoserPalette p) {
     final now = vm.currentWatchTime;
     final target = vm.sliderTargetTime;
@@ -1338,6 +1575,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
     return Column(
       children: [
+        _buildLiveCountdownCard(vm, s, p),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(18),

@@ -113,8 +113,11 @@ class WatchViewModel extends ChangeNotifier {
   bool _onboardingDone = true;
   String? _troubleshootKind; // 'not_found' | 'auth_e1'
   int _troubleshootNonce = 0;
+  int? _quickOnceStartedEpochSec;
   int? _quickOnceTargetEpochSec;
+  int? _quickOnceMinutesSet;
   String? _quickOnceLabel;
+  String? _quickOnceTimeText;
   WidgetDeepLinkAction? _pendingWidgetAction;
   int _widgetActionNonce = 0;
 
@@ -125,7 +128,7 @@ class WatchViewModel extends ChangeNotifier {
     _pendingWidgetAction = null;
   }
 
-  void _syncWidgetSnapshot() {
+  void _syncWidgetSnapshot({bool forceReload = false}) {
     _widgetBridge.syncSnapshot(
       theme: _theme,
       activeCity: activeCity,
@@ -136,7 +139,54 @@ class WatchViewModel extends ChangeNotifier {
       batteryPercent: _battery,
       quickOnceTargetEpochSec: _quickOnceTargetEpochSec,
       quickOnceLabel: _quickOnceLabel,
+      forceReload: forceReload,
     );
+  }
+
+  DateTime? get activeQuickCountdownTarget {
+    final targetSec = _quickOnceTargetEpochSec;
+    if (targetSec == null) return null;
+    final target = DateTime.fromMillisecondsSinceEpoch(targetSec * 1000);
+    if (!target.isAfter(_now)) return null;
+    return target;
+  }
+
+  Duration? get activeQuickCountdownRemaining {
+    final target = activeQuickCountdownTarget;
+    if (target == null) return null;
+    final diff = target.difference(_now);
+    return diff.isNegative ? Duration.zero : diff;
+  }
+
+  double get activeQuickCountdownProgress {
+    final targetSec = _quickOnceTargetEpochSec;
+    final startSec = _quickOnceStartedEpochSec;
+    if (targetSec == null || startSec == null) return 0.0;
+    final totalMs = (targetSec - startSec) * 1000;
+    if (totalMs <= 0) return 0.0;
+    final remMs = targetSec * 1000 - _now.millisecondsSinceEpoch;
+    return (remMs / totalMs).clamp(0.0, 1.0);
+  }
+
+  String? get activeQuickCountdownLabel => _quickOnceLabel;
+  int? get activeQuickCountdownMinutesSet => _quickOnceMinutesSet;
+  String get activeQuickCountdownTimeText =>
+      _quickOnceTimeText ?? _alarms[1].formattedTime;
+
+  Future<void> cancelQuickOnceAlarm({WatchPicker? picker}) async {
+    if (_alarms[1].enabled) {
+      await quickToggleAlarm(2, picker: picker);
+    } else {
+      _quickOnceStartedEpochSec = null;
+      _quickOnceTargetEpochSec = null;
+      _quickOnceMinutesSet = null;
+      _quickOnceLabel = null;
+      _quickOnceTimeText = null;
+      await _prefs.setQuickOneShotMeta(null);
+      await _widgetBridge.endLiveActivity();
+      _syncWidgetSnapshot();
+      notifyListeners();
+    }
   }
 
   // Getters
@@ -220,8 +270,11 @@ class WatchViewModel extends ChangeNotifier {
       _now = DateTime.now();
       if (_quickOnceTargetEpochSec != null &&
           _now.millisecondsSinceEpoch >= _quickOnceTargetEpochSec! * 1000 + 2000) {
+        _quickOnceStartedEpochSec = null;
         _quickOnceTargetEpochSec = null;
+        _quickOnceMinutesSet = null;
         _quickOnceLabel = null;
+        _quickOnceTimeText = null;
         _widgetBridge.endLiveActivity();
         _syncWidgetSnapshot();
       }
@@ -230,7 +283,20 @@ class WatchViewModel extends ChangeNotifier {
     final savedOnceMeta = await _prefs.getQuickOneShotMeta();
     final expiresAtMs = savedOnceMeta?['expiresAtMs'];
     if (expiresAtMs != null && expiresAtMs > DateTime.now().millisecondsSinceEpoch) {
-      _quickOnceTargetEpochSec = (expiresAtMs - 60000) ~/ 1000;
+      final targetMs = expiresAtMs - 60000;
+      if (targetMs > DateTime.now().millisecondsSinceEpoch) {
+        _quickOnceTargetEpochSec = targetMs ~/ 1000;
+        final startedMs = savedOnceMeta?['startedAtMs'];
+        _quickOnceStartedEpochSec = startedMs != null
+            ? startedMs ~/ 1000
+            : (_quickOnceTargetEpochSec! - 900);
+        _quickOnceMinutesSet = savedOnceMeta?['minutesSet'];
+        final h = savedOnceMeta?['hour'];
+        final m = savedOnceMeta?['minute'];
+        if (h != null && m != null) {
+          _quickOnceTimeText = '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+        }
+      }
     }
     await _widgetBridge.initialize(
       onAction: (action) {
@@ -260,7 +326,7 @@ class WatchViewModel extends ChangeNotifier {
   void setTheme(MoserFumeTheme next) {
     _theme = next;
     _prefs.setThemeId(next.id);
-    _syncWidgetSnapshot();
+    _syncWidgetSnapshot(forceReload: true);
     notifyListeners();
   }
 
@@ -559,8 +625,11 @@ class WatchViewModel extends ChangeNotifier {
       _editMask = cur.repeatMask;
       _editEnabled = cur.enabled;
       if (!_alarms[1].enabled && _quickOnceTargetEpochSec != null) {
+        _quickOnceStartedEpochSec = null;
         _quickOnceTargetEpochSec = null;
+        _quickOnceMinutesSet = null;
         _quickOnceLabel = null;
+        _quickOnceTimeText = null;
         _widgetBridge.endLiveActivity();
       }
       _syncWidgetSnapshot();
@@ -709,8 +778,11 @@ class WatchViewModel extends ChangeNotifier {
       final hhmm = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
       if (_quickRepeatMode == QuickRepeatMode.once) {
         final targetDate = computeWatchAlarmRingDate(targetInCity: target);
+        _quickOnceStartedEpochSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
         _quickOnceTargetEpochSec = targetDate.millisecondsSinceEpoch ~/ 1000;
+        _quickOnceMinutesSet = minutes;
         _quickOnceLabel = presetLabel;
+        _quickOnceTimeText = hhmm;
         await _widgetBridge.startLiveActivity(
           targetDate: targetDate,
           theme: _theme,
@@ -720,8 +792,11 @@ class WatchViewModel extends ChangeNotifier {
           presetLabel: presetLabel,
         );
       } else {
+        _quickOnceStartedEpochSec = null;
         _quickOnceTargetEpochSec = null;
+        _quickOnceMinutesSet = null;
         _quickOnceLabel = null;
+        _quickOnceTimeText = null;
         await _widgetBridge.endLiveActivity();
       }
       _syncWidgetSnapshot();
@@ -748,16 +823,22 @@ class WatchViewModel extends ChangeNotifier {
       _applyAlarms(alarms);
       final hhmm = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
       if (_quickRepeatMode == QuickRepeatMode.once) {
+        final nowMs = DateTime.now().millisecondsSinceEpoch;
         final targetDate = computeWatchAlarmRingDate(
           targetInCity: target,
           rtcDriftSec: wt.rtcDriftSec ?? 0,
         );
+        _quickOnceStartedEpochSec = nowMs ~/ 1000;
         _quickOnceTargetEpochSec = targetDate.millisecondsSinceEpoch ~/ 1000;
+        _quickOnceMinutesSet = minutes;
         _quickOnceLabel = presetLabel;
+        _quickOnceTimeText = hhmm;
         await _prefs.setQuickOneShotMeta({
           'hour': target.hour,
           'minute': target.minute,
           'mask': mask,
+          'startedAtMs': nowMs,
+          'minutesSet': minutes,
           'expiresAtMs': targetDate.millisecondsSinceEpoch + 60000,
         });
         await _widgetBridge.startLiveActivity(
@@ -769,8 +850,11 @@ class WatchViewModel extends ChangeNotifier {
           presetLabel: presetLabel,
         );
       } else {
+        _quickOnceStartedEpochSec = null;
         _quickOnceTargetEpochSec = null;
+        _quickOnceMinutesSet = null;
         _quickOnceLabel = null;
+        _quickOnceTimeText = null;
         await _prefs.setQuickOneShotMeta(null);
         await _widgetBridge.endLiveActivity();
       }

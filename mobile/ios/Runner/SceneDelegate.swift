@@ -30,4 +30,9 @@ class SceneDelegate: FlutterSceneDelegate {
     super.sceneDidBecomeActive(scene)
     AppDelegate.endExpiredLiveActivitiesIfNeeded()
   }
+
+  override func sceneWillResignActive(_ scene: UIScene) {
+    super.sceneWillResignActive(scene)
+    AppDelegate.flushPendingWidgetReloadIfNeeded()
+  }
 }

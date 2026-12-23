@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moser_offgrid_mobile/data/services/ai_watch_parser_service.dart';
+import 'package:moser_offgrid_mobile/data/services/local_prefs_service.dart';
 import 'package:moser_offgrid_mobile/data/services/moser_ble_service.dart';
 import 'package:moser_offgrid_mobile/data/services/widget_bridge_service.dart';
 import 'package:moser_offgrid_mobile/domain/models/astronomy.dart';
@@ -292,6 +294,64 @@ void main() {
     expect(info.isDaytime, isTrue);
     expect(info.moonAgeDays, inInclusiveRange(0.0, 29.54));
     expect(info.moonLabel, isNotEmpty);
+  });
+
+  testWidgets('WatchViewModel.setTheme syncs theme with forceReload=true to iOS widget channel', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final calls = <MethodCall>[];
+    const channel = MethodChannel('offgrid/widget');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (call) async {
+        calls.add(call);
+        if (call.method == 'syncSnapshot') return true;
+        if (call.method == 'startLiveActivity') return true;
+        if (call.method == 'endLiveActivity') return true;
+        return null;
+      },
+    );
+
+    final vm = WatchViewModel(
+      bleService: MoserBleService(),
+      prefsService: LocalPrefsService(),
+    );
+    try {
+      vm.setSoundEnabled(false);
+      vm.setTheme(MoserFumeTheme.green);
+      vm.setTheme(MoserFumeTheme.red);
+      vm.setTheme(MoserFumeTheme.blue);
+      await tester.pump();
+
+      final syncCalls = calls.where((c) => c.method == 'syncSnapshot').toList();
+      expect(syncCalls.length, 3);
+      expect((syncCalls[0].arguments as Map)['theme'], 'green');
+      expect((syncCalls[0].arguments as Map)['forceReload'], isTrue);
+      expect((syncCalls[1].arguments as Map)['theme'], 'red');
+      expect((syncCalls[1].arguments as Map)['forceReload'], isTrue);
+      expect((syncCalls[2].arguments as Map)['theme'], 'blue');
+      expect((syncCalls[2].arguments as Map)['forceReload'], isTrue);
+
+      // Verify live countdown lifecycle in Demo Mode
+      await tester.runAsync(() async {
+        await vm.startDemoMode();
+        await vm.setAlarm2InMinutes(15, presetLabel: 'MEET');
+      });
+      expect(vm.activeQuickCountdownRemaining, isNotNull);
+      expect(vm.activeQuickCountdownProgress, greaterThan(0.0));
+      expect(vm.activeQuickCountdownLabel, 'MEET');
+      expect(calls.any((c) => c.method == 'startLiveActivity'), isTrue);
+
+      await tester.runAsync(() async {
+        await vm.cancelQuickOnceAlarm();
+      });
+      expect(vm.activeQuickCountdownRemaining, isNull);
+      expect(calls.any((c) => c.method == 'endLiveActivity'), isTrue);
+    } finally {
+      vm.dispose();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('MoserOffGridApp enters Demo Mode and toggles Settings switch', (tester) async {

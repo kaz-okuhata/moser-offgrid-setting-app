@@ -104,6 +104,7 @@ class WidgetBridgeService {
     int? batteryPercent,
     int? quickOnceTargetEpochSec,
     String? quickOnceLabel,
+    bool forceReload = false,
   }) async {
     if (!_isSupported) return;
     final summary = _summarizeNextAlarm(alarms, quickOnceTargetEpochSec, quickOnceLabel);
@@ -122,6 +123,7 @@ class WidgetBridgeService {
         'isConnected': isConnected,
         'isDemoMode': isDemoMode,
         'aiConfigured': aiConfigured,
+        'forceReload': forceReload,
       });
     } on MissingPluginException {
       // Ignored in tests.
