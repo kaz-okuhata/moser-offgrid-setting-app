@@ -164,6 +164,44 @@ class WidgetBridgeService {
     } catch (_) {}
   }
 
+  Future<bool> requestNotificationPermission() async {
+    if (!_isSupported) return false;
+    try {
+      final granted = await _channel.invokeMethod<bool>('requestNotificationPermission');
+      return granted ?? false;
+    } on MissingPluginException {
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> scheduleQuickAlarmNotification({
+    required DateTime targetDate,
+    required String title,
+    required String body,
+  }) async {
+    if (!_isSupported) return;
+    try {
+      await _channel.invokeMethod('scheduleQuickAlarmNotification', {
+        'targetEpochMs': targetDate.millisecondsSinceEpoch,
+        'title': title,
+        'body': body,
+      });
+    } on MissingPluginException {
+      // Ignored in tests.
+    } catch (_) {}
+  }
+
+  Future<void> cancelQuickAlarmNotification() async {
+    if (!_isSupported) return;
+    try {
+      await _channel.invokeMethod('cancelQuickAlarmNotification');
+    } on MissingPluginException {
+      // Ignored in tests.
+    } catch (_) {}
+  }
+
   static ({String label, String timeText, bool enabled}) _summarizeNextAlarm(
     List<AlarmItem> alarms,
     int? quickOnceTargetEpochSec,

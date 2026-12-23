@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -2526,6 +2527,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     onChanged: vm.setSoundEnabled,
                   ),
                 ),
+                if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) ...[
+                  const Divider(color: MoserPalette.border),
+                  _prefRow(
+                    icon: MoserSvgs.alarmTab,
+                    title: s.prefPhoneNotify,
+                    subtitle: s.prefPhoneNotifySub,
+                    p: p,
+                    trailing: _buildMoserSwitch(
+                      key: const ValueKey('pref-phone-notify-switch'),
+                      value: vm.phoneAlarmNotify,
+                      accent: p.accent,
+                      onChanged: (v) => vm.setPhoneAlarmNotify(v),
+                    ),
+                  ),
+                ],
                 const Divider(color: MoserPalette.border),
                 _prefRow(
                   icon: MoserSvgs.globe,

@@ -21,6 +21,7 @@ class LocalPrefsService {
   static const _kLang = 'moser_lang';
   static const _kVoiceLang = 'moser_voice_lang';
   static const _kSound = 'moser_sound_enabled';
+  static const _kPhoneAlarmNotify = 'moser_phone_alarm_notify';
   static const _kAiProvider = 'moser_ai_provider';
   static const _kAiApiKey = 'moser_ai_api_key';
   static const _kAiModel = 'moser_ai_model';
@@ -82,6 +83,16 @@ class LocalPrefsService {
   Future<void> setSoundEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kSound, enabled);
+  }
+
+  Future<bool> getPhoneAlarmNotify() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kPhoneAlarmNotify) ?? false;
+  }
+
+  Future<void> setPhoneAlarmNotify(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kPhoneAlarmNotify, enabled);
   }
 
   Future<AiConfig> getAiConfig() async {

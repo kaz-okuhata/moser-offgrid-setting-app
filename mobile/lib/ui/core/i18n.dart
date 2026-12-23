@@ -53,6 +53,8 @@ class AppStrings {
     required this.prefDstSub,
     required this.prefSound,
     required this.prefSoundSub,
+    required this.prefPhoneNotify,
+    required this.prefPhoneNotifySub,
     required this.prefRtc,
     required this.prefRtcSub,
     required this.syncNow,
@@ -180,6 +182,8 @@ class AppStrings {
   final String prefDstSub;
   final String prefSound;
   final String prefSoundSub;
+  final String prefPhoneNotify;
+  final String prefPhoneNotifySub;
   final String prefRtc;
   final String prefRtcSub;
   final String syncNow;
@@ -477,6 +481,8 @@ class AppStrings {
       prefDstSub: '夏時間地域の自動切替',
       prefSound: '完了フィードバック',
       prefSoundSub: '時計への設定成功時に音・振動・光でお知らせ',
+      prefPhoneNotify: 'iPhone にも通知（クイックアラーム）',
+      prefPhoneNotifySub: '鳴動時刻に端末でも通知・振動（マナー時は振動のみ）',
       prefRtc: '内部時刻 (RTC) 同期',
       prefRtcSub: 'UTC時刻をこの端末に合わせる',
       syncNow: '今すぐ同期',
@@ -615,6 +621,8 @@ class AppStrings {
       prefDstSub: 'Automatic summer time adjustment',
       prefSound: 'Confirmation Feedback',
       prefSoundSub: 'Sound, haptics & glow when watch confirms write',
+      prefPhoneNotify: 'Also Notify on iPhone (Quick Alarm)',
+      prefPhoneNotifySub: 'Alert & vibrate on iPhone at exact ring time',
       prefRtc: 'Sync Internal Clock (RTC)',
       prefRtcSub: 'Match watch UTC time to this device',
       syncNow: 'Sync Now',
@@ -753,6 +761,8 @@ class AppStrings {
       prefDstSub: 'Ajustement automatique',
       prefSound: 'Confirmation',
       prefSoundSub: 'Son, vibration et halo lors de la validation',
+      prefPhoneNotify: 'Notifier aussi sur iPhone (Alarme rapide)',
+      prefPhoneNotifySub: 'Alerte et vibration iPhone à l’heure exacte',
       prefRtc: 'Synchroniser l\'heure (RTC)',
       prefRtcSub: 'Aligner l\'heure UTC sur cet appareil',
       syncNow: 'Synchroniser',
@@ -891,6 +901,8 @@ class AppStrings {
       prefDstSub: 'Automatische Umstellung',
       prefSound: 'Bestätigung',
       prefSoundSub: 'Ton, Haptik & Leuchten bei Erfolg',
+      prefPhoneNotify: 'Auch auf iPhone benachrichtigen',
+      prefPhoneNotifySub: 'Hinweis & Vibration zur exakten Weckzeit',
       prefRtc: 'Uhrzeit synchronisieren (RTC)',
       prefRtcSub: 'UTC-Zeit mit diesem Gerät abgleichen',
       syncNow: 'Jetzt sync',
@@ -1029,6 +1041,8 @@ class AppStrings {
       prefDstSub: 'Regolazione automatica',
       prefSound: 'Conferma',
       prefSoundSub: 'Suono, vibrazione e luce alla conferma',
+      prefPhoneNotify: 'Notifica anche su iPhone (Sveglia rapida)',
+      prefPhoneNotifySub: 'Avviso e vibrazione iPhone all’ora esatta',
       prefRtc: 'Sincronizza ora (RTC)',
       prefRtcSub: 'Allinea l\'ora UTC a questo dispositivo',
       syncNow: 'Sincronizza',
@@ -1167,6 +1181,8 @@ class AppStrings {
       prefDstSub: 'Ajuste automático',
       prefSound: 'Confirmación',
       prefSoundSub: 'Sonido, vibración y destello al guardar',
+      prefPhoneNotify: 'Notificar también en iPhone (Alarma rápida)',
+      prefPhoneNotifySub: 'Alerta y vibración en iPhone a la hora exacta',
       prefRtc: 'Sincronizar reloj (RTC)',
       prefRtcSub: 'Igualar hora UTC con este dispositivo',
       syncNow: 'Sincronizar',

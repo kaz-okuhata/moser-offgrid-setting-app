@@ -307,6 +307,9 @@ void main() {
         if (call.method == 'syncSnapshot') return true;
         if (call.method == 'startLiveActivity') return true;
         if (call.method == 'endLiveActivity') return true;
+        if (call.method == 'requestNotificationPermission') return true;
+        if (call.method == 'scheduleQuickAlarmNotification') return true;
+        if (call.method == 'cancelQuickAlarmNotification') return true;
         return null;
       },
     );
@@ -331,21 +334,26 @@ void main() {
       expect((syncCalls[2].arguments as Map)['theme'], 'blue');
       expect((syncCalls[2].arguments as Map)['forceReload'], isTrue);
 
-      // Verify live countdown lifecycle in Demo Mode
+      // Verify live countdown & optional iPhone notification lifecycle in Demo Mode
+      expect(vm.phoneAlarmNotify, isFalse);
       await tester.runAsync(() async {
+        await vm.setPhoneAlarmNotify(true);
         await vm.startDemoMode();
         await vm.setAlarm2InMinutes(15, presetLabel: 'MEET');
       });
+      expect(vm.phoneAlarmNotify, isTrue);
       expect(vm.activeQuickCountdownRemaining, isNotNull);
       expect(vm.activeQuickCountdownProgress, greaterThan(0.0));
       expect(vm.activeQuickCountdownLabel, 'MEET');
       expect(calls.any((c) => c.method == 'startLiveActivity'), isTrue);
+      expect(calls.any((c) => c.method == 'scheduleQuickAlarmNotification'), isTrue);
 
       await tester.runAsync(() async {
         await vm.cancelQuickOnceAlarm();
       });
       expect(vm.activeQuickCountdownRemaining, isNull);
       expect(calls.any((c) => c.method == 'endLiveActivity'), isTrue);
+      expect(calls.any((c) => c.method == 'cancelQuickAlarmNotification'), isTrue);
     } finally {
       vm.dispose();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

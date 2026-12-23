@@ -3,6 +3,7 @@ import Flutter
 import Speech
 import StoreKit
 import UIKit
+import UserNotifications
 import WidgetKit
 #if canImport(ActivityKit)
 import ActivityKit
@@ -33,6 +34,7 @@ import ActivityKit
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     AppDelegate.sharedInstance = self
+    UNUserNotificationCenter.current().delegate = self
     AppDelegate.endExpiredLiveActivitiesIfNeeded()
     if let url = launchOptions?[.url] as? URL {
       AppDelegate.handleIncomingDeepLink(url)
@@ -138,6 +140,14 @@ import ActivityKit
       case "getSyncedTheme":
         let snap = OffGridSharedSnapshot.load()
         result(snap.theme)
+      case "requestNotificationPermission":
+        self.requestNotificationPermission(result: result)
+      case "scheduleQuickAlarmNotification":
+        let args = (call.arguments as? [String: Any]) ?? [:]
+        self.scheduleQuickAlarmNotification(args: args, result: result)
+      case "cancelQuickAlarmNotification":
+        self.cancelQuickAlarmNotification()
+        result(true)
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -344,6 +354,67 @@ import ActivityKit
     #else
     result(true)
     #endif
+  }
+
+  // MARK: - Local Quick Alarm Notification (Optional, Default OFF)
+
+  private static let quickAlarmNotificationId = "offgrid_quick_alarm_2"
+
+  override func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    willPresent notification: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+  ) {
+    completionHandler([.banner, .sound, .list])
+  }
+
+  private func requestNotificationPermission(result: @escaping FlutterResult) {
+    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
+      DispatchQueue.main.async {
+        result(granted)
+      }
+    }
+  }
+
+  private func scheduleQuickAlarmNotification(args: [String: Any], result: @escaping FlutterResult) {
+    guard let targetEpochMs = (args["targetEpochMs"] as? NSNumber)?.doubleValue else {
+      result(false)
+      return
+    }
+    let title = (args["title"] as? String) ?? "Off-Grid+ Alarm 2"
+    let body = (args["body"] as? String) ?? "Quick alarm time reached."
+    let targetDate = Date(timeIntervalSince1970: targetEpochMs / 1000.0)
+    let delay = targetDate.timeIntervalSinceNow
+    guard delay > 0.5 else {
+      result(false)
+      return
+    }
+
+    let center = UNUserNotificationCenter.current()
+    center.removePendingNotificationRequests(withIdentifiers: [AppDelegate.quickAlarmNotificationId])
+
+    let content = UNMutableNotificationContent()
+    content.title = title
+    content.body = body
+    content.sound = .default
+
+    let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
+    let req = UNNotificationRequest(
+      identifier: AppDelegate.quickAlarmNotificationId,
+      content: content,
+      trigger: trigger
+    )
+    center.add(req) { error in
+      DispatchQueue.main.async {
+        result(error == nil)
+      }
+    }
+  }
+
+  private func cancelQuickAlarmNotification() {
+    let center = UNUserNotificationCenter.current()
+    center.removePendingNotificationRequests(withIdentifiers: [AppDelegate.quickAlarmNotificationId])
+    center.removeDeliveredNotifications(withIdentifiers: [AppDelegate.quickAlarmNotificationId])
   }
 
   // MARK: - StoreKit 2 Tip Jar
