@@ -52,25 +52,36 @@ private struct OffGridWidgetEntryView: View {
   @Environment(\.widgetFamily) private var family
   let entry: OffGridWidgetEntry
 
+  private var renderIdentity: String {
+    let s = entry.snapshot
+    return "\(s.theme)|\(s.isConnected)|\(s.isDemoMode)|\(s.activeCityName)|\(s.aiConfigured)|\(s.batteryPercent ?? -1)|\(Int(s.updatedAt))"
+  }
+
   var body: some View {
     switch family {
     case .systemSmall:
       OffGridSmallWidgetView(entry: entry)
-        .offGridGlassBackground(palette: entry.snapshot.palette, isActive: entry.snapshot.isConnected || entry.snapshot.isDemoMode)
+        .id(renderIdentity)
+        .offGridGlassBackground(palette: entry.snapshot.palette)
     case .systemMedium:
       OffGridMediumWidgetView(entry: entry)
-        .offGridGlassBackground(palette: entry.snapshot.palette, isActive: entry.snapshot.isConnected || entry.snapshot.isDemoMode)
+        .id(renderIdentity)
+        .offGridGlassBackground(palette: entry.snapshot.palette)
     case .accessoryCircular:
       OffGridCircularLockScreenView(entry: entry)
+        .id(renderIdentity)
         .offGridAccessoryBackground()
     case .accessoryRectangular:
       OffGridRectangularLockScreenView(entry: entry)
+        .id(renderIdentity)
         .offGridAccessoryBackground()
     case .accessoryInline:
       OffGridInlineLockScreenView(entry: entry)
+        .id(renderIdentity)
     default:
       OffGridSmallWidgetView(entry: entry)
-        .offGridGlassBackground(palette: entry.snapshot.palette, isActive: entry.snapshot.isConnected || entry.snapshot.isDemoMode)
+        .id(renderIdentity)
+        .offGridGlassBackground(palette: entry.snapshot.palette)
     }
   }
 }
@@ -165,8 +176,7 @@ private struct OffGridSmallWidgetView: View {
           timeZone: s.timeZone,
           size: 50
         )
-        .opacity(isActive ? 1.0 : 0.62)
-        .shadow(color: isActive ? p.accent.opacity(0.38) : .clear, radius: 7, x: 0, y: 0)
+        .shadow(color: p.accent.opacity(0.38), radius: 7, x: 0, y: 0)
 
         Spacer(minLength: 4)
 
@@ -238,97 +248,95 @@ private struct OffGridMediumWidgetView: View {
     let p = s.palette
     let isActive = s.isConnected || s.isDemoMode
     let home = OffGridCityItem(name: s.activeCityName, tzName: s.activeCityTz, offsetLabel: s.activeCityOffset)
+    let astro = OffGridAstronomyInfo.compute(cityName: home.name, timeZone: s.timeZone, date: entry.date)
 
-    HStack(spacing: 14) {
-      // Left: Hero Fumé Dial + Editorial Metadata + Connection Status
-      HStack(spacing: 14) {
-        OffGridMiniDialView(
+    HStack(alignment: .center, spacing: 16) {
+      // Left: Single Unmistakable Hero — 86pt Fumé Dial
+      OffGridMiniDialView(
+        palette: p,
+        date: entry.date,
+        timeZone: s.timeZone,
+        size: 86
+      )
+      .shadow(color: p.accent.opacity(0.42), radius: 12, x: 0, y: 0)
+
+      // Right: 3 Calm Horological Rows (Identity + Status / Ephemeris / Voice Action)
+      VStack(alignment: .leading, spacing: 0) {
+        // Row 1: City + UTC offset | Compact Connection Pill
+        HStack(alignment: .center, spacing: 6) {
+          VStack(alignment: .leading, spacing: 1) {
+            Text(home.name)
+              .font(.system(size: 15.5, weight: .bold, design: .rounded))
+              .foregroundColor(OffGridFumePalette.text)
+              .lineLimit(1)
+              .minimumScaleFactor(0.75)
+            Text(home.offsetLabel)
+              .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+              .foregroundColor(OffGridFumePalette.muted)
+              .lineLimit(1)
+          }
+
+          Spacer(minLength: 4)
+
+          OffGridConnectionBadge(snapshot: s, palette: p, compact: true)
+        }
+
+        Spacer(minLength: 4)
+
+        // Row 2: Live Solar Horizon Arc + Moving Sun/Moon + Sunrise/Sunset times
+        OffGridSolarHorizonView(
+          astro: astro,
           palette: p,
-          date: entry.date,
-          timeZone: s.timeZone,
-          size: 74
+          isActive: true
         )
-        .opacity(isActive ? 1.0 : 0.62)
-        .shadow(color: isActive ? p.accent.opacity(0.42) : .clear, radius: 10, x: 0, y: 0)
 
-        VStack(alignment: .leading, spacing: 4) {
-          Text("OFF-GRID+")
-            .font(.system(size: 9, weight: .bold, design: .rounded))
-            .tracking(1.2)
-            .foregroundColor(isActive ? p.accent : OffGridFumePalette.muted)
+        Spacer(minLength: 6)
 
-          Text(home.name)
-            .font(.system(size: 16, weight: .bold, design: .rounded))
-            .foregroundColor(OffGridFumePalette.text)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-
-          Text(home.offsetLabel)
-            .font(.system(size: 10.5, weight: .medium, design: .monospaced))
-            .foregroundColor(OffGridFumePalette.muted)
-            .lineLimit(1)
-
-          OffGridConnectionBadge(snapshot: s, palette: p, compact: false)
-            .padding(.top, 3)
+        // Row 3: Full-Width Concentric Voice Pill (unified with Small widget)
+        if isActive {
+          Link(destination: URL(string: "offgridplus://voice")!) {
+            HStack(spacing: 6) {
+              Image(systemName: "waveform")
+                .font(.system(size: 12.5, weight: .bold))
+                .foregroundColor(p.accent)
+              Text(s.aiConfigured ? "Voice AI" : "Voice")
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .foregroundColor(OffGridFumePalette.text)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 32)
+            .background(
+              LinearGradient(
+                colors: [p.accent.opacity(0.28), p.accent2.opacity(0.15)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+              )
+            )
+            .overlay(
+              RoundedRectangle(cornerRadius: 11)
+                .stroke(p.accent.opacity(0.52), lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 11))
+          }
+        } else {
+          HStack(spacing: 6) {
+            Image(systemName: "antenna.radiowaves.left.and.right.slash")
+              .font(.system(size: 11, weight: .bold))
+            Text("Watch Disconnected")
+              .font(.system(size: 11, weight: .bold, design: .rounded))
+          }
+          .foregroundColor(Color(hex: 0xF87171).opacity(0.9))
+          .frame(maxWidth: .infinity)
+          .frame(height: 32)
+          .background(Color(hex: 0xF87171).opacity(0.12))
+          .overlay(
+            RoundedRectangle(cornerRadius: 11)
+              .stroke(Color(hex: 0xF87171).opacity(0.42), lineWidth: 1)
+          )
+          .clipShape(RoundedRectangle(cornerRadius: 11))
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-
-      // Right: Dedicated Concentric Voice Action Card (dynamic Voice AI / Voice)
-      if isActive {
-        Link(destination: URL(string: "offgridplus://voice")!) {
-          VStack(spacing: 5) {
-            Image(systemName: "waveform")
-              .font(.system(size: 24, weight: .bold))
-              .foregroundColor(p.accent)
-            Text(s.aiConfigured ? "Voice AI" : "Voice")
-              .font(.system(size: 13, weight: .bold, design: .rounded))
-              .foregroundColor(OffGridFumePalette.text)
-            Text(s.aiConfigured ? "Speak" : "On-Device")
-              .font(.system(size: 9.5, weight: .medium, design: .rounded))
-              .foregroundColor(OffGridFumePalette.muted)
-          }
-          .frame(width: 102)
-          .frame(maxHeight: .infinity)
-          .background(
-            LinearGradient(
-              colors: [p.accent.opacity(0.28), p.accent2.opacity(0.15)],
-              startPoint: .topLeading,
-              endPoint: .bottomTrailing
-            )
-          )
-          .overlay(
-            RoundedRectangle(cornerRadius: 18)
-              .stroke(p.accent.opacity(0.55), lineWidth: 1)
-          )
-          .clipShape(RoundedRectangle(cornerRadius: 18))
-        }
-      } else {
-        VStack(spacing: 5) {
-          Image(systemName: "waveform.slash")
-            .font(.system(size: 20, weight: .semibold))
-            .foregroundColor(OffGridFumePalette.muted.opacity(0.5))
-          Text(s.aiConfigured ? "Voice AI" : "Voice")
-            .font(.system(size: 12, weight: .bold, design: .rounded))
-            .foregroundColor(OffGridFumePalette.muted.opacity(0.55))
-          Text("NO WATCH")
-            .font(.system(size: 8.2, weight: .bold, design: .rounded))
-            .tracking(0.6)
-            .foregroundColor(Color(hex: 0xF87171).opacity(0.88))
-            .padding(.horizontal, 7)
-            .padding(.vertical, 2)
-            .background(Color(hex: 0xF87171).opacity(0.14))
-            .clipShape(Capsule())
-        }
-        .frame(width: 102)
-        .frame(maxHeight: .infinity)
-        .background(Color.white.opacity(0.035))
-        .overlay(
-          RoundedRectangle(cornerRadius: 18)
-            .stroke(Color.white.opacity(0.10), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-      }
     }
     .padding(16)
     .widgetURL(URL(string: isActive ? "offgridplus://quick" : "offgridplus://connect"))
@@ -438,12 +446,12 @@ private extension WidgetConfiguration {
 
 private extension View {
   @ViewBuilder
-  func offGridGlassBackground(palette: OffGridFumePalette, isActive: Bool) -> some View {
+  func offGridGlassBackground(palette: OffGridFumePalette) -> some View {
     let bg = ZStack {
       LinearGradient(
         colors: [
           OffGridFumePalette.bg,
-          (isActive ? palette.dial2 : OffGridFumePalette.card).opacity(0.88),
+          palette.dial2.opacity(0.92),
           OffGridFumePalette.card,
         ],
         startPoint: .topLeading,
@@ -451,19 +459,19 @@ private extension View {
       )
       RadialGradient(
         colors: [
-          (isActive ? palette.accent : Color(hex: 0xF87171)).opacity(isActive ? 0.18 : 0.10),
+          palette.accent.opacity(0.20),
           Color.clear,
         ],
         center: .topLeading,
         startRadius: 4,
-        endRadius: 155
+        endRadius: 160
       )
     }
 
     if #available(iOS 17.0, *) {
-      self.containerBackground(for: .widget) { bg }
+      self.containerBackground(for: .widget) { bg.id(palette.id) }
     } else {
-      self.background(bg)
+      self.background(bg.id(palette.id))
     }
   }
 

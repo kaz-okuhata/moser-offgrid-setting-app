@@ -7,12 +7,14 @@ import '../../../../data/services/ai_watch_parser_service.dart';
 import '../../../../data/services/moser_ble_service.dart';
 import '../../../../data/services/tip_jar_service.dart';
 import '../../../../data/services/widget_bridge_service.dart';
+import '../../../../domain/models/astronomy.dart';
 import '../../../../domain/models/moser_protocol.dart';
 import '../../../../domain/models/watch_models.dart';
 import '../../../core/fume_dial.dart';
 import '../../../core/horological_slider.dart';
 import '../../../core/i18n.dart';
 import '../../../core/moser_icons.dart';
+import '../../../core/solar_horizon.dart';
 import '../../../core/theme.dart';
 import '../../../core/voice_wave.dart';
 import '../view_models/watch_view_model.dart';
@@ -1205,6 +1207,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final hhmm = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
     final a1 = vm.alarms[0];
     final a2 = vm.alarms[1];
+    final astro = AstronomyInfo.compute(cityName: vm.activeCity.name, cityLocalTime: dt);
     final cityLabel = vm.isDemoMode
         ? '● DEMO · ${vm.activeCity.name}'
         : (vm.isConnected ? '● ${vm.activeCity.name}' : s.disconnected);
@@ -1223,72 +1226,85 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ],
         ),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          FumeDial(time: dt, palette: p, size: 114, onTap: vm.cycleTheme),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: vm.isConnected ? p.accentSoft : MoserPalette.card2,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    cityLabel,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: vm.isConnected ? p.accent : MoserPalette.muted,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  hhmm,
-                  style: const TextStyle(
-                    fontSize: 42,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -1.4,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            children: [
+              FumeDial(time: dt, palette: p, size: 114, onTap: vm.cycleTheme),
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (vm.battery != null) ...[
-                      _buildBatteryBadge(vm.battery!, p.accent, fontSize: 12),
-                      const Text('·', style: TextStyle(fontSize: 12, color: MoserPalette.muted)),
-                    ],
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: vm.isConnected ? p.accentSoft : MoserPalette.card2,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        cityLabel,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: vm.isConnected ? p.accent : MoserPalette.muted,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
                     Text(
-                      'A1 ${a1.enabled ? a1.formattedTime : 'OFF'} · A2 ${a2.enabled ? a2.formattedTime : 'OFF'}',
-                      style: const TextStyle(fontSize: 12, color: MoserPalette.muted),
+                      hhmm,
+                      style: const TextStyle(
+                        fontSize: 42,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1.4,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (vm.battery != null) ...[
+                          _buildBatteryBadge(vm.battery!, p.accent, fontSize: 12),
+                          const Text('·', style: TextStyle(fontSize: 12, color: MoserPalette.muted)),
+                        ],
+                        Text(
+                          'A1 ${a1.enabled ? a1.formattedTime : 'OFF'} · A2 ${a2.enabled ? a2.formattedTime : 'OFF'}',
+                          style: const TextStyle(fontSize: 12, color: MoserPalette.muted),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: p.accentSoft,
+                          foregroundColor: p.accent,
+                          side: BorderSide(color: p.accent.withValues(alpha: 0.35)),
+                          padding: const EdgeInsets.symmetric(vertical: 9),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        onPressed: () => vm.syncRtc(picker: _pickWatchDialog),
+                        icon: MoserIcon(MoserSvgs.clock, size: 15, color: p.accent),
+                        label: Text(s.syncBtn, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: p.accentSoft,
-                      foregroundColor: p.accent,
-                      side: BorderSide(color: p.accent.withValues(alpha: 0.35)),
-                      padding: const EdgeInsets.symmetric(vertical: 9),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    onPressed: () => vm.syncRtc(picker: _pickWatchDialog),
-                    icon: MoserIcon(MoserSvgs.clock, size: 15, color: p.accent),
-                    label: Text(s.syncBtn, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(height: 0.5, color: Colors.white.withValues(alpha: 0.08)),
+          const SizedBox(height: 12),
+          SolarHorizonWidget(
+            astro: astro,
+            palette: p,
+            isActive: vm.isConnected,
           ),
         ],
       ),

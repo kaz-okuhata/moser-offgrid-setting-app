@@ -1,0 +1,177 @@
+import 'dart:math' as math;
+
+/// Offline horological astronomy engine (NOAA solar equation + synodic lunar cycle)
+/// matching the iOS WidgetKit OffGridAstronomyInfo 1:1.
+class AstronomyInfo {
+  const AstronomyInfo({
+    required this.sunriseText,
+    required this.sunsetText,
+    required this.sunriseMinutes,
+    required this.sunsetMinutes,
+    required this.currentMinutes,
+    required this.moonAgeDays,
+    required this.moonPhase,
+  });
+
+  final String sunriseText;
+  final String sunsetText;
+  final double? sunriseMinutes;
+  final double? sunsetMinutes;
+  final double currentMinutes;
+  final double moonAgeDays;
+  final double moonPhase; // 0.0 = New, 0.5 = Full, 1.0 = New
+
+  static const double _synodicMonth = 29.53058867;
+  static const double _knownNewMoonEpochSec = 947182440.0; // 2000-01-06 18:14:00 UTC
+
+  static const Map<String, ({double lat, double lon})> _cityCoords = {
+    'HAWAII': (lat: 21.3069, lon: -157.8583),
+    'ANCHORAGE': (lat: 61.2181, lon: -149.9003),
+    'LOS ANGELES': (lat: 34.0522, lon: -118.2437),
+    'DENVER': (lat: 39.7392, lon: -104.9903),
+    'MEXICO CITY': (lat: 19.4326, lon: -99.1332),
+    'CHICAGO': (lat: 41.8781, lon: -87.6298),
+    'BOGOTA': (lat: 4.7110, lon: -74.0721),
+    'NEW YORK': (lat: 40.7128, lon: -74.0060),
+    'TORONTO': (lat: 43.6532, lon: -79.3832),
+    'LA PAZ': (lat: -16.4897, lon: -68.1193),
+    'SAO PAULO': (lat: -23.5505, lon: -46.6333),
+    'S. GEORGIA': (lat: -54.2833, lon: -36.5000),
+    'AZORES': (lat: 37.7412, lon: -25.6756),
+    'LONDON': (lat: 51.5074, lon: -0.1278),
+    'SCHAFFHAUSEN': (lat: 47.6959, lon: 8.6380),
+    'PARIS': (lat: 48.8566, lon: 2.3522),
+    'BERLIN': (lat: 52.5200, lon: 13.4050),
+    'MILAN': (lat: 45.4642, lon: 9.1900),
+    'MADRID': (lat: 40.4168, lon: -3.7038),
+    'CAIRO': (lat: 30.0444, lon: 31.2357),
+    'ISTANBUL': (lat: 41.0082, lon: 28.9784),
+    'MOSCOW': (lat: 55.7558, lon: 37.6173),
+    'DUBAI': (lat: 25.2048, lon: 55.2708),
+    'KARACHI': (lat: 24.8607, lon: 67.0011),
+    'DELHI': (lat: 28.6139, lon: 77.2090),
+    'DHAKA': (lat: 23.8103, lon: 90.4125),
+    'BANGKOK': (lat: 13.7563, lon: 100.5018),
+    'SINGAPORE': (lat: 1.3521, lon: 103.8198),
+    'HONG KONG': (lat: 22.3193, lon: 114.1694),
+    'TAIPEI': (lat: 25.0330, lon: 121.5654),
+    'BEIJING': (lat: 39.9042, lon: 116.4074),
+    'TOKYO': (lat: 35.6762, lon: 139.6503),
+    'SEOUL': (lat: 37.5665, lon: 126.9780),
+    'SYDNEY': (lat: -33.8688, lon: 151.2093),
+    'NOUMEA': (lat: -22.2758, lon: 166.4580),
+    'AUCKLAND': (lat: -36.8485, lon: 174.7633),
+    'APIA': (lat: -13.8333, lon: -171.7667),
+  };
+
+  bool get isDaytime {
+    final rise = sunriseMinutes;
+    final set = sunsetMinutes;
+    if (rise == null || set == null) return true;
+    return currentMinutes >= rise && currentMinutes <= set;
+  }
+
+  double get solarProgress {
+    final rise = sunriseMinutes;
+    final set = sunsetMinutes;
+    if (rise == null || set == null || set <= rise) return 0.5;
+    return ((currentMinutes - rise) / (set - rise)).clamp(0.0, 1.0);
+  }
+
+  double get lunarNightProgress {
+    final rise = sunriseMinutes;
+    final set = sunsetMinutes;
+    if (rise == null || set == null || set <= rise) return 0.5;
+    final nightLen = (1440.0 - set) + rise;
+    if (nightLen <= 0) return 0.5;
+    final elapsed = currentMinutes >= set ? (currentMinutes - set) : ((1440.0 - set) + currentMinutes);
+    return (elapsed / nightLen).clamp(0.0, 1.0);
+  }
+
+  String get moonLabel {
+    var n = moonPhase % 1.0;
+    if (n < 0) n += 1.0;
+    if (n < 0.017 || n >= 0.983) return 'NEW MOON';
+    if (n >= 0.483 && n <= 0.517) return 'FULL MOON';
+    return 'MOON ${moonAgeDays.toStringAsFixed(1)}';
+  }
+
+  static AstronomyInfo compute({
+    required String cityName,
+    required DateTime cityLocalTime,
+  }) {
+    final coords = _cityCoords[cityName.toUpperCase()] ?? (lat: 35.6762, lon: 139.6503);
+
+    // Moon age & phase (0..1)
+    final epochSec = cityLocalTime.toUtc().millisecondsSinceEpoch / 1000.0;
+    var age = ((epochSec - _knownNewMoonEpochSec) / 86400.0) % _synodicMonth;
+    if (age < 0) age += _synodicMonth;
+    final phase = age / _synodicMonth;
+
+    // Day of year in active city
+    final startOfYear = DateTime(cityLocalTime.year, 1, 1);
+    final dayOfYear = DateTime(cityLocalTime.year, cityLocalTime.month, cityLocalTime.day)
+            .difference(startOfYear)
+            .inDays +
+        1;
+    final gamma = (2.0 * math.pi / 365.0) * (dayOfYear - 1.0);
+
+    final eqtime = 229.18 *
+        (0.000075 +
+            0.001868 * math.cos(gamma) -
+            0.032077 * math.sin(gamma) -
+            0.014615 * math.cos(2 * gamma) -
+            0.040849 * math.sin(2 * gamma));
+
+    final decl = 0.006918 -
+        0.399912 * math.cos(gamma) +
+        0.070257 * math.sin(gamma) -
+        0.006758 * math.cos(2 * gamma) +
+        0.000907 * math.sin(2 * gamma) -
+        0.002697 * math.cos(3 * gamma) +
+        0.001480 * math.sin(3 * gamma);
+
+    final latRad = coords.lat * math.pi / 180.0;
+    const zenithRad = 90.833 * math.pi / 180.0;
+    final cosHA = (math.cos(zenithRad) / (math.cos(latRad) * math.cos(decl))) -
+        (math.tan(latRad) * math.tan(decl));
+
+    final curMin = cityLocalTime.hour * 60.0 + cityLocalTime.minute;
+    final tzOffsetMin = cityLocalTime.timeZoneOffset.inMinutes.toDouble();
+
+    String sunriseStr = '--:--';
+    String sunsetStr = '--:--';
+    double? riseMin;
+    double? setMin;
+
+    if (cosHA >= -1.0 && cosHA <= 1.0) {
+      final haDeg = math.acos(cosHA) * 180.0 / math.pi;
+      var riseLocal = (720.0 - 4.0 * (coords.lon + haDeg) - eqtime + tzOffsetMin) % 1440.0;
+      if (riseLocal < 0) riseLocal += 1440.0;
+      var setLocal = (720.0 - 4.0 * (coords.lon - haDeg) - eqtime + tzOffsetMin) % 1440.0;
+      if (setLocal < 0) setLocal += 1440.0;
+      riseMin = riseLocal;
+      setMin = setLocal;
+      sunriseStr = _formatMinutes(riseLocal);
+      sunsetStr = _formatMinutes(setLocal);
+    }
+
+    return AstronomyInfo(
+      sunriseText: sunriseStr,
+      sunsetText: sunsetStr,
+      sunriseMinutes: riseMin,
+      sunsetMinutes: setMin,
+      currentMinutes: curMin,
+      moonAgeDays: age,
+      moonPhase: phase,
+    );
+  }
+
+  static String _formatMinutes(double rawMinutes) {
+    var total = rawMinutes.round() % 1440;
+    if (total < 0) total += 1440;
+    final h = total ~/ 60;
+    final m = total % 60;
+    return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+  }
+}

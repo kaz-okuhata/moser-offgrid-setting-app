@@ -15,6 +15,12 @@ public enum OffGridAppGroup {
     UserDefaults(suiteName: suiteName)
   }
 
+  public static var sharedSnapshotFileURL: URL? {
+    FileManager.default
+      .containerURL(forSecurityApplicationGroupIdentifier: suiteName)?
+      .appendingPathComponent("Library/Caches/offgrid_widget_snapshot_v1.json")
+  }
+
   public static let snapshotKey = "offgrid_widget_snapshot_v1"
 }
 
@@ -152,21 +158,62 @@ public struct OffGridSharedSnapshot: Codable, Equatable {
     return target > Date() ? target : nil
   }
 
+  public func contentEquals(_ other: OffGridSharedSnapshot) -> Bool {
+    theme == other.theme
+      && activeCityName == other.activeCityName
+      && activeCityTz == other.activeCityTz
+      && activeCityOffset == other.activeCityOffset
+      && nextAlarmLabel == other.nextAlarmLabel
+      && nextAlarmTime == other.nextAlarmTime
+      && nextAlarmEnabled == other.nextAlarmEnabled
+      && quickOnceTargetEpoch == other.quickOnceTargetEpoch
+      && quickOnceLabel == other.quickOnceLabel
+      && batteryPercent == other.batteryPercent
+      && isConnected == other.isConnected
+      && isDemoMode == other.isDemoMode
+      && aiConfigured == other.aiConfigured
+  }
+
   public static func load() -> OffGridSharedSnapshot {
-    guard let defaults = OffGridAppGroup.userDefaults,
-          let data = defaults.data(forKey: OffGridAppGroup.snapshotKey),
-          let decoded = try? JSONDecoder().decode(OffGridSharedSnapshot.self, from: data) else {
+    var fromFile: OffGridSharedSnapshot?
+    if let fileURL = OffGridAppGroup.sharedSnapshotFileURL,
+       let data = try? Data(contentsOf: fileURL),
+       let decoded = try? JSONDecoder().decode(OffGridSharedSnapshot.self, from: data) {
+      fromFile = decoded
+    }
+    var fromDefaults: OffGridSharedSnapshot?
+    if let defaults = OffGridAppGroup.userDefaults,
+       let data = defaults.data(forKey: OffGridAppGroup.snapshotKey),
+       let decoded = try? JSONDecoder().decode(OffGridSharedSnapshot.self, from: data) {
+      fromDefaults = decoded
+    }
+    switch (fromFile, fromDefaults) {
+    case let (f?, d?):
+      return f.updatedAt >= d.updatedAt ? f : d
+    case let (f?, nil):
+      return f
+    case let (nil, d?):
+      return d
+    case (nil, nil):
       return .placeholder
     }
-    return decoded
   }
 
   public func save() {
-    guard let defaults = OffGridAppGroup.userDefaults,
-          let data = try? JSONEncoder().encode(self) else {
+    guard let data = try? JSONEncoder().encode(self) else {
       return
     }
-    defaults.set(data, forKey: OffGridAppGroup.snapshotKey)
+    if let fileURL = OffGridAppGroup.sharedSnapshotFileURL {
+      try? FileManager.default.createDirectory(
+        at: fileURL.deletingLastPathComponent(),
+        withIntermediateDirectories: true
+      )
+      try? data.write(to: fileURL, options: .atomic)
+    }
+    if let defaults = OffGridAppGroup.userDefaults {
+      defaults.set(data, forKey: OffGridAppGroup.snapshotKey)
+      defaults.synchronize()
+    }
   }
 
   enum CodingKeys: String, CodingKey {
@@ -406,5 +453,427 @@ public struct OffGridMiniDialView: View {
       )
     }
     .frame(width: size, height: size)
+  }
+}
+
+// MARK: - Offline Horological Astronomy (Sunrise / Sunset / Moon Phase)
+
+public struct OffGridAstronomyInfo {
+  public let sunriseText: String
+  public let sunsetText: String
+  public let sunriseMinutes: Double?
+  public let sunsetMinutes: Double?
+  public let currentMinutes: Double
+  public let moonAgeDays: Double
+  public let moonPhase: Double // 0.0 = New, 0.5 = Full, 1.0 = New
+
+  /// Astronomically honest horological moon label:
+  /// Shows "FULL MOON" / "NEW MOON" only within ±12h of exact syzygy,
+  /// and exact lunar age ("MOON 14.1") on all other days so slightly shadowed moons are never mislabeled Full.
+  public var moonPhaseShortName: String {
+    let p = moonPhase.truncatingRemainder(dividingBy: 1.0)
+    let n = p < 0 ? p + 1.0 : p
+    if n < 0.017 || n >= 0.983 {
+      return "NEW MOON"
+    }
+    if n >= 0.483 && n <= 0.517 {
+      return "FULL MOON"
+    }
+    return String(format: "MOON %.1f", moonAgeDays)
+  }
+
+  public var isDaytime: Bool {
+    guard let rise = sunriseMinutes, let set = sunsetMinutes else { return true }
+    return currentMinutes >= rise && currentMinutes <= set
+  }
+
+  /// 0.0 at sunrise, 0.5 at solar noon, 1.0 at sunset (clamped).
+  public var solarProgress: Double {
+    guard let rise = sunriseMinutes, let set = sunsetMinutes, set > rise else { return 0.5 }
+    return max(0.0, min(1.0, (currentMinutes - rise) / (set - rise)))
+  }
+
+  /// 0.0 at sunset, 0.5 at solar midnight, 1.0 at next sunrise.
+  public var lunarNightProgress: Double {
+    guard let rise = sunriseMinutes, let set = sunsetMinutes, set > rise else { return 0.5 }
+    let nightLen = (1440.0 - set) + rise
+    guard nightLen > 0 else { return 0.5 }
+    let elapsed = currentMinutes >= set ? (currentMinutes - set) : ((1440.0 - set) + currentMinutes)
+    return max(0.0, min(1.0, elapsed / nightLen))
+  }
+
+  private static let synodicMonth: Double = 29.53058867
+  private static let knownNewMoonEpoch: Double = 947182440.0 // 2000-01-06 18:14:00 UTC
+
+  private static let cityCoords: [String: (lat: Double, lon: Double)] = [
+    "HAWAII": (21.3069, -157.8583),
+    "ANCHORAGE": (61.2181, -149.9003),
+    "LOS ANGELES": (34.0522, -118.2437),
+    "DENVER": (39.7392, -104.9903),
+    "MEXICO CITY": (19.4326, -99.1332),
+    "CHICAGO": (41.8781, -87.6298),
+    "BOGOTA": (4.7110, -74.0721),
+    "NEW YORK": (40.7128, -74.0060),
+    "TORONTO": (43.6532, -79.3832),
+    "LA PAZ": (-16.4897, -68.1193),
+    "SAO PAULO": (-23.5505, -46.6333),
+    "S. GEORGIA": (-54.2833, -36.5000),
+    "AZORES": (37.7412, -25.6756),
+    "LONDON": (51.5074, -0.1278),
+    "SCHAFFHAUSEN": (47.6959, 8.6380),
+    "PARIS": (48.8566, 2.3522),
+    "BERLIN": (52.5200, 13.4050),
+    "MILAN": (45.4642, 9.1900),
+    "MADRID": (40.4168, -3.7038),
+    "CAIRO": (30.0444, 31.2357),
+    "ISTANBUL": (41.0082, 28.9784),
+    "MOSCOW": (55.7558, 37.6173),
+    "DUBAI": (25.2048, 55.2708),
+    "KARACHI": (24.8607, 67.0011),
+    "DELHI": (28.6139, 77.2090),
+    "DHAKA": (23.8103, 90.4125),
+    "BANGKOK": (13.7563, 100.5018),
+    "SINGAPORE": (1.3521, 103.8198),
+    "HONG KONG": (22.3193, 114.1694),
+    "TAIPEI": (25.0330, 121.5654),
+    "BEIJING": (39.9042, 116.4074),
+    "TOKYO": (35.6762, 139.6503),
+    "SEOUL": (37.5665, 126.9780),
+    "SYDNEY": (-33.8688, 151.2093),
+    "NOUMEA": (-22.2758, 166.4580),
+    "AUCKLAND": (-36.8485, 174.7633),
+    "APIA": (-13.8333, -171.7667),
+  ]
+
+  public static func compute(cityName: String, timeZone: TimeZone, date: Date) -> OffGridAstronomyInfo {
+    let coords = cityCoords[cityName.uppercased()] ?? (35.6762, 139.6503)
+
+    // Moon age & phase (0..1)
+    let daysSinceRef = (date.timeIntervalSince1970 - knownNewMoonEpoch) / 86400.0
+    var age = daysSinceRef.truncatingRemainder(dividingBy: synodicMonth)
+    if age < 0 { age += synodicMonth }
+    let phase = age / synodicMonth
+
+    // NOAA solar equation for sunrise & sunset
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = timeZone
+    let dayOfYear = Double(cal.ordinality(of: .day, in: .year, for: date) ?? 1)
+    let gamma = (2.0 * .pi / 365.0) * (dayOfYear - 1.0)
+
+    let eqtime = 229.18 * (
+      0.000075
+      + 0.001868 * cos(gamma)
+      - 0.032077 * sin(gamma)
+      - 0.014615 * cos(2 * gamma)
+      - 0.040849 * sin(2 * gamma)
+    )
+
+    let decl = 0.006918
+      - 0.399912 * cos(gamma)
+      + 0.070257 * sin(gamma)
+      - 0.006758 * cos(2 * gamma)
+      + 0.000907 * sin(2 * gamma)
+      - 0.002697 * cos(3 * gamma)
+      + 0.001480 * sin(3 * gamma)
+
+    let latRad = coords.lat * .pi / 180.0
+    let zenithRad = 90.833 * .pi / 180.0
+    let cosHA = (cos(zenithRad) / (cos(latRad) * cos(decl))) - (tan(latRad) * tan(decl))
+
+    let comps = cal.dateComponents([.hour, .minute], from: date)
+    let curMin = Double((comps.hour ?? 12) * 60 + (comps.minute ?? 0))
+
+    let sunriseStr: String
+    let sunsetStr: String
+    let riseMinOpt: Double?
+    let setMinOpt: Double?
+    if cosHA < -1.0 || cosHA > 1.0 {
+      sunriseStr = "--:--"
+      sunsetStr = "--:--"
+      riseMinOpt = nil
+      setMinOpt = nil
+    } else {
+      let haDeg = acos(cosHA) * 180.0 / .pi
+      let tzOffsetMin = Double(timeZone.secondsFromGMT(for: date)) / 60.0
+      var riseLocal = (720.0 - 4.0 * (coords.lon + haDeg) - eqtime + tzOffsetMin).truncatingRemainder(dividingBy: 1440.0)
+      if riseLocal < 0 { riseLocal += 1440.0 }
+      var setLocal = (720.0 - 4.0 * (coords.lon - haDeg) - eqtime + tzOffsetMin).truncatingRemainder(dividingBy: 1440.0)
+      if setLocal < 0 { setLocal += 1440.0 }
+      sunriseStr = formatMinutes(riseLocal)
+      sunsetStr = formatMinutes(setLocal)
+      riseMinOpt = riseLocal
+      setMinOpt = setLocal
+    }
+
+    return OffGridAstronomyInfo(
+      sunriseText: sunriseStr,
+      sunsetText: sunsetStr,
+      sunriseMinutes: riseMinOpt,
+      sunsetMinutes: setMinOpt,
+      currentMinutes: curMin,
+      moonAgeDays: age,
+      moonPhase: phase
+    )
+  }
+
+  private static func formatMinutes(_ rawMinutes: Double) -> String {
+    var total = Int(rawMinutes.rounded()) % 1440
+    if total < 0 { total += 1440 }
+    let h = total / 60
+    let m = total % 60
+    return String(format: "%02d:%02d", h, m)
+  }
+}
+
+/// Crisp horological Moon Phase disc rendered in SwiftUI Canvas (lit side bright, shadow dark).
+public struct OffGridMoonPhaseView: View {
+  public let phase: Double // 0 = New, 0.5 = Full, 1 = New
+  public let size: CGFloat
+  public let tint: Color
+
+  public init(phase: Double, size: CGFloat = 14, tint: Color = Color(hex: 0xF3F6FB)) {
+    self.phase = phase
+    self.size = size
+    self.tint = tint
+  }
+
+  public var body: some View {
+    Canvas { context, canvasSize in
+      let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+      let r = min(canvasSize.width, canvasSize.height) / 2 - 0.8
+      let rect = CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)
+
+      // Dark lunar body with subtle horological contrast
+      context.fill(Path(ellipseIn: rect), with: .color(Color.white.opacity(0.08)))
+
+      // Compute illuminated limb using phase angle (0..2pi)
+      let p = phase.truncatingRemainder(dividingBy: 1.0)
+      let normalized = p < 0 ? p + 1.0 : p
+      let waxing = normalized <= 0.5
+      let k = cos(normalized * 2.0 * .pi) // +1 at new, 0 at quarter, -1 at full
+
+      var litPath = Path()
+      let steps = 48
+      for i in 0...steps {
+        let t = Double(i) / Double(steps)
+        let theta = -.pi / 2.0 + t * .pi
+        let xEdge = waxing ? cos(theta) * r : -cos(theta) * r
+        let y = sin(theta) * r
+        let pt = CGPoint(x: center.x + xEdge, y: center.y + y)
+        if i == 0 { litPath.move(to: pt) } else { litPath.addLine(to: pt) }
+      }
+      for i in stride(from: steps, through: 0, by: -1) {
+        let t = Double(i) / Double(steps)
+        let theta = -.pi / 2.0 + t * .pi
+        let terminatorX = (waxing ? k : -k) * cos(theta) * r
+        let y = sin(theta) * r
+        litPath.addLine(to: CGPoint(x: center.x + terminatorX, y: center.y + y))
+      }
+      litPath.closeSubpath()
+
+      context.fill(litPath, with: .color(tint))
+
+      // Subtle lunar maria (craters) clipped to lit portion so even Full Moon reads as a Moon
+      context.drawLayer { layer in
+        layer.clip(to: litPath)
+        let mariaColor = Color(hex: 0x0F172A).opacity(0.22)
+        let craters: [(dx: CGFloat, dy: CGFloat, cr: CGFloat)] = [
+          (-0.22, -0.18, 0.24),
+          (0.20, -0.05, 0.19),
+          (-0.06, 0.24, 0.16),
+          (0.14, 0.28, 0.11),
+        ]
+        for c in craters {
+          let cr = r * c.cr
+          let cx = center.x + r * c.dx
+          let cy = center.y + r * c.dy
+          layer.fill(
+            Path(ellipseIn: CGRect(x: cx - cr, y: cy - cr, width: cr * 2, height: cr * 2)),
+            with: .color(mariaColor)
+          )
+        }
+      }
+
+      // Fine horological outer rim
+      context.stroke(
+        Path(ellipseIn: rect),
+        with: .color(tint.opacity(0.38)),
+        lineWidth: 0.9
+      )
+    }
+    .frame(width: size, height: size)
+  }
+}
+
+/// Sculptural Off-Grid Solar Horizon & Moon Phase complication:
+/// Traces the sun's live arc from sunrise to sunset (or moon across the night arc).
+public struct OffGridSolarHorizonView: View {
+  public let astro: OffGridAstronomyInfo
+  public let palette: OffGridFumePalette
+  public let isActive: Bool
+
+  public init(astro: OffGridAstronomyInfo, palette: OffGridFumePalette, isActive: Bool) {
+    self.astro = astro
+    self.palette = palette
+    self.isActive = isActive
+  }
+
+  public var body: some View {
+    VStack(spacing: 4) {
+      Canvas { context, size in
+          let w = size.width
+          let h = size.height
+          let padX: CGFloat = 10
+          let horizonY = h - 4
+          let peakY: CGFloat = 7
+          let spanW = max(1, w - padX * 2)
+          let arcH = max(1, horizonY - peakY)
+
+          func arcPoint(_ t: Double) -> CGPoint {
+            let clamped = max(0.0, min(1.0, t))
+            let x = padX + spanW * CGFloat(clamped)
+            let y = horizonY - sin(clamped * .pi) * arcH
+            return CGPoint(x: x, y: y)
+          }
+
+          // Horizon hairline
+          var horizon = Path()
+          horizon.move(to: CGPoint(x: 2, y: horizonY))
+          horizon.addLine(to: CGPoint(x: w - 2, y: horizonY))
+          context.stroke(
+            horizon,
+            with: .color(Color.white.opacity(0.16)),
+            style: StrokeStyle(lineWidth: 0.8, dash: [2.5, 2.5])
+          )
+
+          // Full trajectory track
+          var fullArc = Path()
+          let steps = 48
+          for i in 0...steps {
+            let pt = arcPoint(Double(i) / Double(steps))
+            if i == 0 { fullArc.move(to: pt) } else { fullArc.addLine(to: pt) }
+          }
+          context.stroke(
+            fullArc,
+            with: .color(Color.white.opacity(0.14)),
+            style: StrokeStyle(lineWidth: 1.8, lineCap: .round)
+          )
+
+          // Sunrise & sunset horizon anchor dots
+          for endT in [0.0, 1.0] {
+            let pt = arcPoint(endT)
+            let dotR: CGFloat = 2.2
+            context.fill(
+              Path(ellipseIn: CGRect(x: pt.x - dotR, y: pt.y - dotR, width: dotR * 2, height: dotR * 2)),
+              with: .color(Color.white.opacity(0.45))
+            )
+          }
+
+          let activeColor = isActive ? palette.accent : OffGridFumePalette.muted
+
+          if astro.isDaytime {
+            let prog = astro.solarProgress
+            // Luminous traveled solar path
+            var traveled = Path()
+            let progSteps = max(2, Int(Double(steps) * prog))
+            for i in 0...progSteps {
+              let t = (Double(i) / Double(progSteps)) * prog
+              let pt = arcPoint(t)
+              if i == 0 { traveled.move(to: pt) } else { traveled.addLine(to: pt) }
+            }
+            context.stroke(
+              traveled,
+              with: .color(activeColor),
+              style: StrokeStyle(lineWidth: 2.3, lineCap: .round)
+            )
+
+            // Moving luminous Sun orb with subtle watchmaker rays
+            let sunPt = arcPoint(prog)
+            let haloR: CGFloat = 11.5
+            let haloGrad = Gradient(colors: [activeColor.opacity(0.55), activeColor.opacity(0.0)])
+            context.fill(
+              Path(ellipseIn: CGRect(x: sunPt.x - haloR, y: sunPt.y - haloR, width: haloR * 2, height: haloR * 2)),
+              with: .radialGradient(haloGrad, center: sunPt, startRadius: 1, endRadius: haloR)
+            )
+
+            for ray in 0..<8 {
+              let angle = Double(ray) * (.pi / 4.0)
+              var rayPath = Path()
+              rayPath.move(to: CGPoint(x: sunPt.x + cos(angle) * 5.6, y: sunPt.y + sin(angle) * 5.6))
+              rayPath.addLine(to: CGPoint(x: sunPt.x + cos(angle) * 8.0, y: sunPt.y + sin(angle) * 8.0))
+              context.stroke(
+                rayPath,
+                with: .color(activeColor.opacity(0.9)),
+                style: StrokeStyle(lineWidth: 1.1, lineCap: .round)
+              )
+            }
+
+            let coreR: CGFloat = 4.2
+            context.fill(
+              Path(ellipseIn: CGRect(x: sunPt.x - coreR, y: sunPt.y - coreR, width: coreR * 2, height: coreR * 2)),
+              with: .color(OffGridFumePalette.text)
+            )
+          } else {
+            // Nighttime: subtle traveled night arc + moving lunar glow marker
+            let prog = astro.lunarNightProgress
+            var traveled = Path()
+            let progSteps = max(2, Int(Double(steps) * prog))
+            for i in 0...progSteps {
+              let t = (Double(i) / Double(progSteps)) * prog
+              let pt = arcPoint(t)
+              if i == 0 { traveled.move(to: pt) } else { traveled.addLine(to: pt) }
+            }
+            context.stroke(
+              traveled,
+              with: .color(activeColor.opacity(0.55)),
+              style: StrokeStyle(lineWidth: 1.8, lineCap: .round)
+            )
+
+            let moonPt = arcPoint(prog)
+            let haloR: CGFloat = 10
+            let haloGrad = Gradient(colors: [Color.white.opacity(0.32), Color.clear])
+            context.fill(
+              Path(ellipseIn: CGRect(x: moonPt.x - haloR, y: moonPt.y - haloR, width: haloR * 2, height: haloR * 2)),
+              with: .radialGradient(haloGrad, center: moonPt, startRadius: 1, endRadius: haloR)
+            )
+            let dotR: CGFloat = 3.5
+            context.fill(
+              Path(ellipseIn: CGRect(x: moonPt.x - dotR, y: moonPt.y - dotR, width: dotR * 2, height: dotR * 2)),
+              with: .color(OffGridFumePalette.text)
+            )
+          }
+      }
+      .frame(height: 30)
+
+      // Bottom horizon baseline: Sunrise | Moon Phase + Label | Sunset
+      HStack(alignment: .center, spacing: 4) {
+        Text(astro.sunriseText)
+          .font(.system(size: 10, weight: .semibold, design: .monospaced))
+          .foregroundColor(OffGridFumePalette.text.opacity(0.88))
+
+        Spacer(minLength: 4)
+
+        HStack(spacing: 4) {
+          OffGridMoonPhaseView(
+            phase: astro.moonPhase,
+            size: 13,
+            tint: Color(hex: 0xF8FAFC)
+          )
+          Text(astro.moonPhaseShortName)
+            .font(.system(size: 8, weight: .bold, design: .rounded))
+            .tracking(0.4)
+            .foregroundColor(OffGridFumePalette.muted)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+
+        Spacer(minLength: 4)
+
+        Text(astro.sunsetText)
+          .font(.system(size: 10, weight: .semibold, design: .monospaced))
+          .foregroundColor(OffGridFumePalette.text.opacity(0.88))
+      }
+      .padding(.horizontal, 2)
+    }
   }
 }

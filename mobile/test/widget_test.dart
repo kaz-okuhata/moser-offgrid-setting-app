@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moser_offgrid_mobile/data/services/ai_watch_parser_service.dart';
 import 'package:moser_offgrid_mobile/data/services/moser_ble_service.dart';
 import 'package:moser_offgrid_mobile/data/services/widget_bridge_service.dart';
+import 'package:moser_offgrid_mobile/domain/models/astronomy.dart';
 import 'package:moser_offgrid_mobile/ui/features/home/view_models/watch_view_model.dart';
 import 'package:moser_offgrid_mobile/domain/models/moser_protocol.dart';
 import 'package:moser_offgrid_mobile/domain/models/watch_models.dart';
@@ -280,6 +281,17 @@ void main() {
     );
     expect(tHigh.hour, 11);
     expect(tHigh.minute, 19);
+  });
+
+  test('AstronomyInfo.compute calculates Tokyo sunrise/sunset and moon age offline', () {
+    final tokyo = kCityByIndex[31]!;
+    final dt = tokyo.nowInCity(baseUtc: DateTime.utc(2026, 12, 23, 5, 0, 0)); // 14:00 JST
+    final info = AstronomyInfo.compute(cityName: tokyo.name, cityLocalTime: dt);
+    expect(info.sunriseText.startsWith('06:'), isTrue);
+    expect(info.sunsetText.startsWith('16:'), isTrue);
+    expect(info.isDaytime, isTrue);
+    expect(info.moonAgeDays, inInclusiveRange(0.0, 29.54));
+    expect(info.moonLabel, isNotEmpty);
   });
 
   testWidgets('MoserOffGridApp enters Demo Mode and toggles Settings switch', (tester) async {

@@ -183,8 +183,14 @@ import ActivityKit
       aiConfigured: aiConfigured,
       updatedAt: Date().timeIntervalSince1970
     )
+    let previous = OffGridSharedSnapshot.load()
+    let hasChanged = !snapshot.contentEquals(previous)
     snapshot.save()
-    WidgetCenter.shared.reloadAllTimelines()
+    if hasChanged {
+      DispatchQueue.main.async {
+        WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")
+      }
+    }
 
     #if canImport(ActivityKit)
     if #available(iOS 16.2, *) {
@@ -290,12 +296,16 @@ import ActivityKit
     guard #available(iOS 16.2, *) else { return }
     Task {
       let now = Date()
+      var endedAny = false
       for activity in Activity<OffGridAlarmAttributes>.activities {
         if activity.content.state.targetDate <= now {
           await activity.end(nil, dismissalPolicy: .immediate)
+          endedAny = true
         }
       }
-      WidgetCenter.shared.reloadAllTimelines()
+      if endedAny {
+        WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")
+      }
     }
     #endif
   }
