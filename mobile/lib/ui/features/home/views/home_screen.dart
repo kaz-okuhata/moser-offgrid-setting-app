@@ -1454,49 +1454,55 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ],
                         ),
                         const SizedBox(height: 3),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            vm.activeCity.name,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: MoserPalette.text,
+                            ),
+                            maxLines: 1,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
                           children: [
+                            MoserIcon(MoserSvgs.alarmTab, size: 11, color: p.accent.withValues(alpha: 0.9)),
+                            const SizedBox(width: 4),
                             Text(
                               alarmTime,
                               style: const TextStyle(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w800,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: MoserPalette.muted,
                                 fontFeatures: [FontFeature.tabularFigures()],
                               ),
                             ),
                             const SizedBox(width: 6),
                             Flexible(
-                              child: Text(
-                                vm.activeCity.name,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: MoserPalette.muted,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                decoration: BoxDecoration(
+                                  color: p.accent.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: p.accent.withValues(alpha: 0.38), width: 0.7),
                                 ),
-                                overflow: TextOverflow.ellipsis,
+                                child: Text(
+                                  tagText,
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.4,
+                                    color: p.accent,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                           ],
-                        ),
-                        const SizedBox(height: 4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: p.accent.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: p.accent.withValues(alpha: 0.38), width: 0.7),
-                          ),
-                          child: Text(
-                            tagText,
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.4,
-                              color: p.accent,
-                            ),
-                          ),
                         ),
                       ],
                     ),

@@ -43,7 +43,7 @@ struct OffGridLiveActivity: Widget {
                 .font(.system(size: 13, weight: .bold, design: .rounded))
                 .foregroundColor(OffGridFumePalette.text)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.68)
             }
           }
           .padding(.leading, 4)
@@ -56,8 +56,10 @@ struct OffGridLiveActivity: Widget {
                 .font(.system(size: 9.5, weight: .bold))
                 .foregroundColor(palette.accent.opacity(0.9))
               Text(context.state.alarmTimeText)
-                .font(.system(size: 18, weight: .bold, design: .monospaced))
+                .font(.system(size: 16, weight: .bold, design: .monospaced))
                 .foregroundColor(OffGridFumePalette.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
             }
 
             Text(badgeTag)
@@ -456,10 +458,12 @@ private struct OffGridLockScreenLiveActivityView: View {
                 .font(.system(size: 9.5, weight: .bold, design: .rounded))
                 .tracking(1.3)
                 .foregroundColor(palette.accent)
+                .lineLimit(1)
               Text(presetTag)
                 .font(.system(size: 8.5, weight: .bold, design: .rounded))
                 .tracking(0.4)
                 .foregroundColor(palette.accent)
+                .lineLimit(1)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 1.5)
                 .background(palette.accent.opacity(0.16))
@@ -470,20 +474,11 @@ private struct OffGridLockScreenLiveActivityView: View {
                 .clipShape(Capsule())
             }
 
-            HStack(spacing: 5) {
-              Text(state.cityLabel)
-                .font(.system(size: 13.5, weight: .bold, design: .rounded))
-                .foregroundColor(OffGridFumePalette.text)
-                .lineLimit(1)
-              Text("·")
-                .foregroundColor(OffGridFumePalette.muted)
-              Image(systemName: "bell.fill")
-                .font(.system(size: 9, weight: .bold))
-                .foregroundColor(palette.accent.opacity(0.85))
-              Text(state.alarmTimeText)
-                .font(.system(size: 13.5, weight: .bold, design: .monospaced))
-                .foregroundColor(OffGridFumePalette.text)
-            }
+            Text(state.cityLabel)
+              .font(.system(size: 15, weight: .bold, design: .rounded))
+              .foregroundColor(OffGridFumePalette.text)
+              .lineLimit(1)
+              .minimumScaleFactor(0.72)
 
             Text("CALIBRE D10 · ALARM 2")
               .font(.system(size: 9.5, weight: .semibold, design: .rounded))
@@ -491,21 +486,38 @@ private struct OffGridLockScreenLiveActivityView: View {
               .foregroundColor(OffGridFumePalette.muted)
               .lineLimit(1)
           }
+          .layoutPriority(1)
 
-          Spacer(minLength: 4)
+          Spacer(minLength: 8)
 
-          if expired {
-            Text("DONE")
-              .font(.system(size: 18, weight: .bold, design: .rounded))
-              .tracking(1.0)
-              .foregroundColor(OffGridFumePalette.muted)
-          } else {
-            Text(timerInterval: startDate...endDate, countsDown: true)
-              .font(.system(size: 26, weight: .bold, design: .monospaced))
-              .monospacedDigit()
-              .foregroundColor(palette.accent)
-              .shadow(color: palette.accent.opacity(0.42), radius: 8, x: 0, y: 0)
-              .multilineTextAlignment(.trailing)
+          VStack(alignment: .trailing, spacing: 3) {
+            if expired {
+              Text("DONE")
+                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .tracking(1.0)
+                .foregroundColor(OffGridFumePalette.muted)
+            } else {
+              Text(timerInterval: startDate...endDate, countsDown: true)
+                .font(.system(size: 26, weight: .bold, design: .monospaced))
+                .monospacedDigit()
+                .foregroundColor(palette.accent)
+                .shadow(color: palette.accent.opacity(0.42), radius: 8, x: 0, y: 0)
+                .multilineTextAlignment(.trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: 92, alignment: .trailing)
+            }
+
+            HStack(spacing: 4) {
+              Image(systemName: "bell.fill")
+                .font(.system(size: 8.5, weight: .bold))
+                .foregroundColor(palette.accent.opacity(0.88))
+              Text(state.alarmTimeText)
+                .font(.system(size: 11.5, weight: .bold, design: .monospaced))
+                .foregroundColor(OffGridFumePalette.text.opacity(0.92))
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+            }
           }
         }
 
