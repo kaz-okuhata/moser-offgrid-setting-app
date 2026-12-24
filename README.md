@@ -382,16 +382,18 @@ sequenceDiagram
    - **App Group ID の完全分離（個人情報保護）**: `OFFGRID_APP_GROUP_ID` は `Debug.xcconfig` / `Release.xcconfig` にプレースホルダ（`group.com.offgridplus.app`）のみ置き、個人用 App Group ID は必ず `.gitignore` 済みの `mobile/ios/Flutter/LocalSigning.xcconfig` に記載すること。`Runner.entitlements` と `OffGridWidgetExtension.entitlements` の双方で `$(OFFGRID_APP_GROUP_ID)` を参照する。`PrivacyInfo.xcprivacy` には App Group `UserDefaults` 用に `1C8F.1` を宣言済み。
    - **WidgetKit リロード同期（実機 `chronod` 対策・検証済み）**:
      - `OffGridSharedSnapshot.widgetVisibleEquals` でウィジェット表示項目のみを比較し、`lastReloadedSnapshot` で重複リロードを完全排除する。
-     - **フォアグラウンド（`.active`・バジェット免除）での 0ms 即時リロード（実機 41ms 検証済み）**: 起動・BLE接続・バッテリー更新などの自動同期（`forceReload: false`）ではフォアグラウンド中に `reloadTimelines` を一切撃たず App Group 保存＋`hasPendingWidgetReload = true`（`sceneWillResignActive` での1回フラッシュ）にとどめることで `chronod` のバースト枠を温存する。ユーザーによる明示的なテーマ・ホーム都市変更（`forceReload: true`）時は **デバウンス無し（0ms）で即座に `WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")`** を発火し（0.45秒以内の連続タップのみ末尾集約）、ホーム画面へ戻る前に XPC 送信を完了させる。
+     - **フォアグラウンド（`.active`・バジェット免除）での 0ms 即時リロード（実機 41ms 検証済み）**: 起動直後 2 秒以内の自動同期（`appLaunchedAt < 2.0s` かつ `forceReload: false`）は App Group 保存＋`hasPendingWidgetReload = true` にとどめて起動時空撃ちを防止。それ以降に表示項目の実質的な変化（テーマ・都市・接続状態・バッテリー・DST オフセット）があれば **0ms で即座に `WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")`** を発火し、`0.8s` 以内の連打は末尾1回に集約、`lastReloadedSnapshot` と同一なら一切リロードしない。
      - `OffGridWidgetProvider.getTimeline` は **3時間分（12エントリ × 15分、`.after(180分)`）** を生成し、自動更新回数を 24回/日 → 8回/日 へ圧縮して日次バジェットを温存する。
-     - **ホーム都市連動**: 未接続時は `changeCitySlot(0)` / `makeHome` / `setLocalTimezoneAsHomeLocal` で即座に永続化＋`forceReload: true` 同期し、`disconnect()` 時に古い `_watchStatus` をクリアする。接続中は時計へ書き込んだタイミング（`saveCities` / `_applyStatus(forceWidgetReload: true)`）で即時同期する。
+     - **ホーム都市連動**: 未接続時は `changeCitySlot(0)` / `makeHome` / `setLocalTimezoneAsHomeLocal` で即座に永続化＋`forceReload: true` 同期し、`disconnect()` 時に古い `_watchStatus` をクリアする。接続中はドロップダウン選択での空撃ちを防ぎ、時計へ書き込んだタイミング（`saveCities` / `_applyStatus(forceWidgetReload: true)`）で即時同期する。
      - **iOS `chronod` OS 制約とワンタップ再同期ボタン（iOS 17+ `RefreshOffGridWidgetIntent`）**: 本体アプリからの `reloadTimelines` は初回は 0.04 秒で即反映されるが、直後に連続で 2 回目以降を呼ぶと iOS `chronod` のクールダウン（約 15〜60 秒）により遅延実行される。このため Small / Medium ウィジェットに控えめな `22×22pt` の再同期ボタン（`↻` / `RefreshOffGridWidgetIntent`）を配置し、押した瞬間に `chronod` クールダウン・バジェット免除で最新のスナップショット（テーマ・都市・接続状態・バッテリー）を即座に再読み込みできるようにしている。
      - `OffGridWidgetEntryView` の `.id(renderIdentity)` と `offGridGlassBackground` の `bg.id(palette.id)` を維持すること（`Canvas` と `.containerBackground` の差分描画スキップ防止）。
      - App Group 共有は `UserDefaults` と永続パス `Library/Application Support/offgrid_widget_snapshot_v1.json` の二重アトミック保存とし、旧 `Library/Caches/` 互換フォールバックを含めて `updatedAt` が最新のものを採用する。
    - **Deep Link とコールドスタート競合防止**:
      - iOS `.systemSmall` ウィジェットは `Link(destination:)` を無視するため必ず `.widgetURL(...)` を使うこと。Medium ウィジェットは左/全体 `.widgetURL`（`quick` または `connect`）、右 Voice ピル専用 `Link`（`voice`）で分離する。
      - `AppDelegate.isFlutterWidgetBridgeReady` は Dart 側が `consumePendingDeepLink` を呼ぶまで `false` を維持し、コールドスタート時の URL を取りこぼさないこと。
-   - **Live Activity & 任意 iPhone ローカル通知**:
+   - **Live Activity（Linear Power Reserve 統一デザイン）& 任意 iPhone ローカル通知**:
+     - **純粋フュメ文字盤＋Linear Power Reserve 計（ロック画面・アプリ内 1:1 統一）**: ロック画面 Live Activity（`48pt`）・Dynamic Island 展開時（`42pt`）・アプリ内ライブカウントダウンカード（`52px`）では文字盤周囲の重複円形リングを廃止し（横バーのない Dynamic Island `compactLeading` / `minimal` のみ円形リングを維持）、進捗表示を下部の **Linear Power Reserve 計**（21本長短バトン目盛り＋`#04070D` サファイア窓の溝＋フュメ発光バー＋左端 `● 🔔 0m` / 中央 `POWER RESERVE` / 右端 `+{N}m`）に一本化する。
+     - **全 37 都市非見切れ＆12H 表記折り返し防止**: ロック画面 Live Activity では中央列2行目を都市名専用（`layoutPriority(1)` + `minimumScaleFactor(0.72)`）とし、鳴動時刻（`🔔 11:57 PM`）を右側カウントダウンの真下へ1行固定配置することで、最長の `SCHAFFHAUSEN`（12文字）・`LOS ANGELES`・`MEXICO CITY`・`SINGAPORE` や 12H 表記でも一切見切れ・折り返しが起きないこと。Small / Medium ウィジェットおよびアプリ内カウントダウンカードも縮小フィット対応済み。
      - `WatchViewModel.computeWatchAlarmRingDate` で `:00` 秒境界＆`rtcDriftSec` を補正し、`startedAt` を明示送信する。鳴動 `+2秒` 後のタイマー、`sceneWillEnterForeground` / `sceneDidBecomeActive`、`staleDate`（`DONE` 表示）、Flutter `_countdownTimer`（稼働中のみ 500ms 更新・終了時自動停止）で自動終了を保証する。
      - 「iPhone にも通知（クイックアラーム）」は必ず **デフォルト OFF** を維持し、ON にした瞬間だけ `UNUserNotificationCenter` の許可を要求、途中停止（`cancelQuickOnceAlarm` / Alarm 2 OFF）時に予約通知を即キャンセルすること。
    - **オフライン天体コンプリケーション（Solar Horizon・季節星座・月齢）1:1 完全仕様**:
@@ -434,6 +436,8 @@ sequenceDiagram
      - **自動時刻同期（`±2秒` 以上）**: 設定タブのトグル `pref-auto-rtc-switch`（`SharedPreferences: moser_auto_rtc_sync`、デフォルト OFF）を ON にすると、接続時（`connectAndRead` / `_ensureConnected`）および接続中の ON 切替時に `WatchViewModel.shouldAutoSyncRtc`（`|rtcDriftSec| >= 2`）で自動 `syncRtc()` を実行する。これに伴い、手動「時刻同期」ボタンは **設定タブのみ** に集約（クイックタブの時計カードおよびコンパクトバーには配置しない）。
      - **5タブ左右スワイプ**: `home_screen.dart` は `PageView.builder`（5ページ・各ページ独立 `ScrollController`）で左右スワイプ移動に対応し、スワイプ切替時は `HapticFeedback.selectionClick()` とキーボード自動収納を行う。タブバータップは残像防止のため `jumpToPage` を維持し、クイックタブの `HorologicalGaugeSlider` 上の横ドラッグはスライダー側が優先される。
      - **純粋音波リップル（音声入力ビジュアライザー）**: `voice_wave.dart` は中央のマイクアイコンや重い球体を置かず、微小発光中心点＋極細 5 重の同心円音波リップル＋2 重の逆回転即時 RMS 振動ハロー＋24 目盛り極細コンパスリングのみで構成する（高さ `110px` in Voice Stage・高感度パーセプチュアルカーブ `((raw - 0.07) / 0.52)^0.72`）。
+     - **設定タブ専用のテーマ変更**: 誤タップ防止のため、ヘッダーおよびヒーローカードの `FumeDial` タップによるテーマ切替は廃止し、設定タブの「ダイヤルカラー（フュメテーマ）」からのみ変更可能とする。
+     - **12H/24H & DST のアプリ・ウィジェット完全連動**: 時計の `0x21` 設定（`byte[8]=DST`, `byte[9]=24H`）および設定トグルに連動し、`formatClockTime` と `GmtCity.nowInCity(dstEnabled:)` / `utcOffsetLabel(dstEnabled:)` を通じてアプリ内の全時刻表示・TimePicker（`alwaysUse24HourFormat`）・GMT 各都市時刻と UTC オフセット・ライブアクティビティ／通知時刻・ウィジェット UTC オフセットを完全同期し、`LocalPrefsService`（`moser_is_24h` / `moser_is_dst`）へ永続化する。
      - **完全ボイス主役 UI（案B）**: テキスト入力欄とタップ実行チップを廃止し、中央の「タップして話す」ボイスステージ＋非タップ型の静かな 2×2 話しかけガイド（タイマー／アラーム／GMT 都市／時計設定）＋最近の操作履歴に統一。下部タブはオンデバイス時 `音声 / Voice`（マイクアイコン）、BYOK AI 設定時のみ `AI`（✨アイコン）に動的切替し、音声認識言語（`🎤 JA ▾`）は `setLang` 時にアプリ設定言語へ自動追従リセットされる（個別上書きも可）。
 
 ---

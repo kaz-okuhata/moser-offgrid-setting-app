@@ -51,7 +51,7 @@
 
   <!-- Header -->
   <text x="36" y="44" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="20" font-weight="800" letter-spacing="1.1">OFF-GRID+ v1.1.0 · LIVE ACTIVITY, WIDGETKIT &amp; SOLAR HORIZON</text>
-  <text x="36" y="66" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5">Dynamic Island Chronograph · Medium/Small/Lock Widgets · Offline NOAA Ephemeris · Budget-Safe App Group Sync · On-Device 6-Lang NLP</text>
+  <text x="36" y="66" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5">Linear Power Reserve Live Activity · Medium/Small/Lock Widgets + ↻ AppIntent Sync · Offline NOAA Ephemeris · 12H/24H &amp; DST Sync</text>
 
   <!-- ========================================================= -->
   <!-- COLUMN 1: DYNAMIC ISLAND & LIVE ACTIVITY                  -->
@@ -74,60 +74,66 @@
   <circle cx="262" cy="170" r="2.5" fill="#38bdf8"/>
   <text x="272" y="175" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="800">14:52</text>
 
-  <!-- Expanded Island Mockup -->
-  <text x="52" y="212" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">EXPANDED ISLAND (CHRONOGRAPH INSTRUMENT)</text>
-  <rect x="48" y="222" width="308" height="156" rx="28" fill="#020408" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
-  <!-- Expanded Top Left: Bezel + Dial + City -->
-  <circle cx="88" cy="264" r="24" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.5"/>
-  <path d="M 88 240 A 24 24 0 1 1 65.5 272" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="88" cy="264" r="18" fill="url(#fumeBlue)" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1"/>
-  <line x1="88" y1="264" x2="96" y2="259" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
-  <line x1="88" y1="264" x2="88" y2="251" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
-  <text x="120" y="258" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="800" letter-spacing="1.2">OFF-GRID+</text>
-  <text x="120" y="275" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="800">TOKYO</text>
-  <!-- Expanded Top Right: Target Time + Capsule -->
-  <text x="338" y="261" text-anchor="end" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="17" font-weight="800">15:59</text>
-  <rect x="258" y="268" width="80" height="18" rx="9" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.45)" stroke-width="0.8"/>
-  <text x="298" y="280" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9" font-weight="800">ONCE · +15m</text>
-  <!-- Expanded Bottom: Calibre label + Large Countdown + 21-tick bar -->
-  <circle cx="66" cy="326" r="3" fill="#38bdf8"/>
-  <text x="75" y="330" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="800" letter-spacing="0.9">CALIBRE D10 · ALARM 2</text>
-  <text x="338" y="334" text-anchor="end" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="25" font-weight="900">14:52</text>
-  <!-- 21 Ticks -->
+  <!-- Lock Screen Live Activity Mockup -->
+  <text x="52" y="212" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">LOCK SCREEN LIVE ACTIVITY (LINEAR POWER RESERVE)</text>
+  <rect x="48" y="222" width="308" height="156" rx="24" fill="#06141a" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
+  <!-- Pure 48pt Fumé Dial (NO redundant bezel ring) -->
+  <circle cx="88" cy="264" r="24" fill="url(#fumeBlue)" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
+  <line x1="86.5" y1="244" x2="86.5" y2="250" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+  <line x1="89.5" y1="244" x2="89.5" y2="250" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+  <line x1="88" y1="264" x2="96" y2="258" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="88" y1="264" x2="88" y2="250" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="88" cy="264" r="2.2" fill="#ffffff"/>
+  <!-- Middle: Full-width dedicated city row (never truncates) -->
+  <text x="122" y="248" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="9" font-weight="800" letter-spacing="1.2">OFF-GRID+</text>
+  <rect x="182" y="238" width="38" height="13" rx="6.5" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.45)" stroke-width="0.7"/>
+  <text x="201" y="247.5" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="7.5" font-weight="800">ONCE</text>
+  <text x="122" y="268" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="800">SCHAFFHAUSEN</text>
+  <text x="122" y="284" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.7">CALIBRE D10 · ALARM 2</text>
+  <!-- Right: Countdown + 1-line Ring Time directly underneath -->
+  <text x="342" y="264" text-anchor="end" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="24" font-weight="900">14:52</text>
+  <text x="342" y="282" text-anchor="end" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">🔔 11:57 PM</text>
+  <!-- 21 Swiss Baton Vernier Ticks -->
   <g stroke-linecap="round">
-    <line x1="64" y1="348" x2="64" y2="354" stroke="#38bdf8" stroke-width="1.4"/>
-    <line x1="78" y1="350" x2="78" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="92" y1="350" x2="92" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="106" y1="350" x2="106" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="120" y1="350" x2="120" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="134" y1="348" x2="134" y2="354" stroke="#38bdf8" stroke-width="1.4"/>
-    <line x1="148" y1="350" x2="148" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="162" y1="350" x2="162" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="176" y1="350" x2="176" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="190" y1="350" x2="190" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="204" y1="348" x2="204" y2="354" stroke="#38bdf8" stroke-width="1.4"/>
-    <line x1="218" y1="350" x2="218" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="232" y1="350" x2="232" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="246" y1="350" x2="246" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="260" y1="350" x2="260" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="274" y1="348" x2="274" y2="354" stroke="#38bdf8" stroke-width="1.4"/>
-    <line x1="288" y1="350" x2="288" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="302" y1="350" x2="302" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="316" y1="350" x2="316" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <line x1="330" y1="348" x2="330" y2="354" stroke="#38bdf8" stroke-width="1.4"/>
+    <line x1="64" y1="312" x2="64" y2="320" stroke="#38bdf8" stroke-width="1.6"/>
+    <line x1="78" y1="316" x2="78" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="92" y1="316" x2="92" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="106" y1="316" x2="106" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="120" y1="316" x2="120" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="134" y1="314" x2="134" y2="320" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.3"/>
+    <line x1="148" y1="316" x2="148" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="162" y1="316" x2="162" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="176" y1="316" x2="176" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="190" y1="316" x2="190" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="204" y1="314" x2="204" y2="320" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.3"/>
+    <line x1="218" y1="316" x2="218" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="232" y1="316" x2="232" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="246" y1="316" x2="246" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="260" y1="316" x2="260" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="274" y1="314" x2="274" y2="320" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.3"/>
+    <line x1="288" y1="316" x2="288" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="302" y1="316" x2="302" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="316" y1="316" x2="316" y2="320" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+    <line x1="330" y1="312" x2="330" y2="320" stroke="#38bdf8" stroke-width="1.6"/>
   </g>
-  <rect x="64" y="359" width="272" height="5" rx="2.5" fill="rgba(255,255,255,0.12)"/>
-  <rect x="64" y="359" width="218" height="5" rx="2.5" fill="#38bdf8"/>
+  <!-- Recessed Sapphire Window Groove + Luminous Bar -->
+  <rect x="62" y="325" width="276" height="12" rx="6" fill="#04070d" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="0.9"/>
+  <rect x="66" y="328" width="186" height="6" rx="3" fill="#38bdf8"/>
+  <!-- Engraved Endpoints -->
+  <circle cx="68" cy="353" r="2.5" fill="#38bdf8"/>
+  <text x="75" y="356" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="700">🔔 0m</text>
+  <text x="200" y="356" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="7.5" font-weight="700" letter-spacing="1.4">POWER RESERVE</text>
+  <text x="336" y="356" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="700">+15m</text>
 
   <!-- In-App Live Countdown Card Box -->
-  <text x="52" y="402" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">TAP → IN-APP LIVE COUNTDOWN CARD (QUICK TAB)</text>
+  <text x="52" y="402" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">1:1 IN-APP LIVE COUNTDOWN + PRECISION</text>
   <rect x="48" y="412" width="308" height="176" rx="16" fill="#090e18" stroke="rgba(56,189,248,0.38)"/>
-  <text x="64" y="436" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">Synced Precision &amp; Auto-Dismissal</text>
-  <text x="64" y="457" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Watch rings at :00 sec; nearest-minute rounding (±30s)</text>
-  <text x="64" y="475" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Compensates watch RTC drift (rtcDriftSec)</text>
-  <text x="64" y="493" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Hands point to exact target alarm time (targetDate)</text>
-  <text x="64" y="511" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Auto-ends +2s after target &amp; on foreground resume</text>
-  <text x="64" y="529" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Tap opens offgridplus://quick → Live Card + STOP</text>
+  <text x="64" y="436" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">Unified Linear Power Reserve &amp; Accuracy</text>
+  <text x="64" y="457" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Pure Fumé dial (48pt LA / 52px App) — no dual ring</text>
+  <text x="64" y="475" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Dedicated full-width city row (all 37 cities fit)</text>
+  <text x="64" y="493" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Watch :00s boundary + RTC drift compensation</text>
+  <text x="64" y="511" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• 12H/24H &amp; DST synced across App + Live Activity</text>
+  <text x="64" y="529" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Auto-ends +2s after target &amp; on foreground resume</text>
   <rect x="64" y="544" width="276" height="28" rx="9" fill="rgba(248,113,113,0.12)" stroke="rgba(248,113,113,0.4)"/>
   <text x="202" y="562" text-anchor="middle" fill="#f87171" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">1-Tap STOP disables Watch Alarm 2 + ends Live Activity</text>
 
@@ -147,12 +153,14 @@
   <line x1="462" y1="226" x2="446" y2="215" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
   <line x1="462" y1="226" x2="480" y2="208" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
   <circle cx="462" cy="226" r="3.2" fill="#ffffff"/>
-  <!-- Right Row 1: City + Connection Pill -->
+  <!-- Right Row 1: City + Connection Pill + ↻ AppIntent Sync Button -->
   <text x="516" y="178" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="800">TOKYO</text>
   <text x="516" y="191" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="9">UTC+9</text>
-  <rect x="646" y="167" width="54" height="20" rx="10" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.45)" stroke-width="0.8"/>
-  <circle cx="657" cy="177" r="3" fill="#38bdf8"/>
-  <text x="665" y="181" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="800">100%</text>
+  <rect x="618" y="167" width="54" height="20" rx="10" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.45)" stroke-width="0.8"/>
+  <circle cx="629" cy="177" r="3" fill="#38bdf8"/>
+  <text x="637" y="181" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="800">100%</text>
+  <circle cx="688" cy="177" r="10.5" fill="rgba(255,255,255,0.07)" stroke="rgba(56,189,248,0.4)" stroke-width="0.8"/>
+  <text x="688" y="181" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11" font-weight="700">↻</text>
   <!-- Right Row 2: Solar Horizon Arc + Moon Age -->
   <line x1="516" y1="228" x2="700" y2="228" stroke="rgba(255,255,255,0.18)" stroke-dasharray="3,3" stroke-width="0.8"/>
   <path d="M 526 228 Q 608 188 690 228" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.8" stroke-linecap="round"/>
@@ -173,11 +181,11 @@
   <circle cx="446" cy="366" r="16" fill="url(#fumeBlue)" stroke="#38bdf8" stroke-width="1.2"/>
   <circle cx="490" cy="366" r="16" fill="url(#fumeGreen)" stroke="#34d399" stroke-width="1.2"/>
   <circle cx="534" cy="366" r="16" fill="url(#fumeRed)" stroke="#fb7185" stroke-width="1.2"/>
-  <text x="564" y="362" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700">Instant Fumé Theme Sync</text>
+  <text x="564" y="362" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700">Settings-Only Theme Sync</text>
   <text x="564" y="378" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">Blue · Green · Burgundy</text>
-  <text x="422" y="406" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Offline NOAA Solar Calc (37 Moser cities, zero GPS)</text>
-  <text x="422" y="424" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Moon Age: FULL/NEW only within ±12h, else MOON d.d</text>
-  <text x="422" y="442" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Grand 64px Solar Horizon + 30px 3D Moon inside App</text>
+  <text x="422" y="406" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Offline NOAA Solar + 6 Seasonal Constellations</text>
+  <text x="422" y="424" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Antique Moon Face (4 lunar expressions, 34px/15pt)</text>
+  <text x="422" y="442" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11">• Subtle ↻ AppIntent button reloads instantly (0ms)</text>
 
   <!-- Deep Link & Disconnected UX -->
   <text x="410" y="478" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">DEEP LINKS &amp; DISCONNECTED GUARD</text>
@@ -203,16 +211,16 @@
   <line x1="918" y1="202" x2="918" y2="218" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
 
   <rect x="780" y="220" width="276" height="44" rx="8" fill="#131b2c" stroke="rgba(56,189,248,0.4)"/>
-  <text x="918" y="238" text-anchor="middle" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="11" font-weight="700">App Group Container (Dual Atomic Store)</text>
-  <text x="918" y="254" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="9.5">UserDefaults + Library/Caches/*.json</text>
+  <text x="918" y="238" text-anchor="middle" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="11" font-weight="700">App Group Container (Durable Dual Store)</text>
+  <text x="918" y="254" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="9">UserDefaults + Application Support/*.json</text>
 
   <line x1="918" y1="264" x2="918" y2="280" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrowGreen)"/>
 
   <rect x="780" y="282" width="276" height="64" rx="8" fill="#0d1a26" stroke="rgba(52,211,153,0.4)"/>
-  <text x="792" y="300" fill="#34d399" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="800">chronod Budget Protection (0–1 reload / session)</text>
-  <text x="792" y="316" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10">• Theme change (forceReload): 1 immediate reload</text>
-  <text x="792" y="331" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10">• Startup/BLE: deferred to sceneWillResignActive</text>
-  <text x="792" y="344" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5">• widgetVisibleEquals + .id(renderIdentity)</text>
+  <text x="792" y="300" fill="#34d399" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="800">chronod Safe Sync (41ms verified + ↻ Intent)</text>
+  <text x="792" y="316" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10">• 0ms foreground reload on visible change + 2s launch guard</text>
+  <text x="792" y="331" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10">• ↻ RefreshOffGridWidgetIntent bypasses chronod cooldown</text>
+  <text x="792" y="344" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5">• 3h timeline (8/day) + lastReloadedSnapshot dedupe</text>
 
   <!-- On-Device NLP Summary -->
   <rect x="764" y="374" width="308" height="214" rx="16" fill="#090e18" stroke="rgba(52,211,153,0.35)"/>
@@ -238,5 +246,5 @@
   <text x="892" y="540" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">"時刻同期" / "Sync clock"</text>
 
   <rect x="780" y="552" width="276" height="24" rx="7" fill="rgba(52,211,153,0.12)" stroke="rgba(52,211,153,0.35)"/>
-  <text x="918" y="568" text-anchor="middle" fill="#34d399" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">Voice Recognition Lang selectable separately from UI Lang</text>
+  <text x="918" y="568" text-anchor="middle" fill="#34d399" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">Voice Lang auto-tracks App Lang (individually overridable)</text>
 </svg>
