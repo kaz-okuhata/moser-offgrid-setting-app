@@ -24,7 +24,6 @@ class SceneDelegate: FlutterSceneDelegate {
   override func sceneWillEnterForeground(_ scene: UIScene) {
     super.sceneWillEnterForeground(scene)
     AppDelegate.endExpiredLiveActivitiesIfNeeded()
-    AppDelegate.notifySyncedThemeIfNeeded()
   }
 
   override func sceneDidBecomeActive(_ scene: UIScene) {

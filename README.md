@@ -384,8 +384,8 @@ sequenceDiagram
      - `OffGridSharedSnapshot.widgetVisibleEquals` でウィジェット表示項目のみを比較し、`lastReloadedSnapshot` で重複リロードを完全排除する。
      - **フォアグラウンド（`.active`・バジェット免除）での 0ms 即時リロード（実機 41ms 検証済み）**: 起動・BLE接続・バッテリー更新などの自動同期（`forceReload: false`）ではフォアグラウンド中に `reloadTimelines` を一切撃たず App Group 保存＋`hasPendingWidgetReload = true`（`sceneWillResignActive` での1回フラッシュ）にとどめることで `chronod` のバースト枠を温存する。ユーザーによる明示的なテーマ・ホーム都市変更（`forceReload: true`）時は **デバウンス無し（0ms）で即座に `WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")`** を発火し（0.45秒以内の連続タップのみ末尾集約）、ホーム画面へ戻る前に XPC 送信を完了させる。
      - `OffGridWidgetProvider.getTimeline` は **3時間分（12エントリ × 15分、`.after(180分)`）** を生成し、自動更新回数を 24回/日 → 8回/日 へ圧縮して日次バジェットを温存する。
-     - **ウィジェット文字盤タップによる即時テーマ切替（iOS 17+ `CycleOffGridThemeIntent` / `AppIntent`）＆双方向同期**: Small / Medium ウィジェットのフュメ文字盤は `Button(intent: CycleOffGridThemeIntent())` でラップされており、タップすると `chronod` のクールダウン・バジェット免除で **毎回即座に Blue → Green → Red を切替**（稼働中の Live Activity も同時更新）。アプリをフォアグラウンド復帰（`SceneDelegate.sceneWillEnterForeground` → `notifySyncedThemeIfNeeded`）またはコールドスタート（`WatchViewModel.init` → `getSyncedTheme`）すると、ウィジェット側で選んだテーマがアプリ本体へ自動同期される。
      - **ホーム都市連動**: 未接続時は `changeCitySlot(0)` / `makeHome` / `setLocalTimezoneAsHomeLocal` で即座に永続化＋`forceReload: true` 同期し、`disconnect()` 時に古い `_watchStatus` をクリアする。接続中は時計へ書き込んだタイミング（`saveCities` / `_applyStatus(forceWidgetReload: true)`）で即時同期する。
+     - **iOS `chronod` OS 制約**: 本体アプリからの `reloadTimelines` は初回は 0.04 秒で即反映されるが、直後に連続で 2 回目以降を呼ぶと iOS `chronod` のクールダウン（約 15〜60 秒）により遅延実行される。ウィジェット文字盤タップによるテーマ変更（`AppIntent`）は誤操作防止のため採用せず、純粋なアプリ／音声起動を維持する。
      - `OffGridWidgetEntryView` の `.id(renderIdentity)` と `offGridGlassBackground` の `bg.id(palette.id)` を維持すること（`Canvas` と `.containerBackground` の差分描画スキップ防止）。
      - App Group 共有は `UserDefaults` と永続パス `Library/Application Support/offgrid_widget_snapshot_v1.json` の二重アトミック保存とし、旧 `Library/Caches/` 互換フォールバックを含めて `updatedAt` が最新のものを採用する。
    - **Deep Link とコールドスタート競合防止**:

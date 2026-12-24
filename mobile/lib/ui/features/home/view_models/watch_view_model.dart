@@ -364,11 +364,6 @@ class WatchViewModel extends ChangeNotifier {
         }
       },
     );
-    final syncedTheme = await _widgetBridge.getSyncedTheme();
-    if (syncedTheme != null && syncedTheme != _theme) {
-      _theme = syncedTheme;
-      _prefs.setThemeId(syncedTheme.id);
-    }
     _syncWidgetSnapshot();
     notifyListeners();
   }
