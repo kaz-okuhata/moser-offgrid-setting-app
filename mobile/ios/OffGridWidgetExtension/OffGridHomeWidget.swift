@@ -1,5 +1,47 @@
 import SwiftUI
 import WidgetKit
+#if canImport(AppIntents)
+import AppIntents
+#endif
+
+#if canImport(AppIntents)
+@available(iOS 17.0, *)
+struct RefreshOffGridWidgetIntent: AppIntent {
+  static var title: LocalizedStringResource = "Sync Off-Grid+ Widget"
+  static var description = IntentDescription("Immediately refreshes the Off-Grid+ widget with the latest theme, home city, and watch status.")
+  static var openAppWhenRun: Bool = false
+
+  func perform() async throws -> some IntentResult {
+    // Returning .result() synchronously triggers a budget-exempt, cooldown-exempt
+    // WidgetKit timeline reload that reads the latest App Group snapshot.
+    return .result()
+  }
+}
+#endif
+
+private struct OffGridSyncButton: View {
+  let palette: OffGridFumePalette
+
+  var body: some View {
+    #if canImport(AppIntents)
+    if #available(iOS 17.0, *) {
+      Button(intent: RefreshOffGridWidgetIntent()) {
+        Image(systemName: "arrow.clockwise")
+          .font(.system(size: 9.5, weight: .bold))
+          .foregroundColor(OffGridFumePalette.muted.opacity(0.92))
+          .frame(width: 22, height: 22)
+          .background(Color.white.opacity(0.07))
+          .overlay(
+            Circle()
+              .stroke(palette.accent.opacity(0.32), lineWidth: 0.8)
+          )
+          .clipShape(Circle())
+      }
+      .buttonStyle(.plain)
+    }
+    #endif
+  }
+}
 
 struct OffGridWidgetEntry: TimelineEntry {
   let date: Date
@@ -186,18 +228,22 @@ private struct OffGridSmallWidgetView: View {
 
       Spacer(minLength: 6)
 
-      // Middle: Clean Editorial City Hierarchy
-      VStack(alignment: .leading, spacing: 1.5) {
-        Text(home.name)
-          .font(.system(size: 14, weight: .bold, design: .rounded))
-          .foregroundColor(OffGridFumePalette.text)
-          .lineLimit(1)
-          .minimumScaleFactor(0.75)
-        Text("OFF-GRID+ · \(home.offsetLabel)")
-          .font(.system(size: 9.5, weight: .medium, design: .monospaced))
-          .foregroundColor(OffGridFumePalette.muted)
-          .lineLimit(1)
-          .minimumScaleFactor(0.8)
+      // Middle: Clean Editorial City Hierarchy + Subtle Sync Button
+      HStack(alignment: .center, spacing: 4) {
+        VStack(alignment: .leading, spacing: 1.5) {
+          Text(home.name)
+            .font(.system(size: 14, weight: .bold, design: .rounded))
+            .foregroundColor(OffGridFumePalette.text)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+          Text("OFF-GRID+ · \(home.offsetLabel)")
+            .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+            .foregroundColor(OffGridFumePalette.muted)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+        }
+        Spacer(minLength: 2)
+        OffGridSyncButton(palette: p)
       }
 
       Spacer(minLength: 8)
@@ -280,6 +326,7 @@ private struct OffGridMediumWidgetView: View {
           Spacer(minLength: 4)
 
           OffGridConnectionBadge(snapshot: s, palette: p, compact: true)
+          OffGridSyncButton(palette: p)
         }
 
         Spacer(minLength: 4)
