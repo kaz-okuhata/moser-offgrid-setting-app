@@ -177,7 +177,18 @@ public struct OffGridSharedSnapshot: Codable, Equatable {
       && aiConfigured == other.aiConfigured
   }
 
-  public static func load() -> OffGridSharedSnapshot {
+  public static func nextThemeId(after current: String) -> String {
+    switch current.lowercased() {
+    case "blue":
+      return "green"
+    case "green":
+      return "red"
+    default:
+      return "blue"
+    }
+  }
+
+  public static func loadIfPresent() -> OffGridSharedSnapshot? {
     var candidates: [OffGridSharedSnapshot] = []
     if let fileURL = OffGridAppGroup.sharedSnapshotFileURL,
        let data = try? Data(contentsOf: fileURL),
@@ -194,7 +205,11 @@ public struct OffGridSharedSnapshot: Codable, Equatable {
        let decoded = try? JSONDecoder().decode(OffGridSharedSnapshot.self, from: data) {
       candidates.append(decoded)
     }
-    return candidates.max(by: { $0.updatedAt < $1.updatedAt }) ?? .placeholder
+    return candidates.max(by: { $0.updatedAt < $1.updatedAt })
+  }
+
+  public static func load() -> OffGridSharedSnapshot {
+    loadIfPresent() ?? .placeholder
   }
 
   public func save() {

@@ -141,8 +141,7 @@ import ActivityKit
         AppDelegate.pendingDeepLinkURL = nil
         result(pending)
       case "getSyncedTheme":
-        let snap = OffGridSharedSnapshot.load()
-        result(snap.theme)
+        result(OffGridSharedSnapshot.loadIfPresent()?.theme)
       case "requestNotificationPermission":
         self.requestNotificationPermission(result: result)
       case "scheduleQuickAlarmNotification":
@@ -158,9 +157,10 @@ import ActivityKit
   }
 
   static func notifySyncedThemeIfNeeded() {
-    let theme = OffGridSharedSnapshot.load().theme
+    guard let snap = OffGridSharedSnapshot.loadIfPresent() else { return }
     DispatchQueue.main.async {
-      sharedInstance?.widgetChannel?.invokeMethod("onSyncedTheme", arguments: theme)
+      lastReloadedSnapshot = snap
+      sharedInstance?.widgetChannel?.invokeMethod("onSyncedTheme", arguments: snap.theme)
     }
   }
 

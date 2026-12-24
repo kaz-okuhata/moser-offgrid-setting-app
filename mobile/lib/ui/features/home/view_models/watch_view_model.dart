@@ -364,6 +364,11 @@ class WatchViewModel extends ChangeNotifier {
         }
       },
     );
+    final syncedTheme = await _widgetBridge.getSyncedTheme();
+    if (syncedTheme != null && syncedTheme != _theme) {
+      _theme = syncedTheme;
+      _prefs.setThemeId(syncedTheme.id);
+    }
     _syncWidgetSnapshot();
     notifyListeners();
   }
@@ -692,7 +697,8 @@ class WatchViewModel extends ChangeNotifier {
     return true;
   }
 
-  void _applyStatus(WatchStatus wt) {
+  void _applyStatus(WatchStatus wt, {bool forceWidgetReload = false}) {
+    final prevCityIdx = _watchStatus?.effectiveCity?.index;
     _watchStatus = wt;
     if (wt.timeFormat24h != null) _is24h = wt.timeFormat24h!;
     if (wt.dstEnabled != null) _isDst = wt.dstEnabled!;
@@ -703,7 +709,8 @@ class WatchViewModel extends ChangeNotifier {
     if (!_demoMode && syncedCity != null) {
       _prefs.setLastActiveCityIndex(syncedCity.index);
     }
-    _syncWidgetSnapshot();
+    final cityChanged = prevCityIdx != null && syncedCity != null && prevCityIdx != syncedCity.index;
+    _syncWidgetSnapshot(forceReload: forceWidgetReload || cityChanged);
   }
 
   void _applyAlarms(List<AlarmItem> alarms) {
@@ -748,7 +755,7 @@ class WatchViewModel extends ChangeNotifier {
     _setStatus(strings.demoStartedMsg, StatusKind.ok, celebrate: true);
   }
 
-  void _syncDemoWatchStatus() {
+  void _syncDemoWatchStatus({bool forceWidgetReload = false}) {
     final cities = _cityIndices.map((i) => kCityByIndex[i]).whereType<GmtCity>().toList();
     final home = cities.isNotEmpty ? cities.first : kGmtCities[31];
     _watchStatus = WatchStatus(
@@ -760,7 +767,7 @@ class WatchViewModel extends ChangeNotifier {
       dstEnabled: _isDst,
       rtcDriftSec: 0,
     );
-    _syncWidgetSnapshot();
+    _syncWidgetSnapshot(forceReload: forceWidgetReload);
   }
 
   Future<void> connectAndRead({WatchPicker? picker}) async {
@@ -1086,13 +1093,13 @@ class WatchViewModel extends ChangeNotifier {
     _setStatus(strings.msgCitiesBusy, StatusKind.busy);
     if (_demoMode) {
       await Future<void>.delayed(const Duration(milliseconds: 160));
-      _syncDemoWatchStatus();
+      _syncDemoWatchStatus(forceWidgetReload: true);
       _setStatus(strings.msgCitiesOk, StatusKind.ok, celebrate: true);
       return;
     }
     try {
       if (!await _ensureConnected(picker)) return;
-      _applyStatus(await _ble.writeCities(_cityIndices));
+      _applyStatus(await _ble.writeCities(_cityIndices), forceWidgetReload: true);
       _setStatus(strings.msgCitiesOk, StatusKind.ok, celebrate: true);
     } catch (e) {
       _setStatus('${strings.errPrefix}: $e', StatusKind.error);

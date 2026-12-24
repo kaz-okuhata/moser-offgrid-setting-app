@@ -1,5 +1,76 @@
 import SwiftUI
 import WidgetKit
+#if canImport(AppIntents)
+import AppIntents
+#endif
+#if canImport(ActivityKit)
+import ActivityKit
+#endif
+
+#if canImport(AppIntents)
+@available(iOS 17.0, *)
+struct CycleOffGridThemeIntent: AppIntent {
+  static var title: LocalizedStringResource = "Cycle Fumé Dial Theme"
+  static var description = IntentDescription("Switches the Off-Grid+ Fumé dial theme (Blue, Green, Burgundy) immediately.")
+  static var openAppWhenRun: Bool = false
+
+  func perform() async throws -> some IntentResult {
+    var snap = OffGridSharedSnapshot.load()
+    let nextTheme = OffGridSharedSnapshot.nextThemeId(after: snap.theme)
+    snap.theme = nextTheme
+    snap.updatedAt = Date().timeIntervalSince1970
+    snap.save()
+
+    #if canImport(ActivityKit)
+    if #available(iOS 16.2, *) {
+      for activity in Activity<OffGridAlarmAttributes>.activities {
+        var nextState = activity.content.state
+        if nextState.themeId != nextTheme {
+          nextState.themeId = nextTheme
+          await activity.update(ActivityContent(state: nextState, staleDate: nextState.targetDate))
+        }
+      }
+    }
+    #endif
+
+    // Returning .result() from a WidgetKit AppIntent synchronously reloads the widget
+    // without consuming chronod's host-app reload cooldown or daily budget.
+    return .result()
+  }
+}
+#endif
+
+private struct OffGridInteractiveDial: View {
+  let palette: OffGridFumePalette
+  let date: Date
+  let timeZone: TimeZone
+  let size: CGFloat
+  let shadowRadius: CGFloat
+  let shadowOpacity: Double
+
+  var body: some View {
+    let dial = OffGridMiniDialView(
+      palette: palette,
+      date: date,
+      timeZone: timeZone,
+      size: size
+    )
+    .shadow(color: palette.accent.opacity(shadowOpacity), radius: shadowRadius, x: 0, y: 0)
+
+    #if canImport(AppIntents)
+    if #available(iOS 17.0, *) {
+      Button(intent: CycleOffGridThemeIntent()) {
+        dial
+      }
+      .buttonStyle(.plain)
+    } else {
+      dial
+    }
+    #else
+    dial
+    #endif
+  }
+}
 
 struct OffGridWidgetEntry: TimelineEntry {
   let date: Date
@@ -169,15 +240,16 @@ private struct OffGridSmallWidgetView: View {
     let home = OffGridCityItem(name: s.activeCityName, tzName: s.activeCityTz, offsetLabel: s.activeCityOffset)
 
     VStack(alignment: .leading, spacing: 0) {
-      // Top: Hero Fumé Dial + Compact Connection / Battery Pill
+      // Top: Hero Fumé Dial (tap to cycle theme via AppIntent) + Compact Connection / Battery Pill
       HStack(alignment: .top) {
-        OffGridMiniDialView(
+        OffGridInteractiveDial(
           palette: p,
           date: entry.date,
           timeZone: s.timeZone,
-          size: 50
+          size: 50,
+          shadowRadius: 7,
+          shadowOpacity: 0.38
         )
-        .shadow(color: p.accent.opacity(0.38), radius: 7, x: 0, y: 0)
 
         Spacer(minLength: 4)
 
@@ -252,14 +324,15 @@ private struct OffGridMediumWidgetView: View {
     let astro = OffGridAstronomyInfo.compute(cityName: home.name, timeZone: s.timeZone, date: entry.date)
 
     HStack(alignment: .center, spacing: 16) {
-      // Left: Single Unmistakable Hero — 86pt Fumé Dial
-      OffGridMiniDialView(
+      // Left: Single Unmistakable Hero — 86pt Fumé Dial (tap to cycle theme via AppIntent)
+      OffGridInteractiveDial(
         palette: p,
         date: entry.date,
         timeZone: s.timeZone,
-        size: 86
+        size: 86,
+        shadowRadius: 12,
+        shadowOpacity: 0.42
       )
-      .shadow(color: p.accent.opacity(0.42), radius: 12, x: 0, y: 0)
 
       // Right: 3 Calm Horological Rows (Identity + Status / Ephemeris / Voice Action)
       VStack(alignment: .leading, spacing: 0) {
