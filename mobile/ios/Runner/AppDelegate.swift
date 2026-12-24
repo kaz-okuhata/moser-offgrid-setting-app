@@ -16,6 +16,7 @@ import ActivityKit
   private static var isFlutterWidgetBridgeReady = false
   private static var hasPendingWidgetReload = false
   private static var lastReloadedSnapshot: OffGridSharedSnapshot?
+  private static var lastImmediateReloadAt: TimeInterval = 0
   private static var pendingThemeReloadWorkItem: DispatchWorkItem?
 
   private var voiceChannel: FlutterMethodChannel?
@@ -163,7 +164,7 @@ import ActivityKit
     }
   }
 
-  private static func triggerWidgetReload(snapshot: OffGridSharedSnapshot) {
+  private static func triggerWidgetReload() {
     WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")
   }
 
@@ -185,7 +186,7 @@ import ActivityKit
           bgTask = .invalid
         }
       }
-      triggerWidgetReload(snapshot: current)
+      triggerWidgetReload()
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
         if bgTask != .invalid {
           UIApplication.shared.endBackgroundTask(bgTask)
@@ -232,30 +233,43 @@ import ActivityKit
     let previous = OffGridSharedSnapshot.load()
     let hasVisibleChange = !snapshot.widgetVisibleEquals(previous)
     snapshot.save()
-    if forceReload || hasVisibleChange {
-      // WidgetKit grants budget-exempt reloads while the app is foreground (.active),
-      // but chronod still applies a short burst rate-limiter (~15-20s cooldown) if multiple
-      // reloads fire in rapid succession. Coalesce automatic launch/BLE/battery updates (2.5s)
-      // and explicit theme/city edits (0.9s) into a single reload; sceneWillResignActive acts
-      // as a fallback if the user leaves before the debounce fires.
-      let delaySec: TimeInterval = forceReload ? 0.9 : 2.5
-      AppDelegate.hasPendingWidgetReload = true
+    if forceReload {
+      // Explicit user action (theme or home city change):
+      // Fire IMMEDIATELY (0ms) while the app is still foreground (.active) so the XPC reload
+      // reaches chronod BEFORE the user swipes up to the Home Screen.
+      // If the user taps repeatedly within 0.45s (cycling themes), coalesce trailing taps.
       DispatchQueue.main.async {
         AppDelegate.pendingThemeReloadWorkItem?.cancel()
-        let work = DispatchWorkItem {
-          AppDelegate.pendingThemeReloadWorkItem = nil
-          let latest = OffGridSharedSnapshot.load()
-          if let last = AppDelegate.lastReloadedSnapshot, latest.widgetVisibleEquals(last) {
-            AppDelegate.hasPendingWidgetReload = false
-            return
-          }
-          AppDelegate.lastReloadedSnapshot = latest
+        AppDelegate.pendingThemeReloadWorkItem = nil
+        let now = Date().timeIntervalSince1970
+        if now - AppDelegate.lastImmediateReloadAt >= 0.45 {
+          AppDelegate.lastImmediateReloadAt = now
+          AppDelegate.lastReloadedSnapshot = snapshot
           AppDelegate.hasPendingWidgetReload = false
-          AppDelegate.triggerWidgetReload(snapshot: latest)
+          AppDelegate.triggerWidgetReload()
+        } else {
+          AppDelegate.hasPendingWidgetReload = true
+          let work = DispatchWorkItem {
+            AppDelegate.pendingThemeReloadWorkItem = nil
+            let latest = OffGridSharedSnapshot.load()
+            if let last = AppDelegate.lastReloadedSnapshot, latest.widgetVisibleEquals(last) {
+              AppDelegate.hasPendingWidgetReload = false
+              return
+            }
+            AppDelegate.lastImmediateReloadAt = Date().timeIntervalSince1970
+            AppDelegate.lastReloadedSnapshot = latest
+            AppDelegate.hasPendingWidgetReload = false
+            AppDelegate.triggerWidgetReload()
+          }
+          AppDelegate.pendingThemeReloadWorkItem = work
+          DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: work)
         }
-        AppDelegate.pendingThemeReloadWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + delaySec, execute: work)
       }
+    } else if hasVisibleChange {
+      // Automatic sync (app launch, BLE connect, battery read):
+      // Do NOT fire reloadTimelines during foreground so chronod's burst allowance stays
+      // 100% fresh for explicit user theme/city edits; flush once on sceneWillResignActive.
+      AppDelegate.hasPendingWidgetReload = true
     }
 
     #if canImport(ActivityKit)

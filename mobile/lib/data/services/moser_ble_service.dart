@@ -445,7 +445,7 @@ class MoserBleService {
 
   Future<WatchStatus> writeCities(List<int> cityIndices) async {
     await _cityChar!.write(MoserProtocol.buildCitiesWritePayload(cityIndices), withoutResponse: false);
-    await Future<void>.delayed(const Duration(milliseconds: 150));
+    await Future<void>.delayed(const Duration(milliseconds: 350));
     return readWatchStatus();
   }
 
