@@ -17,6 +17,7 @@ import ActivityKit
   private static var hasPendingWidgetReload = false
   private static var lastReloadedSnapshot: OffGridSharedSnapshot?
   private static var lastImmediateReloadAt: TimeInterval = 0
+  private static var appLaunchedAt: TimeInterval = Date().timeIntervalSince1970
   private static var pendingThemeReloadWorkItem: DispatchWorkItem?
 
   private var voiceChannel: FlutterMethodChannel?
@@ -230,19 +231,32 @@ import ActivityKit
       aiConfigured: aiConfigured,
       updatedAt: Date().timeIntervalSince1970
     )
-    let previous = OffGridSharedSnapshot.load()
-    let hasVisibleChange = !snapshot.widgetVisibleEquals(previous)
+    let previous = OffGridSharedSnapshot.loadIfPresent()
+    let hasVisibleChange = previous.map { !snapshot.widgetVisibleEquals($0) } ?? true
     snapshot.save()
-    if forceReload {
-      // Explicit user action (theme or home city change):
-      // Fire IMMEDIATELY (0ms) while the app is still foreground (.active) so the XPC reload
-      // reaches chronod BEFORE the user swipes up to the Home Screen.
-      // If the user taps repeatedly within 0.45s (cycling themes), coalesce trailing taps.
+    // Suppress automatic startup sync (init() sending disconnected=false right after launch)
+    // so we NEVER burn chronod's burst allowance at t=0 before the user acts.
+    let isStartupAutoSync = !forceReload && (Date().timeIntervalSince1970 - AppDelegate.appLaunchedAt < 2.0)
+    if isStartupAutoSync {
+      if hasVisibleChange {
+        AppDelegate.hasPendingWidgetReload = true
+      }
+      return
+    }
+    if hasVisibleChange || forceReload {
+      // Never waste a chronod reload slot if the visible widget state is identical to
+      // what we already reloaded.
+      if let last = AppDelegate.lastReloadedSnapshot, snapshot.widgetVisibleEquals(last) {
+        return
+      }
+      // Fire IMMEDIATELY (0ms) while the app is foreground (.active) for any real visible
+      // change (theme, home city, connection status, battery) so XPC delivery finishes
+      // before the user swipes home. Coalesce rapid follow-ups within 0.8s into one trailing reload.
       DispatchQueue.main.async {
         AppDelegate.pendingThemeReloadWorkItem?.cancel()
         AppDelegate.pendingThemeReloadWorkItem = nil
         let now = Date().timeIntervalSince1970
-        if now - AppDelegate.lastImmediateReloadAt >= 0.45 {
+        if now - AppDelegate.lastImmediateReloadAt >= 0.8 {
           AppDelegate.lastImmediateReloadAt = now
           AppDelegate.lastReloadedSnapshot = snapshot
           AppDelegate.hasPendingWidgetReload = false
@@ -262,14 +276,9 @@ import ActivityKit
             AppDelegate.triggerWidgetReload()
           }
           AppDelegate.pendingThemeReloadWorkItem = work
-          DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: work)
+          DispatchQueue.main.asyncAfter(deadline: .now() + 0.8, execute: work)
         }
       }
-    } else if hasVisibleChange {
-      // Automatic sync (app launch, BLE connect, battery read):
-      // Do NOT fire reloadTimelines during foreground so chronod's burst allowance stays
-      // 100% fresh for explicit user theme/city edits; flush once on sceneWillResignActive.
-      AppDelegate.hasPendingWidgetReload = true
     }
 
     #if canImport(ActivityKit)

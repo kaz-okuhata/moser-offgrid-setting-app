@@ -512,7 +512,7 @@ class WatchViewModel extends ChangeNotifier {
     final copy = List<int>.from(_cityIndices);
     copy[slotIdx] = cityIdx;
     _cityIndices = copy;
-    if (slotIdx == 0) {
+    if (slotIdx == 0 && !_isConnected && !_demoMode) {
       _prefs.setLastActiveCityIndex(cityIdx);
       _syncWidgetSnapshot(forceReload: true);
     }
@@ -546,9 +546,11 @@ class WatchViewModel extends ChangeNotifier {
     copy.insert(0, picked);
     _cityIndices = copy;
     _prefs.setLastActiveCityIndex(picked);
-    _syncWidgetSnapshot(forceReload: true);
+    if (!_isConnected && !_demoMode) {
+      _syncWidgetSnapshot(forceReload: true);
+    }
     notifyListeners();
-    if (_isConnected) {
+    if (_isConnected || _demoMode) {
       await saveCities(picker: picker);
     }
   }
@@ -558,7 +560,9 @@ class WatchViewModel extends ChangeNotifier {
     final rest = _cityIndices.where((i) => i != best.index).toList();
     _cityIndices = [best.index, ...rest].take(6).toList();
     _prefs.setLastActiveCityIndex(best.index);
-    _syncWidgetSnapshot(forceReload: true);
+    if (!_isConnected && !_demoMode) {
+      _syncWidgetSnapshot(forceReload: true);
+    }
     notifyListeners();
   }
 
@@ -843,7 +847,7 @@ class WatchViewModel extends ChangeNotifier {
     _battery = null;
     _deviceInfo = null;
     _watchStatus = null;
-    _syncWidgetSnapshot();
+    _syncWidgetSnapshot(forceReload: true);
     _setStatus(strings.msgDisconnected, StatusKind.idle);
   }
 
