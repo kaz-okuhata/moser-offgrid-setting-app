@@ -1,4 +1,4 @@
-# Off-Grid+ (`offgrid-plus` · `v1.0.0`)
+# Off-Grid+ (`offgrid-plus` · `v1.0.1`)
 
 > [!WARNING]
 > **ご注意（非公式アプリ・自己責任でのご利用について）**
@@ -8,7 +8,7 @@
 
 > **Language / 言語**: **日本語** | [English](./README.en.md)
 > **アプリ名**: `Off-Grid+`（Calibre D10 Companion）
-> **構成**: [`web/`](./web)（Webアプリ版 `v1.0.0`） / [`mobile/`](./mobile)（Flutter iOS & Android ネイティブ版 `v1.0.0`）
+> **構成**: [`web/`](./web)（Webアプリ版 `v1.0.1`） / [`mobile/`](./mobile)（Flutter iOS & Android ネイティブ版 `v1.0.1`）
 
 <!-- Quick Navigation Menu -->
 | ドキュメント | ページ内メニュー | リソース & リリース |
@@ -40,10 +40,10 @@
 
 ---
 
-## 主な機能（iOS / Android / Web 共通 `v1.0.0`）
+## 主な機能（iOS / Android / Web 共通 `v1.0.1`）
 
 <p align="center">
-  <img src="./docs/ui-overview.svg" alt="Off-Grid+ v1.0.0 UI/UX Design System" width="100%" />
+  <img src="./docs/ui-overview.svg" alt="Off-Grid+ v1.0.1 UI/UX Design System" width="100%" />
 </p>
 
 | カテゴリ | できること |
@@ -64,7 +64,7 @@
 ```mermaid
 flowchart LR
   subgraph Deploy["CI / Hosting & Releases"]
-    GH["GitHub Repo\n(main / v1.0.0)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
+    GH["GitHub Repo\n(main / v1.0.1)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
     GH -->|"tag v*"| REL["GitHub Releases\nrelease.yml (Android .apk)"]
     CI -->|"Wait for CI"| RW["Railway\nweb/serve.mjs (Basic Auth / PUBLIC_MODE)"]
     WAI["OpenAI API\ngpt-6-luna (Web Optional)"]
@@ -82,7 +82,7 @@ flowchart LR
   end
 
   subgraph Web["Web PWA (web/ · Single HTML)"]
-    SW["Service Worker\nweb/sw.js (offgrid-web-v1.0.0)"]
+    SW["Service Worker\nweb/sw.js (offgrid-web-v1.0.1)"]
     WUI["web/index.html\n5 Tabs · Canvas Wave · Web Audio"]
     SW <--> WUI
   end
@@ -101,8 +101,8 @@ flowchart LR
 ## 使い方（エンドユーザー向け）
 
 ### モバイル版（iOS / Android）
-- **Android（ベータ・実機未検証）**: GitHub Releases の `v1.0.0` から **`offgrid-plus-v1.0.0-android.apk`** をダウンロードしてインストール（※iOS 実機で動作確認済み、Android は CI ビルド検証のみのベータ配布です）
-- **iOS**: `mobile/ios/Runner.xcodeproj` を Xcode で開き、自分の Apple Developer Team で署名して実機転送（**100% Swift Package Manager・CocoaPods 不要**）
+- **iOS（App Store 公開中）**: **[App Store から Off-Grid+ をダウンロード](https://apps.apple.com/app/id6850928474)**（開発者ビルドの場合は `mobile/ios/Runner.xcodeproj` を Xcode で開いてビルド・100% SwiftPM）
+- **Android（ベータ・実機未検証）**: GitHub Releases の `v1.0.1` から **`offgrid-plus-v1.0.1-android.apk`** をダウンロードしてインストール（※iOS 実機で動作確認済み、Android は CI ビルド検証のみのベータ配布です）
 
 ### Web 版（セルフホスト・開発者向け / ブラウザ PWA）
 > **ご注意**: Web 版は一般向けの常時公開サーバーを提供していません。ご自身の PC（ローカル Node.js）または Railway 等へセルフホスト（デプロイ＆Basic 認証設定）して利用する開発者向けエディションです。そのまま使いたい場合は **iOS / Android モバイル版** をご利用ください。
@@ -161,8 +161,8 @@ flowchart LR
 ### Web 版（`web/`）
 | パス | 役割 |
 | :--- | :--- |
-| `web/index.html` | **Off-Grid+ Web 版 (`v1.0.0`)** 本体（5タブ UI・実機 Off-Grid SVG 文字盤・ホロジカルゲージ・Web Speech + Canvas 3層音声波形・兼用AIコンポーザー・`MoserBLE`・37都市・6言語 `I18N`・Web Audio 完了音・`0x180A` 端末情報・ローカル正規表現パーサー） |
-| `web/sw.js` | オフライン Service Worker（Network-first + Cache fallback、`/api/*` 除外）。更新時は必ず `CACHE_NAME`（現在 `offgrid-web-v1.0.0`）をインクリメント |
+| `web/index.html` | **Off-Grid+ Web 版 (`v1.0.1`)** 本体（5タブ UI・実機 Off-Grid SVG 文字盤・ホロジカルゲージ・Web Speech + Canvas 3層音声波形・兼用AIコンポーザー・`MoserBLE`・37都市・6言語 `I18N`・Web Audio 完了音・`0x180A` 端末情報・ローカル正規表現パーサー） |
+| `web/sw.js` | オフライン Service Worker（Network-first + Cache fallback、`/api/*` 除外）。更新時は必ず `CACHE_NAME`（現在 `offgrid-web-v1.0.1`）をインクリメント |
 | `web/manifest.json` / `web/icon.svg` | PWA マニフェスト（`Off-Grid+`）＆実機 Off-Grid フュメ文字盤アイコン |
 | `web/serve.mjs` | 依存ゼロの Node.js 静的配信＋Optional AI プロキシサーバー |
 | `web/test.mjs` | Web 版 CI 自動テスト |
@@ -205,7 +205,7 @@ flowchart LR
 | `SECURITY.md` | Public リポジトリ向け脆弱性報告ポリシー・セキュリティ設計要約 |
 | `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | 日英切替対応ランディングページ（JSON-LD / `robots.txt` / `sitemap.xml` / 18秒動画 / 5枚スクリーンショットギャラリー付き） |
 | `docs/appstore-screenshots/01..05.png` / `docs/APP_STORE_LAUNCH_KIT.md` | App Store Connect 提出用 6.9インチ PNG 5枚（1320×2868）＆申請メタデータ・SNS ローンチキット |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | 最新 `Off-Grid+ v1.0.0` システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解（英語版） |
+| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | 最新 `Off-Grid+ v1.0.1` システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解（英語版） |
 | `README.md` / `README.en.md` | 日本語 / 英語 100% 引き継ぎドキュメント |
 
 > **プライバシー厳守ルール**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, **`mobile/ios/Flutter/LocalSigning.xcconfig`** は `.gitignore` 済み。**個人の `m1_user_id`、時計 MAC アドレス／末尾4桁、個人 Railway URL、および個人 Apple Team ID / Bundle ID は絶対に Git にコミットしないこと**（iOS 実機署名は必ず `LocalSigning.xcconfig` に記載し、`project.pbxproj` を汚さないこと）。

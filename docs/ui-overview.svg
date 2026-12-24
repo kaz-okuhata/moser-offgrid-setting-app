@@ -23,7 +23,7 @@
   <rect width="1120" height="620" rx="22" fill="url(#bg)"/>
   <rect x="1" y="1" width="1118" height="618" rx="21" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
 
-  <text x="36" y="42" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="20" font-weight="800" letter-spacing="1.2">OFF-GRID+ · UI / UX DESIGN SYSTEM (v1.0.0)</text>
+  <text x="36" y="42" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="20" font-weight="800" letter-spacing="1.2">OFF-GRID+ · UI / UX DESIGN SYSTEM (v1.0.1)</text>
   <text x="36" y="64" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="12.5">Authentic Off-Grid Dial · Horological Gauge · Audio-Reactive AI Voice · Dark Luminous Glass · 5-Tab Bottom Nav</text>
 
   <!-- PHONE 1: QUICK TAB -->

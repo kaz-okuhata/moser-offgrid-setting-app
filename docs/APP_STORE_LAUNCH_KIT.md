@@ -71,6 +71,7 @@ Capture clean iPhone screenshots in **Cosmic Blue** (slides 1–3, 5) and all 3 
 > - **37 GMT Cities & ±0s RTC Sync**: Whole-second boundary sync over direct BLE.
 > - **Truly Off-Grid**: Zero accounts, zero tracking, zero ads—even includes a built-in Virtual Watch Demo Mode if you just want to try the UI.
 >
+> App Store (iOS): https://apps.apple.com/app/id6850928474
 > Landing page & source: https://kaz-okuhata.github.io/offgrid-plus/
 
 ### X / Instagram Caption Template
@@ -81,7 +82,8 @@ Capture clean iPhone screenshots in **Cosmic Blue** (slides 1–3, 5) and all 3 
 > • Voice commands & 37-city GMT
 > • Zero tracking, zero subscriptions
 >
-> Try the built-in Demo Mode or explore the source:
+> Download on App Store (iOS) or explore the source:
+> https://apps.apple.com/app/id6850928474
 > https://kaz-okuhata.github.io/offgrid-plus/
 >
 > #horology #independentwatchmaking #watchcollector #swisswatch #opensource
