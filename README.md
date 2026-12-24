@@ -1,4 +1,4 @@
-# Off-Grid+ (`offgrid-plus` · `v1.1.0-dev`)
+# Off-Grid+ (`offgrid-plus` · `v1.1.0`)
 
 > [!WARNING]
 > **ご注意（非公式アプリ・自己責任でのご利用について）**
@@ -8,8 +8,8 @@
 
 > **Language / 言語**: **日本語** | [English](./README.en.md)
 > **アプリ名**: `Off-Grid+`（Calibre D10 Companion）
-> **構成**: [`web/`](./web)（Webアプリ版） / [`mobile/`](./mobile)（Flutter iOS & Android ネイティブ版 `v1.1.0-dev`）
-> **ブランチ運用**: `main` は `v1.0.0`（App Store 審査版）、`feat/v1.1-live-activity-widget` が次期 `v1.1.0` 開発ライン
+> **構成**: [`web/`](./web)（Webアプリ版 `v1.1.0`） / [`mobile/`](./mobile)（Flutter iOS & Android ネイティブ版 `v1.1.0`）
+> **App Store**: **[App Store で Off-Grid+ をダウンロード](https://apps.apple.com/app/id6850928474)**（`main` = 最新リリース `v1.1.0`）
 
 <!-- Quick Navigation Menu -->
 | ドキュメント | ページ内メニュー | リソース & リリース |
@@ -129,7 +129,7 @@ Off-Grid+ は、**OpenAI や Gemini などの外部 AI（APIキー）を一切�
 ```mermaid
 flowchart LR
   subgraph Deploy["CI / Hosting & Releases"]
-    GH["GitHub Repo\n(main: v1.0.0 / feat/v1.1)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
+    GH["GitHub Repo\n(main / v1.1.0)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
     GH -->|"tag v*"| REL["GitHub Releases\nrelease.yml (Android .apk)"]
     CI -->|"Wait for CI"| RW["Railway\nweb/serve.mjs (Basic Auth / PUBLIC_MODE)"]
     WAI["OpenAI API\ngpt-6-luna (Web Optional)"]
@@ -177,8 +177,8 @@ flowchart LR
 ## 使い方（エンドユーザー向け）
 
 ### モバイル版（iOS / Android）
-- **Android（ベータ・実機未検証）**: GitHub Releases の `v1.0.0` から **`offgrid-plus-v1.0.0-android.apk`** をダウンロードしてインストール（※iOS 実機で動作確認済み、Android は CI ビルド検証のみのベータ配布です）
-- **iOS**: `mobile/ios/Runner.xcodeproj` を Xcode で開き、自分の Apple Developer Team で署名して実機転送（**100% Swift Package Manager・CocoaPods 不要**）
+- **iOS（App Store 公開中）**: **[App Store から Off-Grid+ をダウンロード](https://apps.apple.com/app/id6850928474)**（開発者ビルドは `mobile/ios/Runner.xcodeproj` を Xcode で開く・100% SwiftPM）
+- **Android（ベータ・実機未検証）**: GitHub Releases の `v1.1.0` から **`offgrid-plus-v1.1.0-android.apk`** をダウンロードしてインストール（※iOS 実機で動作確認済み、Android は CI ビルド検証のみのベータ配布です）
 
 ### Web 版（セルフホスト・開発者向け / ブラウザ PWA）
 > **ご注意**: Web 版は一般向けの常時公開サーバーを提供していません。ご自身の PC（ローカル Node.js）または Railway 等へセルフホスト（デプロイ＆Basic 認証設定）して利用する開発者向けエディションです。そのまま使いたい場合は **iOS / Android モバイル版** をご利用ください。
@@ -237,7 +237,7 @@ flowchart LR
 ### Web 版（`web/`）
 | パス | 役割 |
 | :--- | :--- |
-| `web/index.html` | **Off-Grid+ Web 版 (`v1.0.0`)** 本体（5タブ UI・実機 Off-Grid SVG 文字盤・ホロジカルゲージ・Web Speech + Canvas 3層音声波形・兼用AIコンポーザー・`MoserBLE`・37都市・6言語 `I18N`・Web Audio 完了音・`0x180A` 端末情報・ローカル正規表現パーサー） |
+| `web/index.html` | **Off-Grid+ Web 版 (`v1.1.0`)** 本体（5タブ UI・実機 Off-Grid SVG 文字盤・ホロジカルゲージ・Web Speech + Canvas 3層音声波形・兼用AIコンポーザー・`MoserBLE`・37都市・6言語 `I18N`・Web Audio 完了音・`0x180A` 端末情報・ローカル正規表現パーサー） |
 | `web/sw.js` | オフライン Service Worker（Network-first + Cache fallback、`/api/*` 除外）。更新時は必ず `CACHE_NAME`（現在 `offgrid-web-v1.1.0`）をインクリメント |
 | `web/manifest.json` / `web/icon.svg` | PWA マニフェスト（`Off-Grid+`）＆実機 Off-Grid フュメ文字盤アイコン |
 | `web/serve.mjs` | 依存ゼロの Node.js 静的配信＋Optional AI プロキシサーバー |

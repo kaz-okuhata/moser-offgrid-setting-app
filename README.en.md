@@ -1,4 +1,4 @@
-# Off-Grid+ (`offgrid-plus` · `v1.1.0-dev`)
+# Off-Grid+ (`offgrid-plus` · `v1.1.0`)
 
 > [!WARNING]
 > **Disclaimer (Unofficial Project — Use at Your Own Risk)**
@@ -8,8 +8,8 @@
 
 > **Language / 言語**: [日本語](./README.md) | **English**
 > **App Name**: `Off-Grid+` (Calibre D10 Companion)
-> **Structure**: [`web/`](./web) (Web App Edition) / [`mobile/`](./mobile) (Flutter iOS & Android Native Edition `v1.1.0-dev`)
-> **Branching**: `main` tracks `v1.0.0` (App Store review build); `feat/v1.1-live-activity-widget` is the `v1.1.0` development line
+> **Structure**: [`web/`](./web) (Web App Edition `v1.1.0`) / [`mobile/`](./mobile) (Flutter iOS & Android Native Edition `v1.1.0`)
+> **App Store**: **[Download Off-Grid+ on the App Store](https://apps.apple.com/app/id6850928474)** (`main` = latest release `v1.1.0`)
 
 <!-- Quick Navigation Menu -->
 | Documents | Jump to Section | Code & Releases |
@@ -126,7 +126,7 @@ Whether you are in Airplane Mode, underground, or traveling abroad without mobil
 ```mermaid
 flowchart LR
   subgraph Deploy["CI / Hosting & Releases"]
-    GH["GitHub Repo\n(main: v1.0.0 / feat/v1.1)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
+    GH["GitHub Repo\n(main / v1.1.0)"] -->|"push / PR"| CI["GitHub Actions\nci-deploy.yml (Web + Flutter)"]
     GH -->|"tag v*"| REL["GitHub Releases\nrelease.yml (Android .apk)"]
     CI -->|"Wait for CI"| RW["Railway\nweb/serve.mjs (Basic Auth / PUBLIC_MODE)"]
     WAI["OpenAI API\ngpt-6-luna (Web Optional)"]
@@ -174,8 +174,8 @@ flowchart LR
 ## Getting Started (End Users)
 
 ### Mobile Native Edition (iOS / Android)
-- **Android (Beta — untested on physical hardware)**: Download **`offgrid-plus-v1.0.0-android.apk`** from GitHub Releases (`v1.0.0`). *(Verified on physical iOS hardware; Android APK is CI-built community beta.)*
-- **iOS**: Open `mobile/ios/Runner.xcodeproj` in Xcode, select your Apple Developer Team, and deploy to your iPhone (**100% Swift Package Manager — zero CocoaPods**).
+- **iOS (Live on App Store)**: **[Download Off-Grid+ on the App Store](https://apps.apple.com/app/id6850928474)** *(or open `mobile/ios/Runner.xcodeproj` in Xcode — 100% Swift Package Manager, zero CocoaPods)*.
+- **Android (Beta — untested on physical hardware)**: Download **`offgrid-plus-v1.1.0-android.apk`** from GitHub Releases (`v1.1.0`). *(Verified on physical iOS hardware; Android APK is CI-built community beta.)*
 
 ### Web Edition (Self-Hosted / For Developers)
 > **Note**: No public hosted Web URL is provided. The Web edition requires self-hosting on your own Node.js environment or Railway (with your own Basic Auth credentials). End users who want an install-and-go experience should use the **iOS / Android Native Edition**.
@@ -228,7 +228,7 @@ flowchart LR
 ### Web Edition (`web/`)
 | Path | Purpose |
 | :--- | :--- |
-| `web/index.html` | **Off-Grid+ Web Edition (`v1.0.0`)** — 5-tab UI, authentic Off-Grid SVG dial, horological gauge, Web Speech + Canvas 3-layer waveform, morphing AI composer, `MoserBLE`, 37 cities, 6-language `I18N`, Web Audio chime, `0x180A` device info, offline NL regex parser |
+| `web/index.html` | **Off-Grid+ Web Edition (`v1.1.0`)** — 5-tab UI, authentic Off-Grid SVG dial, horological gauge, Web Speech + Canvas 3-layer waveform, morphing AI composer, `MoserBLE`, 37 cities, 6-language `I18N`, Web Audio chime, `0x180A` device info, offline NL regex parser |
 | `web/sw.js` | Offline Service Worker (Network-first + Cache fallback, skips `/api/*`). Always bump `CACHE_NAME` (currently `offgrid-web-v1.1.0`) on updates |
 | `web/manifest.json` / `web/icon.svg` | PWA manifest (`Off-Grid+`) & Off-Grid Fumé dial icon |
 | `web/serve.mjs` | Zero-dependency Node.js static + optional AI proxy server |
