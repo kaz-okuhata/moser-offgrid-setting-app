@@ -32,6 +32,8 @@ class LocalPrefsService {
   static const _kLastWatchId = 'moser_last_watch_id';
   static const _kOnboardingDone = 'moser_onboarding_done';
   static const _kLastActiveCityIndex = 'moser_last_active_city_index';
+  static const _kIs24h = 'moser_is_24h';
+  static const _kIsDst = 'moser_is_dst';
 
   Future<int> getUserId() async {
     final prefs = await SharedPreferences.getInstance();
@@ -217,5 +219,25 @@ class LocalPrefsService {
   Future<void> setLastActiveCityIndex(int index) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_kLastActiveCityIndex, index);
+  }
+
+  Future<bool> getIs24h() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kIs24h) ?? true;
+  }
+
+  Future<void> setIs24h(bool is24h) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kIs24h, is24h);
+  }
+
+  Future<bool> getIsDst() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kIsDst) ?? false;
+  }
+
+  Future<void> setIsDst(bool isDst) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kIsDst, isDst);
   }
 }

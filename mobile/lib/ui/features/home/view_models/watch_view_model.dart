@@ -139,6 +139,7 @@ class WatchViewModel extends ChangeNotifier {
       isConnected: _isConnected,
       isDemoMode: _demoMode,
       aiConfigured: _aiConfig.isConfigured,
+      isDst: _isDst,
       batteryPercent: _battery,
       quickOnceTargetEpochSec: _quickOnceTargetEpochSec,
       quickOnceLabel: _quickOnceLabel,
@@ -174,7 +175,9 @@ class WatchViewModel extends ChangeNotifier {
   String? get activeQuickCountdownLabel => _quickOnceLabel;
   int? get activeQuickCountdownMinutesSet => _quickOnceMinutesSet;
   String get activeQuickCountdownTimeText =>
-      _quickOnceTimeText ?? _alarms[1].formattedTime;
+      _quickOnceTimeText ?? _alarms[1].formatTime(is24h: _is24h);
+
+  String formatTime(int hour, int minute) => formatClockTime(hour, minute, is24h: _is24h);
 
   void _syncCountdownTicker() {
     final active = _quickOnceTargetEpochSec != null;
@@ -276,10 +279,13 @@ class WatchViewModel extends ChangeNotifier {
     return kCityByIndex[_cityIndices.first] ?? _watchStatus?.effectiveCity ?? kGmtCities[31];
   }
 
-  DateTime get currentWatchTime => activeCity.nowInCity(baseUtc: _now.toUtc());
+  DateTime get currentWatchTime => activeCity.nowInCity(baseUtc: _now.toUtc(), dstEnabled: _isDst);
 
-  DateTime get sliderTargetTime =>
-      activeCity.quickTargetInCity(baseUtc: (_watchStatus?.watchUtc ?? _now.toUtc()), addMinutes: sliderMinutes);
+  DateTime get sliderTargetTime => activeCity.quickTargetInCity(
+        baseUtc: (_watchStatus?.watchUtc ?? _now.toUtc()),
+        addMinutes: sliderMinutes,
+        dstEnabled: _isDst,
+      );
 
   int get moodIndex {
     final m = sliderMinutes;
@@ -297,6 +303,8 @@ class WatchViewModel extends ChangeNotifier {
     _soundEnabled = await _prefs.getSoundEnabled();
     _phoneAlarmNotify = await _prefs.getPhoneAlarmNotify();
     _autoRtcSync = await _prefs.getAutoRtcSync();
+    _is24h = await _prefs.getIs24h();
+    _isDst = await _prefs.getIsDst();
     _aiConfig = await _prefs.getAiConfig();
     _lastWatchId = await _prefs.getLastWatchId();
     _onboardingDone = await _prefs.getOnboardingDone();
@@ -696,9 +704,16 @@ class WatchViewModel extends ChangeNotifier {
 
   void _applyStatus(WatchStatus wt, {bool forceWidgetReload = false}) {
     final prevCityIdx = _watchStatus?.effectiveCity?.index;
+    final prevDst = _isDst;
     _watchStatus = wt;
-    if (wt.timeFormat24h != null) _is24h = wt.timeFormat24h!;
-    if (wt.dstEnabled != null) _isDst = wt.dstEnabled!;
+    if (wt.timeFormat24h != null) {
+      _is24h = wt.timeFormat24h!;
+      if (!_demoMode) _prefs.setIs24h(_is24h);
+    }
+    if (wt.dstEnabled != null) {
+      _isDst = wt.dstEnabled!;
+      if (!_demoMode) _prefs.setIsDst(_isDst);
+    }
     if (wt.cities.isNotEmpty) {
       _cityIndices = wt.cities.map((c) => c.index).toList();
     }
@@ -707,7 +722,8 @@ class WatchViewModel extends ChangeNotifier {
       _prefs.setLastActiveCityIndex(syncedCity.index);
     }
     final cityChanged = prevCityIdx != null && syncedCity != null && prevCityIdx != syncedCity.index;
-    _syncWidgetSnapshot(forceReload: forceWidgetReload || cityChanged);
+    final dstChanged = prevDst != _isDst;
+    _syncWidgetSnapshot(forceReload: forceWidgetReload || cityChanged || dstChanged);
   }
 
   void _applyAlarms(List<AlarmItem> alarms) {
@@ -871,7 +887,11 @@ class WatchViewModel extends ChangeNotifier {
     _setStatus(strings.msgAlarmInBusy(minutes), StatusKind.busy);
     if (_demoMode) {
       await Future<void>.delayed(const Duration(milliseconds: 160));
-      final target = activeCity.quickTargetInCity(baseUtc: DateTime.now().toUtc(), addMinutes: minutes);
+      final target = activeCity.quickTargetInCity(
+        baseUtc: DateTime.now().toUtc(),
+        addMinutes: minutes,
+        dstEnabled: _isDst,
+      );
       final mask = switch (_quickRepeatMode) {
         QuickRepeatMode.everyday => MoserProtocol.everydayMask,
         QuickRepeatMode.weekdays => MoserProtocol.weekdaysMask,
@@ -881,7 +901,7 @@ class WatchViewModel extends ChangeNotifier {
         _alarms[0],
         _alarms[1].copyWith(hour: target.hour, minute: target.minute, repeatMask: mask, enabled: true),
       ]);
-      final hhmm = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
+      final hhmm = formatTime(target.hour, target.minute);
       if (_quickRepeatMode == QuickRepeatMode.once) {
         final targetDate = computeWatchAlarmRingDate(targetInCity: target);
         _now = DateTime.now();
@@ -920,7 +940,11 @@ class WatchViewModel extends ChangeNotifier {
       if (!await _ensureConnected(picker)) return;
       final wt = await _ble.readWatchStatus();
       _applyStatus(wt);
-      final target = activeCity.quickTargetInCity(baseUtc: wt.watchUtc ?? DateTime.now().toUtc(), addMinutes: minutes);
+      final target = activeCity.quickTargetInCity(
+        baseUtc: wt.watchUtc ?? DateTime.now().toUtc(),
+        addMinutes: minutes,
+        dstEnabled: _isDst,
+      );
       final mask = switch (_quickRepeatMode) {
         QuickRepeatMode.everyday => MoserProtocol.everydayMask,
         QuickRepeatMode.weekdays => MoserProtocol.weekdaysMask,
@@ -934,7 +958,7 @@ class WatchViewModel extends ChangeNotifier {
         enabled: true,
       );
       _applyAlarms(alarms);
-      final hhmm = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
+      final hhmm = formatTime(target.hour, target.minute);
       if (_quickRepeatMode == QuickRepeatMode.once) {
         _now = DateTime.now();
         final nowMs = _now.millisecondsSinceEpoch;
@@ -1118,7 +1142,7 @@ class WatchViewModel extends ChangeNotifier {
     _setStatus(strings.msgPrefsBusy, StatusKind.busy);
     if (_demoMode) {
       await Future<void>.delayed(const Duration(milliseconds: 140));
-      _syncDemoWatchStatus();
+      _syncDemoWatchStatus(forceWidgetReload: !is24hPref);
       _setStatus(strings.msgPrefsOk, StatusKind.ok, celebrate: true);
       return;
     }

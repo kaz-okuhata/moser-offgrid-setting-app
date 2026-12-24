@@ -605,8 +605,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           final vm = widget.vm;
           final s = vm.strings;
           final p = MoserPalette.of(vm.theme);
-          final editTimeStr =
-              '${vm.editHour.toString().padLeft(2, '0')}:${vm.editMinute.toString().padLeft(2, '0')}';
+          final editTimeStr = vm.formatTime(vm.editHour, vm.editMinute);
 
           return SafeArea(
             child: Padding(
@@ -649,6 +648,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       final picked = await showTimePicker(
                         context: ctx,
                         initialTime: TimeOfDay(hour: vm.editHour, minute: vm.editMinute),
+                        builder: (context, child) => MediaQuery(
+                          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: vm.is24h),
+                          child: child!,
+                        ),
                       );
                       if (picked != null) vm.setEditTime(picked.hour, picked.minute);
                     },
@@ -1159,7 +1162,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildCompactWatchStrip(WatchViewModel vm, AppStrings s, MoserPalette p) {
     final dt = vm.currentWatchTime;
-    final hhmm = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    final hhmm = vm.formatTime(dt.hour, dt.minute);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
@@ -1211,7 +1214,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _buildHeroDialCard(WatchViewModel vm, AppStrings s, MoserPalette p) {
     final dt = vm.currentWatchTime;
-    final hhmm = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    final hhmm = vm.formatTime(dt.hour, dt.minute);
     final a1 = vm.alarms[0];
     final a2 = vm.alarms[1];
     final astro = AstronomyInfo.compute(cityName: vm.activeCity.name, cityLocalTime: dt);
@@ -1297,7 +1300,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           const Text('·', style: TextStyle(fontSize: 12, color: MoserPalette.muted)),
                         ],
                         Text(
-                          'A1 ${a1.enabled ? a1.formattedTime : 'OFF'} · A2 ${a2.enabled ? a2.formattedTime : 'OFF'}',
+                          'A1 ${a1.enabled ? a1.formatTime(is24h: vm.is24h) : 'OFF'} · A2 ${a2.enabled ? a2.formatTime(is24h: vm.is24h) : 'OFF'}',
                           style: const TextStyle(fontSize: 12, color: MoserPalette.muted),
                         ),
                       ],
@@ -1582,8 +1585,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _buildQuickTab(WatchViewModel vm, AppStrings s, MoserPalette p) {
     final now = vm.currentWatchTime;
     final target = vm.sliderTargetTime;
-    final nowStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-    final targetStr = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
+    final nowStr = vm.formatTime(now.hour, now.minute);
+    final targetStr = vm.formatTime(target.hour, target.minute);
     final mi = vm.moodIndex;
 
     return Column(
@@ -2218,7 +2221,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              vm.alarms[i].formattedTime,
+                              vm.alarms[i].formatTime(is24h: vm.is24h),
                               style: const TextStyle(
                                 fontSize: 34,
                                 fontWeight: FontWeight.w800,
@@ -2345,8 +2348,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _buildCityRow(WatchViewModel vm, int slotIdx, MoserPalette p) {
     final cityIdx = vm.cityIndices[slotIdx];
     final info = kCityByIndex[cityIdx] ?? kGmtCities[31];
-    final dt = info.nowInCity();
-    final hhmm = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    final dt = info.nowInCity(dstEnabled: vm.isDst);
+    final hhmm = vm.formatTime(dt.hour, dt.minute);
     final isDay = dt.hour >= 6 && dt.hour < 18;
 
     return Container(
@@ -2386,7 +2389,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       children: [
                         MoserIcon(isDay ? MoserSvgs.sun : MoserSvgs.moon, size: 14, color: isDay ? MoserPalette.warn : const Color(0xFF93C5FD)),
                         const SizedBox(width: 5),
-                        Text(info.utcOffsetLabel(), style: const TextStyle(fontSize: 12, color: MoserPalette.muted)),
+                        Text(info.utcOffsetLabel(dstEnabled: vm.isDst), style: const TextStyle(fontSize: 12, color: MoserPalette.muted)),
                       ],
                     ),
                   ],
@@ -2423,7 +2426,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         const SizedBox(width: 8),
                         MoserIcon(isDay ? MoserSvgs.sun : MoserSvgs.moon, size: 15, color: isDay ? MoserPalette.warn : const Color(0xFF93C5FD)),
                         const SizedBox(width: 4),
-                        Text(info.utcOffsetLabel(), style: const TextStyle(fontSize: 12, color: MoserPalette.muted)),
+                        Text(info.utcOffsetLabel(dstEnabled: vm.isDst), style: const TextStyle(fontSize: 12, color: MoserPalette.muted)),
                       ],
                     ),
                     Text(hhmm, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: p.accent)),
@@ -2444,7 +2447,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: MoserPalette.border)),
                         ),
                         items: kGmtCities
-                            .map((c) => DropdownMenuItem(value: c.index, child: Text('${c.name} (${c.utcOffsetLabel()})', style: const TextStyle(fontSize: 13))))
+                            .map((c) => DropdownMenuItem(value: c.index, child: Text('${c.name} (${c.utcOffsetLabel(dstEnabled: vm.isDst)})', style: const TextStyle(fontSize: 13))))
                             .toList(),
                         onChanged: (v) {
                           if (v != null) vm.changeCitySlot(slotIdx, v);

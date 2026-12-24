@@ -343,6 +343,29 @@ void main() {
     expect(WatchViewModel.shouldAutoSyncRtc(enabled: true, driftSec: -7), isTrue);
   });
 
+  test('formatClockTime and GmtCity.nowInCity respect 12h/24h and DST flags', () {
+    expect(formatClockTime(0, 5, is24h: true), '00:05');
+    expect(formatClockTime(0, 5, is24h: false), '12:05 AM');
+    expect(formatClockTime(12, 30, is24h: false), '12:30 PM');
+    expect(formatClockTime(14, 9, is24h: false), '2:09 PM');
+    expect(formatClockTime(23, 59, is24h: true), '23:59');
+
+    // Sydney in December (Southern Hemisphere summer / AEDT = UTC+11)
+    final sydney = kCityByIndex[33]!;
+    final decUtc = DateTime.utc(2026, 12, 24, 12, 0);
+    final withDst = sydney.nowInCity(baseUtc: decUtc, dstEnabled: true);
+    final withoutDst = sydney.nowInCity(baseUtc: decUtc, dstEnabled: false);
+    expect(withDst.hour, 23); // UTC+11
+    expect(withoutDst.hour, 22); // UTC+10 standard time when DST OFF
+
+    // Tokyo has no DST -> unchanged
+    final tokyo = kCityByIndex[31]!;
+    expect(
+      tokyo.nowInCity(baseUtc: decUtc, dstEnabled: true).hour,
+      tokyo.nowInCity(baseUtc: decUtc, dstEnabled: false).hour,
+    );
+  });
+
   testWidgets('WatchViewModel.setTheme syncs theme with forceReload=true to iOS widget channel', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     final calls = <MethodCall>[];

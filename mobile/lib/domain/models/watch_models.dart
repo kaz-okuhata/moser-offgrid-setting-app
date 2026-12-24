@@ -22,6 +22,16 @@ enum MoserFumeTheme {
   }
 }
 
+String formatClockTime(int hour, int minute, {required bool is24h}) {
+  final mm = minute.toString().padLeft(2, '0');
+  if (is24h) {
+    return '${hour.toString().padLeft(2, '0')}:$mm';
+  }
+  final period = hour < 12 ? 'AM' : 'PM';
+  final h12 = hour % 12 == 0 ? 12 : hour % 12;
+  return '$h12:$mm $period';
+}
+
 class GmtCity {
   const GmtCity({required this.index, required this.name, required this.tzName});
 
@@ -29,11 +39,15 @@ class GmtCity {
   final String name;
   final String tzName;
 
-  DateTime nowInCity({DateTime? baseUtc, int addMinutes = 0}) {
+  DateTime nowInCity({DateTime? baseUtc, int addMinutes = 0, bool dstEnabled = true}) {
     final utc = (baseUtc ?? DateTime.now().toUtc()).add(Duration(minutes: addMinutes));
     try {
       final loc = tz.getLocation(tzName);
-      return tz.TZDateTime.from(utc, loc);
+      final dt = tz.TZDateTime.from(utc, loc);
+      if (!dstEnabled && dt.timeZone.isDst) {
+        return dt.subtract(const Duration(hours: 1));
+      }
+      return dt;
     } catch (_) {
       return utc.toLocal();
     }
@@ -42,17 +56,20 @@ class GmtCity {
   /// Computes the minute-resolution watch alarm target for `+addMinutes` using
   /// nearest-minute rounding (rounds up +1 min when current seconds >= 30) so
   /// the actual `:00`-second ring time stays within ±30 seconds of `addMinutes`.
-  DateTime quickTargetInCity({DateTime? baseUtc, required int addMinutes}) {
-    final base = nowInCity(baseUtc: baseUtc);
+  DateTime quickTargetInCity({DateTime? baseUtc, required int addMinutes, bool dstEnabled = true}) {
+    final base = nowInCity(baseUtc: baseUtc, dstEnabled: dstEnabled);
     final roundBump = base.second >= 30 ? 1 : 0;
-    return nowInCity(baseUtc: baseUtc, addMinutes: addMinutes + roundBump);
+    return nowInCity(baseUtc: baseUtc, addMinutes: addMinutes + roundBump, dstEnabled: dstEnabled);
   }
 
-  String utcOffsetLabel() {
+  String utcOffsetLabel({bool dstEnabled = true}) {
     try {
       final loc = tz.getLocation(tzName);
       final dt = tz.TZDateTime.now(loc);
-      final off = dt.timeZoneOffset;
+      var off = dt.timeZoneOffset;
+      if (!dstEnabled && dt.timeZone.isDst) {
+        off -= const Duration(hours: 1);
+      }
       final sign = off.isNegative ? '-' : '+';
       final abs = off.abs();
       final h = abs.inHours;
@@ -182,8 +199,9 @@ class AlarmItem {
   final int repeatMask; // Sun=bit0 .. Sat=bit6
   final bool enabled;
 
-  String get formattedTime =>
-      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+  String get formattedTime => formatClockTime(hour, minute, is24h: true);
+
+  String formatTime({required bool is24h}) => formatClockTime(hour, minute, is24h: is24h);
 
   AlarmItem copyWith({
     int? hour,
