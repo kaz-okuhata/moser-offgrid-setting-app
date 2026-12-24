@@ -383,7 +383,9 @@ class WatchViewModel extends ChangeNotifier {
   void setLang(String code) {
     if (!AppStrings.supportedCodes.contains(code)) return;
     _langCode = code;
+    _voiceLangOverride = null;
     _prefs.setLang(code);
+    _prefs.setVoiceLang(null);
     if (!_isConnected) {
       _statusMessage = strings.ready;
       _statusKind = StatusKind.idle;
@@ -393,8 +395,13 @@ class WatchViewModel extends ChangeNotifier {
 
   void setVoiceLang(String code) {
     if (!AppStrings.supportedCodes.contains(code)) return;
-    _voiceLangOverride = code;
-    _prefs.setVoiceLang(code);
+    if (code == _langCode) {
+      _voiceLangOverride = null;
+      _prefs.setVoiceLang(null);
+    } else {
+      _voiceLangOverride = code;
+      _prefs.setVoiceLang(code);
+    }
     HapticFeedback.selectionClick();
     notifyListeners();
   }
