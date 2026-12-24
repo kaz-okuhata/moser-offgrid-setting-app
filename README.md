@@ -149,7 +149,7 @@ flowchart LR
   end
 
   subgraph iOSExt["iOS WidgetKit & ActivityKit (OffGridWidgetExtension)"]
-    APPGRP["App Group Container\nUserDefaults + Library/Caches/*.json\n(Budget-Safe Single-Shot Reload)"]
+    APPGRP["App Group Container\nUserDefaults + Application Support/*.json\n(Coalesced Foreground Reload)"]
     WGT["OffGridHomeWidget\nSmall / Medium (Solar Arc) / Lock (3)"]
     LA["OffGridLiveActivity\nDynamic Island (Bezel + Target Dial)\n& Lock Screen Chronograph"]
     APPGRP --> WGT
@@ -265,7 +265,7 @@ flowchart LR
 | `mobile/lib/domain/models/astronomy.dart` | **(`v1.1.0`)** GPS・通信不要のオフライン NOAA 太陽位置（日の出・日の入り・太陽高度進捗）＆月齢計算モデル（全37都市座標内蔵） |
 | `mobile/lib/data/services/widget_bridge_service.dart` | **(`v1.1.0`)** 依存ゼロの iOS WidgetKit / Live Activity ネイティブブリッジ（`MethodChannel('offgrid/widget')`、`offgridplus://` Deep Link パーサー、`forceReload` テーマ即時同期） |
 | `mobile/lib/ui/core/solar_horizon.dart` | **(`v1.1.0`)** アプリ本体向けの大型 64px Solar Horizon Arc（12条太陽オーブ／漆黒夜空＋季節・南北半球6星座）＆ 34px アンティーク・ムーンフェイス（月齢連動4表情） |
-| `mobile/ios/Shared/OffGridSharedState.swift` | **(`v1.1.0`)** Runner と Widget Extension 間で共有する App Group スナップショット（`UserDefaults`＋`Library/Caches/*.json` アトミック二重保存、`widgetVisibleEquals`）・3フュメパレット・ミニ文字盤・NOAA 天文計算＆Solar Horizon View |
+| `mobile/ios/Shared/OffGridSharedState.swift` | **(`v1.1.0`)** Runner と Widget Extension 間で共有する App Group スナップショット（`UserDefaults`＋`Library/Application Support/*.json` アトミック二重保存＋旧 Cache フォールバック、`widgetVisibleEquals`）・3フュメパレット・ミニ文字盤・NOAA 天文計算＆Solar Horizon View |
 | `mobile/ios/Shared/OffGridAlarmAttributes.swift` | **(`v1.1.0`)** ActivityKit `ActivityAttributes` 定義（`startedAt` / `targetDate` / `themeId` / `cityLabel` / `alarmTimeText` / `minutesSet` / `presetLabel`） |
 | `mobile/ios/OffGridWidgetExtension/OffGridHomeWidget.swift` | **(`v1.1.0`)** 統合ホーム＆ロック画面ウィジェット（Small / Medium / Lock 3種、`contentMarginsDisabled()`、`.id(renderIdentity)` 強制再描画） |
 | `mobile/ios/OffGridWidgetExtension/OffGridLiveActivity.swift` | **(`v1.1.0`)** Dynamic Island（Compact / Minimal / Expanded）＆ロック画面ライブアクティビティ（回転ベゼルリング＋鳴動時刻ダイヤル＋21目盛りスケールバー） |
@@ -380,11 +380,13 @@ sequenceDiagram
      - `web/index.html` 更新時は必ず `web/sw.js` の `CACHE_NAME` をインクリメントすること。
 7. **【`v1.1.0` 必須不変条件】WidgetKit / Live Activity / 天文コンプリケーション引き継ぎ仕様**
    - **App Group ID の完全分離（個人情報保護）**: `OFFGRID_APP_GROUP_ID` は `Debug.xcconfig` / `Release.xcconfig` にプレースホルダ（`group.com.offgridplus.app`）のみ置き、個人用 App Group ID は必ず `.gitignore` 済みの `mobile/ios/Flutter/LocalSigning.xcconfig` に記載すること。`Runner.entitlements` と `OffGridWidgetExtension.entitlements` の双方で `$(OFFGRID_APP_GROUP_ID)` を参照する。`PrivacyInfo.xcprivacy` には App Group `UserDefaults` 用に `1C8F.1` を宣言済み。
-   - **WidgetKit リロード同期（`chronod` 対策）**:
-     - `OffGridSharedSnapshot.widgetVisibleEquals` でウィジェット表示項目のみを比較し、**起動・BLE接続・バッテリー更新では `reloadAllTimelines()` を即撃ちせず `hasPendingWidgetReload = true` として `sceneWillResignActive` に集約**（`UIApplication.shared.beginBackgroundTask` で XPC 送信完了を保護）。
-     - **ユーザーによるテーマ変更（`forceReload: true`）時は即座に `WidgetCenter.shared.reloadAllTimelines()` を実行**し、さらに `hasPendingWidgetReload = true` としてホーム遷移時にも確実にフラッシュすること（`reloadTimelines(ofKind:)` 単体より `reloadAllTimelines()` の方が実機で安定）。
+   - **WidgetKit リロード同期（実機 `chronod` 対策・検証済み）**:
+     - `OffGridSharedSnapshot.widgetVisibleEquals` でウィジェット表示項目のみを比較し、`lastReloadedSnapshot` で重複リロードを完全排除する。
+     - **フォアグラウンド（`.active`・バジェット免除）での単発集約リロード**: 連続呼び出しによる `chronod` のバースト遅延（約15〜20秒クールダウン）を防ぐため、自動同期（起動・BLE接続・バッテリー更新：`forceReload: false`）は **2.5秒デバウンス**、明示的なユーザー操作（テーマ変更・ホーム都市変更：`forceReload: true`）は **0.9秒デバウンス** で `WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")` を1回だけ実行する。デバウンス発火前にアプリを閉じた場合のみ `SceneDelegate.sceneWillResignActive`（`beginBackgroundTask` 保護）が補完フラッシュする。
+     - `OffGridWidgetProvider.getTimeline` は **3時間分（12エントリ × 15分、`.after(180分)`）** を生成し、自動更新回数を 24回/日 → 8回/日 へ圧縮して日次バジェットを温存する。
+     - **ホーム都市連動**: 未接続時は `changeCitySlot(0)` / `makeHome` / `setLocalTimezoneAsHomeLocal` で即座に永続化＋ウィジェット同期し、`disconnect()` 時に古い `_watchStatus` をクリアする。接続中は時計へ書き込んだタイミング（`saveCities` / `makeHome`）で同期する。
      - `OffGridWidgetEntryView` の `.id(renderIdentity)` と `offGridGlassBackground` の `bg.id(palette.id)` を維持すること（`Canvas` と `.containerBackground` の差分描画スキップ防止）。
-     - App Group 共有は `UserDefaults` と `Library/Caches/offgrid_widget_snapshot_v1.json` の二重アトミック保存とし、`updatedAt` が新しい方を採用する。
+     - App Group 共有は `UserDefaults` と永続パス `Library/Application Support/offgrid_widget_snapshot_v1.json` の二重アトミック保存とし、旧 `Library/Caches/` 互換フォールバックを含めて `updatedAt` が最新のものを採用する。
    - **Deep Link とコールドスタート競合防止**:
      - iOS `.systemSmall` ウィジェットは `Link(destination:)` を無視するため必ず `.widgetURL(...)` を使うこと。Medium ウィジェットは左/全体 `.widgetURL`（`quick` または `connect`）、右 Voice ピル専用 `Link`（`voice`）で分離する。
      - `AppDelegate.isFlutterWidgetBridgeReady` は Dart 側が `consumePendingDeepLink` を呼ぶまで `false` を維持し、コールドスタート時の URL を取りこぼさないこと。

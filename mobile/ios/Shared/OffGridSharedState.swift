@@ -18,6 +18,12 @@ public enum OffGridAppGroup {
   public static var sharedSnapshotFileURL: URL? {
     FileManager.default
       .containerURL(forSecurityApplicationGroupIdentifier: suiteName)?
+      .appendingPathComponent("Library/Application Support/offgrid_widget_snapshot_v1.json")
+  }
+
+  public static var legacyCachedSnapshotFileURL: URL? {
+    FileManager.default
+      .containerURL(forSecurityApplicationGroupIdentifier: suiteName)?
       .appendingPathComponent("Library/Caches/offgrid_widget_snapshot_v1.json")
   }
 
@@ -172,28 +178,23 @@ public struct OffGridSharedSnapshot: Codable, Equatable {
   }
 
   public static func load() -> OffGridSharedSnapshot {
-    var fromFile: OffGridSharedSnapshot?
+    var candidates: [OffGridSharedSnapshot] = []
     if let fileURL = OffGridAppGroup.sharedSnapshotFileURL,
        let data = try? Data(contentsOf: fileURL),
        let decoded = try? JSONDecoder().decode(OffGridSharedSnapshot.self, from: data) {
-      fromFile = decoded
+      candidates.append(decoded)
     }
-    var fromDefaults: OffGridSharedSnapshot?
     if let defaults = OffGridAppGroup.userDefaults,
        let data = defaults.data(forKey: OffGridAppGroup.snapshotKey),
        let decoded = try? JSONDecoder().decode(OffGridSharedSnapshot.self, from: data) {
-      fromDefaults = decoded
+      candidates.append(decoded)
     }
-    switch (fromFile, fromDefaults) {
-    case let (f?, d?):
-      return f.updatedAt >= d.updatedAt ? f : d
-    case let (f?, nil):
-      return f
-    case let (nil, d?):
-      return d
-    case (nil, nil):
-      return .placeholder
+    if let legacyURL = OffGridAppGroup.legacyCachedSnapshotFileURL,
+       let data = try? Data(contentsOf: legacyURL),
+       let decoded = try? JSONDecoder().decode(OffGridSharedSnapshot.self, from: data) {
+      candidates.append(decoded)
     }
+    return candidates.max(by: { $0.updatedAt < $1.updatedAt }) ?? .placeholder
   }
 
   public func save() {

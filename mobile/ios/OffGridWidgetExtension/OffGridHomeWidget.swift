@@ -18,12 +18,13 @@ struct OffGridWidgetProvider: TimelineProvider {
   func getTimeline(in context: Context, completion: @escaping (Timeline<OffGridWidgetEntry>) -> Void) {
     let now = Date()
     let snapshot = OffGridSharedSnapshot.load()
+    // 12 entries x 15 min = 3 hours (reduces automatic background reloads from 24/day to 8/day)
     var entries: [OffGridWidgetEntry] = []
-    for step in 0..<4 {
+    for step in 0..<12 {
       let entryDate = Calendar.current.date(byAdding: .minute, value: step * 15, to: now) ?? now
       entries.append(OffGridWidgetEntry(date: entryDate, snapshot: snapshot))
     }
-    let nextRefresh = Calendar.current.date(byAdding: .minute, value: 60, to: now) ?? now.addingTimeInterval(3600)
+    let nextRefresh = Calendar.current.date(byAdding: .minute, value: 180, to: now) ?? now.addingTimeInterval(10800)
     completion(Timeline(entries: entries, policy: .after(nextRefresh)))
   }
 }

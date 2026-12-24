@@ -146,7 +146,7 @@ flowchart LR
   end
 
   subgraph iOSExt["iOS WidgetKit & ActivityKit (OffGridWidgetExtension)"]
-    APPGRP["App Group Container\nUserDefaults + Library/Caches/*.json\n(Budget-Safe Single-Shot Reload)"]
+    APPGRP["App Group Container\nUserDefaults + Application Support/*.json\n(Coalesced Foreground Reload)"]
     WGT["OffGridHomeWidget\nSmall / Medium (Solar Arc) / Lock (3)"]
     LA["OffGridLiveActivity\nDynamic Island (Bezel + Target Dial)\n& Lock Screen Chronograph"]
     APPGRP --> WGT
@@ -256,7 +256,7 @@ flowchart LR
 | `mobile/lib/domain/models/astronomy.dart` | **(`v1.1.0`)** Offline NOAA solar position (sunrise/sunset/arc progress) & lunar age engine for all 37 Moser cities (zero GPS) |
 | `mobile/lib/data/services/widget_bridge_service.dart` | **(`v1.1.0`)** Zero-dependency iOS WidgetKit / Live Activity native bridge (`MethodChannel('offgrid/widget')`, `offgridplus://` deep link parser, `forceReload` theme sync) |
 | `mobile/lib/ui/core/solar_horizon.dart` | **(`v1.1.0`)** Grand 64px in-app Solar Horizon Arc (12-ray Sun / starry night dome + 6 seasonal constellations) & 34px Antique Horological Moon Face complication (4 lunar-phase expressions) |
-| `mobile/ios/Shared/OffGridSharedState.swift` | **(`v1.1.0`)** App Group shared snapshot (`UserDefaults` + `Library/Caches/*.json` atomic dual store, `widgetVisibleEquals`), 3 Fumé palettes, mini dial, NOAA ephemeris & Solar Horizon View |
+| `mobile/ios/Shared/OffGridSharedState.swift` | **(`v1.1.0`)** App Group shared snapshot (`UserDefaults` + durable `Library/Application Support/*.json` atomic dual store + legacy Cache fallback, `widgetVisibleEquals`), 3 Fumé palettes, mini dial, NOAA ephemeris & Solar Horizon View |
 | `mobile/ios/Shared/OffGridAlarmAttributes.swift` | **(`v1.1.0`)** ActivityKit `ActivityAttributes` (`startedAt`, `targetDate`, `themeId`, `cityLabel`, `alarmTimeText`, `minutesSet`, `presetLabel`) |
 | `mobile/ios/OffGridWidgetExtension/OffGridHomeWidget.swift` | **(`v1.1.0`)** Consolidated Home & Lock Screen widget (Small / Medium / Lock 3 families, `contentMarginsDisabled()`, `.id(renderIdentity)`) |
 | `mobile/ios/OffGridWidgetExtension/OffGridLiveActivity.swift` | **(`v1.1.0`)** Dynamic Island (Compact / Minimal / Expanded) & Lock Screen chronograph Live Activity (rotating bezel + target-time dial + 21-tick scale bar) |
@@ -325,11 +325,13 @@ flowchart LR
    - **UI/UX, Security & App Store Review Invariants**: Keep the dial calligraphic logo as **`Off-Grid+`** and header as **`OFF-GRID+ / Calibre D10 Companion`** (IP-safe, no third-party brand names in UI strings); keep all buttons, toggles, badges, and waves unified to the **Dark Luminous Glass + Active Fumé Theme** design language; avoid `AnimatedSwitcher` on tab switches; keep API keys write-only in Keychain (`first_unlock_this_device`) / Keystore, enforce `https://` on Custom AI endpoints (except `localhost`/`127.0.0.1`), enforce Android `allowBackup="false"` & `usesCleartextTraffic="false"`, and keep `m1_user_id` behind View/Edit mode; keep BLE `0x180A` `Serial` (`0x2A25`) hidden in Watch Device Info; hide Tip Jar card when offline or StoreKit products are unavailable; maintain `PrivacyInfo.xcprivacy` & 6-language `InfoPlist.strings` bundled in `Runner.app`, `ITSAppUsesNonExemptEncryption = false`, `TARGETED_DEVICE_FAMILY = 1` (iPhone-only), Portrait-only orientation, `LocalSigning.xcconfig` separation, `PRIVACY.md`, `SUPPORT.md`, `SECURITY.md`, dark `LaunchScreen`, virtual watch **Demo Mode**, and BLE `connectionState` auto-disconnect; bump `web/sw.js` `CACHE_NAME` whenever `web/index.html` changes.
 7. **`v1.1.0` iOS WidgetKit, Live Activity & Ephemeris Invariants**:
    - **App Group ID Separation (Privacy)**: Keep only placeholder `OFFGRID_APP_GROUP_ID = group.com.offgridplus.app` in tracked `Debug.xcconfig` / `Release.xcconfig`; put personal App Group IDs exclusively in gitignored `mobile/ios/Flutter/LocalSigning.xcconfig`. Both `Runner.entitlements` and `OffGridWidgetExtension.entitlements` reference `$(OFFGRID_APP_GROUP_ID)`. `PrivacyInfo.xcprivacy` declares `1C8F.1` for App Group `UserDefaults`.
-   - **WidgetKit Reload Synchronization (`chronod` Reliability)**:
-     - Compare only rendered widget fields via `OffGridSharedSnapshot.widgetVisibleEquals`; defer non-theme updates (startup / BLE connect / battery) to a single flush in `SceneDelegate.sceneWillResignActive` wrapped in `UIApplication.shared.beginBackgroundTask` so XPC delivery completes before suspension.
-     - On explicit user theme changes (`forceReload: true`), fire `WidgetCenter.shared.reloadAllTimelines()` immediately AND keep `hasPendingWidgetReload = true` for `sceneWillResignActive` (`reloadAllTimelines()` proved more reliable than `reloadTimelines(ofKind:)` on physical devices).
+   - **WidgetKit Reload Synchronization (Hardware-Verified `chronod` Design)**:
+     - Compare only rendered widget fields via `OffGridSharedSnapshot.widgetVisibleEquals` and track `lastReloadedSnapshot` to eliminate duplicate reloads.
+     - **Coalesced Foreground (`.active`, budget-exempt) Single-Shot Reload**: To avoid `chronod`'s burst rate-limiter (~15–20s cooldown when multiple reloads fire rapidly), coalesce automatic updates (launch / BLE connect / battery, `forceReload: false`) with a **2.5s debounce** and explicit user theme/city edits (`forceReload: true`) with a **0.9s debounce**, calling `WidgetCenter.shared.reloadTimelines(ofKind: "OffGridHomeWidget")` once. `SceneDelegate.sceneWillResignActive` (wrapped in `beginBackgroundTask`) acts as a fallback flush only if the user leaves before the debounce fires.
+     - `OffGridWidgetProvider.getTimeline` emits a **3-hour timeline (`12 × 15m`, `.after(180m)`)**, cutting automatic background refreshes from 24/day to 8/day to preserve daily WidgetKit budget.
+     - **Home City Sync**: When disconnected, `changeCitySlot(0)`, `makeHome`, and `setLocalTimezoneAsHomeLocal` persist and sync to the widget immediately, and `disconnect()` clears stale `_watchStatus`. When connected, home city updates sync when written to the watch (`saveCities` / `makeHome`).
      - Keep `.id(renderIdentity)` on `OffGridWidgetEntryView` and `bg.id(palette.id)` in `offGridGlassBackground` so SwiftUI `Canvas` and `.containerBackground` never skip re-rendering.
-     - Persist snapshots atomically to both App Group `UserDefaults` and `Library/Caches/offgrid_widget_snapshot_v1.json`, loading whichever has the newer `updatedAt`.
+     - Persist snapshots atomically to both App Group `UserDefaults` and durable `Library/Application Support/offgrid_widget_snapshot_v1.json` (with legacy `Library/Caches/` read fallback), loading whichever has the newest `updatedAt`.
    - **Deep Links & Cold-Start Queue**:
      - iOS `.systemSmall` ignores `Link(destination:)` and must use `.widgetURL(...)`. Medium separates `.widgetURL` (`quick`/`connect`) from the Voice pill's `Link` (`voice`).
      - Keep `AppDelegate.isFlutterWidgetBridgeReady` `false` until Dart calls `consumePendingDeepLink` so cold-start URLs are never dropped.
