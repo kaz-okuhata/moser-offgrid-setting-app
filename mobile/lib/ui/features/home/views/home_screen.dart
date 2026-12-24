@@ -1365,10 +1365,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ? '${preset.toUpperCase()}${minSet != null ? ' · +${minSet}m' : ''}'
         : 'ONCE${minSet != null ? ' · +${minSet}m' : ''}';
 
-    final parts = alarmTime.split(':');
-    final targetHour = parts.length == 2 ? (int.tryParse(parts[0]) ?? 10) : 10;
-    final targetMin = parts.length == 2 ? (int.tryParse(parts[1]) ?? 10) : 10;
-    final targetDialDt = DateTime(2026, 1, 1, targetHour, targetMin);
+    final targetDialDt = DateTime(2026, 1, 1, vm.alarms[1].hour, vm.alarms[1].minute);
     final isJa = vm.langCode == 'ja';
 
     return Padding(
@@ -1402,27 +1399,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Rotating bezel progress ring + Fumé dial pointing at alarm target time
-                  SizedBox(
-                    width: 60,
-                    height: 60,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        SizedBox(
-                          width: 58,
-                          height: 58,
-                          child: CircularProgressIndicator(
-                            value: progress,
-                            strokeWidth: 2.6,
-                            backgroundColor: Colors.white.withValues(alpha: 0.12),
-                            valueColor: AlwaysStoppedAnimation<Color>(p.accent),
-                            strokeCap: StrokeCap.round,
-                          ),
+                  // Pure sculptural Fumé dial pointing at alarm target time (no competing ring)
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: p.accent.withValues(alpha: 0.36),
+                          blurRadius: 14,
+                          spreadRadius: 0,
                         ),
-                        FumeDial(time: targetDialDt, palette: p, size: 46),
                       ],
+                      border: Border.all(
+                        color: p.accent.withValues(alpha: 0.38),
+                        width: 0.9,
+                      ),
                     ),
+                    alignment: Alignment.center,
+                    child: FumeDial(time: targetDialDt, palette: p, size: 52),
                   ),
                   const SizedBox(width: 13),
                   Expanded(
@@ -1547,32 +1543,114 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ],
               ),
               const SizedBox(height: 12),
-              // 21-tick horological chronograph scale bar
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: List.generate(21, (idx) {
-                  final isMajor = idx % 5 == 0;
-                  return Container(
-                    width: isMajor ? 1.4 : 0.9,
-                    height: isMajor ? 6.0 : 3.2,
-                    decoration: BoxDecoration(
-                      color: isMajor
-                          ? p.accent.withValues(alpha: 0.68)
-                          : Colors.white.withValues(alpha: 0.20),
-                      borderRadius: BorderRadius.circular(1),
-                    ),
-                  );
-                }),
+              // Linear Power Reserve Gauge (matching Lock Screen Live Activity 1:1)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: List.generate(21, (idx) {
+                    final isMajor = idx % 5 == 0;
+                    final isEndpoint = idx == 0 || idx == 20;
+                    return Container(
+                      width: isEndpoint ? 1.6 : (isMajor ? 1.3 : 0.8),
+                      height: isEndpoint ? 7.0 : (isMajor ? 5.5 : 3.0),
+                      decoration: BoxDecoration(
+                        color: isEndpoint
+                            ? p.accent.withValues(alpha: 0.92)
+                            : (isMajor
+                                ? p.accent.withValues(alpha: 0.65)
+                                : Colors.white.withValues(alpha: 0.22)),
+                        borderRadius: BorderRadius.circular(1),
+                      ),
+                    );
+                  }),
+                ),
               ),
-              const SizedBox(height: 4),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 4.5,
-                  backgroundColor: Colors.white.withValues(alpha: 0.12),
-                  valueColor: AlwaysStoppedAnimation<Color>(p.accent),
+              const SizedBox(height: 4.5),
+              Container(
+                height: 12,
+                padding: const EdgeInsets.symmetric(horizontal: 3.5, vertical: 3.0),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF04070D).withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: p.accent.withValues(alpha: 0.34),
+                    width: 0.8,
+                  ),
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: progress.clamp(0.0, 1.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        gradient: LinearGradient(
+                          colors: [p.accent, p.accent2],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: p.accent.withValues(alpha: 0.55),
+                            blurRadius: 6,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 5),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 4.5,
+                      height: 4.5,
+                      decoration: BoxDecoration(
+                        color: p.accent,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(color: p.accent.withValues(alpha: 0.95), blurRadius: 4),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    MoserIcon(MoserSvgs.alarmTab, size: 9.5, color: p.accent.withValues(alpha: 0.88)),
+                    const SizedBox(width: 3),
+                    Text(
+                      '0m',
+                      style: TextStyle(
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                        color: MoserPalette.text.withValues(alpha: 0.85),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      'POWER RESERVE',
+                      style: TextStyle(
+                        fontSize: 7.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.6,
+                        color: MoserPalette.muted.withValues(alpha: 0.65),
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      minSet != null ? '+${minSet}m' : 'MAX',
+                      style: TextStyle(
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.3,
+                        color: MoserPalette.muted.withValues(alpha: 0.9),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

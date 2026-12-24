@@ -26,16 +26,12 @@ struct OffGridLiveActivity: Widget {
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
           HStack(spacing: 11) {
-            OffGridBezelProgressDial(
+            OffGridPureFumeDial(
               palette: palette,
               targetDate: context.state.targetDate,
               timeZone: tz,
-              startDate: startDate,
-              endDate: endDate,
               expired: expired,
-              outerSize: 48,
-              dialSize: 34,
-              showAura: true
+              dialSize: 42
             )
 
             VStack(alignment: .leading, spacing: 2) {
@@ -112,11 +108,13 @@ struct OffGridLiveActivity: Widget {
               }
             }
 
-            OffGridChronographScaleBar(
+            OffGridLinearPowerReserveBar(
               startDate: startDate,
               endDate: endDate,
+              minutesSet: context.state.minutesSet,
               palette: palette,
-              expired: expired
+              expired: expired,
+              compact: true
             )
           }
           .padding(.horizontal, 8)
@@ -242,48 +240,165 @@ private struct OffGridBezelProgressDial: View {
 }
 
 @available(iOS 16.2, *)
-private struct OffGridChronographScaleBar: View {
-  let startDate: Date
-  let endDate: Date
+private struct OffGridPureFumeDial: View {
   let palette: OffGridFumePalette
+  let targetDate: Date
+  let timeZone: TimeZone
   let expired: Bool
+  let dialSize: CGFloat
 
   var body: some View {
-    VStack(spacing: 3) {
-      // Fine horological scale ticks above the progress track
+    ZStack {
+      Circle()
+        .fill(
+          RadialGradient(
+            colors: [
+              palette.accent.opacity(expired ? 0.08 : 0.28),
+              Color.clear,
+            ],
+            center: .center,
+            startRadius: dialSize * 0.25,
+            endRadius: dialSize * 0.78
+          )
+        )
+        .frame(width: dialSize * 1.32, height: dialSize * 1.32)
+
+      OffGridMiniDialView(
+        palette: palette,
+        date: targetDate,
+        timeZone: timeZone,
+        size: dialSize
+      )
+      .overlay(
+        Circle()
+          .stroke(
+            LinearGradient(
+              colors: [
+                Color.white.opacity(0.32),
+                palette.accent.opacity(expired ? 0.18 : 0.45),
+                Color.white.opacity(0.08),
+              ],
+              startPoint: .topLeading,
+              endPoint: .bottomTrailing
+            ),
+            lineWidth: 0.9
+          )
+      )
+      .shadow(color: palette.accent.opacity(expired ? 0.12 : 0.40), radius: 8, x: 0, y: 0)
+    }
+    .frame(width: dialSize + 4, height: dialSize + 4)
+  }
+}
+
+@available(iOS 16.2, *)
+private struct OffGridLinearPowerReserveBar: View {
+  let startDate: Date
+  let endDate: Date
+  let minutesSet: Int
+  let palette: OffGridFumePalette
+  let expired: Bool
+  var compact: Bool = false
+
+  var body: some View {
+    VStack(spacing: compact ? 3.5 : 4.5) {
+      // Calibrated Swiss baton vernier scale (0 · 1/4 · 1/2 · 3/4 · 1)
       HStack(alignment: .bottom, spacing: 0) {
         ForEach(0..<21, id: \.self) { idx in
           let isMajor = idx % 5 == 0
-          RoundedRectangle(cornerRadius: 0.5)
+          let isEndpoint = idx == 0 || idx == 20
+          RoundedRectangle(cornerRadius: 0.6)
             .fill(
-              isMajor
-                ? palette.accent.opacity(expired ? 0.25 : 0.65)
-                : Color.white.opacity(0.20)
+              isEndpoint
+                ? palette.accent.opacity(expired ? 0.30 : 0.92)
+                : (isMajor
+                    ? palette.accent.opacity(expired ? 0.22 : 0.65)
+                    : Color.white.opacity(0.22))
             )
-            .frame(width: isMajor ? 1.2 : 0.8, height: isMajor ? 5.5 : 3.0)
+            .frame(
+              width: isEndpoint ? 1.5 : (isMajor ? 1.2 : 0.75),
+              height: isEndpoint ? (compact ? 6.0 : 7.0) : (isMajor ? (compact ? 4.8 : 5.5) : 2.8)
+            )
           if idx < 20 {
             Spacer(minLength: 0)
           }
         }
       }
-      .padding(.horizontal, 1)
+      .padding(.horizontal, 3)
 
-      // Live countdown track
-      if expired {
+      // Recessed sapphire-crystal aperture framing the live native countdown bar
+      ZStack {
         Capsule()
-          .fill(Color.white.opacity(0.12))
-          .frame(height: 4)
-      } else {
-        ProgressView(
-          timerInterval: startDate...endDate,
-          countsDown: true
-        ) {
-          EmptyView()
-        } currentValueLabel: {
-          EmptyView()
+          .fill(Color(hex: 0x04070D).opacity(0.92))
+          .overlay(
+            Capsule()
+              .stroke(
+                LinearGradient(
+                  colors: [
+                    Color.white.opacity(0.18),
+                    palette.accent.opacity(expired ? 0.12 : 0.34),
+                    Color.white.opacity(0.06),
+                  ],
+                  startPoint: .top,
+                  endPoint: .bottom
+                ),
+                lineWidth: 0.8
+              )
+          )
+
+        if expired {
+          Capsule()
+            .fill(Color.white.opacity(0.10))
+            .frame(height: compact ? 3.5 : 4.5)
+            .padding(.horizontal, 3)
+        } else {
+          ProgressView(
+            timerInterval: startDate...endDate,
+            countsDown: true
+          ) {
+            EmptyView()
+          } currentValueLabel: {
+            EmptyView()
+          }
+          .tint(palette.accent)
+          .scaleEffect(x: 1.0, y: compact ? 1.0 : 1.15, anchor: .center)
+          .shadow(color: palette.accent.opacity(0.55), radius: 5, x: 0, y: 0)
+          .padding(.horizontal, 3.5)
         }
-        .tint(palette.accent)
-        .shadow(color: palette.accent.opacity(0.45), radius: 4, x: 0, y: 0)
+      }
+      .frame(height: compact ? 9.5 : 11.5)
+
+      // Horological scale endpoints: Left = Luminous Zero/Ring Anchor, Right = Set Duration
+      if !compact {
+        HStack(alignment: .center, spacing: 0) {
+          HStack(spacing: 4) {
+            Circle()
+              .fill(expired ? OffGridFumePalette.muted : palette.accent)
+              .frame(width: 4.5, height: 4.5)
+              .shadow(color: expired ? .clear : palette.accent.opacity(0.95), radius: 3, x: 0, y: 0)
+            Image(systemName: "bell.fill")
+              .font(.system(size: 7.5, weight: .bold))
+              .foregroundColor(expired ? OffGridFumePalette.muted : palette.accent.opacity(0.88))
+            Text("0m")
+              .font(.system(size: 8.5, weight: .bold, design: .monospaced))
+              .tracking(0.3)
+              .foregroundColor(expired ? OffGridFumePalette.muted : OffGridFumePalette.text.opacity(0.85))
+          }
+
+          Spacer(minLength: 4)
+
+          Text("POWER RESERVE")
+            .font(.system(size: 7.5, weight: .semibold, design: .rounded))
+            .tracking(1.6)
+            .foregroundColor(OffGridFumePalette.muted.opacity(0.65))
+
+          Spacer(minLength: 4)
+
+          Text("+\(minutesSet)m")
+            .font(.system(size: 8.5, weight: .semibold, design: .monospaced))
+            .tracking(0.3)
+            .foregroundColor(OffGridFumePalette.muted.opacity(0.9))
+        }
+        .padding(.horizontal, 2)
       }
     }
   }
@@ -325,18 +440,14 @@ private struct OffGridLockScreenLiveActivityView: View {
         endRadius: 210
       )
 
-      VStack(spacing: 10) {
+      VStack(spacing: 11) {
         HStack(spacing: 13) {
-          OffGridBezelProgressDial(
+          OffGridPureFumeDial(
             palette: palette,
             targetDate: state.targetDate,
             timeZone: tz,
-            startDate: startDate,
-            endDate: endDate,
             expired: expired,
-            outerSize: 52,
-            dialSize: 36,
-            showAura: true
+            dialSize: 48
           )
 
           VStack(alignment: .leading, spacing: 3) {
@@ -374,9 +485,9 @@ private struct OffGridLockScreenLiveActivityView: View {
                 .foregroundColor(OffGridFumePalette.text)
             }
 
-            Text("CALIBRE D10 · ALARM 2 (+\(state.minutesSet)m)")
+            Text("CALIBRE D10 · ALARM 2")
               .font(.system(size: 9.5, weight: .semibold, design: .rounded))
-              .tracking(0.6)
+              .tracking(0.7)
               .foregroundColor(OffGridFumePalette.muted)
               .lineLimit(1)
           }
@@ -390,7 +501,7 @@ private struct OffGridLockScreenLiveActivityView: View {
               .foregroundColor(OffGridFumePalette.muted)
           } else {
             Text(timerInterval: startDate...endDate, countsDown: true)
-              .font(.system(size: 25, weight: .bold, design: .monospaced))
+              .font(.system(size: 26, weight: .bold, design: .monospaced))
               .monospacedDigit()
               .foregroundColor(palette.accent)
               .shadow(color: palette.accent.opacity(0.42), radius: 8, x: 0, y: 0)
@@ -398,9 +509,10 @@ private struct OffGridLockScreenLiveActivityView: View {
           }
         }
 
-        OffGridChronographScaleBar(
+        OffGridLinearPowerReserveBar(
           startDate: startDate,
           endDate: endDate,
+          minutesSet: state.minutesSet,
           palette: palette,
           expired: expired
         )
