@@ -1169,7 +1169,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ),
       child: Row(
         children: [
-          FumeDial(time: dt, palette: p, size: 42, onTap: vm.cycleTheme),
+          FumeDial(time: dt, palette: p, size: 42),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -1256,7 +1256,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         children: [
           Row(
             children: [
-              FumeDial(time: dt, palette: p, size: 114, onTap: vm.cycleTheme),
+              FumeDial(time: dt, palette: p, size: 114),
               const SizedBox(width: 18),
               Expanded(
                 child: Column(

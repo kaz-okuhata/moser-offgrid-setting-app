@@ -383,8 +383,6 @@ class WatchViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void cycleTheme() => setTheme(_theme.next());
-
   void setLang(String code) {
     if (!AppStrings.supportedCodes.contains(code)) return;
     _langCode = code;
