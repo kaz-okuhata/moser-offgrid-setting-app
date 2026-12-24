@@ -1558,8 +1558,8 @@
           await sleep(80);
           const r21 = new Uint8Array((await this.chars.info.readValue()).buffer);
           if (r21.length >= 10 && r21[0] === 0x21) {
-            timeFormat24h = !!r21[8];
-            dstEnabled = !!r21[9];
+            dstEnabled = !!r21[8];
+            timeFormat24h = !!r21[9];
           }
           if (r21.length >= 18 && r21[0] === 0x21 && CITY_BY_INDEX[r21[17]]) {
             activeCity = CITY_BY_INDEX[r21[17]];

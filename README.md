@@ -157,7 +157,7 @@ flowchart LR
   end
 
   subgraph Web["Web PWA (web/ · Single HTML)"]
-    SW["Service Worker\nweb/sw.js (offgrid-web-v1.0.0)"]
+    SW["Service Worker\nweb/sw.js (offgrid-web-v1.1.0)"]
     WUI["web/index.html\n5 Tabs · Canvas Wave · Web Audio"]
     SW <--> WUI
   end
@@ -238,7 +238,7 @@ flowchart LR
 | パス | 役割 |
 | :--- | :--- |
 | `web/index.html` | **Off-Grid+ Web 版 (`v1.0.0`)** 本体（5タブ UI・実機 Off-Grid SVG 文字盤・ホロジカルゲージ・Web Speech + Canvas 3層音声波形・兼用AIコンポーザー・`MoserBLE`・37都市・6言語 `I18N`・Web Audio 完了音・`0x180A` 端末情報・ローカル正規表現パーサー） |
-| `web/sw.js` | オフライン Service Worker（Network-first + Cache fallback、`/api/*` 除外）。更新時は必ず `CACHE_NAME`（現在 `offgrid-web-v1.0.0`）をインクリメント |
+| `web/sw.js` | オフライン Service Worker（Network-first + Cache fallback、`/api/*` 除外）。更新時は必ず `CACHE_NAME`（現在 `offgrid-web-v1.1.0`）をインクリメント |
 | `web/manifest.json` / `web/icon.svg` | PWA マニフェスト（`Off-Grid+`）＆実機 Off-Grid フュメ文字盤アイコン |
 | `web/serve.mjs` | 依存ゼロの Node.js 静的配信＋Optional AI プロキシサーバー |
 | `web/test.mjs` | Web 版 CI 自動テスト |
@@ -339,7 +339,7 @@ sequenceDiagram
 | `...a1fd40bcecd9` (`ecd9`) | **アラーム 1 & 2** | **Read**: Write `[0xA0]` → Read **12B**（6B × 2件: `[index, hour, minute, repeat_mask, enabled, 0x00]`）。<br>**Write**: Notify 有効化 → Write **5B** `[index, hour(0-23), minute(0-59), repeat_mask, enabled(0/1)]` → Notify `0xAA`。 |
 | `...a1fd40bcecd8` (`ecd8`) | **GMT 都市（最大6都市）** | **Read**: Write `[0x05]` → Read `[0x15, ts(4B BE), c0(Home), c1..c5]`（空き `0xFF`）。<br>**Write**: Write **11B** `[0x15, unix_ts(4B BE), c0..c5]`。 |
 | `...a1fd40bcecd5` (`ecd5`) | **RTC 同期・24H・DST** | **RTC 同期**: Write **6B** `[y-2000, m, d, utcH, utcM, utcS]`（正秒境界 −35ms 送信）。<br>**24H**: `[0x24, 0/1]`。**Auto DST**: `[0x25, 0/1]`（書込後 220ms 待機して `0x21` 再読込）。 |
-| `...a1fd40bcecdd` (`ecdd`) | **時計ステータス・設定** | **0x20**: `bytes[2..7]` = UTC RTC `[y-2000, m, d, H, M, S]`。<br>**0x21**: `byte[8]`=24H, `byte[9]`=DST, **`byte[17]`=現在表示中のアクティブ都市 index**。 |
+| `...a1fd40bcecdd` (`ecdd`) | **時計ステータス・設定** | **0x20**: `bytes[2..7]` = UTC RTC `[y-2000, m, d, H, M, S]`。<br>**0x21**: **`byte[8]`=DST（0=OFF, 1=ON）、`byte[9]`=24H（0=12H, 1=24H）**（実機ダンプ検証済み）、**`byte[17]`=現在表示中のアクティブ都市 index**。 |
 
 ### 3. GMT 都市インデックス一覧（全37都市）
 
@@ -358,7 +358,14 @@ sequenceDiagram
    - ズレ秒数（`rtcDriftSec`）は `0x20` 読み取り**直後**のタイムスタンプで秒単位比較する（`0x21`/`0x05` 読み取り後に比較すると通信遅延で常に `-1秒` ズレるため禁止）。
 4. **「Home 都市」と「アクティブ表示都市」の違い**
    - 相対アラーム（`+N分後`）は必ず `0x21` `byte[17]` の **アクティブ都市タイムゾーン＋時計 UTC RTC** 基準で計算する。
-5. **iOS ネイティブ版（Flutter 3.50+ / Xcode 27+）の必須ルール**
+5. **【実機ダンプ検証済み】`0x21` の 24H / DST バイト位置（書き込みオペコードと逆順！）**
+   - 書き込みコマンドは `0x24`＝24H、`0x25`＝DST だが、**読み取りレスポンス `0x21` では順番が逆** になっており、実機ダンプ（`21 04 04 00 00 00 00 01 [byte8] [byte9] ... [byte17]`）により以下が確定済み：
+     - **`byte[8]` = Auto DST**（`0x00` OFF / `0x01` ON）
+     - **`byte[9]` = 24H 表示**（`0x00` 12H / `0x01` 24H）
+     - **`byte[17]` = アクティブ表示都市 index**（例：`0x1B` = `27` = `SINGAPORE`）
+   - 絶対に `byte[8]` と `byte[9]` を取り違えないこと（Mobile `moser_protocol.dart`・Web `web/index.html`・回帰テスト `widget_test.dart` すべて実機ダンプ基準で統一済み）。
+   - `writePref`（`...ecd5` への `[0x24/0x25, 0/1]` 書込）後は時計側のレジスタ反映を確実に拾うため最大 3 回リトライ（`350ms → 450ms → 600ms`）で `0x21` を再読込する。また未接続時は設定タブの 24H / DST トグルを無効化し、音声／AI コマンドでも未接続時の仮状態によるスキップを行わず常に明示 `targetValue` で送信する。
+6. **iOS ネイティブ版（Flutter 3.50+ / Xcode 27+）の必須ルール**
    - **100% Swift Package Manager（CocoaPods 不使用）**：`flutter_secure_storage: ^11.2.0` とネイティブ `moser/voice` により CocoaPods 依存を完全排除。SPM 非対応プラグイン（旧 `speech_to_text` 等）を追加しないこと。
    - **Flutter 3.50+ Import**：`package:flutter/material.dart` ではなく `package:material_ui/material_ui.dart` を使用。
    - **SFSpeechRecognizer**：コールバックと無音タイマー（1.6s）は必ず `DispatchQueue.main.async` 上で実行すること。
@@ -371,7 +378,7 @@ sequenceDiagram
      - BLE `0x180A` の `Serial`（`0x2A25`）は実機でハードウェア番号と同じ値が返るため、Watch Device Info では非表示を維持すること。
      - **App Store 審査 & セキュリティ対応**：`PrivacyInfo.xcprivacy`（`Runner.app` バンドル済み）、`ITSAppUsesNonExemptEncryption = false`、`TARGETED_DEVICE_FAMILY = 1`（iPhone 専用）、縦画面固定（Portrait のみ）、6言語 `InfoPlist.strings`（`Runner.app` バンドル済み）、`PRIVACY.md`、`SUPPORT.md`、`SECURITY.md`、iOS Keychain `first_unlock_this_device`、Android `allowBackup="false"` & `usesCleartextTraffic="false"`、Tip Jar は StoreKit 実価格取得時のみ表示、ダーク `LaunchScreen.storyboard`、仮想時計 **Demo Mode（`Calibre D10 (Demo)`）**、BLE `connectionState` 自動切断検知、UI 文言の第三者商標非使用を維持すること。
      - `web/index.html` 更新時は必ず `web/sw.js` の `CACHE_NAME` をインクリメントすること。
-6. **【`v1.1.0` 必須不変条件】WidgetKit / Live Activity / 天文コンプリケーション引き継ぎ仕様**
+7. **【`v1.1.0` 必須不変条件】WidgetKit / Live Activity / 天文コンプリケーション引き継ぎ仕様**
    - **App Group ID の完全分離（個人情報保護）**: `OFFGRID_APP_GROUP_ID` は `Debug.xcconfig` / `Release.xcconfig` にプレースホルダ（`group.com.offgridplus.app`）のみ置き、個人用 App Group ID は必ず `.gitignore` 済みの `mobile/ios/Flutter/LocalSigning.xcconfig` に記載すること。`Runner.entitlements` と `OffGridWidgetExtension.entitlements` の双方で `$(OFFGRID_APP_GROUP_ID)` を参照する。`PrivacyInfo.xcprivacy` には App Group `UserDefaults` 用に `1C8F.1` を宣言済み。
    - **WidgetKit リロード同期（`chronod` 対策）**:
      - `OffGridSharedSnapshot.widgetVisibleEquals` でウィジェット表示項目のみを比較し、**起動・BLE接続・バッテリー更新では `reloadAllTimelines()` を即撃ちせず `hasPendingWidgetReload = true` として `sceneWillResignActive` に集約**（`UIApplication.shared.beginBackgroundTask` で XPC 送信完了を保護）。

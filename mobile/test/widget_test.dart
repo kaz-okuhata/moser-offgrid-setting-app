@@ -79,13 +79,20 @@ void main() {
 
       final r21 = List<int>.filled(18, 0);
       r21[0] = 0x21;
-      r21[8] = 1; // 24H
-      r21[9] = 0; // DST off
+      r21[8] = 0; // DST off (hardware-verified: byte[8] = DST)
+      r21[9] = 1; // 24H on (hardware-verified: byte[9] = 24H)
       r21[17] = 31; // TOKYO
       final settings = MoserProtocol.parseSettingsResponse(r21);
       expect(settings.timeFormat24h, isTrue);
       expect(settings.dstEnabled, isFalse);
       expect(settings.activeCity?.name, 'TOKYO');
+
+      // Live Calibre D10 hardware capture: 24H=ON (byte[9]=0x01), DST=OFF (byte[8]=0x00), SINGAPORE (0x1b=27)
+      final live21 = [0x21, 0x04, 0x04, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x08, 0x01, 0x09, 0x35, 0x20, 0x01, 0x1b, 0x00, 0x0e];
+      final liveSettings = MoserProtocol.parseSettingsResponse(live21);
+      expect(liveSettings.dstEnabled, isFalse);
+      expect(liveSettings.timeFormat24h, isTrue);
+      expect(liveSettings.activeCity?.name, 'SINGAPORE');
     });
 
     test('parseNaturalLanguage handles 6 languages offline', () {

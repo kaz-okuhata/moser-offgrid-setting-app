@@ -120,15 +120,16 @@ class MoserProtocol {
     }
   }
 
-  /// Parse 0x21 User Settings response: byte[8]=24H, byte[9]=DST, byte[17]=activeCityIndex.
+  /// Parse 0x21 User Settings response (hardware-verified via live Calibre D10 dump):
+  /// byte[8]=DST (0=OFF, 1=ON), byte[9]=24H (0=12H, 1=24H), byte[17]=activeCityIndex.
   static ({bool? timeFormat24h, bool? dstEnabled, GmtCity? activeCity}) parseSettingsResponse(
     List<int> raw,
   ) {
     if (raw.length < 10 || raw[0] != 0x21) {
       return (timeFormat24h: null, dstEnabled: null, activeCity: null);
     }
-    final is24h = raw[8] != 0;
-    final isDst = raw[9] != 0;
+    final isDst = raw[8] != 0;
+    final is24h = raw[9] != 0;
     final activeCity = raw.length >= 18 ? kCityByIndex[raw[17]] : null;
     return (timeFormat24h: is24h, dstEnabled: isDst, activeCity: activeCity);
   }

@@ -1278,16 +1278,12 @@ class WatchViewModel extends ChangeNotifier {
           await saveCities(picker: picker);
         }
       case NaturalCommandType.set24h:
-        if (cmd.enabled != null && cmd.enabled != _is24h) {
-          await togglePref(is24hPref: true, picker: picker);
-        } else {
-          _setStatus(strings.msgPrefsOk, StatusKind.ok);
+        if (cmd.enabled != null) {
+          await togglePref(is24hPref: true, targetValue: cmd.enabled, picker: picker);
         }
       case NaturalCommandType.setDst:
-        if (cmd.enabled != null && cmd.enabled != _isDst) {
-          await togglePref(is24hPref: false, picker: picker);
-        } else {
-          _setStatus(strings.msgPrefsOk, StatusKind.ok);
+        if (cmd.enabled != null) {
+          await togglePref(is24hPref: false, targetValue: cmd.enabled, picker: picker);
         }
       case NaturalCommandType.syncTime:
         await syncRtc(picker: picker);
@@ -1324,11 +1320,11 @@ class WatchViewModel extends ChangeNotifier {
           await saveCities(picker: picker);
         }
       case 'set_pref':
-        if (act.timeFormat24h != null && act.timeFormat24h != _is24h) {
-          await togglePref(is24hPref: true, picker: picker);
+        if (act.timeFormat24h != null) {
+          await togglePref(is24hPref: true, targetValue: act.timeFormat24h, picker: picker);
         }
-        if (act.dstEnabled != null && act.dstEnabled != _isDst) {
-          await togglePref(is24hPref: false, picker: picker);
+        if (act.dstEnabled != null) {
+          await togglePref(is24hPref: false, targetValue: act.dstEnabled, picker: picker);
         }
       case 'sync_time':
         await syncRtc(picker: picker);

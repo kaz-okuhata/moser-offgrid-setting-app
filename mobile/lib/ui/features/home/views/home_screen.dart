@@ -2533,11 +2533,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   title: s.pref24h,
                   subtitle: s.pref24hSub,
                   p: p,
-                  trailing: _buildMoserSwitch(
-                    key: const ValueKey('pref-24h-switch'),
-                    value: vm.is24h,
-                    accent: p.accent,
-                    onChanged: (v) => vm.togglePref(is24hPref: true, targetValue: v, picker: _pickWatchDialog),
+                  trailing: Opacity(
+                    opacity: vm.isConnected ? 1.0 : 0.35,
+                    child: IgnorePointer(
+                      ignoring: !vm.isConnected,
+                      child: _buildMoserSwitch(
+                        key: const ValueKey('pref-24h-switch'),
+                        value: vm.is24h,
+                        accent: p.accent,
+                        onChanged: (v) => vm.togglePref(is24hPref: true, targetValue: v, picker: _pickWatchDialog),
+                      ),
+                    ),
                   ),
                 ),
                 const Divider(color: MoserPalette.border),
@@ -2546,11 +2552,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   title: s.prefDst,
                   subtitle: s.prefDstSub,
                   p: p,
-                  trailing: _buildMoserSwitch(
-                    key: const ValueKey('pref-dst-switch'),
-                    value: vm.isDst,
-                    accent: p.accent,
-                    onChanged: (v) => vm.togglePref(is24hPref: false, targetValue: v, picker: _pickWatchDialog),
+                  trailing: Opacity(
+                    opacity: vm.isConnected ? 1.0 : 0.35,
+                    child: IgnorePointer(
+                      ignoring: !vm.isConnected,
+                      child: _buildMoserSwitch(
+                        key: const ValueKey('pref-dst-switch'),
+                        value: vm.isDst,
+                        accent: p.accent,
+                        onChanged: (v) => vm.togglePref(is24hPref: false, targetValue: v, picker: _pickWatchDialog),
+                      ),
+                    ),
                   ),
                 ),
                 const Divider(color: MoserPalette.border),

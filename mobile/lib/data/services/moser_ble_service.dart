@@ -454,8 +454,16 @@ class MoserBleService {
       MoserProtocol.buildPrefPayload(is24hPref: is24hPref, enabled: enabled),
       withoutResponse: false,
     );
-    await Future<void>.delayed(const Duration(milliseconds: 220));
-    return readWatchStatus();
+    // Calibre D10 can take >220ms to commit 0x24/0x25 into the 0x21 status register.
+    // Poll up to 3 times so we catch the committed state without snapping the toggle back.
+    WatchStatus status = const WatchStatus();
+    for (final waitMs in const [350, 450, 600]) {
+      await Future<void>.delayed(Duration(milliseconds: waitMs));
+      status = await readWatchStatus();
+      final actual = is24hPref ? status.timeFormat24h : status.dstEnabled;
+      if (actual == enabled) break;
+    }
+    return status;
   }
 
   Future<WatchStatus> syncRtc() async {

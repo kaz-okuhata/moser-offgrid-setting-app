@@ -154,7 +154,7 @@ flowchart LR
   end
 
   subgraph Web["Web PWA (web/ · Single HTML)"]
-    SW["Service Worker\nweb/sw.js (offgrid-web-v1.0.0)"]
+    SW["Service Worker\nweb/sw.js (offgrid-web-v1.1.0)"]
     WUI["web/index.html\n5 Tabs · Canvas Wave · Web Audio"]
     SW <--> WUI
   end
@@ -229,7 +229,7 @@ flowchart LR
 | Path | Purpose |
 | :--- | :--- |
 | `web/index.html` | **Off-Grid+ Web Edition (`v1.0.0`)** — 5-tab UI, authentic Off-Grid SVG dial, horological gauge, Web Speech + Canvas 3-layer waveform, morphing AI composer, `MoserBLE`, 37 cities, 6-language `I18N`, Web Audio chime, `0x180A` device info, offline NL regex parser |
-| `web/sw.js` | Offline Service Worker (Network-first + Cache fallback, skips `/api/*`). Always bump `CACHE_NAME` (currently `offgrid-web-v1.0.0`) on updates |
+| `web/sw.js` | Offline Service Worker (Network-first + Cache fallback, skips `/api/*`). Always bump `CACHE_NAME` (currently `offgrid-web-v1.1.0`) on updates |
 | `web/manifest.json` / `web/icon.svg` | PWA manifest (`Off-Grid+`) & Off-Grid Fumé dial icon |
 | `web/serve.mjs` | Zero-dependency Node.js static + optional AI proxy server |
 | `web/test.mjs` | Automated Web CI test suite |
@@ -302,7 +302,7 @@ flowchart LR
 | `...a1fd40bcecd9` (`ecd9`) | **Alarms 1 & 2** | **Read**: Write `[0xA0]` → Read **12B** (2 × 6B: `[index, hour, minute, repeat_mask, enabled, 0x00]`).<br>**Write**: Enable Notify → Write **5B** `[index, hour, minute, repeat_mask, enabled]` → Notify `0xAA`. |
 | `...a1fd40bcecd8` (`ecd8`) | **GMT Cities (up to 6)** | **Read**: Write `[0x05]` → Read `[0x15, ts(4B BE), c0(Home), c1..c5]` (`0xFF` = empty).<br>**Write**: Write **11B** `[0x15, unix_ts(4B BE), c0..c5]`. |
 | `...a1fd40bcecd5` (`ecd5`) | **RTC / 24H / DST** | **RTC Sync**: Write **6B** `[y-2000, m, d, utcH, utcM, utcS]` (aligned to whole-second boundary −35ms).<br>**24H**: `[0x24, 0/1]`. **Auto DST**: `[0x25, 0/1]` (wait 220ms before reading `0x21`). |
-| `...a1fd40bcecdd` (`ecdd`) | **Status & Settings** | **0x20**: `bytes[2..7]` = UTC RTC `[y-2000, m, d, H, M, S]`.<br>**0x21**: `byte[8]`=24H, `byte[9]`=DST, **`byte[17]`=Active City Index**. |
+| `...a1fd40bcecdd` (`ecdd`) | **Status & Settings** | **0x20**: `bytes[2..7]` = UTC RTC `[y-2000, m, d, H, M, S]`.<br>**0x21**: **`byte[8]`=DST (0=OFF, 1=ON), `byte[9]`=24H (0=12H, 1=24H)** (hardware-verified), **`byte[17]`=Active City Index**. |
 
 ### 2. Critical Hardware-Verified Invariants & Pitfalls
 
@@ -310,13 +310,20 @@ flowchart LR
 2. **Hardware-Verified One-Shot Alarm (`Once`)**: Live testing confirmed **`[index, hour, minute, 0x00, 1]` (`mask=0x00, enabled=1`) is accepted (`0xAA`) AND rings once** at the scheduled time. Because `enabled` remains `1` after ringing, both Web and Mobile store expiry metadata locally and automatically turn Alarm 2 OFF on next reconnect after expiration.
 3. **Whole-Second Boundary RTC Sync (`±0s`)**: Because the watch RTC write packet has 1-second resolution (truncates ms), wait until `nextWholeSecond - 35ms` before writing `nextWholeSecond`. Measure `rtcDriftSec` immediately when `0x20` read returns (integer-second delta), never after `0x21`/`0x05` reads.
 4. **Active City vs. Home City**: Relative alarms (`+N min`) must always compute target time using `0x21 byte[17]` (active displayed city) + watch UTC RTC.
-5. **Flutter 3.50+ & iOS SPM Rules**:
+5. **Hardware-Verified `0x21` Byte Order for 24H & DST (Opposite of Write Opcodes!)**:
+   - Write opcodes on `...ecd5` are `0x24` = 24H and `0x25` = Auto DST, **but in the `0x21` read response their byte order is reversed** (verified against live Calibre D10 hex captures `21 04 04 00 00 00 00 01 [byte8] [byte9] ... [byte17]`):
+     - **`byte[8]` = Auto DST** (`0x00` OFF / `0x01` ON)
+     - **`byte[9]` = 24H Format** (`0x00` 12H / `0x01` 24H)
+     - **`byte[17]` = Active City Index** (e.g., `0x1B` = `27` = `SINGAPORE`)
+   - NEVER swap `byte[8]` and `byte[9]` back (verified across `mobile/lib/domain/models/moser_protocol.dart`, `web/index.html`, and `mobile/test/widget_test.dart`).
+   - `MoserBleService.writePref` polls `0x21` up to 3 times (`350ms → 450ms → 600ms`) after writing `0x24`/`0x25` so the committed state is always read back cleanly; Settings disables the 24H/DST switches while disconnected; voice/AI commands always send explicit `targetValue` without skipping against pre-connection defaults.
+6. **Flutter 3.50+ & iOS SPM Rules**:
    - **100% Swift Package Manager (0 CocoaPods)**: Keep `flutter_secure_storage: ^11.2.0` and native `moser/voice`. Do not add CocoaPods-only plugins.
    - Use `package:material_ui/material_ui.dart` (Flutter 3.50+).
    - Dispatch all `SFSpeechRecognizer` callbacks and `Timer` on `DispatchQueue.main.async`.
    - Always check characteristic bindings in `connectAndAuth` even when `device.isConnected` is already true (`systemDevices`).
    - **UI/UX, Security & App Store Review Invariants**: Keep the dial calligraphic logo as **`Off-Grid+`** and header as **`OFF-GRID+ / Calibre D10 Companion`** (IP-safe, no third-party brand names in UI strings); keep all buttons, toggles, badges, and waves unified to the **Dark Luminous Glass + Active Fumé Theme** design language; avoid `AnimatedSwitcher` on tab switches; keep API keys write-only in Keychain (`first_unlock_this_device`) / Keystore, enforce `https://` on Custom AI endpoints (except `localhost`/`127.0.0.1`), enforce Android `allowBackup="false"` & `usesCleartextTraffic="false"`, and keep `m1_user_id` behind View/Edit mode; keep BLE `0x180A` `Serial` (`0x2A25`) hidden in Watch Device Info; hide Tip Jar card when offline or StoreKit products are unavailable; maintain `PrivacyInfo.xcprivacy` & 6-language `InfoPlist.strings` bundled in `Runner.app`, `ITSAppUsesNonExemptEncryption = false`, `TARGETED_DEVICE_FAMILY = 1` (iPhone-only), Portrait-only orientation, `LocalSigning.xcconfig` separation, `PRIVACY.md`, `SUPPORT.md`, `SECURITY.md`, dark `LaunchScreen`, virtual watch **Demo Mode**, and BLE `connectionState` auto-disconnect; bump `web/sw.js` `CACHE_NAME` whenever `web/index.html` changes.
-6. **`v1.1.0` iOS WidgetKit, Live Activity & Ephemeris Invariants**:
+7. **`v1.1.0` iOS WidgetKit, Live Activity & Ephemeris Invariants**:
    - **App Group ID Separation (Privacy)**: Keep only placeholder `OFFGRID_APP_GROUP_ID = group.com.offgridplus.app` in tracked `Debug.xcconfig` / `Release.xcconfig`; put personal App Group IDs exclusively in gitignored `mobile/ios/Flutter/LocalSigning.xcconfig`. Both `Runner.entitlements` and `OffGridWidgetExtension.entitlements` reference `$(OFFGRID_APP_GROUP_ID)`. `PrivacyInfo.xcprivacy` declares `1C8F.1` for App Group `UserDefaults`.
    - **WidgetKit Reload Synchronization (`chronod` Reliability)**:
      - Compare only rendered widget fields via `OffGridSharedSnapshot.widgetVisibleEquals`; defer non-theme updates (startup / BLE connect / battery) to a single flush in `SceneDelegate.sceneWillResignActive` wrapped in `UIApplication.shared.beginBackgroundTask` so XPC delivery completes before suspension.
