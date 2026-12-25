@@ -51,10 +51,10 @@
 | **04** | **GMT 昼夜＆営業時間表示・3D 天球儀 Watch Passport** | GMT タブの各都市に **NOAA 実測の昼夜アイコン（太陽／月）と現地ビジネス時間帯（9:00–18:00）ドット** を追加。Home 都市切替のたびに都市と大圏フライト距離（**`km / mi` 切替**・最大 2,000 件／50 年分）を自動記録し、指で 360° 回転＆ピンチズームできる **3D アンティーク天球儀＋ソフト・トワイライト昼夜影＋季節星座＋今日のムーンフェイス** 付きの **「Annual Journey Card（`Fumé` / `Noir` 装丁）」** を 3× 高精細 PNG で保存・共有できます。 |
 
 <p align="center">
-  <img src="./docs/v1.1.1-watch-passport.svg?v=2" alt="Off-Grid+ v1.1.1 Watch Passport — Interactive 3D Celestial Globe, Antique Moon Face, Fumé & Noir Annual Journey Cards, GMT Day/Night" width="100%" />
+  <img src="./docs/v1.1.1-watch-passport.svg?v=3" alt="Off-Grid+ v1.1.1 Watch Passport — Interactive 3D Celestial Globe, Antique Moon Face, Fumé & Noir Annual Journey Cards, GMT Day/Night" width="100%" />
 </p>
 
-> **世界に 1,000 人未満の限定時計オーナーへ贈る、10 年先まで色褪せない旅のアーカイブ。**  
+> **世界限定 2,000 本（Blue PVD 1,000 本 · Black PVD 1,000 本）のオーナーへ贈る、10 年先まで色褪せない旅のアーカイブ。**  
 > 衛星写真も通信も使わず、漆黒エナメルと燻し銀の 6 大陸・大気越しに溶け込むソフトな昼夜半影・宇宙へせり上がる立体フライトアークを完全オフラインで 120fps 描画。左のリアルタイム文字盤と右のアンティーク・ムーンフェイスが左右対称に並び、過去の各フライトには「その日の夜に浮かんでいた月」まで静かに刻まれます。
 
 ---

@@ -51,10 +51,10 @@ An offline-first **Native iOS & Android App (Flutter)** and **Self-Hosted Web Bl
 | **04** | **GMT Day/Night & 3D Celestial Watch Passport** | Upgrades every GMT city row with **offline NOAA sunrise/sunset day-night icons + local business-hours (9:00–18:00) dot**. Automatically chronicles every Home city transition with great-circle flight distance (**`km` / `mi` toggle**, 2,000-trip / 50-year archive) on an interactive **3D Antique Celestial Globe** (pinch zoom, soft twilight penumbra, seasonal constellation, live miniature dial paired with today's Antique Moon Face, and `Fumé` / `Noir` finishes) exported at your exact 3D angle via native iOS Share Sheet. |
 
 <p align="center">
-  <img src="./docs/v1.1.1-watch-passport.svg?v=2" alt="Off-Grid+ v1.1.1 Watch Passport — Interactive 3D Celestial Globe, Antique Moon Face, Fumé & Noir Annual Journey Cards, GMT Day/Night" width="100%" />
+  <img src="./docs/v1.1.1-watch-passport.svg?v=3" alt="Off-Grid+ v1.1.1 Watch Passport — Interactive 3D Celestial Globe, Antique Moon Face, Fumé & Noir Annual Journey Cards, GMT Day/Night" width="100%" />
 </p>
 
-> **A timeless travel archive crafted for collectors of an ultra-limited timepiece.**  
+> **A timeless travel archive crafted for owners of the 2,000-piece limited Streamliner Off-Grid (1,000 Blue PVD · 1,000 Black PVD).**  
 > Zero satellite tiles, zero maps watermarks, 100% offline. Spin and pinch-zoom a pitch-obsidian & smoked-pewter 3D globe wrapped in a soft atmospheric twilight shadow, elevated spherical flight arcs, and your current seasonal constellation—crowned by a live miniature dial paired symmetrically with today's Antique Moon Face, plus each past trip's exact historical moon phase.
 
 ---

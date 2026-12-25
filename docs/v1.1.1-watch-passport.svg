@@ -291,7 +291,7 @@
 
   <!-- Highlights Footer Box -->
   <rect x="744" y="486" width="320" height="94" rx="14" fill="#090e18" stroke="rgba(56,189,248,0.25)"/>
-  <text x="760" y="508" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">CRAFTED FOR COLLECTORS (&lt;1,000 PIECES)</text>
+  <text x="760" y="508" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">CRAFTED FOR COLLECTORS (2 × 1,000 PIECES)</text>
   <text x="760" y="527" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.2">• 100% offline 3D globe · Zero Apple Maps telemetry</text>
   <text x="760" y="544" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.2">• Pinch zoom + scroll lock · Deduplicated flight arcs</text>
   <text x="760" y="561" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.2">• Accidental-return 10m undo + delete confirmation</text>
