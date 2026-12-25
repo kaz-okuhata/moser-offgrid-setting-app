@@ -34,6 +34,7 @@ class TravelJournalSheet extends StatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      enableDrag: false,
       backgroundColor: MoserPalette.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -69,6 +70,16 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
   double _mapScale = 1.0;
   double _baseMapScale = 1.0;
   Offset _mapPan = Offset.zero;
+
+  // Lock parent scroll while finger(s) touch the globe/map so gestures never fight.
+  int _mapPointerCount = 0;
+
+  void _onMapPointerDelta(int delta) {
+    final next = (_mapPointerCount + delta).clamp(0, 10);
+    if (next != _mapPointerCount) {
+      setState(() => _mapPointerCount = next);
+    }
+  }
 
   @override
   void initState() {
@@ -508,7 +519,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 16, 10),
+                padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
                 child: Row(
                   children: [
                     Expanded(
@@ -553,6 +564,12 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
                           _segPill('mi', useMiles, p.accent, () => widget.vm.setUseMiles(true)),
                         ],
                       ),
+                    ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded, size: 20, color: MoserPalette.muted),
                     ),
                   ],
                 ),
@@ -606,6 +623,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
               Expanded(
                 child: ListView(
                   controller: scrollCtrl,
+                  physics: _mapPointerCount > 0 ? const NeverScrollableScrollPhysics() : null,
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
                   children: [
                     // Annual Keepsake Card (RepaintBoundary for 3x PNG share at the user's exact 3D globe angle!)
@@ -627,6 +645,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
                         onToggle3D: () => setState(() => _is3D = !_is3D),
                         onZoomIn: () => _stepZoom(1.35),
                         onZoomOut: () => _stepZoom(1 / 1.35),
+                        onMapPointerDelta: _onMapPointerDelta,
                         onScaleStart: _handleScaleStart,
                         onScaleUpdate: _handleScaleUpdate,
                         onScaleEnd: _handleScaleEnd,
@@ -883,6 +902,7 @@ class _AnnualJourneyCard extends StatelessWidget {
     required this.onToggle3D,
     required this.onZoomIn,
     required this.onZoomOut,
+    required this.onMapPointerDelta,
     required this.onScaleStart,
     required this.onScaleUpdate,
     required this.onScaleEnd,
@@ -904,6 +924,7 @@ class _AnnualJourneyCard extends StatelessWidget {
   final VoidCallback onToggle3D;
   final VoidCallback onZoomIn;
   final VoidCallback onZoomOut;
+  final void Function(int delta) onMapPointerDelta;
   final GestureScaleStartCallback onScaleStart;
   final GestureScaleUpdateCallback onScaleUpdate;
   final GestureScaleEndCallback onScaleEnd;
@@ -1048,40 +1069,45 @@ class _AnnualJourneyCard extends StatelessWidget {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onScaleStart: onScaleStart,
-                              onScaleUpdate: onScaleUpdate,
-                              onScaleEnd: onScaleEnd,
-                              onDoubleTap: onGlobeDoubleTap,
-                              child: is3D
-                                  ? CustomPaint(
-                                      painter: _HorologicalGlobePainter(
-                                        summary: summary,
-                                        rotLon: rotLon,
-                                        rotLat: rotLat,
-                                        globeScale: globeScale,
-                                        accent: accent,
-                                        accent2: accent2,
-                                        isNoir: isNoir,
-                                        nowUtc: DateTime.now().toUtc(),
-                                      ),
-                                    )
-                                  : Transform.translate(
-                                      offset: mapPan,
-                                      child: Transform.scale(
-                                        scale: mapScale,
-                                        child: CustomPaint(
-                                          painter: _WorldRouteArcPainter(
-                                            summary: summary,
-                                            accent: accent,
-                                            accent2: accent2,
-                                            isNoir: isNoir,
-                                            maxLabels: mapScale > 1.35 ? 12 : 7,
+                            Listener(
+                              onPointerDown: (_) => onMapPointerDelta(1),
+                              onPointerUp: (_) => onMapPointerDelta(-1),
+                              onPointerCancel: (_) => onMapPointerDelta(-1),
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onScaleStart: onScaleStart,
+                                onScaleUpdate: onScaleUpdate,
+                                onScaleEnd: onScaleEnd,
+                                onDoubleTap: onGlobeDoubleTap,
+                                child: is3D
+                                    ? CustomPaint(
+                                        painter: _HorologicalGlobePainter(
+                                          summary: summary,
+                                          rotLon: rotLon,
+                                          rotLat: rotLat,
+                                          globeScale: globeScale,
+                                          accent: accent,
+                                          accent2: accent2,
+                                          isNoir: isNoir,
+                                          nowUtc: DateTime.now().toUtc(),
+                                        ),
+                                      )
+                                    : Transform.translate(
+                                        offset: mapPan,
+                                        child: Transform.scale(
+                                          scale: mapScale,
+                                          child: CustomPaint(
+                                            painter: _WorldRouteArcPainter(
+                                              summary: summary,
+                                              accent: accent,
+                                              accent2: accent2,
+                                              isNoir: isNoir,
+                                              maxLabels: mapScale > 1.35 ? 12 : 7,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
+                              ),
                             ),
                             if (!capturing)
                               Positioned(
