@@ -27,7 +27,7 @@
   &nbsp;·&nbsp;
   <a href="https://kaz-okuhata.github.io/offgrid-plus/"><strong>紹介ページ &amp; 24秒デモ動画を見る</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest"><strong>Android ベータ APK</strong></a>
+  <a href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest"><strong>Android 版 APK</strong></a>
 </p>
 
 **H. Moser & Cie. Streamliner Off-Grid（Calibre D10 / Sequent 基盤）** を、公式アプリなし・バックエンド不要・完全オフラインで操作できる **ネイティブ iOS / Android アプリ（Flutter）＋ セルフホスト Web Bluetooth PWA** スイートです。
@@ -249,7 +249,7 @@ flowchart LR
 
 ### モバイル版（iOS / Android）
 - **iOS（App Store 公開中）**: **[App Store から Off-Grid+ をダウンロード](https://apps.apple.com/app/id6850928474)**（開発者ビルドは `mobile/ios/Runner.xcodeproj` を Xcode で開く・100% SwiftPM）
-- **Android（ベータ・実機未検証）**: GitHub Releases の `v1.1.0` から **`offgrid-plus-v1.1.0-android.apk`** をダウンロードしてインストール（※iOS 実機で動作確認済み、Android は CI ビルド検証のみのベータ配布です）
+- **Android（実機検証済み APK）**: GitHub Releases から最新の Android Release APK（`offgrid-plus-*-android.apk`）をダウンロードしてインストール（iOS / Android ともに実機で BLE・音声・通知・Watch Passport 共有の動作確認済み）
 
 ### Web 版（セルフホスト・開発者向け / ブラウザ PWA）
 > **ご注意**: Web 版は一般向けの常時公開サーバーを提供していません。ご自身の PC（ローカル Node.js）または Railway 等へセルフホスト（デプロイ＆Basic 認証設定）して利用する開発者向けエディションです。そのまま使いたい場合は **iOS / Android モバイル版** をご利用ください。

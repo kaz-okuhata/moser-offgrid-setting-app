@@ -27,7 +27,7 @@
   &nbsp;·&nbsp;
   <a href="https://kaz-okuhata.github.io/offgrid-plus/"><strong>Explore Landing Page &amp; 24s Demo Video</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest"><strong>Android Beta APK</strong></a>
+  <a href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest"><strong>Android APK</strong></a>
 </p>
 
 An offline-first **Native iOS & Android App (Flutter)** and **Self-Hosted Web Bluetooth PWA** suite for controlling the **H. Moser & Cie. Streamliner Off-Grid (Calibre D10 / Sequent platform)** directly from your phone or desktop—no official app and no backend required for BLE.
@@ -246,7 +246,7 @@ flowchart LR
 
 ### Mobile Native Edition (iOS / Android)
 - **iOS (Live on App Store)**: **[Download Off-Grid+ on the App Store](https://apps.apple.com/app/id6850928474)** *(or open `mobile/ios/Runner.xcodeproj` in Xcode — 100% Swift Package Manager, zero CocoaPods)*.
-- **Android (Beta — untested on physical hardware)**: Download **`offgrid-plus-v1.1.0-android.apk`** from GitHub Releases (`v1.1.0`). *(Verified on physical iOS hardware; Android APK is CI-built community beta.)*
+- **Android (Hardware-Verified Release APK)**: Download the latest Android Release APK (`offgrid-plus-*-android.apk`) from GitHub Releases *(verified on both physical iOS and Android hardware for BLE, voice, notifications, and Watch Passport sharing).*
 
 ### Web Edition (Self-Hosted / For Developers)
 > **Note**: No public hosted Web URL is provided. The Web edition requires self-hosting on your own Node.js environment or Railway (with your own Basic Auth credentials). End users who want an install-and-go experience should use the **iOS / Android Native Edition**.
