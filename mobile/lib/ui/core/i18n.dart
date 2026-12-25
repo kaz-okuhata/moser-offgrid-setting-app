@@ -63,6 +63,13 @@ class AppStrings {
     required this.travelApplyBtn,
     required this.prefTravelNotify,
     required this.prefTravelNotifySub,
+    required this.telemetryTitle,
+    required this.telemetryDriftLabel,
+    required this.telemetryBatteryLabel,
+    required this.telemetryAvgLabel,
+    required this.telemetryRateLabel,
+    required this.telemetryEmptyHint,
+    required this.telemetryClearBtn,
     required this.prefRtc,
     required this.prefRtcSub,
     required this.syncNow,
@@ -205,6 +212,13 @@ class AppStrings {
   final String travelApplyBtn;
   final String prefTravelNotify;
   final String prefTravelNotifySub;
+  final String telemetryTitle;
+  final String telemetryDriftLabel;
+  final String telemetryBatteryLabel;
+  final String telemetryAvgLabel;
+  final String telemetryRateLabel;
+  final String telemetryEmptyHint;
+  final String telemetryClearBtn;
   final String prefRtc;
   final String prefRtcSub;
   final String syncNow;
@@ -285,6 +299,24 @@ class AppStrings {
   final String tipThanks;
   final String tipPending;
   final String tipUnavailable;
+
+  String telemetryEstDays(int days) => switch (code) {
+        'ja' => '推定残り 約$days日',
+        'fr' => 'Env. ${days}j rest.',
+        'de' => 'Ca. ${days}T übrig',
+        'it' => 'Circa ${days}g',
+        'es' => 'Aprox. ${days}d',
+        _ => 'Est. ~${days}d left',
+      };
+
+  String telemetryRecords(int count) => switch (code) {
+        'ja' => '$count件記録',
+        'fr' => '$count mesures',
+        'de' => '$count Einträge',
+        'it' => '$count record',
+        'es' => '$count registros',
+        _ => '$count logs',
+      };
 
   String msgAiParsing(String provider, String model) => switch (code) {
         'ja' => '$provider ($model) で解析中...',
@@ -529,6 +561,13 @@ class AppStrings {
       travelApplyBtn: 'ホームに設定',
       prefTravelNotify: 'タイムゾーン変更を通知',
       prefTravelNotifySub: 'フライト後の基地局切替で着陸直後に通知（位置座標は端末内のみ）',
+      telemetryTitle: 'クロノメーター精度＆バッテリー履歴',
+      telemetryDriftLabel: '精度ズレ',
+      telemetryBatteryLabel: 'バッテリー',
+      telemetryAvgLabel: '平均',
+      telemetryRateLabel: '日差',
+      telemetryEmptyHint: '時計に接続するたびに時刻ズレとバッテリー推移を端末内へ自動記録します。',
+      telemetryClearBtn: '履歴をクリア',
       prefRtc: '内部時刻 (RTC) 同期',
       prefRtcSub: 'UTC時刻をこの端末に合わせる',
       syncNow: '今すぐ同期',
@@ -687,6 +726,13 @@ class AppStrings {
       travelApplyBtn: 'Set Home',
       prefTravelNotify: 'Timezone Change Alert',
       prefTravelNotifySub: 'Notify upon landing via cell-tower change (on-device only)',
+      telemetryTitle: 'Chronometer & Power Reserve Log',
+      telemetryDriftLabel: 'RTC Drift',
+      telemetryBatteryLabel: 'Power Reserve',
+      telemetryAvgLabel: 'Avg',
+      telemetryRateLabel: 'Rate',
+      telemetryEmptyHint: 'Automatically logs RTC drift and battery levels locally each time you connect.',
+      telemetryClearBtn: 'Clear Log',
       prefRtc: 'Sync Internal Clock (RTC)',
       prefRtcSub: 'Match watch UTC time to this device',
       syncNow: 'Sync Now',
@@ -845,6 +891,13 @@ class AppStrings {
       travelApplyBtn: 'Appliquer',
       prefTravelNotify: 'Alerte changement de fuseau',
       prefTravelNotifySub: 'Notification dès l’atterrissage via changement d’antenne (local)',
+      telemetryTitle: 'Précision & Réserve de marche',
+      telemetryDriftLabel: 'Écart RTC',
+      telemetryBatteryLabel: 'Batterie',
+      telemetryAvgLabel: 'Moy.',
+      telemetryRateLabel: 'Marche',
+      telemetryEmptyHint: 'Enregistre localement l’écart RTC et la batterie à chaque connexion.',
+      telemetryClearBtn: 'Effacer',
       prefRtc: 'Synchroniser l\'heure (RTC)',
       prefRtcSub: 'Aligner l\'heure UTC sur cet appareil',
       syncNow: 'Synchroniser',
@@ -1003,6 +1056,13 @@ class AppStrings {
       travelApplyBtn: 'Übernehmen',
       prefTravelNotify: 'Zeitzonen-Hinweis',
       prefTravelNotifySub: 'Mitteilung direkt nach Landung per Funkzellenwechsel (lokal)',
+      telemetryTitle: 'Chronometer- & Gangreserve-Log',
+      telemetryDriftLabel: 'RTC-Gang',
+      telemetryBatteryLabel: 'Batterie',
+      telemetryAvgLabel: 'Ø',
+      telemetryRateLabel: 'Gang/Tag',
+      telemetryEmptyHint: 'Speichert RTC-Abweichung und Akkustand lokal bei jeder Verbindung.',
+      telemetryClearBtn: 'Löschen',
       prefRtc: 'Uhrzeit synchronisieren (RTC)',
       prefRtcSub: 'UTC-Zeit mit diesem Gerät abgleichen',
       syncNow: 'Jetzt sync',
@@ -1161,6 +1221,13 @@ class AppStrings {
       travelApplyBtn: 'Imposta Home',
       prefTravelNotify: 'Avviso cambio fuso orario',
       prefTravelNotifySub: 'Notifica all’atterraggio via cambio di cella (solo sul dispositivo)',
+      telemetryTitle: 'Cronometro & Riserva di carica',
+      telemetryDriftLabel: 'Scarto RTC',
+      telemetryBatteryLabel: 'Batteria',
+      telemetryAvgLabel: 'Media',
+      telemetryRateLabel: 'Marcia',
+      telemetryEmptyHint: 'Registra localmente scarto RTC e batteria a ogni connessione.',
+      telemetryClearBtn: 'Cancella',
       prefRtc: 'Sincronizza ora (RTC)',
       prefRtcSub: 'Allinea l\'ora UTC a questo dispositivo',
       syncNow: 'Sincronizza',
@@ -1319,6 +1386,13 @@ class AppStrings {
       travelApplyBtn: 'Aplicar',
       prefTravelNotify: 'Aviso de cambio de zona horaria',
       prefTravelNotifySub: 'Aviso al aterrizar mediante cambio de antena (solo en el dispositivo)',
+      telemetryTitle: 'Cronómetro y Reserva de marcha',
+      telemetryDriftLabel: 'Desfase RTC',
+      telemetryBatteryLabel: 'Batería',
+      telemetryAvgLabel: 'Prom.',
+      telemetryRateLabel: 'Marcha',
+      telemetryEmptyHint: 'Registra localmente el desfase RTC y la batería en cada conexión.',
+      telemetryClearBtn: 'Borrar',
       prefRtc: 'Sincronizar reloj (RTC)',
       prefRtcSub: 'Igualar hora UTC con este dispositivo',
       syncNow: 'Sincronizar',

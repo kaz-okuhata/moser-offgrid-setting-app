@@ -114,6 +114,7 @@ class WatchViewModel extends ChangeNotifier {
   StatusKind _statusKind = StatusKind.idle;
   int _celebrationNonce = 0;
   List<AiLogEntry> _aiHistory = const [];
+  List<WatchTelemetrySample> _telemetry = const [];
   bool _isListening = false;
   String _liveTranscript = '';
   double _voiceLevel = 0.0;
@@ -338,6 +339,8 @@ class WatchViewModel extends ChangeNotifier {
   StatusKind get statusKind => _statusKind;
   int get celebrationNonce => _celebrationNonce;
   List<AiLogEntry> get aiHistory => List.unmodifiable(_aiHistory);
+  List<WatchTelemetrySample> get telemetrySamples => List.unmodifiable(_telemetry);
+  WatchTelemetrySummary get telemetrySummary => WatchTelemetrySummary.compute(_telemetry);
   bool get isListening => _isListening;
   String get liveTranscript => _liveTranscript;
   double get voiceLevel => _voiceLevel;
@@ -392,6 +395,11 @@ class WatchViewModel extends ChangeNotifier {
     }
     final savedHist = await _prefs.getAiHistory();
     _aiHistory = savedHist.map(AiLogEntry.fromJson).where((e) => e.query.isNotEmpty).toList();
+    final savedTelemetry = await _prefs.getWatchTelemetry();
+    _telemetry = savedTelemetry
+        .map(WatchTelemetrySample.fromJson)
+        .whereType<WatchTelemetrySample>()
+        .toList();
     final savedLang = await _prefs.getLang();
     if (savedLang != null && AppStrings.supportedCodes.contains(savedLang)) {
       _langCode = savedLang;
@@ -552,6 +560,41 @@ class WatchViewModel extends ChangeNotifier {
   /// Silently reconnects to the previously paired watch (`_lastWatchId`) on app launch
   /// or foreground resume. Never runs a full BLE scan, never pops a picker or error toast
   /// when the watch is out of range, and enforces a 5s cooldown between attempts.
+  Future<void> clearTelemetry() async {
+    _telemetry = const [];
+    await _prefs.setWatchTelemetry(const []);
+    notifyListeners();
+  }
+
+  void _recordTelemetry({
+    int? rtcDriftSec,
+    int? batteryPercent,
+    bool isSyncEvent = false,
+  }) {
+    if (_demoMode) return;
+    if (rtcDriftSec == null && batteryPercent == null) return;
+    final nowSec = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000;
+    if (!isSyncEvent && _telemetry.isNotEmpty) {
+      final last = _telemetry.last;
+      if (nowSec - last.epochSec < 600 &&
+          last.rtcDriftSec == rtcDriftSec &&
+          last.batteryPercent == batteryPercent) {
+        return;
+      }
+    }
+    final next = [
+      ..._telemetry,
+      WatchTelemetrySample(
+        epochSec: nowSec,
+        rtcDriftSec: rtcDriftSec,
+        batteryPercent: batteryPercent,
+        isSyncEvent: isSyncEvent,
+      ),
+    ];
+    _telemetry = next.length > 90 ? next.sublist(next.length - 90) : next;
+    _prefs.setWatchTelemetry(_telemetry.map((e) => e.toJson()).toList());
+  }
+
   Future<void> trySilentAutoConnect() async {
     if (!shouldAutoConnect(
       enabled: _autoConnect,
@@ -583,6 +626,10 @@ class WatchViewModel extends ChangeNotifier {
       _battery = await _ble.readBattery();
       final initialStatus = await _ble.readWatchStatus();
       _applyStatus(initialStatus);
+      _recordTelemetry(
+        rtcDriftSec: initialStatus.rtcDriftSec,
+        batteryPercent: _battery,
+      );
       final alarms = await _ble.readAlarms();
       _applyAlarms(alarms);
       try {
@@ -598,6 +645,11 @@ class WatchViewModel extends ChangeNotifier {
         }
       }
       if (autoSyncedFromDrift != null) {
+        _recordTelemetry(
+          rtcDriftSec: _watchStatus?.rtcDriftSec ?? 0,
+          batteryPercent: _battery,
+          isSyncEvent: true,
+        );
         _setStatus(strings.msgAutoRtcOk(autoSyncedFromDrift), StatusKind.ok, celebrate: true);
       } else {
         _setStatus(strings.msgConnected(_ble.deviceName), StatusKind.ok);
@@ -964,6 +1016,10 @@ class WatchViewModel extends ChangeNotifier {
       _battery = await _ble.readBattery();
       final initialStatus = await _ble.readWatchStatus();
       _applyStatus(initialStatus);
+      _recordTelemetry(
+        rtcDriftSec: initialStatus.rtcDriftSec,
+        batteryPercent: _battery,
+      );
       var alarms = await _ble.readAlarms();
       _applyAlarms(alarms);
       try {
@@ -1004,6 +1060,11 @@ class WatchViewModel extends ChangeNotifier {
         }
       }
       if (autoSyncedFromDrift != null) {
+        _recordTelemetry(
+          rtcDriftSec: _watchStatus?.rtcDriftSec ?? 0,
+          batteryPercent: _battery,
+          isSyncEvent: true,
+        );
         _setStatus(strings.msgAutoRtcOk(autoSyncedFromDrift), StatusKind.ok, celebrate: true);
       } else {
         _setStatus(strings.msgConnected(_ble.deviceName), StatusKind.ok);
@@ -1348,7 +1409,13 @@ class WatchViewModel extends ChangeNotifier {
     }
     try {
       if (!await _ensureConnected(picker)) return;
-      _applyStatus(await _ble.syncRtc());
+      final synced = await _ble.syncRtc();
+      _applyStatus(synced);
+      _recordTelemetry(
+        rtcDriftSec: synced.rtcDriftSec ?? 0,
+        batteryPercent: _battery,
+        isSyncEvent: true,
+      );
       _setStatus(strings.msgRtcOk, StatusKind.ok, celebrate: true);
     } catch (e) {
       _setStatus('${strings.errPrefix}: $e', StatusKind.error);

@@ -343,6 +343,32 @@ void main() {
     expect(WatchViewModel.shouldAutoSyncRtc(enabled: true, driftSec: -7), isTrue);
   });
 
+  test('WatchTelemetrySummary.compute calculates drift rate, sync exclusion, and battery days', () {
+    final empty = WatchTelemetrySummary.compute(const []);
+    expect(empty.sampleCount, 0);
+    expect(empty.latestDriftSec, isNull);
+    expect(empty.dailyRateSecPerDay, isNull);
+    expect(empty.estimatedDaysRemaining, isNull);
+
+    const daySec = 86400;
+    final base = 1798000000;
+    final summary = WatchTelemetrySummary.compute([
+      WatchTelemetrySample(epochSec: base, rtcDriftSec: 0, batteryPercent: 100),
+      WatchTelemetrySample(epochSec: base + daySec, rtcDriftSec: 1, batteryPercent: 99),
+      // Sync event resets drift to 0 — should NOT skew daily rate calculation
+      WatchTelemetrySample(epochSec: base + daySec + 60, rtcDriftSec: 0, batteryPercent: 99, isSyncEvent: true),
+      WatchTelemetrySample(epochSec: base + 10 * daySec, rtcDriftSec: 9, batteryPercent: 95),
+    ]);
+    expect(summary.sampleCount, 4);
+    expect(summary.latestDriftSec, 9);
+    expect(summary.latestBatteryPercent, 95);
+    expect(summary.dailyRateSecPerDay, closeTo(1.0, 0.05));
+    // 5% drop over 10 days = 0.5%/day -> 95% / 0.5 = 190 days
+    expect(summary.estimatedDaysRemaining, 190);
+    expect(summary.driftSeries, [0, 1, 0, 9]);
+    expect(summary.batterySeries, [100, 99, 99, 95]);
+  });
+
   test('WatchViewModel.computeTravelSuggestion detects timezone offset drift without false positives', () {
     final decUtc = DateTime.utc(2026, 12, 25, 8, 0);
     final tokyo = kCityByIndex[31]!; // UTC+9

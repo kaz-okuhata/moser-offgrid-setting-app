@@ -19,6 +19,7 @@ import '../../../core/solar_horizon.dart';
 import '../../../core/theme.dart';
 import '../../../core/voice_wave.dart';
 import '../view_models/watch_view_model.dart';
+import 'widgets/chronometer_telemetry_card.dart';
 import 'widgets/device_info_card.dart';
 import 'widgets/tip_jar_card.dart';
 
@@ -2925,6 +2926,13 @@ class _HomeScreenState extends State<HomeScreen>
         ),
         const SizedBox(height: 12),
         _buildAiSettingsCard(vm, s, p),
+        const SizedBox(height: 12),
+        ChronometerTelemetryCard(
+          summary: vm.telemetrySummary,
+          strings: s,
+          palette: p,
+          onClear: vm.clearTelemetry,
+        ),
         const SizedBox(height: 12),
         DeviceInfoCard(info: vm.deviceInfo, strings: s, palette: p),
         const SizedBox(height: 12),

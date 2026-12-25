@@ -36,6 +36,7 @@ class LocalPrefsService {
   static const _kLastActiveCityIndex = 'moser_last_active_city_index';
   static const _kIs24h = 'moser_is_24h';
   static const _kIsDst = 'moser_is_dst';
+  static const _kWatchTelemetry = 'moser_watch_telemetry_v1';
 
   Future<int> getUserId() async {
     final prefs = await SharedPreferences.getInstance();
@@ -261,5 +262,27 @@ class LocalPrefsService {
   Future<void> setIsDst(bool isDst) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kIsDst, isDst);
+  }
+
+  Future<List<Map<String, dynamic>>> getWatchTelemetry() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kWatchTelemetry);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return decoded.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
+      }
+    } catch (_) {}
+    return const [];
+  }
+
+  Future<void> setWatchTelemetry(List<Map<String, dynamic>> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (items.isEmpty) {
+      await prefs.remove(_kWatchTelemetry);
+    } else {
+      await prefs.setString(_kWatchTelemetry, jsonEncode(items));
+    }
   }
 }

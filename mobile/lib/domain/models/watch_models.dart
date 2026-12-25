@@ -268,6 +268,127 @@ class WatchDeviceInfo {
       (software == null || software!.isEmpty);
 }
 
+class WatchTelemetrySample {
+  const WatchTelemetrySample({
+    required this.epochSec,
+    this.rtcDriftSec,
+    this.batteryPercent,
+    this.isSyncEvent = false,
+  });
+
+  final int epochSec;
+  final int? rtcDriftSec;
+  final int? batteryPercent;
+  final bool isSyncEvent;
+
+  Map<String, dynamic> toJson() => {
+        't': epochSec,
+        if (rtcDriftSec != null) 'd': rtcDriftSec,
+        if (batteryPercent != null) 'b': batteryPercent,
+        if (isSyncEvent) 's': true,
+      };
+
+  static WatchTelemetrySample? fromJson(Map<String, dynamic> j) {
+    final t = (j['t'] as num?)?.toInt();
+    if (t == null || t <= 0) return null;
+    return WatchTelemetrySample(
+      epochSec: t,
+      rtcDriftSec: (j['d'] as num?)?.toInt(),
+      batteryPercent: (j['b'] as num?)?.toInt(),
+      isSyncEvent: j['s'] == true,
+    );
+  }
+}
+
+class WatchTelemetrySummary {
+  const WatchTelemetrySummary({
+    required this.sampleCount,
+    this.latestDriftSec,
+    this.meanAbsDriftSec,
+    this.dailyRateSecPerDay,
+    this.latestBatteryPercent,
+    this.estimatedDaysRemaining,
+    required this.driftSeries,
+    required this.batterySeries,
+  });
+
+  final int sampleCount;
+  final int? latestDriftSec;
+  final double? meanAbsDriftSec;
+  final double? dailyRateSecPerDay;
+  final int? latestBatteryPercent;
+  final int? estimatedDaysRemaining;
+  final List<int> driftSeries;
+  final List<int> batterySeries;
+
+  static WatchTelemetrySummary compute(List<WatchTelemetrySample> samples) {
+    if (samples.isEmpty) {
+      return const WatchTelemetrySummary(
+        sampleCount: 0,
+        driftSeries: [],
+        batterySeries: [],
+      );
+    }
+    final sorted = List<WatchTelemetrySample>.from(samples)
+      ..sort((a, b) => a.epochSec.compareTo(b.epochSec));
+
+    final driftSamples = sorted.where((s) => s.rtcDriftSec != null).toList();
+    final naturalDrifts = driftSamples.where((s) => !s.isSyncEvent).toList();
+    final batterySamples = sorted.where((s) => s.batteryPercent != null).toList();
+
+    final latestDrift = driftSamples.isNotEmpty ? driftSamples.last.rtcDriftSec : null;
+    final meanSource = naturalDrifts.isNotEmpty ? naturalDrifts : driftSamples;
+    double? meanAbs;
+    if (meanSource.isNotEmpty) {
+      final sum = meanSource.fold<int>(0, (acc, s) => acc + s.rtcDriftSec!.abs());
+      meanAbs = sum / meanSource.length;
+    }
+
+    // Daily rate (s/day) from natural consecutive drift samples separated by >= 6h
+    // with no intervening syncRtc event.
+    double? dailyRate;
+    final rates = <double>[];
+    for (var i = 1; i < sorted.length; i++) {
+      final prev = sorted[i - 1];
+      final cur = sorted[i];
+      if (cur.isSyncEvent || prev.rtcDriftSec == null || cur.rtcDriftSec == null) continue;
+      final dtSec = cur.epochSec - prev.epochSec;
+      if (dtSec < 6 * 3600) continue;
+      final deltaSec = cur.rtcDriftSec! - prev.rtcDriftSec!;
+      rates.add(deltaSec / (dtSec / 86400.0));
+    }
+    if (rates.isNotEmpty) {
+      dailyRate = rates.reduce((a, b) => a + b) / rates.length;
+    }
+
+    final latestBat = batterySamples.isNotEmpty ? batterySamples.last.batteryPercent : null;
+    int? estDays;
+    if (batterySamples.length >= 2 && latestBat != null && latestBat > 0) {
+      final oldest = batterySamples.first;
+      final newest = batterySamples.last;
+      final spanDays = (newest.epochSec - oldest.epochSec) / 86400.0;
+      final dropPct = oldest.batteryPercent! - newest.batteryPercent!;
+      if (spanDays >= 1.0 && dropPct >= 1) {
+        final pctPerDay = dropPct / spanDays;
+        if (pctPerDay > 0) {
+          estDays = (latestBat / pctPerDay).round().clamp(1, 999);
+        }
+      }
+    }
+
+    return WatchTelemetrySummary(
+      sampleCount: sorted.length,
+      latestDriftSec: latestDrift,
+      meanAbsDriftSec: meanAbs,
+      dailyRateSecPerDay: dailyRate,
+      latestBatteryPercent: latestBat,
+      estimatedDaysRemaining: estDays,
+      driftSeries: driftSamples.map((s) => s.rtcDriftSec!).toList(),
+      batterySeries: batterySamples.map((s) => s.batteryPercent!).toList(),
+    );
+  }
+}
+
 enum NaturalCommandType {
   alarmIn,
   alarmSet,
