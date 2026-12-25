@@ -606,6 +606,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
                         globeScale: _globeScale,
                         mapScale: _mapScale,
                         mapPan: _mapPan,
+                        watchTime: widget.vm.currentWatchTime,
                         palette: p,
                         strings: s,
                         onToggle3D: () => setState(() => _is3D = !_is3D),
@@ -912,6 +913,7 @@ class _AnnualJourneyCard extends StatelessWidget {
     required this.globeScale,
     required this.mapScale,
     required this.mapPan,
+    required this.watchTime,
     required this.palette,
     required this.strings,
     required this.onToggle3D,
@@ -934,6 +936,7 @@ class _AnnualJourneyCard extends StatelessWidget {
   final double globeScale;
   final double mapScale;
   final Offset mapPan;
+  final DateTime watchTime;
   final MoserPalette palette;
   final AppStrings strings;
   final VoidCallback onToggle3D;
@@ -1024,7 +1027,13 @@ class _AnnualJourneyCard extends StatelessWidget {
                       SizedBox(
                         width: 32,
                         height: 32,
-                        child: CustomPaint(painter: _MiniFumeEmblemPainter(palette, isNoir: isNoir)),
+                        child: CustomPaint(
+                          painter: _MiniFumeEmblemPainter(
+                            palette,
+                            watchTime: watchTime,
+                            isNoir: isNoir,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -1395,8 +1404,9 @@ class _SubtleGuillochePainter extends CustomPainter {
 }
 
 class _MiniFumeEmblemPainter extends CustomPainter {
-  _MiniFumeEmblemPainter(this.p, {this.isNoir = false});
+  _MiniFumeEmblemPainter(this.p, {required this.watchTime, this.isNoir = false});
   final MoserPalette p;
+  final DateTime watchTime;
   final bool isNoir;
 
   @override
@@ -1419,20 +1429,45 @@ class _MiniFumeEmblemPainter extends CustomPainter {
         ..color = (isNoir ? const Color(0xFFD6C29F) : p.accent).withValues(alpha: 0.6),
     );
     final handColor = isNoir ? const Color(0xFFF3E7D3) : Colors.white;
-    final handPaint = Paint()
-      ..color = handColor
+    final indexPaint = Paint()
+      ..color = handColor.withValues(alpha: 0.85)
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = 1.4;
-    canvas.drawLine(Offset(center.dx - 1.3, 4), Offset(center.dx - 1.3, 7.5), handPaint..strokeWidth = 1.0);
-    canvas.drawLine(Offset(center.dx + 1.3, 4), Offset(center.dx + 1.3, 7.5), handPaint);
-    canvas.drawLine(center, Offset(center.dx - r * 0.42, center.dy - r * 0.28), handPaint..strokeWidth = 1.5);
-    canvas.drawLine(center, Offset(center.dx + r * 0.50, center.dy - r * 0.34), handPaint..strokeWidth = 1.2);
+      ..strokeWidth = 1.0;
+    // Double 12 o'clock baton
+    canvas.drawLine(Offset(center.dx - 1.3, 3.8), Offset(center.dx - 1.3, 7.2), indexPaint);
+    canvas.drawLine(Offset(center.dx + 1.3, 3.8), Offset(center.dx + 1.3, 7.2), indexPaint);
+
+    // Live watch time hands (hour + minute)
+    final hourAngle = (((watchTime.hour % 12) + watchTime.minute / 60.0) / 12.0) * 2 * math.pi - math.pi / 2;
+    final minAngle = (watchTime.minute / 60.0) * 2 * math.pi - math.pi / 2;
+    final hourEnd = Offset(center.dx + math.cos(hourAngle) * r * 0.48, center.dy + math.sin(hourAngle) * r * 0.48);
+    final minEnd = Offset(center.dx + math.cos(minAngle) * r * 0.72, center.dy + math.sin(minAngle) * r * 0.72);
+
+    canvas.drawLine(
+      center,
+      hourEnd,
+      Paint()
+        ..color = handColor
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 1.6,
+    );
+    canvas.drawLine(
+      center,
+      minEnd,
+      Paint()
+        ..color = handColor
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 1.2,
+    );
     canvas.drawCircle(center, 1.7, Paint()..color = handColor);
   }
 
   @override
   bool shouldRepaint(covariant _MiniFumeEmblemPainter oldDelegate) =>
-      oldDelegate.p != p || oldDelegate.isNoir != isNoir;
+      oldDelegate.p != p ||
+      oldDelegate.isNoir != isNoir ||
+      oldDelegate.watchTime.hour != watchTime.hour ||
+      oldDelegate.watchTime.minute != watchTime.minute;
 }
 
 /// Shared offline vector world landmass silhouettes (lat, lon).
