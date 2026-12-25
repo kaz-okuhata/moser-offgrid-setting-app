@@ -526,46 +526,12 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(s.journalTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                          Text(s.journalTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: 0.2)),
                           const SizedBox(height: 2),
                           Text(s.journalSubtitle, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted)),
                         ],
                       ),
                     ),
-                    // Fumé / Noir card finish toggle
-                    Container(
-                      padding: const EdgeInsets.all(2.5),
-                      decoration: BoxDecoration(
-                        color: MoserPalette.card2,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: MoserPalette.border),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _segPill('Fumé', _finish == _PassportCardFinish.fume, p.accent, () => setState(() => _finish = _PassportCardFinish.fume)),
-                          _segPill('Noir', _finish == _PassportCardFinish.noir, const Color(0xFFD6C29F), () => setState(() => _finish = _PassportCardFinish.noir)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    // km / mi segmented toggle
-                    Container(
-                      padding: const EdgeInsets.all(2.5),
-                      decoration: BoxDecoration(
-                        color: MoserPalette.card2,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: MoserPalette.border),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _segPill('km', !useMiles, p.accent, () => widget.vm.setUseMiles(false)),
-                          _segPill('mi', useMiles, p.accent, () => widget.vm.setUseMiles(true)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 4),
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       onPressed: () => Navigator.of(context).pop(),
@@ -652,38 +618,83 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
                         onGlobeDoubleTap: () => _centerGlobeOnHome(animate: true),
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
+                    // Calm dark-glass control bar: Card Finish (Fumé / Noir) & Distance Unit (km / mi)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: MoserPalette.card,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: MoserPalette.border),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _segPill('Fumé', _finish == _PassportCardFinish.fume, p.accent, () => setState(() => _finish = _PassportCardFinish.fume)),
+                              _segPill('Noir', _finish == _PassportCardFinish.noir, const Color(0xFFD6C29F), () => setState(() => _finish = _PassportCardFinish.noir)),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: MoserPalette.card,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: MoserPalette.border),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _segPill('km', !useMiles, p.accent, () => widget.vm.setUseMiles(false)),
+                              _segPill('mi', useMiles, p.accent, () => widget.vm.setUseMiles(true)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: _finish == _PassportCardFinish.noir ? const Color(0xFFD6C29F) : p.accent,
-                              foregroundColor: const Color(0xFF04101B),
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: (_finish == _PassportCardFinish.noir ? const Color(0xFFD6C29F) : p.accent).withValues(alpha: 0.16),
+                              foregroundColor: _finish == _PassportCardFinish.noir ? const Color(0xFFE7D6B8) : p.accent,
+                              side: BorderSide(
+                                color: (_finish == _PassportCardFinish.noir ? const Color(0xFFD6C29F) : p.accent).withValues(alpha: 0.50),
+                                width: 1.1,
+                              ),
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             ),
                             onPressed: _sharing ? null : () => _shareJourneyCard(summary),
                             icon: _sharing
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 15,
                                     height: 15,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF04101B)),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: _finish == _PassportCardFinish.noir ? const Color(0xFFE7D6B8) : p.accent,
+                                    ),
                                   )
-                                : const Icon(Icons.ios_share_rounded, size: 17),
+                                : const Icon(Icons.ios_share_rounded, size: 16),
                             label: Text(s.journalShareCard, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
                           ),
                         ),
                         const SizedBox(width: 10),
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: p.accent,
-                            side: BorderSide(color: p.accent.withValues(alpha: 0.45)),
+                            backgroundColor: MoserPalette.card,
+                            foregroundColor: MoserPalette.text,
+                            side: const BorderSide(color: MoserPalette.border, width: 1.0),
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           ),
                           onPressed: _openAddTripDialog,
-                          child: Text(s.journalAddTrip, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+                          child: Text(s.journalAddTrip, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                         ),
                       ],
                     ),
@@ -717,17 +728,21 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
         decoration: BoxDecoration(
-          color: active ? activeColor : Colors.transparent,
+          color: active ? activeColor.withValues(alpha: 0.18) : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: active ? activeColor.withValues(alpha: 0.50) : Colors.transparent,
+            width: 0.85,
+          ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: FontWeight.w800,
-            color: active ? const Color(0xFF04101B) : MoserPalette.muted,
+            color: active ? activeColor : MoserPalette.muted,
           ),
         ),
       ),
@@ -1050,7 +1065,7 @@ class _AnnualJourneyCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 11),
-                  // Centerpiece: Interactive 3D Horological Globe (or 2D Map)
+                  // Centerpiece: Interactive 3D Antique Celestial Globe (matching Solar Horizon obsidian dome)
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
@@ -1058,11 +1073,11 @@ class _AnnualJourneyCard extends StatelessWidget {
                           center: const Alignment(0.0, -0.1),
                           radius: 1.05,
                           colors: isNoir
-                              ? const [Color(0xFF101116), Color(0xFF040507)]
-                              : [Color.lerp(const Color(0xFF081220), palette.dial1, 0.20)!, const Color(0xFF03050A)],
+                              ? const [Color(0xFF0C0D11), Color(0xFF03050A)]
+                              : const [Color(0xFF0A101B), Color(0xFF03050A)],
                         ),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: accent.withValues(alpha: 0.28), width: 0.85),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.11), width: 0.8),
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(13.5),
@@ -1340,11 +1355,13 @@ class _SubtleGuillochePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Silvered platinum / champagne guilloché engraving (harmonizes with Antique Moon Face, never neon)
     final center = Offset(size.width * 0.86, size.height * 0.08);
+    final metal = isNoir ? const Color(0xFFD6C29F) : const Color(0xFFE2E8F0);
     final rayPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.7
-      ..color = accent.withValues(alpha: isNoir ? 0.075 : 0.085);
+      ..strokeWidth = 0.6
+      ..color = metal.withValues(alpha: 0.045);
     final maxR = size.longestSide * 1.25;
     const rayCount = 28;
     for (var i = 0; i < rayCount; i++) {
@@ -1358,12 +1375,12 @@ class _SubtleGuillochePainter extends CustomPainter {
 
     final primaryRing = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
-      ..color = accent.withValues(alpha: isNoir ? 0.16 : 0.18);
+      ..strokeWidth = 0.75
+      ..color = metal.withValues(alpha: 0.095);
     final fineRing = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.55
-      ..color = accent.withValues(alpha: isNoir ? 0.08 : 0.095);
+      ..strokeWidth = 0.5
+      ..color = metal.withValues(alpha: 0.045);
 
     var idx = 0;
     for (var r = 24.0; r < maxR; r += 13.0) {
@@ -1560,7 +1577,7 @@ class _HorologicalGlobePainter extends CustomPainter {
     canvas.save();
     canvas.clipPath(Path()..addOval(Rect.fromCircle(center: center, radius: radius)));
 
-    // 3D sunlit enamel ocean shading (brighter on day hemisphere so night terminator pops clearly)
+    // 3D antique enamel ocean shading (matches #03050A Solar Horizon obsidian dome)
     final sunWorld = _subsolarVector();
     final sunCam = _toCamera(sunWorld);
     final lightAlign = Alignment(
@@ -1575,12 +1592,8 @@ class _HorologicalGlobePainter extends CustomPainter {
           center: lightAlign,
           radius: 1.25,
           colors: isNoir
-              ? const [Color(0xFF282A32), Color(0xFF13151B), Color(0xFF07080C)]
-              : [
-                  Color.lerp(const Color(0xFF193C61), accent, 0.28)!,
-                  const Color(0xFF0B1F38),
-                  const Color(0xFF040B16),
-                ],
+              ? const [Color(0xFF21201E), Color(0xFF101114), Color(0xFF040507)]
+              : const [Color(0xFF182232), Color(0xFF0B111C), Color(0xFF03050A)],
         ).createShader(Rect.fromCircle(center: center, radius: radius)),
     );
 
@@ -1631,17 +1644,17 @@ class _HorologicalGlobePainter extends CustomPainter {
       canvas.drawPath(path, gratPaint..color = Colors.white.withValues(alpha: 0.085));
     }
 
-    // 3D Projected 6 Continents (sunlit tone; night shadow overlays cleanly below)
+    // 3D Projected 6 Continents: antique smoked pewter + delicate ivory coastline (zero neon radar feel)
     final landFill = Paint()
       ..style = PaintingStyle.fill
       ..color = isNoir
-          ? const Color(0xFF3D3830).withValues(alpha: 0.90)
-          : Color.lerp(const Color(0xFF2B4D6F), accent, 0.24)!.withValues(alpha: 0.82);
+          ? const Color(0xFF36312A).withValues(alpha: 0.88)
+          : const Color(0xFF2C3442).withValues(alpha: 0.86);
     final landStroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
+      ..strokeWidth = 0.85
       ..strokeJoin = StrokeJoin.round
-      ..color = accent.withValues(alpha: isNoir ? 0.52 : 0.58);
+      ..color = (isNoir ? const Color(0xFFE5D4B3) : const Color(0xFFE2E8F0)).withValues(alpha: 0.36);
 
     for (final poly in _kWorldLandmasses) {
       final pts = <Offset>[];
@@ -2021,13 +2034,13 @@ class _WorldRouteArcPainter extends CustomPainter {
     final landFill = Paint()
       ..style = PaintingStyle.fill
       ..color = isNoir
-          ? const Color(0xFF2B2823).withValues(alpha: 0.82)
-          : Color.lerp(const Color(0xFF1B3149), accent, 0.24)!.withValues(alpha: 0.64);
+          ? const Color(0xFF342F28).withValues(alpha: 0.86)
+          : const Color(0xFF2B3341).withValues(alpha: 0.84);
     final landStroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.95
+      ..strokeWidth = 0.85
       ..strokeJoin = StrokeJoin.round
-      ..color = accent.withValues(alpha: isNoir ? 0.42 : 0.46);
+      ..color = (isNoir ? const Color(0xFFE5D4B3) : const Color(0xFFE2E8F0)).withValues(alpha: 0.36);
 
     for (final poly in _kWorldLandmasses) {
       final path = Path();
