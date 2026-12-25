@@ -39,6 +39,12 @@ import ActivityKit
   ) -> Bool {
     AppDelegate.sharedInstance = self
     UNUserNotificationCenter.current().delegate = self
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(handleSystemTimeZoneDidChange),
+      name: NSNotification.Name.NSSystemTimeZoneDidChange,
+      object: nil
+    )
     AppDelegate.endExpiredLiveActivitiesIfNeeded()
     if let url = launchOptions?[.url] as? URL {
       AppDelegate.handleIncomingDeepLink(url)
@@ -150,6 +156,12 @@ import ActivityKit
         self.scheduleQuickAlarmNotification(args: args, result: result)
       case "cancelQuickAlarmNotification":
         self.cancelQuickAlarmNotification()
+        result(true)
+      case "setTravelNotifyConfig":
+        let args = (call.arguments as? [String: Any]) ?? [:]
+        let enabled = (args["enabled"] as? Bool) ?? false
+        let lang = (args["lang"] as? String) ?? "en"
+        self.setTravelNotifyConfig(enabled: enabled, lang: lang)
         result(true)
       default:
         result(FlutterMethodNotImplemented)
@@ -422,6 +434,10 @@ import ActivityKit
   // MARK: - Local Quick Alarm Notification (Optional, Default OFF)
 
   private static let quickAlarmNotificationId = "offgrid_quick_alarm_2"
+  private static let travelTimezoneNotificationId = "offgrid_travel_tz_notice"
+  private static let travelNotifyEnabledKey = "offgrid_travel_notify_enabled"
+  private static let travelNotifyLangKey = "offgrid_travel_notify_lang"
+  private static let travelLastNotifiedOffsetKey = "offgrid_travel_last_notified_offset"
 
   override func userNotificationCenter(
     _ center: UNUserNotificationCenter,
@@ -429,6 +445,101 @@ import ActivityKit
     withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
   ) {
     completionHandler([.banner, .sound, .list])
+  }
+
+  override func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+  ) {
+    if response.notification.request.identifier == AppDelegate.travelTimezoneNotificationId,
+       let url = URL(string: "offgridplus://quick") {
+      AppDelegate.handleIncomingDeepLink(url)
+    }
+    completionHandler()
+  }
+
+  private func setTravelNotifyConfig(enabled: Bool, lang: String) {
+    if let defaults = OffGridAppGroup.userDefaults {
+      defaults.set(enabled, forKey: AppDelegate.travelNotifyEnabledKey)
+      defaults.set(lang, forKey: AppDelegate.travelNotifyLangKey)
+      if !enabled {
+        defaults.removeObject(forKey: AppDelegate.travelLastNotifiedOffsetKey)
+      }
+      defaults.synchronize()
+    }
+    if !enabled {
+      let center = UNUserNotificationCenter.current()
+      center.removePendingNotificationRequests(withIdentifiers: [AppDelegate.travelTimezoneNotificationId])
+      center.removeDeliveredNotifications(withIdentifiers: [AppDelegate.travelTimezoneNotificationId])
+    }
+  }
+
+  @objc private func handleSystemTimeZoneDidChange() {
+    guard let defaults = OffGridAppGroup.userDefaults,
+          defaults.bool(forKey: AppDelegate.travelNotifyEnabledKey) else {
+      return
+    }
+    // When foregrounded, the prominent in-app Travel Detected banner is already visible.
+    if UIApplication.shared.applicationState == .active {
+      return
+    }
+    guard let snap = OffGridSharedSnapshot.loadIfPresent() else { return }
+    NSTimeZone.resetSystemTimeZone()
+    let now = Date()
+    let deviceTz = TimeZone.current
+    let deviceOffsetSec = deviceTz.secondsFromGMT(for: now)
+    let watchOffsetSec = snap.timeZone.secondsFromGMT(for: now)
+    guard deviceOffsetSec != watchOffsetSec else { return }
+
+    if defaults.object(forKey: AppDelegate.travelLastNotifiedOffsetKey) != nil,
+       defaults.integer(forKey: AppDelegate.travelLastNotifiedOffsetKey) == deviceOffsetSec {
+      return
+    }
+    defaults.set(deviceOffsetSec, forKey: AppDelegate.travelLastNotifiedOffsetKey)
+    defaults.synchronize()
+
+    let sign = deviceOffsetSec < 0 ? "-" : "+"
+    let absMin = abs(deviceOffsetSec) / 60
+    let h = absMin / 60
+    let m = absMin % 60
+    let offsetStr = m == 0 ? "UTC\(sign)\(h)" : String(format: "UTC%@%d:%02d", sign, h, m)
+    let lang = (defaults.string(forKey: AppDelegate.travelNotifyLangKey) ?? "en").lowercased()
+
+    let title: String
+    let body: String
+    switch lang {
+    case "ja":
+      title = "Off-Grid+ · タイムゾーン変更を検知"
+      body = "現在地（\(offsetStr)）に合わせて時計のホーム都市（\(snap.activeCityName)）を切り替えますか？"
+    case "fr":
+      title = "Off-Grid+ · Fuseau horaire détecté"
+      body = "Mettre à jour la ville d’origine (\(snap.activeCityName)) vers \(offsetStr) ?"
+    case "de":
+      title = "Off-Grid+ · Zeitzone erkannt"
+      body = "Heimatstadt (\(snap.activeCityName)) auf \(offsetStr) umstellen?"
+    case "it":
+      title = "Off-Grid+ · Fuso orario rilevato"
+      body = "Aggiornare la città Home (\(snap.activeCityName)) a \(offsetStr)?"
+    case "es":
+      title = "Off-Grid+ · Zona horaria detectada"
+      body = "¿Cambiar la ciudad local (\(snap.activeCityName)) a \(offsetStr)?"
+    default:
+      title = "Off-Grid+ · Travel Detected"
+      body = "Switch watch Home City (\(snap.activeCityName)) to \(offsetStr)?"
+    }
+
+    let content = UNMutableNotificationContent()
+    content.title = title
+    content.body = body
+    content.sound = .default
+
+    let req = UNNotificationRequest(
+      identifier: AppDelegate.travelTimezoneNotificationId,
+      content: content,
+      trigger: nil
+    )
+    UNUserNotificationCenter.current().add(req, withCompletionHandler: nil)
   }
 
   private func requestNotificationPermission(result: @escaping FlutterResult) {

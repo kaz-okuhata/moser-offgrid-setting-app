@@ -61,6 +61,8 @@ class AppStrings {
     required this.prefAutoConnectSub,
     required this.travelDetectedTag,
     required this.travelApplyBtn,
+    required this.prefTravelNotify,
+    required this.prefTravelNotifySub,
     required this.prefRtc,
     required this.prefRtcSub,
     required this.syncNow,
@@ -201,6 +203,8 @@ class AppStrings {
   final String prefAutoConnectSub;
   final String travelDetectedTag;
   final String travelApplyBtn;
+  final String prefTravelNotify;
+  final String prefTravelNotifySub;
   final String prefRtc;
   final String prefRtcSub;
   final String syncNow;
@@ -523,6 +527,8 @@ class AppStrings {
       prefAutoConnectSub: 'アプリを開いた時に前回の時計へ自動で再接続（電池消費最小）',
       travelDetectedTag: 'タイムゾーン変更を検知',
       travelApplyBtn: 'ホームに設定',
+      prefTravelNotify: 'タイムゾーン変更を通知',
+      prefTravelNotifySub: '時差のある地域へ移動した際にローカル通知（GPS不使用）',
       prefRtc: '内部時刻 (RTC) 同期',
       prefRtcSub: 'UTC時刻をこの端末に合わせる',
       syncNow: '今すぐ同期',
@@ -679,6 +685,8 @@ class AppStrings {
       prefAutoConnectSub: 'Silently reconnect to your last watch when opening the app',
       travelDetectedTag: 'TRAVEL DETECTED',
       travelApplyBtn: 'Set Home',
+      prefTravelNotify: 'Timezone Change Alert',
+      prefTravelNotifySub: 'Notify locally when entering a new timezone (zero GPS)',
       prefRtc: 'Sync Internal Clock (RTC)',
       prefRtcSub: 'Match watch UTC time to this device',
       syncNow: 'Sync Now',
@@ -835,6 +843,8 @@ class AppStrings {
       prefAutoConnectSub: 'Se reconnecte silencieusement à la dernière montre à l’ouverture',
       travelDetectedTag: 'FUSEAU HORAIRE DÉTECTÉ',
       travelApplyBtn: 'Appliquer',
+      prefTravelNotify: 'Alerte changement de fuseau',
+      prefTravelNotifySub: 'Notification locale lors d’un changement de fuseau (sans GPS)',
       prefRtc: 'Synchroniser l\'heure (RTC)',
       prefRtcSub: 'Aligner l\'heure UTC sur cet appareil',
       syncNow: 'Synchroniser',
@@ -991,6 +1001,8 @@ class AppStrings {
       prefAutoConnectSub: 'Verbindet sich beim Öffnen leise mit der letzten Uhr',
       travelDetectedTag: 'ZEITZONE ERKANNT',
       travelApplyBtn: 'Übernehmen',
+      prefTravelNotify: 'Zeitzonen-Hinweis',
+      prefTravelNotifySub: 'Lokale Mitteilung bei Zeitzonenwechsel (ohne GPS)',
       prefRtc: 'Uhrzeit synchronisieren (RTC)',
       prefRtcSub: 'UTC-Zeit mit diesem Gerät abgleichen',
       syncNow: 'Jetzt sync',
@@ -1147,6 +1159,8 @@ class AppStrings {
       prefAutoConnectSub: 'Riconnette silenziosamente l’ultimo orologio all’apertura',
       travelDetectedTag: 'FUSO ORARIO RILEVATO',
       travelApplyBtn: 'Imposta Home',
+      prefTravelNotify: 'Avviso cambio fuso orario',
+      prefTravelNotifySub: 'Notifica locale al cambio di fuso orario (senza GPS)',
       prefRtc: 'Sincronizza ora (RTC)',
       prefRtcSub: 'Allinea l\'ora UTC a questo dispositivo',
       syncNow: 'Sincronizza',
@@ -1303,6 +1317,8 @@ class AppStrings {
       prefAutoConnectSub: 'Reconecta silenciosamente al último reloj al abrir la app',
       travelDetectedTag: 'ZONA HORARIA DETECTADA',
       travelApplyBtn: 'Aplicar',
+      prefTravelNotify: 'Aviso de cambio de zona horaria',
+      prefTravelNotifySub: 'Notificación local al cambiar de zona horaria (sin GPS)',
       prefRtc: 'Sincronizar reloj (RTC)',
       prefRtcSub: 'Igualar hora UTC con este dispositivo',
       syncNow: 'Sincronizar',

@@ -82,6 +82,7 @@ class WatchViewModel extends ChangeNotifier {
   bool _phoneAlarmNotify = false;
   bool _autoRtcSync = false;
   bool _autoConnect = true;
+  bool _travelNotify = false;
   bool _autoConnecting = false;
   DateTime? _lastAutoConnectAttemptAt;
   int? _dismissedTravelOffsetMin;
@@ -237,6 +238,7 @@ class WatchViewModel extends ChangeNotifier {
   bool get phoneAlarmNotify => _phoneAlarmNotify;
   bool get autoRtcSync => _autoRtcSync;
   bool get autoConnect => _autoConnect;
+  bool get travelNotify => _travelNotify;
 
   static const int autoRtcSyncThresholdSec = 2;
 
@@ -376,6 +378,7 @@ class WatchViewModel extends ChangeNotifier {
     _phoneAlarmNotify = await _prefs.getPhoneAlarmNotify();
     _autoRtcSync = await _prefs.getAutoRtcSync();
     _autoConnect = await _prefs.getAutoConnect();
+    _travelNotify = await _prefs.getTravelNotify();
     _is24h = await _prefs.getIs24h();
     _isDst = await _prefs.getIsDst();
     _aiConfig = await _prefs.getAiConfig();
@@ -445,6 +448,7 @@ class WatchViewModel extends ChangeNotifier {
         }
       },
     );
+    await _widgetBridge.setTravelNotifyConfig(enabled: _travelNotify, langCode: _langCode);
     _syncWidgetSnapshot();
     notifyListeners();
     if (_onboardingDone) {
@@ -473,6 +477,7 @@ class WatchViewModel extends ChangeNotifier {
     _voiceLangOverride = null;
     _prefs.setLang(code);
     _prefs.setVoiceLang(null);
+    _widgetBridge.setTravelNotifyConfig(enabled: _travelNotify, langCode: _langCode);
     if (!_isConnected) {
       _statusMessage = strings.ready;
       _statusKind = StatusKind.idle;
@@ -529,6 +534,19 @@ class WatchViewModel extends ChangeNotifier {
     if (enabled) {
       await trySilentAutoConnect();
     }
+  }
+
+  Future<void> setTravelNotify(bool enabled) async {
+    if (enabled) {
+      final granted = await _widgetBridge.requestNotificationPermission();
+      _travelNotify = granted;
+      await _prefs.setTravelNotify(granted);
+    } else {
+      _travelNotify = false;
+      await _prefs.setTravelNotify(false);
+    }
+    await _widgetBridge.setTravelNotifyConfig(enabled: _travelNotify, langCode: _langCode);
+    notifyListeners();
   }
 
   /// Silently reconnects to the previously paired watch (`_lastWatchId`) on app launch

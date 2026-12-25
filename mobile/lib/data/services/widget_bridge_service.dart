@@ -203,6 +203,21 @@ class WidgetBridgeService {
     } catch (_) {}
   }
 
+  Future<void> setTravelNotifyConfig({
+    required bool enabled,
+    required String langCode,
+  }) async {
+    if (!_isSupported) return;
+    try {
+      await _channel.invokeMethod('setTravelNotifyConfig', {
+        'enabled': enabled,
+        'lang': langCode,
+      });
+    } on MissingPluginException {
+      // Ignored in tests.
+    } catch (_) {}
+  }
+
   static ({String label, String timeText, bool enabled}) _summarizeNextAlarm(
     List<AlarmItem> alarms,
     int? quickOnceTargetEpochSec,
