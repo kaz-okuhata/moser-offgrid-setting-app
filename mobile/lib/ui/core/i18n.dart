@@ -84,6 +84,8 @@ class AppStrings {
     required this.journalFlightsLbl,
     required this.journalDistanceLbl,
     required this.journalHomeBaseLbl,
+    required this.journalDeleteTitle,
+    required this.journalDeleteBtn,
     required this.gmtBusinessHours,
     required this.prefRtc,
     required this.prefRtcSub,
@@ -248,6 +250,8 @@ class AppStrings {
   final String journalFlightsLbl;
   final String journalDistanceLbl;
   final String journalHomeBaseLbl;
+  final String journalDeleteTitle;
+  final String journalDeleteBtn;
   final String gmtBusinessHours;
   final String prefRtc;
   final String prefRtcSub;
@@ -346,6 +350,15 @@ class AppStrings {
         'it' => '$count record',
         'es' => '$count registros',
         _ => '$count logs',
+      };
+
+  String journalMoreCities(int count) => switch (code) {
+        'ja' => 'ほか$count都市',
+        'fr' => '+$count autres',
+        'de' => '+$count weitere',
+        'it' => '+$count altre',
+        'es' => '+$count más',
+        _ => '+$count MORE',
       };
 
   String msgAiParsing(String provider, String model) => switch (code) {
@@ -612,6 +625,8 @@ class AppStrings {
       journalFlightsLbl: 'フライト',
       journalDistanceLbl: '総距離',
       journalHomeBaseLbl: '最多滞在',
+      journalDeleteTitle: 'この旅の記録を削除しますか？',
+      journalDeleteBtn: '削除',
       gmtBusinessHours: '営業中',
       prefRtc: '内部時刻 (RTC) 同期',
       prefRtcSub: 'UTC時刻をこの端末に合わせる',
@@ -792,6 +807,8 @@ class AppStrings {
       journalFlightsLbl: 'JOURNEYS',
       journalDistanceLbl: 'DISTANCE',
       journalHomeBaseLbl: 'HOME BASE',
+      journalDeleteTitle: 'Delete this trip?',
+      journalDeleteBtn: 'Delete',
       gmtBusinessHours: 'Business',
       prefRtc: 'Sync Internal Clock (RTC)',
       prefRtcSub: 'Match watch UTC time to this device',
@@ -972,6 +989,8 @@ class AppStrings {
       journalFlightsLbl: 'VOLS',
       journalDistanceLbl: 'DISTANCE',
       journalHomeBaseLbl: 'BASE',
+      journalDeleteTitle: 'Supprimer ce voyage ?',
+      journalDeleteBtn: 'Supprimer',
       gmtBusinessHours: 'Bureau',
       prefRtc: 'Synchroniser l\'heure (RTC)',
       prefRtcSub: 'Aligner l\'heure UTC sur cet appareil',
@@ -1152,6 +1171,8 @@ class AppStrings {
       journalFlightsLbl: 'REISEN',
       journalDistanceLbl: 'DISTANZ',
       journalHomeBaseLbl: 'BASIS',
+      journalDeleteTitle: 'Diese Reise löschen?',
+      journalDeleteBtn: 'Löschen',
       gmtBusinessHours: 'Bürozeit',
       prefRtc: 'Uhrzeit synchronisieren (RTC)',
       prefRtcSub: 'UTC-Zeit mit diesem Gerät abgleichen',
@@ -1332,6 +1353,8 @@ class AppStrings {
       journalFlightsLbl: 'VIAGGI',
       journalDistanceLbl: 'DISTANZA',
       journalHomeBaseLbl: 'BASE',
+      journalDeleteTitle: 'Eliminare questo viaggio?',
+      journalDeleteBtn: 'Elimina',
       gmtBusinessHours: 'Ufficio',
       prefRtc: 'Sincronizza ora (RTC)',
       prefRtcSub: 'Allinea l\'ora UTC a questo dispositivo',
@@ -1512,6 +1535,8 @@ class AppStrings {
       journalFlightsLbl: 'VIAJES',
       journalDistanceLbl: 'DISTANCIA',
       journalHomeBaseLbl: 'BASE',
+      journalDeleteTitle: '¿Eliminar este viaje?',
+      journalDeleteBtn: 'Eliminar',
       gmtBusinessHours: 'Oficina',
       prefRtc: 'Sincronizar reloj (RTC)',
       prefRtcSub: 'Igualar hora UTC con este dispositivo',

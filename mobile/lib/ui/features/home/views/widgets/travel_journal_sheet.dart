@@ -238,6 +238,48 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
     ctrl.dispose();
   }
 
+  Future<void> _confirmDeleteEntry(TravelJournalEntry entry) async {
+    final s = widget.strings;
+    final fromName = kCityByIndex[entry.fromCityIndex]?.name ?? '---';
+    final toName = kCityByIndex[entry.toCityIndex]?.name ?? '---';
+    final dt = entry.dateTime;
+    final dateStr =
+        '${dt.year}.${dt.month.toString().padLeft(2, '0')}.${dt.day.toString().padLeft(2, '0')}';
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: MoserPalette.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: MoserPalette.danger.withValues(alpha: 0.35)),
+        ),
+        title: Text(s.journalDeleteTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        content: Text(
+          '$dateStr  ·  $fromName → $toName',
+          style: const TextStyle(fontSize: 13, color: MoserPalette.muted, fontWeight: FontWeight.w600),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(s.cancel, style: const TextStyle(color: MoserPalette.muted)),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: MoserPalette.danger,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(s.journalDeleteBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await widget.vm.deleteTravelEntry(entry.id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = widget.strings;
@@ -507,7 +549,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
-            onPressed: () => widget.vm.deleteTravelEntry(entry.id),
+            onPressed: () => _confirmDeleteEntry(entry),
             icon: const Icon(Icons.close_rounded, size: 17, color: MoserPalette.muted),
           ),
         ],
@@ -538,11 +580,28 @@ class _AnnualJourneyCard extends StatelessWidget {
         ? (kCityByIndex[summary.mostVisitedCityIndex!]?.name ?? '—')
         : '—';
     final distText = AstronomyInfo.formatDistance(summary.totalDistanceKm, useMiles: useMiles);
-    final stampNames = summary.uniqueCityIndices
+
+    // Rank visited cities by frequency so the passport stamp footer highlights key hubs cleanly.
+    final visitCounts = <int, int>{};
+    for (final e in summary.entries) {
+      visitCounts[e.fromCityIndex] = (visitCounts[e.fromCityIndex] ?? 0) + 1;
+      visitCounts[e.toCityIndex] = (visitCounts[e.toCityIndex] ?? 0) + 1;
+    }
+    final rankedCityIndices = List<int>.from(summary.uniqueCityIndices)
+      ..sort((a, b) => (visitCounts[b] ?? 0).compareTo(visitCounts[a] ?? 0));
+
+    const maxStampCities = 4;
+    final topStamps = rankedCityIndices
+        .take(maxStampCities)
         .map((idx) => kCityByIndex[idx]?.name)
         .whereType<String>()
-        .take(8)
         .toList();
+    final extraCities = rankedCityIndices.length - topStamps.length;
+    final stampFooter = topStamps.isEmpty
+        ? 'SCHAFFHAUSEN · CALIBRE D10'
+        : extraCities > 0
+            ? '${topStamps.join('  ·  ')}  ·  ${s.journalMoreCities(extraCities)}'
+            : topStamps.join('  ·  ');
 
     return AspectRatio(
       aspectRatio: 4 / 5,
@@ -665,17 +724,18 @@ class _AnnualJourneyCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              // Visited Cities Passport Stamp Footer
+              // Visited Cities Passport Stamp Footer (never truncates mid-word)
               Text(
-                stampNames.isEmpty ? 'SCHAFFHAUSEN · CALIBRE D10' : stampNames.join('  ·  '),
+                stampFooter,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                overflow: TextOverflow.fade,
+                softWrap: false,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.3,
-                  color: MoserPalette.muted.withValues(alpha: 0.85),
+                  letterSpacing: 1.2,
+                  color: MoserPalette.muted.withValues(alpha: 0.88),
                 ),
               ),
             ],
@@ -805,22 +865,24 @@ class _WorldRouteArcPainter extends CustomPainter {
       canvas.drawCircle(_project(coord.lat, coord.lon, size), 1.4, ambientDot);
     }
 
-    // Draw great-circle arcs for each journey
-    final glowPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round
-      ..color = accent.withValues(alpha: 0.24);
-    final arcPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round
-      ..shader = LinearGradient(colors: [accent.withValues(alpha: 0.55), accent, accent2])
-          .createShader(Offset.zero & size);
-
+    // Deduplicate undirected route corridors (A<->B) and count frequency so 24–100+ flights stay crisp.
+    final corridorCounts = <String, ({int a, int b, int count})>{};
+    final cityVisitCounts = <int, int>{};
     for (final entry in summary.entries) {
-      final fromCity = kCityByIndex[entry.fromCityIndex];
-      final toCity = kCityByIndex[entry.toCityIndex];
+      final low = math.min(entry.fromCityIndex, entry.toCityIndex);
+      final high = math.max(entry.fromCityIndex, entry.toCityIndex);
+      final key = '$low-$high';
+      final prev = corridorCounts[key];
+      corridorCounts[key] = (a: low, b: high, count: (prev?.count ?? 0) + 1);
+      cityVisitCounts[entry.fromCityIndex] = (cityVisitCounts[entry.fromCityIndex] ?? 0) + 1;
+      cityVisitCounts[entry.toCityIndex] = (cityVisitCounts[entry.toCityIndex] ?? 0) + 1;
+    }
+
+    // Draw unique corridors once, weighted by frequency (frequent trunks glow brighter; occasional routes stay delicate).
+    final corridors = corridorCounts.values.toList()..sort((x, y) => x.count.compareTo(y.count));
+    for (final c in corridors) {
+      final fromCity = kCityByIndex[c.a];
+      final toCity = kCityByIndex[c.b];
       if (fromCity == null || toCity == null) continue;
       final aCoord = AstronomyInfo.coordinatesForCity(fromCity.name);
       final bCoord = AstronomyInfo.coordinatesForCity(toCity.name);
@@ -829,47 +891,89 @@ class _WorldRouteArcPainter extends CustomPainter {
       final p2 = _project(bCoord.lat, bCoord.lon, size);
       final mid = Offset((p1.dx + p2.dx) / 2, (p1.dy + p2.dy) / 2);
       final dist = (p2 - p1).distance;
-      final lift = math.min(size.height * 0.26, dist * 0.24 + 10.0);
+      final lift = math.min(size.height * 0.24, dist * 0.22 + 9.0);
       final ctrl = Offset(mid.dx, (mid.dy - lift).clamp(8.0, size.height - 8.0));
 
       final path = Path()
         ..moveTo(p1.dx, p1.dy)
         ..quadraticBezierTo(ctrl.dx, ctrl.dy, p2.dx, p2.dy);
-      canvas.drawPath(path, glowPaint);
-      canvas.drawPath(path, arcPaint);
+
+      final isFrequent = c.count >= 3;
+      final isRegular = c.count == 2;
+      final strokeW = isFrequent ? 1.9 : (isRegular ? 1.45 : 1.1);
+      final alpha = isFrequent ? 0.95 : (isRegular ? 0.78 : 0.56);
+
+      if (isFrequent || corridors.length <= 8) {
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = strokeW + 2.0
+            ..strokeCap = StrokeCap.round
+            ..color = accent.withValues(alpha: isFrequent ? 0.24 : 0.14),
+        );
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeW
+          ..strokeCap = StrokeCap.round
+          ..shader = LinearGradient(
+            colors: [accent.withValues(alpha: alpha * 0.65), accent.withValues(alpha: alpha), accent2.withValues(alpha: alpha)],
+          ).createShader(Offset.zero & size),
+      );
     }
 
-    // Highlight visited cities with luminous pins + crisp micro labels
-    final haloPaint = Paint()..color = accent.withValues(alpha: 0.28);
-    final pinPaint = Paint()..color = accent;
-    final corePaint = Paint()..color = Colors.white;
+    // Highlight visited cities ranked by frequency, with bounding-box collision avoidance for labels.
+    final rankedCities = List<int>.from(summary.uniqueCityIndices)
+      ..sort((a, b) => (cityVisitCounts[b] ?? 0).compareTo(cityVisitCounts[a] ?? 0));
 
-    for (var i = 0; i < summary.uniqueCityIndices.length; i++) {
-      final city = kCityByIndex[summary.uniqueCityIndices[i]];
+    final placedLabelRects = <Rect>[];
+    var labelsDrawn = 0;
+
+    for (final cityIdx in rankedCities) {
+      final city = kCityByIndex[cityIdx];
       if (city == null) continue;
       final coord = AstronomyInfo.coordinatesForCity(city.name);
       if (coord == null) continue;
       final pt = _project(coord.lat, coord.lon, size);
-      canvas.drawCircle(pt, 6.0, haloPaint);
-      canvas.drawCircle(pt, 3.0, pinPaint);
-      canvas.drawCircle(pt, 1.3, corePaint);
+      final visits = cityVisitCounts[cityIdx] ?? 1;
+      final isHub = visits >= 3 || cityIdx == summary.mostVisitedCityIndex;
 
-      if (i < 6) {
-        final tp = TextPainter(
-          text: TextSpan(
-            text: city.name,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.85),
-              fontSize: 7.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
-            ),
+      canvas.drawCircle(pt, isHub ? 6.2 : 4.5, Paint()..color = accent.withValues(alpha: isHub ? 0.30 : 0.20));
+      canvas.drawCircle(pt, isHub ? 3.1 : 2.3, Paint()..color = accent);
+      canvas.drawCircle(pt, isHub ? 1.3 : 1.0, Paint()..color = Colors.white);
+
+      if (labelsDrawn >= 7) continue;
+      final tp = TextPainter(
+        text: TextSpan(
+          text: city.name,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: isHub ? 0.92 : 0.78),
+            fontSize: 7.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.45,
           ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        final dx = (pt.dx - tp.width / 2).clamp(6.0, size.width - tp.width - 6.0);
-        final dy = (pt.dy + 6.5 < size.height - 12) ? pt.dy + 6.5 : pt.dy - 14.0;
-        tp.paint(canvas, Offset(dx, dy));
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+      // Try placing label below the pin first, then above if below collides.
+      final dx = (pt.dx - tp.width / 2).clamp(6.0, size.width - tp.width - 6.0);
+      final candidates = <double>[
+        if (pt.dy + 6.5 + tp.height <= size.height - 4) pt.dy + 6.5,
+        if (pt.dy - 6.5 - tp.height >= 4) pt.dy - 6.5 - tp.height,
+      ];
+      for (final dy in candidates) {
+        final rect = Rect.fromLTWH(dx - 3, dy - 2, tp.width + 6, tp.height + 4);
+        final collides = placedLabelRects.any((r) => r.overlaps(rect));
+        if (!collides) {
+          tp.paint(canvas, Offset(dx, dy));
+          placedLabelRects.add(rect);
+          labelsDrawn++;
+          break;
+        }
       }
     }
   }
