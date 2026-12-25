@@ -404,8 +404,8 @@ class WatchViewModel extends ChangeNotifier {
         note: note.trim(),
       ),
     );
-    if (next.length > 200) {
-      return next.sublist(next.length - 200);
+    if (next.length > 2000) {
+      return next.sublist(next.length - 2000);
     }
     return next;
   }
@@ -447,7 +447,7 @@ class WatchViewModel extends ChangeNotifier {
         ),
       )
       ..sort((a, b) => a.epochSec.compareTo(b.epochSec));
-    _travelJournal = next.length > 200 ? next.sublist(next.length - 200) : next;
+    _travelJournal = next.length > 2000 ? next.sublist(next.length - 2000) : next;
     await _prefs.setTravelJournal(_travelJournal.map((e) => e.toJson()).toList());
     notifyListeners();
   }

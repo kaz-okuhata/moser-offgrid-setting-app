@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../domain/models/astronomy.dart';
@@ -45,22 +46,96 @@ class TravelJournalSheet extends StatefulWidget {
   State<TravelJournalSheet> createState() => _TravelJournalSheetState();
 }
 
-class _TravelJournalSheetState extends State<TravelJournalSheet> {
+class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTickerProviderStateMixin {
   final GlobalKey _cardBoundaryKey = GlobalKey();
   int? _selectedYear;
   bool _sharing = false;
+  bool _capturing = false;
+  bool _is3D = true;
   _PassportCardFinish _finish = _PassportCardFinish.fume;
+
+  // 3D Globe camera rotation in radians (lon, lat) + smooth inertia
+  double _rotLon = 103.8 * math.pi / 180.0;
+  double _rotLat = 18.0 * math.pi / 180.0;
+  double _velLon = 0.0;
+  double _velLat = 0.0;
+  Ticker? _inertiaTicker;
+  Duration? _lastTick;
 
   @override
   void initState() {
     super.initState();
     _selectedYear = DateTime.now().year;
+    _centerGlobeOnHome(animate: false);
+  }
+
+  @override
+  void dispose() {
+    _inertiaTicker?.dispose();
+    super.dispose();
+  }
+
+  void _centerGlobeOnHome({bool animate = true}) {
+    final summary = widget.vm.travelJournalSummary(year: _selectedYear);
+    final focusIdx = summary.mostVisitedCityIndex ?? widget.vm.activeCity.index;
+    final city = kCityByIndex[focusIdx] ?? widget.vm.activeCity;
+    final coord = AstronomyInfo.coordinatesForCity(city.name);
+    final targetLon = (coord?.lon ?? 103.8) * math.pi / 180.0;
+    final targetLat = ((coord?.lat ?? 15.0).clamp(-45.0, 45.0)) * math.pi / 180.0;
+    _stopInertia();
+    if (!animate) {
+      _rotLon = targetLon;
+      _rotLat = targetLat;
+    } else {
+      setState(() {
+        _rotLon = targetLon;
+        _rotLat = targetLat;
+      });
+    }
+  }
+
+  void _stopInertia() {
+    _inertiaTicker?.stop();
+    _velLon = 0;
+    _velLat = 0;
+    _lastTick = null;
+  }
+
+  void _startInertia(double vx, double vy) {
+    _velLon = vx;
+    _velLat = vy;
+    _lastTick = null;
+    _inertiaTicker ??= createTicker((elapsed) {
+      final dt = _lastTick == null ? 0.016 : (elapsed - _lastTick!).inMicroseconds / 1e6;
+      _lastTick = elapsed;
+      if (dt <= 0) return;
+      final decay = math.pow(0.08, dt).toDouble();
+      _velLon *= decay;
+      _velLat *= decay;
+      if (_velLon.abs() < 0.015 && _velLat.abs() < 0.015) {
+        _stopInertia();
+        return;
+      }
+      setState(() {
+        _rotLon = (_rotLon - _velLon * dt) % (math.pi * 2);
+        _rotLat = (_rotLat + _velLat * dt).clamp(-0.96, 0.96);
+      });
+    });
+    if (!_inertiaTicker!.isActive) {
+      _inertiaTicker!.start();
+    }
   }
 
   Future<void> _shareJourneyCard(TravelJournalSummary summary) async {
     if (_sharing) return;
-    setState(() => _sharing = true);
+    _stopInertia();
+    setState(() {
+      _sharing = true;
+      _capturing = true;
+    });
     try {
+      // Wait one frame so overlay buttons hide cleanly before PNG capture.
+      await SchedulerBinding.instance.endOfFrame;
       final boundary = _cardBoundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) return;
       final image = await boundary.toImage(pixelRatio: 3.0);
@@ -71,7 +146,55 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
       final finishTag = _finish == _PassportCardFinish.noir ? '-noir' : '';
       await widget.vm.shareJourneyCardImage(bytes, 'offgrid-passport-$yearTag$finishTag.png');
     } finally {
-      if (mounted) setState(() => _sharing = false);
+      if (mounted) {
+        setState(() {
+          _sharing = false;
+          _capturing = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _openYearJumpMenu(List<int> years) async {
+    final s = widget.strings;
+    final p = widget.palette;
+    final picked = await showModalBottomSheet<int?>(
+      context: context,
+      backgroundColor: MoserPalette.card,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 10),
+            Container(width: 36, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(999))),
+            const SizedBox(height: 10),
+            ListTile(
+              title: Text(s.journalAllYears, style: TextStyle(fontWeight: FontWeight.w800, color: _selectedYear == null ? p.accent : MoserPalette.text)),
+              trailing: _selectedYear == null ? Icon(Icons.check_rounded, color: p.accent) : null,
+              onTap: () => Navigator.of(ctx).pop(-1),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final y in years)
+                    ListTile(
+                      title: Text('$y', style: TextStyle(fontWeight: FontWeight.w800, color: _selectedYear == y ? p.accent : MoserPalette.text)),
+                      trailing: _selectedYear == y ? Icon(Icons.check_rounded, color: p.accent) : null,
+                      onTap: () => Navigator.of(ctx).pop(y),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (picked == -1) {
+      setState(() => _selectedYear = null);
+    } else if (picked != null) {
+      setState(() => _selectedYear = picked);
     }
   }
 
@@ -298,7 +421,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
 
         return DraggableScrollableSheet(
           expand: false,
-          initialChildSize: 0.91,
+          initialChildSize: 0.92,
           minChildSize: 0.62,
           maxChildSize: 0.96,
           builder: (_, scrollCtrl) => Column(
@@ -362,20 +485,49 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
                   ],
                 ),
               ),
-              // Year filter chips
-              SizedBox(
-                height: 34,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  children: [
-                    for (final y in years)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: _yearChip('$y', _selectedYear == y, p, () => setState(() => _selectedYear = y)),
+              // 10-Year-Ready Year Bar: [All-Time] pinned left | newest years descending + jump picker when 5+ years
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: SizedBox(
+                  height: 34,
+                  child: Row(
+                    children: [
+                      _yearChip(s.journalAllYears, _selectedYear == null, p, () => setState(() => _selectedYear = null)),
+                      Container(
+                        width: 1,
+                        height: 16,
+                        margin: const EdgeInsets.symmetric(horizontal: 8),
+                        color: Colors.white12,
                       ),
-                    _yearChip(s.journalAllYears, _selectedYear == null, p, () => setState(() => _selectedYear = null)),
-                  ],
+                      Expanded(
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            for (final y in years)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: _yearChip('$y', _selectedYear == y, p, () => setState(() => _selectedYear = y)),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (years.length >= 5) ...[
+                        const SizedBox(width: 4),
+                        GestureDetector(
+                          onTap: () => _openYearJumpMenu(years),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: MoserPalette.card2,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: MoserPalette.border),
+                            ),
+                            child: const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: MoserPalette.muted),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -384,15 +536,32 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
                   controller: scrollCtrl,
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
                   children: [
-                    // Annual Keepsake Card (RepaintBoundary for 3x PNG share)
+                    // Annual Keepsake Card (RepaintBoundary for 3x PNG share at the user's exact 3D globe angle!)
                     RepaintBoundary(
                       key: _cardBoundaryKey,
                       child: _AnnualJourneyCard(
                         summary: summary,
                         useMiles: useMiles,
                         finish: _finish,
+                        is3D: _is3D,
+                        capturing: _capturing,
+                        rotLon: _rotLon,
+                        rotLat: _rotLat,
                         palette: p,
                         strings: s,
+                        onToggle3D: () => setState(() => _is3D = !_is3D),
+                        onGlobePanStart: (_) => _stopInertia(),
+                        onGlobePanUpdate: (d) {
+                          setState(() {
+                            _rotLon = (_rotLon - d.delta.dx * 0.0085) % (math.pi * 2);
+                            _rotLat = (_rotLat + d.delta.dy * 0.0075).clamp(-0.96, 0.96);
+                          });
+                        },
+                        onGlobePanEnd: (d) {
+                          final v = d.velocity.pixelsPerSecond;
+                          _startInertia(v.dx * 0.007, v.dy * 0.006);
+                        },
+                        onGlobeDoubleTap: () => _centerGlobeOnHome(animate: true),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -481,7 +650,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6.5),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6.5),
         decoration: BoxDecoration(
           color: active ? p.accentSoft : MoserPalette.card2,
           borderRadius: BorderRadius.circular(999),
@@ -518,7 +687,6 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Minimal vertical flight connector (departure hollow dot -> hairline -> arrival luminous dot)
           SizedBox(
             width: 14,
             height: 34,
@@ -634,15 +802,41 @@ class _AnnualJourneyCard extends StatelessWidget {
     required this.summary,
     required this.useMiles,
     required this.finish,
+    required this.is3D,
+    required this.capturing,
+    required this.rotLon,
+    required this.rotLat,
     required this.palette,
     required this.strings,
+    required this.onToggle3D,
+    required this.onGlobePanStart,
+    required this.onGlobePanUpdate,
+    required this.onGlobePanEnd,
+    required this.onGlobeDoubleTap,
   });
 
   final TravelJournalSummary summary;
   final bool useMiles;
   final _PassportCardFinish finish;
+  final bool is3D;
+  final bool capturing;
+  final double rotLon;
+  final double rotLat;
   final MoserPalette palette;
   final AppStrings strings;
+  final VoidCallback onToggle3D;
+  final GestureDragStartCallback onGlobePanStart;
+  final GestureDragUpdateCallback onGlobePanUpdate;
+  final GestureDragEndCallback onGlobePanEnd;
+  final VoidCallback onGlobeDoubleTap;
+
+  String _computeHeadline() {
+    if (summary.year != null) return 'CHRONICLE ${summary.year}';
+    if (summary.entries.isEmpty) return 'ALL-TIME CHRONICLE';
+    final minY = summary.entries.first.year;
+    final maxY = summary.entries.last.year;
+    return minY == maxY ? 'CHRONICLE $minY' : 'CHRONICLE $minY–$maxY';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -651,14 +845,13 @@ class _AnnualJourneyCard extends StatelessWidget {
     final accent2 = isNoir ? const Color(0xFFB89B6A) : palette.accent2;
     final hairline = Colors.white.withValues(alpha: isNoir ? 0.12 : 0.11);
     final s = strings;
-    final yearHeadline = summary.year != null ? 'CHRONICLE ${summary.year}' : 'ALL-TIME CHRONICLE';
+    final yearHeadline = _computeHeadline();
     final homeBaseName = summary.mostVisitedCityIndex != null
         ? (kCityByIndex[summary.mostVisitedCityIndex!]?.name ?? '—')
         : '—';
     final distText = AstronomyInfo.formatDistance(summary.totalDistanceKm, useMiles: useMiles);
     final earthOrbits = summary.totalDistanceKm / 40075.0;
 
-    // Rank visited cities by frequency so the passport stamp footer highlights key hubs cleanly.
     final visitCounts = <int, int>{};
     for (final e in summary.entries) {
       visitCounts[e.fromCityIndex] = (visitCounts[e.fromCityIndex] ?? 0) + 1;
@@ -710,7 +903,7 @@ class _AnnualJourneyCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Header: Miniature Dial Emblem + Chronicle Title
+                  // Header
                   Row(
                     children: [
                       SizedBox(
@@ -756,8 +949,8 @@ class _AnnualJourneyCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  // Centerpiece: Minimalist World Continents + Flight Arc Map
+                  const SizedBox(height: 11),
+                  // Centerpiece: Interactive 3D Horological Globe (or 2D Map)
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
@@ -765,30 +958,87 @@ class _AnnualJourneyCard extends StatelessWidget {
                           center: const Alignment(0.0, -0.1),
                           radius: 1.05,
                           colors: isNoir
-                              ? const [Color(0xFF121318), Color(0xFF050608)]
-                              : [Color.lerp(const Color(0xFF0A1626), palette.dial1, 0.22)!, const Color(0xFF03060C)],
+                              ? const [Color(0xFF101116), Color(0xFF040507)]
+                              : [Color.lerp(const Color(0xFF081220), palette.dial1, 0.20)!, const Color(0xFF03050A)],
                         ),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: accent.withValues(alpha: 0.28), width: 0.85),
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(13.5),
-                        child: CustomPaint(
-                          painter: _WorldRouteArcPainter(
-                            summary: summary,
-                            accent: accent,
-                            accent2: accent2,
-                            isNoir: isNoir,
-                          ),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onPanStart: is3D ? onGlobePanStart : null,
+                              onPanUpdate: is3D ? onGlobePanUpdate : null,
+                              onPanEnd: is3D ? onGlobePanEnd : null,
+                              onDoubleTap: is3D ? onGlobeDoubleTap : null,
+                              child: CustomPaint(
+                                painter: is3D
+                                    ? _HorologicalGlobePainter(
+                                        summary: summary,
+                                        rotLon: rotLon,
+                                        rotLat: rotLat,
+                                        accent: accent,
+                                        accent2: accent2,
+                                        isNoir: isNoir,
+                                        nowUtc: DateTime.now().toUtc(),
+                                      )
+                                    : _WorldRouteArcPainter(
+                                        summary: summary,
+                                        accent: accent,
+                                        accent2: accent2,
+                                        isNoir: isNoir,
+                                      ),
+                              ),
+                            ),
+                            if (!capturing)
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: GestureDetector(
+                                  onTap: onToggle3D,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xCC060910),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(color: accent.withValues(alpha: 0.45), width: 0.8),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          is3D ? Icons.public_rounded : Icons.map_outlined,
+                                          size: 11,
+                                          color: accent,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          is3D ? '3D' : '2D',
+                                          style: TextStyle(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: accent,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  // Swiss Observatory Ledger: Hero Distance Row (hairline rules, zero dashboard boxes)
+                  const SizedBox(height: 11),
+                  // Swiss Observatory Ledger: Hero Distance Row
                   Container(height: 0.6, color: hairline),
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(vertical: 9),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
@@ -841,9 +1091,9 @@ class _AnnualJourneyCard extends StatelessWidget {
                     ),
                   ),
                   Container(height: 0.6, color: hairline),
-                  // 3-Column Swiss Ledger Secondary Metrics (separated by 0.6px vertical hairlines)
+                  // 3-Column Swiss Ledger Secondary Metrics
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    padding: const EdgeInsets.symmetric(vertical: 8.5),
                     child: IntrinsicHeight(
                       child: Row(
                         children: [
@@ -857,7 +1107,7 @@ class _AnnualJourneyCard extends StatelessWidget {
                     ),
                   ),
                   Container(height: 0.6, color: hairline),
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 8),
                   // Visited Cities Passport Stamp Row
                   Text(
                     stampFooter,
@@ -872,7 +1122,7 @@ class _AnnualJourneyCard extends StatelessWidget {
                       color: MoserPalette.text.withValues(alpha: 0.80),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 5),
                   // Caseback-style micro engraving
                   Text(
                     'CALIBRE D10  ·  RECORDED OFFLINE  ·  OFF-GRID+',
@@ -943,8 +1193,6 @@ class _SubtleGuillochePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width * 0.86, size.height * 0.08);
-
-    // 1. Delicate radial sunburst flinqué rays
     final rayPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.7
@@ -960,7 +1208,6 @@ class _SubtleGuillochePainter extends CustomPainter {
       );
     }
 
-    // 2. Engine-turned concentric guilloché rings (clearly legible on OLED)
     final primaryRing = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.85
@@ -1023,6 +1270,473 @@ class _MiniFumeEmblemPainter extends CustomPainter {
       oldDelegate.p != p || oldDelegate.isNoir != isNoir;
 }
 
+/// Shared offline vector world landmass silhouettes (lat, lon).
+const List<List<(double, double)>> _kWorldLandmasses = [
+  // North America
+  [
+    (68, -165), (71, -135), (62, -95), (53, -57), (44, -65), (30, -81),
+    (25, -80), (29, -90), (20, -97), (15, -84), (9, -79), (16, -95),
+    (23, -106), (32, -117), (49, -125), (60, -148),
+  ],
+  // Greenland
+  [(82, -35), (70, -22), (60, -44), (72, -55)],
+  // South America
+  [
+    (11, -74), (10, -62), (0, -50), (-6, -35), (-22, -41), (-35, -56),
+    (-54, -68), (-42, -74), (-18, -71), (-5, -81), (5, -77),
+  ],
+  // Europe
+  [
+    (36, -9), (43, -9), (48, -4), (51, 2), (55, 8), (60, 5), (70, 20),
+    (70, 32), (60, 30), (50, 38), (44, 29), (38, 24), (40, 18), (44, 12),
+    (43, 5), (36, -5),
+  ],
+  // UK
+  [(58, -5), (58, -1), (51, 1), (50, -5)],
+  // Africa
+  [
+    (35, -6), (37, 10), (31, 32), (12, 44), (2, 45), (-10, 40), (-26, 33),
+    (-34, 19), (-22, 14), (-5, 12), (5, 9), (5, -8), (15, -17), (28, -13),
+  ],
+  // Asia
+  [
+    (70, 35), (73, 85), (72, 135), (66, 172), (55, 160), (42, 132),
+    (35, 129), (38, 121), (31, 122), (22, 114), (11, 109), (1, 104),
+    (15, 97), (22, 88), (8, 77), (23, 68), (25, 57), (13, 45), (30, 34),
+    (37, 27), (41, 29), (47, 40),
+  ],
+  // Japan
+  [(44, 145), (39, 142), (34, 137), (31, 130), (36, 136), (41, 140)],
+  // Maritime SE Asia
+  [(5, 96), (-6, 106), (-8, 116), (-6, 105), (2, 100)],
+  // Australia
+  [
+    (-12, 131), (-12, 142), (-25, 153), (-37, 150), (-38, 141),
+    (-33, 134), (-34, 115), (-22, 114), (-16, 123),
+  ],
+  // New Zealand
+  [(-35, 173), (-41, 176), (-46, 167), (-41, 172)],
+];
+
+/// Interactive 3D Orthographic Horological Globe with real-time solar terminator & elevated 3D great-circle arcs.
+class _HorologicalGlobePainter extends CustomPainter {
+  const _HorologicalGlobePainter({
+    required this.summary,
+    required this.rotLon,
+    required this.rotLat,
+    required this.accent,
+    required this.accent2,
+    required this.isNoir,
+    required this.nowUtc,
+  });
+
+  final TravelJournalSummary summary;
+  final double rotLon;
+  final double rotLat;
+  final Color accent;
+  final Color accent2;
+  final bool isNoir;
+  final DateTime nowUtc;
+
+  static const List<(double, double, double)> _stars = [
+    (0.08, 0.14, 1.1), (0.17, 0.28, 0.8), (0.24, 0.10, 1.3), (0.86, 0.16, 1.0),
+    (0.92, 0.34, 0.9), (0.11, 0.78, 1.2), (0.19, 0.88, 0.8), (0.88, 0.82, 1.1),
+    (0.79, 0.90, 0.9), (0.94, 0.64, 0.8), (0.06, 0.48, 0.9), (0.74, 0.08, 1.0),
+  ];
+
+  ({double x, double y, double z}) _latLonToUnit(double latDeg, double lonDeg) {
+    final lat = latDeg * math.pi / 180.0;
+    final lon = lonDeg * math.pi / 180.0;
+    return (
+      x: math.cos(lat) * math.sin(lon),
+      y: math.sin(lat),
+      z: math.cos(lat) * math.cos(lon),
+    );
+  }
+
+  /// Rotates a world-space 3D vector into camera space (camera sits on +Z looking at origin).
+  ({double x, double y, double z}) _toCamera(({double x, double y, double z}) v) {
+    final cosLon = math.cos(-rotLon);
+    final sinLon = math.sin(-rotLon);
+    final x1 = v.x * cosLon + v.z * sinLon;
+    final z1 = -v.x * sinLon + v.z * cosLon;
+    final y1 = v.y;
+
+    final cosLat = math.cos(rotLat);
+    final sinLat = math.sin(rotLat);
+    final y2 = y1 * cosLat - z1 * sinLat;
+    final z2 = y1 * sinLat + z1 * cosLat;
+    return (x: x1, y: y2, z: z2);
+  }
+
+  /// Offline subsolar unit vector from current UTC time for real-time day/night terminator.
+  ({double x, double y, double z}) _subsolarVector() {
+    final startOfYear = DateTime.utc(nowUtc.year, 1, 1);
+    final dayOfYear = nowUtc.difference(startOfYear).inDays + 1;
+    final declDeg = 23.44 * math.sin((2 * math.pi / 365.0) * (dayOfYear - 81));
+    final utcHours = nowUtc.hour + nowUtc.minute / 60.0;
+    final sunLonDeg = (12.0 - utcHours) * 15.0;
+    return _latLonToUnit(declDeg, sunLonDeg);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) * 0.43;
+
+    // 1. Subtle deep-space starfield around the globe
+    for (final st in _stars) {
+      final pt = Offset(st.$1 * size.width, st.$2 * size.height);
+      if ((pt - center).distance > radius * 1.04) {
+        canvas.drawCircle(pt, st.$3, Paint()..color = Colors.white.withValues(alpha: 0.35));
+      }
+    }
+
+    // 2. Luminous atmospheric rim halo
+    canvas.drawCircle(
+      center,
+      radius * 1.10,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            accent.withValues(alpha: isNoir ? 0.16 : 0.24),
+            accent.withValues(alpha: 0.0),
+          ],
+          stops: const [0.76, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: radius * 1.10)),
+    );
+
+    // 3. Clip inside the 3D sphere for ocean, graticule, continents, and solar terminator
+    canvas.save();
+    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: center, radius: radius)));
+
+    // 3D enamel ocean shading
+    final sunWorld = _subsolarVector();
+    final sunCam = _toCamera(sunWorld);
+    final lightAlign = Alignment(
+      (sunCam.x * 0.55).clamp(-0.65, 0.65),
+      (-sunCam.y * 0.55).clamp(-0.65, 0.65),
+    );
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..shader = RadialGradient(
+          center: lightAlign,
+          radius: 1.15,
+          colors: isNoir
+              ? const [Color(0xFF1B1C22), Color(0xFF0B0C10), Color(0xFF040507)]
+              : [
+                  Color.lerp(const Color(0xFF102842), accent, 0.22)!,
+                  const Color(0xFF071324),
+                  const Color(0xFF03070F),
+                ],
+        ).createShader(Rect.fromCircle(center: center, radius: radius)),
+    );
+
+    // Curved 3D graticule (parallels & meridians)
+    final gratPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.65
+      ..color = Colors.white.withValues(alpha: 0.11);
+    for (final lat in const [-60.0, -30.0, 0.0, 30.0, 60.0]) {
+      final path = Path();
+      var drawing = false;
+      for (var lon = -180.0; lon <= 180.0; lon += 8.0) {
+        final c = _toCamera(_latLonToUnit(lat, lon));
+        if (c.z >= 0) {
+          final p = Offset(center.dx + c.x * radius, center.dy - c.y * radius);
+          if (!drawing) {
+            path.moveTo(p.dx, p.dy);
+            drawing = true;
+          } else {
+            path.lineTo(p.dx, p.dy);
+          }
+        } else {
+          drawing = false;
+        }
+      }
+      canvas.drawPath(
+        path,
+        gratPaint..color = Colors.white.withValues(alpha: lat == 0 ? 0.18 : 0.09),
+      );
+    }
+    for (var lon = -150.0; lon <= 180.0; lon += 30.0) {
+      final path = Path();
+      var drawing = false;
+      for (var lat = -80.0; lat <= 80.0; lat += 6.0) {
+        final c = _toCamera(_latLonToUnit(lat, lon));
+        if (c.z >= 0) {
+          final p = Offset(center.dx + c.x * radius, center.dy - c.y * radius);
+          if (!drawing) {
+            path.moveTo(p.dx, p.dy);
+            drawing = true;
+          } else {
+            path.lineTo(p.dx, p.dy);
+          }
+        } else {
+          drawing = false;
+        }
+      }
+      canvas.drawPath(path, gratPaint..color = Colors.white.withValues(alpha: 0.085));
+    }
+
+    // 3D Projected 6 Continents (subdivided & horizon-clamped so shapes wrap cleanly around the limb)
+    final landFill = Paint()
+      ..style = PaintingStyle.fill
+      ..color = isNoir
+          ? const Color(0xFF2F2B25).withValues(alpha: 0.85)
+          : Color.lerp(const Color(0xFF1E3752), accent, 0.26)!.withValues(alpha: 0.68);
+    final landStroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.95
+      ..strokeJoin = StrokeJoin.round
+      ..color = accent.withValues(alpha: isNoir ? 0.45 : 0.50);
+
+    for (final poly in _kWorldLandmasses) {
+      final pts = <Offset>[];
+      var anyVisible = false;
+      for (var i = 0; i < poly.length; i++) {
+        final a = poly[i];
+        final b = poly[(i + 1) % poly.length];
+        const steps = 4;
+        for (var s = 0; s < steps; s++) {
+          final t = s / steps;
+          final lat = a.$1 + (b.$1 - a.$1) * t;
+          final lon = a.$2 + (b.$2 - a.$2) * t;
+          final c = _toCamera(_latLonToUnit(lat, lon));
+          if (c.z >= 0) {
+            anyVisible = true;
+            pts.add(Offset(center.dx + c.x * radius, center.dy - c.y * radius));
+          } else {
+            // Project onto the horizon limb so partially visible continents clip smoothly.
+            final mag = math.sqrt(c.x * c.x + c.y * c.y);
+            if (mag > 0.001) {
+              pts.add(Offset(center.dx + (c.x / mag) * radius, center.dy - (c.y / mag) * radius));
+            }
+          }
+        }
+      }
+      if (!anyVisible || pts.length < 3) continue;
+      final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+      for (var i = 1; i < pts.length; i++) {
+        path.lineTo(pts[i].dx, pts[i].dy);
+      }
+      path.close();
+      canvas.drawPath(path, landFill);
+      canvas.drawPath(path, landStroke);
+    }
+
+    // Real-time Solar Night Terminator Shadow (soft hemisphere darkening opposite the sun)
+    final nightCenter = Alignment(
+      (-sunCam.x * 0.85).clamp(-1.0, 1.0),
+      (sunCam.y * 0.85).clamp(-1.0, 1.0),
+    );
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..shader = RadialGradient(
+          center: nightCenter,
+          radius: 1.05,
+          colors: [
+            const Color(0xFF020409).withValues(alpha: 0.62),
+            const Color(0xFF020409).withValues(alpha: 0.24),
+            Colors.transparent,
+          ],
+          stops: const [0.0, 0.55, 0.92],
+        ).createShader(Rect.fromCircle(center: center, radius: radius)),
+    );
+
+    // Ambient 37 Moser city micro-dots on front hemisphere
+    final ambientDot = Paint()..color = Colors.white.withValues(alpha: 0.18);
+    for (final c in kGmtCities) {
+      final coord = AstronomyInfo.coordinatesForCity(c.name);
+      if (coord == null) continue;
+      final cam = _toCamera(_latLonToUnit(coord.lat, coord.lon));
+      if (cam.z > 0.05) {
+        canvas.drawCircle(Offset(center.dx + cam.x * radius, center.dy - cam.y * radius), 1.2, ambientDot);
+      }
+    }
+
+    canvas.restore();
+
+    // Crisp outer horizon bezel rim
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = accent.withValues(alpha: 0.42),
+    );
+
+    // 4. Elevated 3D Spherical Great-Circle Flight Arcs (lifted off the sphere surface!)
+    final corridorCounts = <String, ({int a, int b, int count})>{};
+    final cityVisitCounts = <int, int>{};
+    for (final entry in summary.entries) {
+      final low = math.min(entry.fromCityIndex, entry.toCityIndex);
+      final high = math.max(entry.fromCityIndex, entry.toCityIndex);
+      final key = '$low-$high';
+      final prev = corridorCounts[key];
+      corridorCounts[key] = (a: low, b: high, count: (prev?.count ?? 0) + 1);
+      cityVisitCounts[entry.fromCityIndex] = (cityVisitCounts[entry.fromCityIndex] ?? 0) + 1;
+      cityVisitCounts[entry.toCityIndex] = (cityVisitCounts[entry.toCityIndex] ?? 0) + 1;
+    }
+
+    final corridors = corridorCounts.values.toList()..sort((x, y) => x.count.compareTo(y.count));
+    for (final c in corridors) {
+      final fromCity = kCityByIndex[c.a];
+      final toCity = kCityByIndex[c.b];
+      if (fromCity == null || toCity == null) continue;
+      final aCoord = AstronomyInfo.coordinatesForCity(fromCity.name);
+      final bCoord = AstronomyInfo.coordinatesForCity(toCity.name);
+      if (aCoord == null || bCoord == null) continue;
+
+      final v1 = _latLonToUnit(aCoord.lat, aCoord.lon);
+      final v2 = _latLonToUnit(bCoord.lat, bCoord.lon);
+      final dot = (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z).clamp(-1.0, 1.0);
+      final omega = math.acos(dot);
+      final sinOmega = math.sin(omega);
+      final maxLift = (0.06 + (omega / math.pi) * 0.22).clamp(0.06, 0.26);
+
+      const segs = 28;
+      final path = Path();
+      var drawing = false;
+      for (var i = 0; i <= segs; i++) {
+        final t = i / segs;
+        double wx, wy, wz;
+        if (sinOmega < 0.001) {
+          wx = v1.x;
+          wy = v1.y;
+          wz = v1.z;
+        } else {
+          final w1 = math.sin((1 - t) * omega) / sinOmega;
+          final w2 = math.sin(t * omega) / sinOmega;
+          wx = v1.x * w1 + v2.x * w2;
+          wy = v1.y * w1 + v2.y * w2;
+          wz = v1.z * w1 + v2.z * w2;
+        }
+        final alt = 1.0 + math.sin(math.pi * t) * maxLift;
+        final cam = _toCamera((x: wx * alt, y: wy * alt, z: wz * alt));
+        // Visible if in front of the globe OR elevated past the limb silhouette
+        final radial2D = math.sqrt(cam.x * cam.x + cam.y * cam.y);
+        final visible = cam.z >= 0 || radial2D > 1.0;
+        if (visible) {
+          final pt = Offset(center.dx + cam.x * radius, center.dy - cam.y * radius);
+          if (!drawing) {
+            path.moveTo(pt.dx, pt.dy);
+            drawing = true;
+          } else {
+            path.lineTo(pt.dx, pt.dy);
+          }
+        } else {
+          drawing = false;
+        }
+      }
+
+      final isFrequent = c.count >= 3;
+      final isRegular = c.count == 2;
+      final strokeW = isFrequent ? 2.0 : (isRegular ? 1.5 : 1.15);
+      final alpha = isFrequent ? 0.96 : (isRegular ? 0.82 : 0.62);
+
+      if (isFrequent || corridors.length <= 8) {
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = strokeW + 2.4
+            ..strokeCap = StrokeCap.round
+            ..color = accent.withValues(alpha: isFrequent ? 0.28 : 0.16),
+        );
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeW
+          ..strokeCap = StrokeCap.round
+          ..shader = LinearGradient(
+            colors: [
+              accent.withValues(alpha: alpha * 0.7),
+              accent.withValues(alpha: alpha),
+              accent2.withValues(alpha: alpha),
+            ],
+          ).createShader(Rect.fromCircle(center: center, radius: radius)),
+      );
+    }
+
+    // 5. Luminous Super-LumiNova Visited City Pins + Collision-Free Labels (Front Hemisphere)
+    final rankedCities = List<int>.from(summary.uniqueCityIndices)
+      ..sort((a, b) => (cityVisitCounts[b] ?? 0).compareTo(cityVisitCounts[a] ?? 0));
+
+    final placedLabelRects = <Rect>[];
+    var labelsDrawn = 0;
+
+    for (final cityIdx in rankedCities) {
+      final city = kCityByIndex[cityIdx];
+      if (city == null) continue;
+      final coord = AstronomyInfo.coordinatesForCity(city.name);
+      if (coord == null) continue;
+      final world = _latLonToUnit(coord.lat, coord.lon);
+      final cam = _toCamera(world);
+      if (cam.z < 0.06) continue;
+
+      final pt = Offset(center.dx + cam.x * radius, center.dy - cam.y * radius);
+      final visits = cityVisitCounts[cityIdx] ?? 1;
+      final isHub = visits >= 3 || cityIdx == summary.mostVisitedCityIndex;
+      final sunDot = world.x * sunWorld.x + world.y * sunWorld.y + world.z * sunWorld.z;
+      final isNight = sunDot < 0;
+
+      canvas.drawCircle(
+        pt,
+        isHub ? 6.5 : 4.6,
+        Paint()..color = accent.withValues(alpha: isNight ? 0.40 : (isHub ? 0.28 : 0.18)),
+      );
+      canvas.drawCircle(pt, isHub ? 3.1 : 2.3, Paint()..color = accent);
+      canvas.drawCircle(pt, isHub ? 1.3 : 1.0, Paint()..color = Colors.white);
+
+      if (labelsDrawn >= 7 || cam.z < 0.16) continue;
+      final tp = TextPainter(
+        text: TextSpan(
+          text: city.name,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: isHub ? 0.95 : 0.82),
+            fontSize: 7.8,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.45,
+            shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 4)],
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+      final dx = (pt.dx - tp.width / 2).clamp(6.0, size.width - tp.width - 6.0);
+      final candidates = <double>[
+        if (pt.dy + 6.5 + tp.height <= size.height - 4) pt.dy + 6.5,
+        if (pt.dy - 6.5 - tp.height >= 4) pt.dy - 6.5 - tp.height,
+      ];
+      for (final dy in candidates) {
+        final rect = Rect.fromLTWH(dx - 3, dy - 2, tp.width + 6, tp.height + 4);
+        if (!placedLabelRects.any((r) => r.overlaps(rect))) {
+          tp.paint(canvas, Offset(dx, dy));
+          placedLabelRects.add(rect);
+          labelsDrawn++;
+          break;
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _HorologicalGlobePainter oldDelegate) =>
+      oldDelegate.summary != summary ||
+      oldDelegate.rotLon != rotLon ||
+      oldDelegate.rotLat != rotLat ||
+      oldDelegate.accent != accent ||
+      oldDelegate.isNoir != isNoir;
+}
+
 class _WorldRouteArcPainter extends CustomPainter {
   _WorldRouteArcPainter({
     required this.summary,
@@ -1036,54 +1750,6 @@ class _WorldRouteArcPainter extends CustomPainter {
   final Color accent2;
   final bool isNoir;
 
-  // Lightweight offline vector landmass silhouettes (lat, lon) for instant world-map recognition.
-  static const List<List<(double, double)>> _landmasses = [
-    // North America
-    [
-      (68, -165), (71, -135), (62, -95), (53, -57), (44, -65), (30, -81),
-      (25, -80), (29, -90), (20, -97), (15, -84), (9, -79), (16, -95),
-      (23, -106), (32, -117), (49, -125), (60, -148),
-    ],
-    // Greenland
-    [(82, -35), (70, -22), (60, -44), (72, -55)],
-    // South America
-    [
-      (11, -74), (10, -62), (0, -50), (-6, -35), (-22, -41), (-35, -56),
-      (-54, -68), (-42, -74), (-18, -71), (-5, -81), (5, -77),
-    ],
-    // Europe
-    [
-      (36, -9), (43, -9), (48, -4), (51, 2), (55, 8), (60, 5), (70, 20),
-      (70, 32), (60, 30), (50, 38), (44, 29), (38, 24), (40, 18), (44, 12),
-      (43, 5), (36, -5),
-    ],
-    // UK
-    [(58, -5), (58, -1), (51, 1), (50, -5)],
-    // Africa
-    [
-      (35, -6), (37, 10), (31, 32), (12, 44), (2, 45), (-10, 40), (-26, 33),
-      (-34, 19), (-22, 14), (-5, 12), (5, 9), (5, -8), (15, -17), (28, -13),
-    ],
-    // Asia
-    [
-      (70, 35), (73, 85), (72, 135), (66, 172), (55, 160), (42, 132),
-      (35, 129), (38, 121), (31, 122), (22, 114), (11, 109), (1, 104),
-      (15, 97), (22, 88), (8, 77), (23, 68), (25, 57), (13, 45), (30, 34),
-      (37, 27), (41, 29), (47, 40),
-    ],
-    // Japan
-    [(44, 145), (39, 142), (34, 137), (31, 130), (36, 136), (41, 140)],
-    // Indonesia / Maritime SE Asia
-    [(5, 96), (-6, 106), (-8, 116), (-6, 105), (2, 100)],
-    // Australia
-    [
-      (-12, 131), (-12, 142), (-25, 153), (-37, 150), (-38, 141),
-      (-33, 134), (-34, 115), (-22, 114), (-16, 123),
-    ],
-    // New Zealand
-    [(-35, 173), (-41, 176), (-46, 167), (-41, 172)],
-  ];
-
   Offset _project(double lat, double lon, Size size) {
     final padX = size.width * 0.04;
     final padY = size.height * 0.10;
@@ -1096,7 +1762,6 @@ class _WorldRouteArcPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // 1. Subtle horological graticule
     for (final lat in const [-45.0, 0.0, 45.0]) {
       canvas.drawLine(
         _project(lat, -180, size),
@@ -1116,7 +1781,6 @@ class _WorldRouteArcPainter extends CustomPainter {
       );
     }
 
-    // 2. High-contrast minimalist world continent silhouettes (clear on OLED)
     final landFill = Paint()
       ..style = PaintingStyle.fill
       ..color = isNoir
@@ -1128,7 +1792,7 @@ class _WorldRouteArcPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..color = accent.withValues(alpha: isNoir ? 0.42 : 0.46);
 
-    for (final poly in _landmasses) {
+    for (final poly in _kWorldLandmasses) {
       final path = Path();
       for (var i = 0; i < poly.length; i++) {
         final pt = _project(poly[i].$1, poly[i].$2, size);
@@ -1143,7 +1807,6 @@ class _WorldRouteArcPainter extends CustomPainter {
       canvas.drawPath(path, landStroke);
     }
 
-    // 3. Ambient dots for all 37 Moser cities
     final ambientDot = Paint()..color = Colors.white.withValues(alpha: 0.13);
     for (final c in kGmtCities) {
       final coord = AstronomyInfo.coordinatesForCity(c.name);
@@ -1151,7 +1814,6 @@ class _WorldRouteArcPainter extends CustomPainter {
       canvas.drawCircle(_project(coord.lat, coord.lon, size), 1.2, ambientDot);
     }
 
-    // 4. Deduplicate undirected route corridors (A<->B) and weight by frequency
     final corridorCounts = <String, ({int a, int b, int count})>{};
     final cityVisitCounts = <int, int>{};
     for (final entry in summary.entries) {
@@ -1214,7 +1876,6 @@ class _WorldRouteArcPainter extends CustomPainter {
       );
     }
 
-    // 5. Highlight visited cities ranked by frequency, with collision-free labels
     final rankedCities = List<int>.from(summary.uniqueCityIndices)
       ..sort((a, b) => (cityVisitCounts[b] ?? 0).compareTo(cityVisitCounts[a] ?? 0));
 
@@ -1255,8 +1916,7 @@ class _WorldRouteArcPainter extends CustomPainter {
       ];
       for (final dy in candidates) {
         final rect = Rect.fromLTWH(dx - 3, dy - 2, tp.width + 6, tp.height + 4);
-        final collides = placedLabelRects.any((r) => r.overlaps(rect));
-        if (!collides) {
+        if (!placedLabelRects.any((r) => r.overlaps(rect))) {
           tp.paint(canvas, Offset(dx, dy));
           placedLabelRects.add(rect);
           labelsDrawn++;
