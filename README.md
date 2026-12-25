@@ -1,4 +1,4 @@
-# Off-Grid+ (`offgrid-plus` · `v1.1.0`)
+# Off-Grid+ (`offgrid-plus` · `v1.1.1`)
 
 > [!WARNING]
 > **ご注意（非公式アプリ・自己責任でのご利用について）**
@@ -8,13 +8,13 @@
 
 > **Language / 言語**: **日本語** | [English](./README.en.md)
 > **アプリ名**: `Off-Grid+`（Calibre D10 Companion）
-> **構成**: [`web/`](./web)（Webアプリ版 `v1.1.0`） / [`mobile/`](./mobile)（Flutter iOS & Android ネイティブ版 `v1.1.0`）
-> **App Store**: **[App Store で Off-Grid+ をダウンロード](https://apps.apple.com/app/id6850928474)**（`main` = 最新リリース `v1.1.0`）
+> **構成**: [`web/`](./web)（Webアプリ版 `v1.1.0`） / [`mobile/`](./mobile)（Flutter iOS & Android ネイティブ版 `v1.1.1+1`）
+> **App Store**: **[App Store で Off-Grid+ をダウンロード](https://apps.apple.com/app/id6850928474)**（`main` = 公開中 `v1.1.0` · 本ブランチ = 次期 `v1.1.1+1`）
 
 <!-- Quick Navigation Menu -->
 | ドキュメント | ページ内メニュー | リソース & リリース |
 | :--- | :--- | :--- |
-| [日本語 README](./README.md) · [English](./README.en.md) | [v1.1.0 新機能ハイライト](#whats-new-in-v110--腕元の高級時計を-iphone-全体へ拡張) · [主な機能](#主な機能v110-ios-widgetkit--live-activity--天文コンプリケーション) | [紹介ページ & 24秒デモ動画 (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [App Store](https://apps.apple.com/app/id6850928474) |
+| [日本語 README](./README.md) · [English](./README.en.md) | [v1.1.1 新機能ハイライト](#whats-new-in-v111--開くだけで繋がり旅と精度を見守るスマートコンパニオン) · [v1.1.0 ハイライト](#whats-new-in-v110--腕元の高級時計を-iphone-全体へ拡張) | [紹介ページ & 24秒デモ動画 (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [App Store](https://apps.apple.com/app/id6850928474) |
 | [サポート / FAQ](./SUPPORT.md) · [プライバシー](./PRIVACY.md) | [オンデバイス自然語](#オンデバイス自然語コマンドガイドaiapiキー不要完全オフライン) · [使い方 & ゲストモード](#使い方エンドユーザー向け) | [Web 版 (`web/`)](./web) · [モバイル版 (`mobile/`)](./mobile) |
 | [ライセンス (AGPL-3.0)](./LICENSE) | [システム構成](#システム構成図) · [ファイルマップ](#リポジトリ構成全ファイルマップ) · [引き継ぎ仕様](#ai-エージェント開発者向け-100-引き継ぎ技術仕様) | [図解 (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
 
@@ -31,6 +31,23 @@
 </p>
 
 **H. Moser & Cie. Streamliner Off-Grid（Calibre D10 / Sequent 基盤）** を、公式アプリなし・バックエンド不要・完全オフラインで操作できる **ネイティブ iOS / Android アプリ（Flutter）＋ セルフホスト Web Bluetooth PWA** スイートです。
+
+---
+
+## What's New in `v1.1.1` — 開くだけで繋がり、旅と精度を見守るスマートコンパニオン
+
+<p align="center">
+  <img src="./docs/v1.1.1-smart-companion.svg" alt="Off-Grid+ v1.1.1 — Silent Auto-Connect, Flight Arrival & Timezone Auto-Suggest, Chronometer Precision & Power Reserve Telemetry" width="100%" />
+</p>
+
+> **操作を意識させない軽快さと、スイス天文台計器のような知性を手のひらに。**  
+> `v1.1.1+1` では、日々の「接続する」「旅先で時差を合わせる」「時計の調子を確かめる」という3つの瞬間を、電池消費とプライバシーを守りながら極限までシームレスに進化させました。
+
+| | 新機能 | 体験のポイント |
+| :--- | :--- | :--- |
+| **01** | **起動時サイレント自動接続（電池消費最小設計）** | アプリを開く／バックグラウンドから戻るだけで、前回ペアリング済みの時計へフルスキャンなしの高速ダイレクト再接続（デフォルト ON）。待機中は BLE を自然に切断して時計バッテリーを守り、時計が近くにない時もエラーポップアップを出さず静かに待機します。 |
+| **02** | **フライト到着・タイムゾーン自動提案＆基地局着陸通知** | 時差のある都市へ到着すると、OS のタイムゾーン変化を自動検知して全タブ最上部に高コントラストのフュメ提案バナーを表示し、**1タップで現地都市を Home に切替＋時刻同期**。さらに設定で **「タイムゾーン変更を通知」**（デフォルト OFF）を ON にすれば、連続 GPS を使わない基地局切替（`SignificantLocationChanges`）によりアプリ終了状態からでも着陸直後にローカル通知でお知らせします（位置座標は一切保存・送信しません）。 |
+| **03** | **クロノメーター精度＆バッテリー履歴（天文台ログ）** | 時計に接続・時刻同期するたびに、内部時刻のズレ（RTC ドリフト）とバッテリー残量を端末内へ自動記録（最大90件・完全オフライン）。設定タブのスイス計器風カードに **最新ズレ・平均誤差・推定日差（`s/d`）・バッテリー推定残日数** と 2 本のカスタムスパークラインを美しく描画し、愛機のコンディションをひと目で把握できます。 |
 
 ---
 

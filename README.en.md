@@ -1,4 +1,4 @@
-# Off-Grid+ (`offgrid-plus` · `v1.1.0`)
+# Off-Grid+ (`offgrid-plus` · `v1.1.1`)
 
 > [!WARNING]
 > **Disclaimer (Unofficial Project — Use at Your Own Risk)**
@@ -8,13 +8,13 @@
 
 > **Language / 言語**: [日本語](./README.md) | **English**
 > **App Name**: `Off-Grid+` (Calibre D10 Companion)
-> **Structure**: [`web/`](./web) (Web App Edition `v1.1.0`) / [`mobile/`](./mobile) (Flutter iOS & Android Native Edition `v1.1.0`)
-> **App Store**: **[Download Off-Grid+ on the App Store](https://apps.apple.com/app/id6850928474)** (`main` = latest release `v1.1.0`)
+> **Structure**: [`web/`](./web) (Web App Edition `v1.1.0`) / [`mobile/`](./mobile) (Flutter iOS & Android Native Edition `v1.1.1+1`)
+> **App Store**: **[Download Off-Grid+ on the App Store](https://apps.apple.com/app/id6850928474)** (`main` = live release `v1.1.0` · this branch = upcoming `v1.1.1+1`)
 
 <!-- Quick Navigation Menu -->
 | Documents | Jump to Section | Code & Releases |
 | :--- | :--- | :--- |
-| [English README](./README.en.md) · [日本語](./README.md) | [What's New in v1.1.0](#whats-new-in-v110--your-timepiece-across-all-of-iphone) · [Key Features](#key-features-v110-ios-widgetkit--live-activity--ephemeris) | [Product Page & 24s Demo (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [App Store](https://apps.apple.com/app/id6850928474) |
+| [English README](./README.en.md) · [日本語](./README.md) | [What's New in v1.1.1](#whats-new-in-v111--effortless-connection-travel-awareness--chronometer-telemetry) · [v1.1.0 Highlights](#whats-new-in-v110--your-timepiece-across-all-of-iphone) | [Product Page & 24s Demo (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [App Store](https://apps.apple.com/app/id6850928474) |
 | [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [On-Device Voice Guide](#on-device-natural-language-guide-zero-ai-key--100-offline) · [Getting Started](#getting-started-end-users) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
 | [License (AGPL-3.0)](./LICENSE) | [Architecture](#system-architecture) · [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
 
@@ -31,6 +31,23 @@
 </p>
 
 An offline-first **Native iOS & Android App (Flutter)** and **Self-Hosted Web Bluetooth PWA** suite for controlling the **H. Moser & Cie. Streamliner Off-Grid (Calibre D10 / Sequent platform)** directly from your phone or desktop—no official app and no backend required for BLE.
+
+---
+
+## What's New in `v1.1.1` — Effortless Connection, Travel Awareness & Chronometer Telemetry
+
+<p align="center">
+  <img src="./docs/v1.1.1-smart-companion.svg" alt="Off-Grid+ v1.1.1 — Silent Auto-Connect, Flight Arrival & Timezone Auto-Suggest, Chronometer Precision & Power Reserve Telemetry" width="100%" />
+</p>
+
+> **Invisible convenience meets Swiss Observatory precision—without sacrificing battery life or privacy.**  
+> `v1.1.1+1` refines the three everyday moments of owning a Streamliner Off-Grid: opening the app, landing in a new time zone, and monitoring your timepiece's long-term accuracy and power reserve.
+
+| | Highlight | Experience |
+| :--- | :--- | :--- |
+| **01** | **Silent Auto-Connect on Launch (Battery-First BLE)** | Opening or resuming Off-Grid+ immediately reconnects to your last watch via direct GATT handshake—skipping full BLE scans (enabled by default). When idle, the watch disconnects naturally to preserve battery, and if the watch is out of range, Off-Grid+ falls back silently with zero intrusive error dialogs. |
+| **02** | **Flight Arrival Timezone Auto-Suggest & Landing Alert** | Whenever your iPhone's OS timezone differs from your watch's Home city, a luminous Fumé travel banner appears above the Hero card across all tabs for a **1-tap Home city switch + GMT/RTC sync** (zero location permissions). Turn on the optional **Timezone Change Alert** (default OFF) to receive an instant 6-language local notification upon landing—even when the app is closed—via cell-tower handovers (`SignificantLocationChanges`) with zero continuous GPS and zero stored coordinates. |
+| **03** | **Chronometer Precision & Power Reserve Log** | Automatically logs RTC drift and battery percentage locally on every connect and RTC sync (up to 90 samples, 100% on-device). A bespoke Swiss Observatory instrument card in Settings displays **latest drift, average accuracy, daily rate (`s/d`), and estimated remaining battery days** alongside two zero-dependency `CustomPainter` sparklines. |
 
 ---
 

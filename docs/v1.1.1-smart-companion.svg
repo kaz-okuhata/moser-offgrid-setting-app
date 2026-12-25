@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="50%" stop-color="#0b1322"/>
+      <stop offset="100%" stop-color="#07090f"/>
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="50%" cy="0%" r="72%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#07090f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#131b2c"/>
+      <stop offset="100%" stop-color="#0d1320"/>
+    </linearGradient>
+    <linearGradient id="fumeBanner" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c283d"/>
+      <stop offset="55%" stop-color="#0a1e30"/>
+      <stop offset="100%" stop-color="#111a2c"/>
+    </linearGradient>
+    <radialGradient id="fumeDial" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#42c8ff"/>
+      <stop offset="56%" stop-color="#0d4d70"/>
+      <stop offset="100%" stop-color="#061e2f"/>
+    </radialGradient>
+    <linearGradient id="battArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="ctaGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1120" height="620" rx="22" fill="url(#bg)"/>
+  <rect width="1120" height="620" rx="22" fill="url(#glowBlue)"/>
+  <rect x="1" y="1" width="1118" height="618" rx="21" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="44" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="20" font-weight="800" letter-spacing="1.1">OFF-GRID+ v1.1.1 · SMART COMPANION &amp; CHRONOMETER TELEMETRY</text>
+  <text x="36" y="66" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5">Silent Auto-Connect · Zero-GPS Flight Arrival &amp; Landing Alert · Swiss Observatory RTC Drift &amp; Power Reserve Log</text>
+
+  <!-- ========================================================= -->
+  <!-- COLUMN 1: SILENT AUTO-CONNECT                             -->
+  <!-- ========================================================= -->
+  <rect x="32" y="90" width="336" height="496" rx="18" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.08)"/>
+  <text x="52" y="118" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1">1. SILENT AUTO-CONNECT</text>
+  <text x="52" y="136" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">Instant reconnection on open · Zero idle drain</text>
+
+  <!-- Step 1: Open / Resume App -->
+  <rect x="52" y="156" width="296" height="68" rx="14" fill="#0b111e" stroke="rgba(255,255,255,0.09)"/>
+  <circle cx="84" cy="190" r="16" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <!-- Phone icon -->
+  <rect x="78" y="180" width="12" height="20" rx="2.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
+  <line x1="82" y1="196.5" x2="86" y2="196.5" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="112" y="185" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">Open or Resume Off-Grid+</text>
+  <text x="112" y="203" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">Lifecycle observer · 5s cooldown guard</text>
+
+  <!-- Arrow 1 -->
+  <line x1="200" y1="224" x2="200" y2="252" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowBlue)"/>
+
+  <!-- Step 2: Direct GATT (No Full Scan) -->
+  <rect x="52" y="256" width="296" height="72" rx="14" fill="#0b111e" stroke="rgba(56,189,248,0.35)"/>
+  <circle cx="84" cy="292" r="16" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-opacity="0.6"/>
+  <!-- BLE wave symbol -->
+  <path d="M 80 286 L 88 292 L 84 295 L 84 283 L 88 286 L 80 292" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="112" y="286" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">Direct Saved-Watch Handshake</text>
+  <text x="112" y="304" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">Skips full BLE scan · Silent fallback if away</text>
+
+  <!-- Arrow 2 -->
+  <line x1="200" y1="328" x2="200" y2="356" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrowGreen)"/>
+
+  <!-- Step 3: Connected Watch Card -->
+  <rect x="52" y="360" width="296" height="114" rx="16" fill="url(#fumeBanner)" stroke="#34d399" stroke-opacity="0.45"/>
+  <!-- Miniature Fumé Dial -->
+  <circle cx="98" cy="417" r="30" fill="url(#fumeDial)" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.3"/>
+  <line x1="96.5" y1="392" x2="96.5" y2="399" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="99.5" y1="392" x2="99.5" y2="399" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="98" y1="417" x2="108" y2="410" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="98" y1="417" x2="98" y2="400" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="98" cy="417" r="2.3" fill="#ffffff"/>
+  <!-- Status pill -->
+  <rect x="142" y="382" width="114" height="22" rx="11" fill="rgba(52,211,153,0.16)" stroke="rgba(52,211,153,0.45)"/>
+  <circle cx="156" cy="393" r="3.5" fill="#34d399"/>
+  <text x="166" y="397" fill="#34d399" font-family="-apple-system, sans-serif" font-size="10" font-weight="800" letter-spacing="0.6">CONNECTED</text>
+  <text x="142" y="423" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13" font-weight="800">Calibre D10 Ready</text>
+  <text x="142" y="441" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">Alarms · GMT · RTC · Telemetry</text>
+  <text x="142" y="457" fill="#64748b" font-family="ui-monospace, Menlo, monospace" font-size="9.5">pref-auto-connect-switch: ON</text>
+
+  <!-- Bottom Feature Pills -->
+  <rect x="52" y="494" width="142" height="32" rx="9" fill="#0a101b" stroke="rgba(255,255,255,0.08)"/>
+  <text x="123" y="514" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">Zero BG Battery Drain</text>
+  <rect x="206" y="494" width="142" height="32" rx="9" fill="#0a101b" stroke="rgba(255,255,255,0.08)"/>
+  <text x="277" y="514" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">No Error Popups</text>
+
+  <text x="200" y="560" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">Disconnects naturally when idle · Reconnects on launch</text>
+
+  <!-- ========================================================= -->
+  <!-- COLUMN 2: FLIGHT ARRIVAL & TIMEZONE AUTO-SUGGEST          -->
+  <!-- ========================================================= -->
+  <rect x="392" y="90" width="336" height="496" rx="18" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.08)"/>
+  <text x="412" y="118" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1">2. FLIGHT ARRIVAL &amp; TZ SUGGEST</text>
+  <text x="412" y="136" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">Instant Home city switch upon landing</text>
+
+  <!-- Lock Screen Notification Mockup -->
+  <text x="412" y="162" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" letter-spacing="0.6">OPT-IN LANDING ALERT (CELL-TOWER WAKE)</text>
+  <rect x="412" y="172" width="296" height="88" rx="16" fill="#0c1524" stroke="rgba(56,189,248,0.42)"/>
+  <!-- App icon mini dial -->
+  <circle cx="440" cy="204" r="15" fill="url(#fumeDial)" stroke="#38bdf8" stroke-opacity="0.6"/>
+  <line x1="440" y1="204" x2="445" y2="200" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="440" y1="204" x2="440" y2="195" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="466" y="195" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="800">Off-Grid+</text>
+  <text x="694" y="195" text-anchor="end" fill="#64748b" font-family="-apple-system, sans-serif" font-size="9.5">now</text>
+  <text x="466" y="213" fill="#e2e8f0" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700">Welcome to Tokyo (UTC+9)</text>
+  <text x="466" y="230" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10">Switch Home from Singapore to Tokyo?</text>
+  <text x="466" y="247" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="9">SignificantLocationChanges · 0 coordinates saved</text>
+
+  <!-- Arrow down -->
+  <line x1="560" y1="260" x2="560" y2="294" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+
+  <!-- In-App Travel Suggestion Banner -->
+  <text x="412" y="314" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" letter-spacing="0.6">IN-APP BANNER (ABOVE HERO ACROSS ALL TABS)</text>
+  <rect x="412" y="324" width="296" height="128" rx="18" fill="url(#fumeBanner)" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.3"/>
+  <!-- Tag pill -->
+  <rect x="428" y="340" width="122" height="19" rx="9.5" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.5)"/>
+  <text x="489" y="353" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="8.5" font-weight="800" letter-spacing="0.8">TRAVEL DETECTED</text>
+  <text x="692" y="353" text-anchor="end" fill="#64748b" font-family="-apple-system, sans-serif" font-size="12" font-weight="700">×</text>
+  <!-- Route -->
+  <text x="428" y="384" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="12" font-weight="700">Singapore</text>
+  <text x="498" y="384" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="13" font-weight="800">→</text>
+  <text x="518" y="384" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14.5" font-weight="800">Tokyo</text>
+  <text x="568" y="384" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700">UTC+9</text>
+  <text x="428" y="403" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10">Updates watch Home city &amp; syncs GMT + RTC</text>
+  <!-- CTA Button -->
+  <rect x="428" y="414" width="264" height="26" rx="13" fill="url(#ctaGrad)"/>
+  <text x="560" y="431" text-anchor="middle" fill="#04101b" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">Set Tokyo as Home (1 Tap)</text>
+
+  <!-- Privacy & Zero-GPS Box -->
+  <rect x="412" y="472" width="296" height="68" rx="12" fill="#0a101b" stroke="rgba(52,211,153,0.3)"/>
+  <text x="428" y="494" fill="#34d399" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="800">PRIVACY-FIRST BY ARCHITECTURE</text>
+  <text x="428" y="512" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10">• Banner works with 0 location permissions (OS TZ)</text>
+  <text x="428" y="528" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10">• Opt-in alert discards coordinates immediately</text>
+
+  <text x="560" y="560" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">Matches all 37 Moser cities offline · Auto-dismisses on sync</text>
+
+  <!-- ========================================================= -->
+  <!-- COLUMN 3: CHRONOMETER PRECISION & BATTERY LOG             -->
+  <!-- ========================================================= -->
+  <rect x="752" y="90" width="336" height="496" rx="18" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.08)"/>
+  <text x="772" y="118" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1">3. CHRONOMETER TELEMETRY</text>
+  <text x="772" y="136" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">Swiss Observatory RTC drift &amp; battery log</text>
+
+  <!-- Instrument Card Mockup -->
+  <rect x="770" y="156" width="300" height="368" rx="18" fill="#09101c" stroke="rgba(56,189,248,0.35)" stroke-width="1.2"/>
+  <!-- Card Header -->
+  <text x="786" y="180" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" letter-spacing="0.4">Chronometer &amp; Power Reserve</text>
+  <rect x="1008" y="167" width="48" height="18" rx="9" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.4)"/>
+  <text x="1032" y="179" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="9" font-weight="700">24 logs</text>
+
+  <!-- 2-Column Hero Metrics -->
+  <rect x="784" y="196" width="132" height="84" rx="12" fill="#0f1829" stroke="rgba(255,255,255,0.07)"/>
+  <text x="796" y="214" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">RTC DRIFT</text>
+  <text x="796" y="244" fill="#34d399" font-family="ui-monospace, Menlo, monospace" font-size="24" font-weight="800">+0.4s</text>
+  <text x="796" y="266" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="9">Rate +0.12s/d</text>
+
+  <rect x="924" y="196" width="132" height="84" rx="12" fill="#0f1829" stroke="rgba(255,255,255,0.07)"/>
+  <text x="936" y="214" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">POWER RESERVE</text>
+  <text x="936" y="244" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="24" font-weight="800">78%</text>
+  <text x="936" y="266" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="9">Est. ~42d left</text>
+
+  <!-- Sparkline 1: RTC Drift -->
+  <text x="786" y="302" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">RTC DRIFT HISTORY (s)</text>
+  <text x="1054" y="302" text-anchor="end" fill="#64748b" font-family="ui-monospace, Menlo, monospace" font-size="8.5">Avg 0.3s</text>
+  <rect x="784" y="310" width="272" height="72" rx="10" fill="#060b14" stroke="rgba(255,255,255,0.06)"/>
+  <!-- Zero axis -->
+  <line x1="794" y1="346" x2="1046" y2="346" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="1044" y="343" text-anchor="end" fill="#64748b" font-family="ui-monospace, Menlo, monospace" font-size="8">0s</text>
+  <!-- Drift polyline -->
+  <polyline points="798,342 826,338 854,332 882,326 910,346 938,344 966,340 994,337 1022,334 1044,332" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Sync reset highlight -->
+  <circle cx="910" cy="346" r="3.5" fill="#060b14" stroke="#38bdf8" stroke-width="1.6"/>
+  <text x="910" y="366" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="8">RTC Sync</text>
+  <circle cx="1044" cy="332" r="3.2" fill="#34d399"/>
+
+  <!-- Sparkline 2: Battery -->
+  <text x="786" y="402" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">BATTERY TREND (%)</text>
+  <text x="1054" y="402" text-anchor="end" fill="#64748b" font-family="ui-monospace, Menlo, monospace" font-size="8.5">95% → 78%</text>
+  <rect x="784" y="410" width="272" height="72" rx="10" fill="#060b14" stroke="rgba(255,255,255,0.06)"/>
+  <!-- Area fill -->
+  <polygon points="798,424 832,427 866,431 900,435 934,438 968,443 1002,447 1044,452 1044,476 798,476" fill="url(#battArea)"/>
+  <!-- Battery line -->
+  <polyline points="798,424 832,427 866,431 900,435 934,438 968,443 1002,447 1044,452" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="1044" cy="452" r="3.2" fill="#38bdf8"/>
+
+  <!-- Card Footer -->
+  <text x="786" y="506" fill="#64748b" font-family="-apple-system, sans-serif" font-size="9.5">Zero-dependency CustomPainter · Max 90 samples</text>
+  <text x="1054" y="506" text-anchor="end" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">Clear Log</text>
+
+  <text x="920" y="560" text-anchor="middle" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">Logged automatically on BLE connect &amp; RTC sync · 100% local</text>
+</svg>
