@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-/// Zero-dependency native voice recognition bridge (iOS SFSpeechRecognizer / Android RecognizerIntent).
+/// Zero-dependency native voice recognition bridge (iOS SFSpeechRecognizer / Android SpeechRecognizer).
 class VoiceInputService {
   static const MethodChannel _channel = MethodChannel('moser/voice');
   void Function(String partial)? _onPartial;

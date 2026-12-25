@@ -46,7 +46,7 @@
 | | 新機能 | 体験のポイント |
 | :--- | :--- | :--- |
 | **01** | **起動時サイレント自動接続（電池消費最小設計）** | アプリを開く／バックグラウンドから戻るだけで、前回ペアリング済みの時計へフルスキャンなしの高速ダイレクト再接続（デフォルト ON）。待機中は BLE を自然に切断して時計バッテリーを守り、時計が近くにない時もエラーポップアップを出さず静かに待機します。 |
-| **02** | **フライト到着・タイムゾーン自動提案＆基地局着陸通知** | 時差のある都市へ到着すると、OS のタイムゾーン変化を自動検知して全タブ最上部に高コントラストのフュメ提案バナーを表示し、**1タップで現地都市を Home に切替＋時刻同期**。さらに設定で **「タイムゾーン変更を通知」**（デフォルト OFF）を ON にすれば、連続 GPS を使わない基地局切替（`SignificantLocationChanges`）によりアプリ終了状態からでも着陸直後にローカル通知でお知らせします（位置座標は一切保存・送信しません）。 |
+| **02** | **フライト到着・タイムゾーン自動提案＆着陸通知** | 時差のある都市へ到着すると、OS のタイムゾーン変化を自動検知して全タブ最上部に高コントラストのフュメ提案バナーを表示し、**1タップで現地都市を Home に切替＋時刻同期**。さらに設定で **「タイムゾーン変更を通知」**（デフォルト OFF）を ON にすれば、アプリを開いていないときも着陸後のタイムゾーン変更をローカル通知します。iOS は連続 GPS を使わない基地局切替、Android は OS のタイムゾーン変更を使い、位置座標は保存しません。 |
 | **03** | **クロノメーター精度＆バッテリー履歴（天文台ログ）** | 時計に接続・時刻同期するたびに、内部時刻のズレ（RTC ドリフト）とバッテリー残量を端末内へ自動記録（最大90件・完全オフライン）。設定タブのスイス計器風カードに **最新ズレ・平均誤差・推定日差（`s/d`）・バッテリー推定残日数** と 2 本のカスタムスパークラインを美しく描画し、愛機のコンディションをひと目で把握できます。 |
 | **04** | **GMT 昼夜＆営業時間表示・3D 天球儀 Watch Passport** | GMT タブの各都市に **NOAA 実測の昼夜アイコン（太陽／月）と現地ビジネス時間帯（9:00–18:00）ドット** を追加。Home 都市切替のたびに都市と大圏フライト距離（**`km / mi` 切替**・最大 2,000 件／50 年分）を自動記録し、指で 360° 回転＆ピンチズームできる **3D アンティーク天球儀＋ソフト・トワイライト昼夜影＋季節星座＋今日のムーンフェイス** 付きの **「Annual Journey Card（`Fumé` / `Noir` 装丁）」** を 3× 高精細 PNG で保存・共有できます。 |
 
@@ -100,7 +100,7 @@
 
 | カテゴリ | できること |
 | :--- | :--- |
-| **Dynamic Island & Live Activity (`v1.1.0`)** | クイック Alarm 2（`Once / 1回だけ`）をセットした瞬間に、Dynamic Island（Compact / Minimal の回転ベゼルカウントダウン・Expanded の純粋フュメ文字盤）およびロック画面バナー（**純粋フュメ文字盤＋21目盛り Linear Power Reserve 計**）を表示。時計本体の `:00` 秒鳴動＆RTC ズレ補正（`rtcDriftSec`）に完全同期し、鳴動後 `+2秒` で自動終了。タップするとアプリ内 Quick タブ最上部の **ライブカウントダウン・カード（毎秒滑らか更新・1タップ `停止 / STOP` 付き）** が開く。設定タブにデフォルト OFF の **「iPhone にも通知（クイックアラーム）」**（`UNUserNotificationCenter` 完全オフラインローカル通知）も搭載 |
+| **Dynamic Island & Live Activity (`v1.1.0`)** | クイック Alarm 2（`Once / 1回だけ`）をセットした瞬間に、Dynamic Island（Compact / Minimal の回転ベゼルカウントダウン・Expanded の純粋フュメ文字盤）およびロック画面バナー（**純粋フュメ文字盤＋21目盛り Linear Power Reserve 計**）を表示。時計本体の `:00` 秒鳴動＆RTC ズレ補正（`rtcDriftSec`）に完全同期し、鳴動後 `+2秒` で自動終了。タップするとアプリ内 Quick タブ最上部の **ライブカウントダウン・カード（毎秒滑らか更新・1タップ `停止 / STOP` 付き）** が開く。設定タブにデフォルト OFF の **「端末にも通知（クイックアラーム）」**（iOS は `UNUserNotificationCenter`、Android は AlarmManager による完全オフラインローカル通知）も搭載 |
 | **Home & Lock Screen ウィジェット (`v1.1.0`)** | 1種類の洗練された `Off-Grid+` ウィジェットで **Small / Medium / Lock Screen（Circular・Rectangular・Inline）** に対応。純粋フュメ文字盤・接続状態（未接続時は赤 `NO WATCH` / `Watch Disconnected` で音声ボタンを自動無効化）・Medium サイズの **Solar Horizon Arc（昼：太陽軌道／夜：季節＆南北半球の代表星座＋漆黒夜空ドーム）＋月齢**・ワンタップ音声入力起動（BYOK 設定時は `Voice AI`、未設定時は `Voice` 表示）・`↻` ワンタップ即時同期ボタン・**App Group 同期によるフュメテーマ即時連動** |
 | **Solar Horizon・季節星座 & アンティーク・ムーンフェイス (`v1.1.0`)** | GPS・ネットワーク一切不要の **オフライン NOAA 天文計算＋季節＆南北半球 6 星座エンジン**（全37都市対応）。アプリ本体の透過ダークグラス・文字盤カード下部に 64px の太陽軌道アーク（昼：12条太陽オーブ／夜：漆黒夜空ドーム＋季節の代表星座＋極小星座名印字）＋ **34px アンティーク・ムーンフェイス**（漆黒シャドウ `#03050A`＋光側 `litPath` クリップ彫刻・**月齢連動の4表情：新月／満ちる月／満月／欠ける月**）を搭載。満月/新月は `±12時間` 以内のみ `FULL MOON` / `NEW MOON`、それ以外は正確な月齢 `MOON 14.1` を表示 |
 | **実機再現フュメ文字盤 & 5タブ UI** | 実機 Off-Grid の造形を再現した**円形フュメ文字盤**（12時ダブル縦バー＋全12本丸バトン・筆記体 *Off-Grid+* ロゴ・段差シリンジ針・同心円ハブ）・3種のフュメカラー（**Funky Blue / Cosmic Green / Fiery Red**）・接続状態が一目で分かるヘッダーピル（接続時：落ち着いた1行 `● 接続中`、未接続時：赤2行 `未接続 / タップで接続`）・下部固定5タブ（`Quick / Voice (or AI) / Alarms / GMT / Settings`、**左右スワイプ切替＆タップ即時切替対応**） |
@@ -189,7 +189,7 @@ flowchart LR
 
   subgraph Mobile["iOS / Android Native (mobile/ · Flutter)"]
     MUI["Off-Grid+ MVVM\nOff-Grid Dial · Solar Horizon · Live Card · 5 Tabs"]
-    MVOICE["Native Voice (moser/voice)\niOS SFSpeech (6-Lang) + RMS Wave / Android Intent"]
+    MVOICE["Native Voice (moser/voice)\niOS SFSpeech (6-Lang) + RMS Wave / Android SpeechRecognizer + RMS Wave"]
     MNLP["On-Device 6-Lang NLP\n0ms Offline Parser + Optional BYOK AI"]
     MWB["WidgetBridgeService\nMethodChannel('offgrid/widget')"]
     MBLE["MoserBleService\nflutter_blue_plus (100% SwiftPM)"]
@@ -250,7 +250,7 @@ flowchart LR
 </p>
 
 1. **初回 30 秒クイックセットアップ（オンボーディング）**：初回起動時に「純正アプリを完全終了 → 単独利用なら ID `0` で OK → 時計を探す / デモモードで試す」の3ステップを自動案内（設定タブの「接続ガイド」からいつでも再表示可）。
-2. **未検出・認証エラー時のチェックリスト案内**：時計が見つからない場合は「①純正アプリのタスクキル ②プッシャー押下 ③Bluetooth ON」のチェックリストを自動表示、`0xE1` 時はゲストモード案内を表示。
+2. **未検出・認証エラー時のチェックリスト案内**：時計が見つからない場合は「①純正アプリのタスクキル ②プッシャー押下 ③Bluetooth ON」のチェックリストを自動表示、Bluetooth がオフのときは「Bluetooth をオンにしてください」と案内、`0xE1` 時はゲストモード案内を表示。
 3. **複数個体でも迷わない `#XXXX` 4桁コード＆距離順ピッカー**：アドバタイズデータ（Manufacturer ID `0x61C2` 末尾2バイト）から時計画面と同じ4桁コード（`MOSER (#XXXX)`）を抽出し、電波強度（RSSI）が近い順に表示。
 4. **前回接続した時計の記憶＆ダイレクト高速再接続**：一度接続した時計の識別子を端末内に保存し、2回目以降はスキャン待ちなしでダイレクト再接続（設定タブの「別の時計へ変更」でいつでも解除・変更可能）。
 5. **実機なしデモモード（App Store 審査対応）**：初回セットアップ画面・未検出ガイド・設定タブの「デモモードで試す」から仮想時計（`Calibre D10 (Demo)`）に接続し、実機なしでもアラーム・AI・GMT・RTC・端末情報など全機能を体験・審査可能（右上の電源ボタンまたは設定タブから即終了）。
@@ -324,7 +324,7 @@ flowchart LR
 | `mobile/ios/Runner/SceneDelegate.swift` | **(`v1.1.0`)** Deep Link（`offgridplus://`）受信、フォアグラウンド復帰時の期限切れ Live Activity 清掃、`sceneWillResignActive` での遅延ウィジェット同期フラッシュ |
 | `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` リアルタイム RMS 計測、StoreKit 2 消耗型 Tip Jar（`offgrid/tipjar`）、**WidgetKit 省予算同期＆ActivityKit 制御（`offgrid/widget`）** ネイティブ実装 |
 | `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode ローカル課金テスト用 StoreKit Configuration（USD `$2.99` / `$7.99` / `$14.99`） |
-| `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` による `moser/voice` 実装 |
+| `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `SpeechRecognizer` による `moser/voice` 実装。認識はアプリ内で行い、途中経過と音量を `onPartial` / `onLevel` で返す。Watch Passport の PNG は `FileProvider` 経由でシステムの共有シートへ渡す |
 | `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・Deep Link・`:00`秒＆RTCズレ補正・四捨五入・天文計算・**端末タイムゾーン初期都市**・**自動時刻同期（±2秒以上）**・**テーマ連動＆ライブカウントダウン**・デモモード回帰テスト（**全18テスト**） |
 | `mobile/ios/Flutter/Debug.xcconfig` / `Release.xcconfig` | `TARGETED_DEVICE_FAMILY = 1`・デフォルト Bundle ID 設定＋`#include? "LocalSigning.xcconfig"`（個人署名は `.gitignore` 済みローカルファイルへ完全分離） |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ 必須の Privacy Manifest（トラッキングなし・`UserDefaults` `CA92.1` 宣言、`project.pbxproj` で `Runner.app` へバンドル済み） |
@@ -421,6 +421,7 @@ sequenceDiagram
    - **Flutter 3.50+ Import**：`package:flutter/material.dart` ではなく `package:material_ui/material_ui.dart` を使用。
    - **SFSpeechRecognizer**：コールバックと無音タイマー（1.6s）は必ず `DispatchQueue.main.async` 上で実行すること。
    - **iOS BLE 再接続**：`device.isConnected == true`（`systemDevices` 経由）でも `_rtcChar` 等が未バインドの場合があるため、`connectAndAuth` で必ず Characteristic のバインド状態を確認すること。
+   - **BLE 切断と再接続**：ハンドシェイク失敗時は GATT を閉じ、未認証のまま残った接続を再利用しないこと。失敗後も接続を残すと、アプリを完全終了するまで再接続が失敗し続ける。Android では GATT 切断直後（目安 6 秒未満）に再接続するとハンドシェイクが失敗するため、切断から `androidReconnectSettle` が経過するまで次の接続を待つこと。
    - **UI/UX & App Store 審査不変条件**：
      - 文字盤は実機 Off-Grid 造形の円形フュメ文字盤のみ（ケース・ベルトなし・筆記体ロゴは商標回避のため **`Off-Grid+`**、ヘッダーは **`OFF-GRID+ / Calibre D10 Companion`**）。
      - すべてのボタン・トグル・バッジ・波形は**選択中のフュメテーマ＋ダークグラス発光スタイル**に統一し、ハードコード緑色等を混入させないこと。
@@ -446,7 +447,7 @@ sequenceDiagram
      - **純粋フュメ文字盤＋Linear Power Reserve 計（ロック画面・アプリ内 1:1 統一）**: ロック画面 Live Activity（`48pt`）・Dynamic Island 展開時（`42pt`）・アプリ内ライブカウントダウンカード（`52px`）では文字盤周囲の重複円形リングを廃止し（横バーのない Dynamic Island `compactLeading` / `minimal` のみ円形リングを維持）、進捗表示を下部の **Linear Power Reserve 計**（21本長短バトン目盛り＋`#04070D` サファイア窓の溝＋フュメ発光バー＋左端 `● 🔔 0m` / 中央 `POWER RESERVE` / 右端 `+{N}m`）に一本化する。
      - **全 37 都市非見切れ＆12H 表記折り返し防止**: ロック画面 Live Activity では中央列2行目を都市名専用（`layoutPriority(1)` + `minimumScaleFactor(0.72)`）とし、鳴動時刻（`🔔 11:57 PM`）を右側カウントダウンの真下へ1行固定配置することで、最長の `SCHAFFHAUSEN`（12文字）・`LOS ANGELES`・`MEXICO CITY`・`SINGAPORE` や 12H 表記でも一切見切れ・折り返しが起きないこと。Small / Medium ウィジェットおよびアプリ内カウントダウンカードも縮小フィット対応済み。
      - `WatchViewModel.computeWatchAlarmRingDate` で `:00` 秒境界＆`rtcDriftSec` を補正し、`startedAt` を明示送信する。鳴動 `+2秒` 後のタイマー、`sceneWillEnterForeground` / `sceneDidBecomeActive`、`staleDate`（`DONE` 表示）、Flutter `_countdownTimer`（稼働中のみ 500ms 更新・終了時自動停止）で自動終了を保証する。
-     - 「iPhone にも通知（クイックアラーム）」は必ず **デフォルト OFF** を維持し、ON にした瞬間だけ `UNUserNotificationCenter` の許可を要求、途中停止（`cancelQuickOnceAlarm` / Alarm 2 OFF）時に予約通知を即キャンセルすること。
+     - 「端末にも通知（クイックアラーム）」は必ず **デフォルト OFF** を維持し、ON にした瞬間だけ通知許可を要求すること。iOS は `UNUserNotificationCenter`、Android は AlarmManager の exact alarm（`USE_EXACT_ALARM`）で予約する。途中停止（`cancelQuickOnceAlarm` / Alarm 2 OFF）時に予約通知を即キャンセルすること。鳴動後のカウントダウン終了では、届いた端末通知を消さないこと。
    - **オフライン天体コンプリケーション（Solar Horizon・季節星座・月齢）1:1 完全仕様**:
      - Swift（`OffGridAstronomyInfo` / `OffGridSolarHorizonView` in `mobile/ios/Shared/OffGridSharedState.swift`）と Dart（`AstronomyInfo` in `mobile/lib/domain/models/astronomy.dart`, `SolarHorizonWidget` in `mobile/lib/ui/core/solar_horizon.dart`）で **完全に同じ計算式・37都市緯度経度・星座座標・月齢ルール** を維持すること。
      - **日の出・日の入り**: NOAA 太陽赤緯・均時差式（天頂角 `90.833°`）で 100% オフライン計算。
@@ -483,13 +484,13 @@ sequenceDiagram
    - **UX 洗練仕様（`v1.1.0`）**:
      - **自動時刻同期（`±2秒` 以上）**: 設定タブのトグル `pref-auto-rtc-switch`（`SharedPreferences: moser_auto_rtc_sync`、デフォルト OFF）を ON にすると、接続時（`connectAndRead` / `_ensureConnected`）および接続中の ON 切替時に `WatchViewModel.shouldAutoSyncRtc`（`|rtcDriftSec| >= 2`）で自動 `syncRtc()` を実行する。これに伴い、手動「時刻同期」ボタンは **設定タブのみ** に集約（クイックタブの時計カードおよびコンパクトバーには配置しない）。
      - **起動時サイレント自動接続（`v1.1.1`）**: 設定タブのトグル `pref-auto-connect-switch`（`SharedPreferences: moser_auto_connect`、**デフォルト ON**）が ON かつ過去にペアリング済みの時計（`_lastWatchId`）がある場合、アプリ起動時およびフォアグラウンド復帰時（`WidgetsBindingObserver.didChangeAppLifecycleState(resumed)`）に `WatchViewModel.trySilentAutoConnect()` でフルスキャンなしの高速再接続（5秒クールダウン付き）を実行する。時計が圏外・スリープ中でも赤いエラーやピッカーを出さず静かに未接続待機し、常時接続やバックグラウンド通信を行わないため電池消費は最小。
-     - **フライト到着・タイムゾーン自動提案バナー＆オプトイン基地局着陸通知（`v1.1.1`）**: アプリ内バナー（`travel-suggestion-banner`）は位置情報ゼロで、接続中（またはデモモード中）に iPhone の OS タイムゾーンと時計の現在ホーム都市の UTC オフセットに差があるときだけ全タブ最上部（ヒーローカードの上）に表示され、**1タップ（`applyTravelSuggestion`）** で現地都市をスロット 0 へ書き込み＋ウィジェット即時同期する。さらに設定の **「タイムゾーン変更を通知」**（`pref-travel-notify-switch`、**デフォルト OFF**・ON 時のみ通知＋位置情報許可を要求）を有効にすると、`CLLocationManager.startMonitoringSignificantLocationChanges()`（`UIBackgroundModes: location`・連続 GPS 不使用の基地局切替トリガー・緯度経度は一切保存/送信しない）によりアプリ終了状態からでも着陸直後に 6 言語ローカル通知を即配信（タップで `offgridplus://quick` 起動、`.background` 限定ガードでアプリ起動時の二重通知も防止）。
+     - **フライト到着・タイムゾーン自動提案バナー＆オプトイン基地局着陸通知（`v1.1.1`）**: アプリ内バナー（`travel-suggestion-banner`）は位置情報ゼロで、接続中（またはデモモード中）に端末の OS タイムゾーンと時計の現在ホーム都市の UTC オフセットに差があるときだけ全タブ最上部（ヒーローカードの上）に表示され、**1タップ（`applyTravelSuggestion`）** で現地都市をスロット 0 へ書き込み＋ウィジェット即時同期する。さらに設定の **「タイムゾーン変更を通知」**（`pref-travel-notify-switch`、**デフォルト OFF**）を有効にすると、6 言語のローカル通知を配信する。iOS は ON 時のみ通知と位置情報の許可を求め、`CLLocationManager.startMonitoringSignificantLocationChanges()`（`UIBackgroundModes: location`・連続 GPS 不使用・緯度経度は保存も送信もしない）でアプリ終了後も着陸直後に通知し、タップで `offgridplus://quick` を開く。表示中の二重通知は `.background` 限定で防ぐ。Android は通知許可のみを求め、位置情報は使わない。`ACTION_TIMEZONE_CHANGED` を受け、アプリが前面にないとき、保存済みホーム都市の IANA タイムゾーンと端末オフセットが違う場合に同じ文面の通知を出す。同じオフセットでは再通知しない。
      - **5タブ左右スワイプ**: `home_screen.dart` は `PageView.builder`（5ページ・各ページ独立 `ScrollController`）で左右スワイプ移動に対応し、スワイプ切替時は `HapticFeedback.selectionClick()` とキーボード自動収納を行う。タブバータップは残像防止のため `jumpToPage` を維持し、クイックタブの `HorologicalGaugeSlider` 上の横ドラッグはスライダー側が優先される。
      - **純粋音波リップル（音声入力ビジュアライザー）**: `voice_wave.dart` は中央のマイクアイコンや重い球体を置かず、微小発光中心点＋極細 5 重の同心円音波リップル＋2 重の逆回転即時 RMS 振動ハロー＋24 目盛り極細コンパスリングのみで構成する（高さ `110px` in Voice Stage・高感度パーセプチュアルカーブ `((raw - 0.07) / 0.52)^0.72`）。
      - **設定タブ専用のテーマ変更**: 誤タップ防止のため、ヘッダーおよびヒーローカードの `FumeDial` タップによるテーマ切替は廃止し、設定タブの「ダイヤルカラー（フュメテーマ）」からのみ変更可能とする。
      - **12H/24H & DST のアプリ・ウィジェット完全連動**: 時計の `0x21` 設定（`byte[8]=DST`, `byte[9]=24H`）および設定トグルに連動し、`formatClockTime` と `GmtCity.nowInCity(dstEnabled:)` / `utcOffsetLabel(dstEnabled:)` を通じてアプリ内の全時刻表示・TimePicker（`alwaysUse24HourFormat`）・GMT 各都市時刻と UTC オフセット・ライブアクティビティ／通知時刻・ウィジェット UTC オフセットを完全同期し、`LocalPrefsService`（`moser_is_24h` / `moser_is_dst`）へ永続化する。
      - **クロノメーター精度＆バッテリー履歴（`v1.1.1`）**: 実機接続時（手動・サイレント自動接続）および時刻同期（`syncRtc`）後に、`rtcDriftSec` と `batteryPercent` を端末内 `SharedPreferences`（`moser_watch_telemetry_v1`・最大90件・10分以内の同一値重複除外・デモモード除外）へ自動記録。設定タブの `ChronometerTelemetryCard`（外部ライブラリなしの純粋 `CustomPainter` 2本スパークライン）で最新ズレ・平均絶対ズレ・推定日差（`s/d`、`syncEvent` 跨ぎ除外）・バッテリー推定残日数を 6 言語で可視化する。
-     - **GMT 昼夜＆営業時間インジケーター＆3D 天球儀 Watch Passport（`v1.1.1`）**: GMT タブの各都市行を NOAA `AstronomyInfo.compute` に基づく正確な昼夜判定＋現地 9:00–18:00 の営業中インジケーターへ刷新。Home 都市切替時に端末内 `SharedPreferences`（`moser_travel_journal_v1`・最大 2,000 件・10分以内の戻し誤操作を自動取消・`moser_distance_miles` で `km / mi` 切替・削除確認ダイアログ付き・手動追加の到着都市デフォルトは `SCHAFFHAUSEN`）へ大圏距離（Haversine 公式）付きで自動記録。`TravelJournalSheet` では **1本指慣性回転＋2本指ピンチズーム（地図タッチ時スクロール完全ロック）＋`3D/2D` 切替＋ソフト・トワイライト昼夜半影＋季節星座＋左リアルタイム文字盤＆右アンティーク・ムーンフェイス＋`Fumé / Noir` 装丁切替＋地球周回サブタイトル＋各旅の過去月齢** を備え、好きな 3D 角度のまま `RepaintBoundary` 3× PNG として iOS ネイティブ `UIActivityViewController` で共有可能（外部パッケージゼロ）。
+     - **GMT 昼夜＆営業時間インジケーター＆3D 天球儀 Watch Passport（`v1.1.1`）**: GMT タブの各都市行を NOAA `AstronomyInfo.compute` に基づく正確な昼夜判定＋現地 9:00–18:00 の営業中インジケーターへ刷新。Home 都市切替時に端末内 `SharedPreferences`（`moser_travel_journal_v1`・最大 2,000 件・10分以内の戻し誤操作を自動取消・`moser_distance_miles` で `km / mi` 切替・削除確認ダイアログ付き・手動追加の到着都市デフォルトは `SCHAFFHAUSEN`）へ大圏距離（Haversine 公式）付きで自動記録。`TravelJournalSheet` では **1本指慣性回転＋2本指ピンチズーム（地図タッチ時スクロール完全ロック）＋`3D/2D` 切替＋ソフト・トワイライト昼夜半影＋季節星座＋左リアルタイム文字盤＆右アンティーク・ムーンフェイス＋`Fumé / Noir` 装丁切替＋地球周回サブタイトル＋各旅の過去月齢** を備え、好きな 3D 角度のまま `RepaintBoundary` 3× PNG として共有可能。iOS は `UIActivityViewController`、Android はシステムの共有シートを使う（外部パッケージゼロ）。
      - **完全ボイス主役 UI（案B）**: テキスト入力欄とタップ実行チップを廃止し、中央の「タップして話す」ボイスステージ＋非タップ型の静かな 2×2 話しかけガイド（タイマー／アラーム／GMT 都市／時計設定）＋最近の操作履歴に統一。下部タブはオンデバイス時 `音声 / Voice`（マイクアイコン）、BYOK AI 設定時のみ `AI`（✨アイコン）に動的切替し、音声認識言語（`🎤 JA ▾`）は `setLang` 時にアプリ設定言語へ自動追従リセットされる（個別上書きも可）。
 
 ---

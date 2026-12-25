@@ -2895,7 +2895,9 @@ class _HomeScreenState extends State<HomeScreen>
                     onChanged: vm.setSoundEnabled,
                   ),
                 ),
-                if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) ...[
+                if (!kIsWeb &&
+                    (defaultTargetPlatform == TargetPlatform.iOS ||
+                        defaultTargetPlatform == TargetPlatform.android)) ...[
                   const Divider(color: MoserPalette.border),
                   _prefRow(
                     icon: MoserSvgs.alarmTab,
@@ -3165,7 +3167,7 @@ class _HomeScreenState extends State<HomeScreen>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text(
-              'Off-Grid+ (Mobile) · v1.1.0',
+              'Off-Grid+ (Mobile) · v1.1.1',
               style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
             ),
             const Text(' · ', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),

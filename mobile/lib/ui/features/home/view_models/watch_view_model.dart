@@ -197,7 +197,6 @@ class WatchViewModel extends ChangeNotifier {
             _now.millisecondsSinceEpoch >= _quickOnceTargetEpochSec! * 1000 + 2000) {
           _clearQuickOnceState();
           _widgetBridge.endLiveActivity();
-          _widgetBridge.cancelQuickAlarmNotification();
           _syncWidgetSnapshot();
         }
         notifyListeners();
@@ -557,7 +556,6 @@ class WatchViewModel extends ChangeNotifier {
           _now.millisecondsSinceEpoch >= _quickOnceTargetEpochSec! * 1000 + 2000) {
         _clearQuickOnceState();
         _widgetBridge.endLiveActivity();
-        _widgetBridge.cancelQuickAlarmNotification();
         _syncWidgetSnapshot();
       }
       notifyListeners();
@@ -761,6 +759,7 @@ class WatchViewModel extends ChangeNotifier {
         handshakeTimeoutMsg: strings.errHandshakeTimeout,
         authErrBuilder: strings.errAuth,
       );
+      if (!_ble.isConnected) return;
       _isConnected = true;
       _battery = await _ble.readBattery();
       final initialStatus = await _ble.readWatchStatus();
@@ -932,6 +931,14 @@ class WatchViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _setCaughtError(Object error) {
+    if (MoserBleService.isBluetoothOffError(error)) {
+      _setStatus(strings.errBluetoothOff, StatusKind.error);
+      return;
+    }
+    _setStatus('${strings.errPrefix}: $error', StatusKind.error);
+  }
+
   void _setStatus(String msg, StatusKind kind, {bool celebrate = false}) {
     _toastTimer?.cancel();
     _statusMessage = msg;
@@ -1033,6 +1040,8 @@ class WatchViewModel extends ChangeNotifier {
       rethrow;
     }
 
+    if (!_ble.isConnected) return false;
+
     _isConnected = true;
     final idStr = chosenDevice.remoteId.str;
     if (_lastWatchId != idStr) {
@@ -1095,9 +1104,13 @@ class WatchViewModel extends ChangeNotifier {
       _editMask = cur.repeatMask;
       _editEnabled = cur.enabled;
       if (!_alarms[1].enabled && _quickOnceTargetEpochSec != null) {
+        final beforeRing =
+            DateTime.now().millisecondsSinceEpoch < _quickOnceTargetEpochSec! * 1000;
         _clearQuickOnceState();
         _widgetBridge.endLiveActivity();
-        _widgetBridge.cancelQuickAlarmNotification();
+        if (beforeRing) {
+          _widgetBridge.cancelQuickAlarmNotification();
+        }
       }
       _syncWidgetSnapshot();
     }
@@ -1210,7 +1223,7 @@ class WatchViewModel extends ChangeNotifier {
       }
     } catch (e) {
       _isConnected = _ble.isConnected;
-      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+      _setCaughtError(e);
     }
   }
 
@@ -1374,7 +1387,7 @@ class WatchViewModel extends ChangeNotifier {
       _syncWidgetSnapshot();
       _setStatus(strings.msgAlarmInOk(hhmm, minutes), StatusKind.ok, celebrate: true);
     } catch (e) {
-      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+      _setCaughtError(e);
     }
   }
 
@@ -1407,7 +1420,7 @@ class WatchViewModel extends ChangeNotifier {
       if (_selectedAlarmSlot == 2) await _prefs.setQuickOneShotMeta(null);
       _setStatus(strings.msgAlarmSaveOk(_selectedAlarmSlot, hhmm, _editEnabled), StatusKind.ok, celebrate: true);
     } catch (e) {
-      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+      _setCaughtError(e);
     }
   }
 
@@ -1447,7 +1460,7 @@ class WatchViewModel extends ChangeNotifier {
         celebrate: true,
       );
     } catch (e) {
-      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+      _setCaughtError(e);
     }
   }
 
@@ -1475,7 +1488,7 @@ class WatchViewModel extends ChangeNotifier {
       if (slot == 2) await _prefs.setQuickOneShotMeta(null);
       _setStatus(strings.msgAlarmOffOk(slot), StatusKind.ok, celebrate: true);
     } catch (e) {
-      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+      _setCaughtError(e);
     }
   }
 
@@ -1496,7 +1509,7 @@ class WatchViewModel extends ChangeNotifier {
       }
       _setStatus(strings.msgCitiesOk, StatusKind.ok, celebrate: true);
     } catch (e) {
-      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+      _setCaughtError(e);
     }
   }
 
@@ -1538,7 +1551,7 @@ class WatchViewModel extends ChangeNotifier {
       } else {
         _isDst = prevVal;
       }
-      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+      _setCaughtError(e);
     }
   }
 
@@ -1561,7 +1574,7 @@ class WatchViewModel extends ChangeNotifier {
       );
       _setStatus(strings.msgRtcOk, StatusKind.ok, celebrate: true);
     } catch (e) {
-      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+      _setCaughtError(e);
     }
   }
 
@@ -1623,7 +1636,7 @@ class WatchViewModel extends ChangeNotifier {
       _isListening = false;
       _liveTranscript = '';
       _voiceLevel = 0.0;
-      _setStatus('${strings.errPrefix}: $e', StatusKind.error);
+      _setCaughtError(e);
     }
   }
 

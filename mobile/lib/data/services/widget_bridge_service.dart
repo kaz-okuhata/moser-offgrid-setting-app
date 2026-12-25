@@ -55,7 +55,10 @@ class WidgetBridgeService {
   final MethodChannel _channel;
   bool _initialized = false;
 
-  bool get _isSupported => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  bool get _isIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  bool get _isAndroid => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool get _isSupported => _isIos;
+  bool get _canNotify => _isIos || _isAndroid;
 
   Future<void> initialize({
     required void Function(WidgetDeepLinkAction action) onAction,
@@ -107,7 +110,7 @@ class WidgetBridgeService {
     String? quickOnceLabel,
     bool forceReload = false,
   }) async {
-    if (!_isSupported) return;
+    if (!_isSupported && !_isAndroid) return;
     final summary = _summarizeNextAlarm(alarms, quickOnceTargetEpochSec, quickOnceLabel);
     try {
       await _channel.invokeMethod('syncSnapshot', {
@@ -166,7 +169,7 @@ class WidgetBridgeService {
   }
 
   Future<bool> requestNotificationPermission() async {
-    if (!_isSupported) return false;
+    if (!_canNotify) return false;
     try {
       final granted = await _channel.invokeMethod<bool>('requestNotificationPermission');
       return granted ?? false;
@@ -182,7 +185,7 @@ class WidgetBridgeService {
     required String title,
     required String body,
   }) async {
-    if (!_isSupported) return;
+    if (!_canNotify) return;
     try {
       await _channel.invokeMethod('scheduleQuickAlarmNotification', {
         'targetEpochMs': targetDate.millisecondsSinceEpoch,
@@ -195,7 +198,7 @@ class WidgetBridgeService {
   }
 
   Future<void> cancelQuickAlarmNotification() async {
-    if (!_isSupported) return;
+    if (!_canNotify) return;
     try {
       await _channel.invokeMethod('cancelQuickAlarmNotification');
     } on MissingPluginException {
@@ -207,7 +210,7 @@ class WidgetBridgeService {
     required bool enabled,
     required String langCode,
   }) async {
-    if (!_isSupported) return;
+    if (!_canNotify) return;
     try {
       await _channel.invokeMethod('setTravelNotifyConfig', {
         'enabled': enabled,
@@ -222,7 +225,7 @@ class WidgetBridgeService {
     required Uint8List bytes,
     required String filename,
   }) async {
-    if (!_isSupported) return false;
+    if (!_isSupported && !_isAndroid) return false;
     try {
       final ok = await _channel.invokeMethod<bool>('shareImage', {
         'bytes': bytes,

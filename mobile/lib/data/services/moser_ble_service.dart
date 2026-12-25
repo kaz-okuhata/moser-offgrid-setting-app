@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
 import '../../domain/models/moser_protocol.dart';
@@ -42,6 +44,13 @@ class MoserNotFoundException implements Exception {
   String toString() => message;
 }
 
+class MoserBluetoothOffException implements Exception {
+  const MoserBluetoothOffException();
+
+  @override
+  String toString() => 'Bluetooth must be turned on';
+}
+
 /// Native iOS (CoreBluetooth) & Android (BluetoothGatt) driver for Moser Off-Grid.
 class MoserBleService {
   BluetoothDevice? _device;
@@ -55,6 +64,57 @@ class MoserBleService {
   StreamSubscription<BluetoothConnectionState>? _connSub;
   void Function()? onDisconnected;
   bool _authed = false;
+  DateTime? _lastGattClosedAt;
+  Future<void> _gate = Future<void>.value();
+  int _sessionEpoch = 0;
+
+  /// Android Calibre D10 handshake fails if a new session starts too soon
+  /// after the previous GATT close. 5.8s succeeded; 2.8s failed on device.
+  static const Duration androidReconnectSettle = Duration(seconds: 6);
+
+  @visibleForTesting
+  static Duration androidReconnectSettleRemaining({
+    required DateTime? lastClosedAt,
+    required DateTime now,
+    Duration settle = androidReconnectSettle,
+  }) {
+    if (lastClosedAt == null) return Duration.zero;
+    final left = settle - now.difference(lastClosedAt);
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  Future<T> _enqueue<T>(Future<T> Function() action) {
+    final next = _gate.then((_) => action());
+    _gate = next.then((_) {}, onError: (_) {});
+    return next;
+  }
+
+  Future<void> _waitAndroidReconnectSettle() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    final left = androidReconnectSettleRemaining(
+      lastClosedAt: _lastGattClosedAt,
+      now: DateTime.now(),
+    );
+    if (left > Duration.zero) {
+      await Future<void>.delayed(left);
+    }
+  }
+
+  void _markGattClosed() {
+    _lastGattClosedAt = DateTime.now();
+  }
+
+  bool _sessionCancelled(int epoch) => epoch != _sessionEpoch;
+
+  Future<bool> _abortIfCancelled(int epoch, BluetoothDevice device) async {
+    if (!_sessionCancelled(epoch)) return false;
+    try {
+      await device.disconnect();
+    } catch (_) {}
+    _markGattClosed();
+    _clearSession(keepDevice: false);
+    return true;
+  }
 
   bool get isConnected => _device != null && _device!.isConnected && _authed;
   String get deviceName => _device?.platformName.isNotEmpty == true
@@ -71,31 +131,71 @@ class MoserBleService {
     return '$b1$b2'.toUpperCase();
   }
 
-  /// Wait until iOS/Android Bluetooth adapter is ON.
-  Future<void> _waitAdapterOn() async {
+  static bool isBluetoothOffError(Object error) {
+    if (error is MoserBluetoothOffException) return true;
+    final text = error.toString().toLowerCase();
+    return text.contains('bluetooth must be turned on') ||
+        text.contains('cbmanagerstatepoweredoff');
+  }
+
+  /// Wait until the adapter is on, or fail immediately when Bluetooth is off.
+  Future<void> _ensureAdapterOn() async {
     try {
-      await FlutterBluePlus.adapterState
-          .firstWhere((s) => s == BluetoothAdapterState.on)
+      final state = await FlutterBluePlus.adapterState
+          .firstWhere(
+            (s) =>
+                s == BluetoothAdapterState.on ||
+                s == BluetoothAdapterState.off ||
+                s == BluetoothAdapterState.turningOff ||
+                s == BluetoothAdapterState.unauthorized ||
+                s == BluetoothAdapterState.unavailable,
+          )
           .timeout(const Duration(seconds: 4));
+      if (state == BluetoothAdapterState.on) return;
+      if (state == BluetoothAdapterState.off ||
+          state == BluetoothAdapterState.turningOff) {
+        throw const MoserBluetoothOffException();
+      }
+    } on MoserBluetoothOffException {
+      rethrow;
     } catch (_) {}
+    if (FlutterBluePlus.adapterStateNow != BluetoothAdapterState.on) {
+      throw const MoserBluetoothOffException();
+    }
   }
 
   /// Attempt fast direct reconnect to a previously remembered watch ID without scanning.
-  Future<BluetoothDevice?> tryFastDirectDevice(String savedRemoteId) async {
-    await _waitAdapterOn();
-    try {
-      final sysDevices = await FlutterBluePlus.systemDevices([
-        Guid(MoserProtocol.serviceUuid),
-      ]);
-      for (final d in sysDevices) {
-        if (d.remoteId.str == savedRemoteId) return d;
+  Future<BluetoothDevice?> tryFastDirectDevice(String savedRemoteId) {
+    return _enqueue(() async {
+      final epoch = _sessionEpoch;
+      await _ensureAdapterOn();
+      if (_sessionCancelled(epoch)) return null;
+      try {
+        final sysDevices = await FlutterBluePlus.systemDevices([
+          Guid(MoserProtocol.serviceUuid),
+        ]);
+        if (_sessionCancelled(epoch)) return null;
+        for (final d in sysDevices) {
+          if (d.remoteId.str == savedRemoteId) return d;
+        }
+        await _waitAndroidReconnectSettle();
+        if (_sessionCancelled(epoch)) return null;
+        final direct = BluetoothDevice.fromId(savedRemoteId);
+        await direct.connect(timeout: const Duration(seconds: 4), autoConnect: false);
+        if (_sessionCancelled(epoch)) {
+          try {
+            await direct.disconnect();
+          } catch (_) {}
+          return null;
+        }
+        return direct;
+      } catch (e) {
+        if (isBluetoothOffError(e)) {
+          throw const MoserBluetoothOffException();
+        }
+        return null;
       }
-      final direct = BluetoothDevice.fromId(savedRemoteId);
-      await direct.connect(timeout: const Duration(seconds: 4), autoConnect: false);
-      return direct;
-    } catch (_) {
-      return null;
-    }
+    });
   }
 
   /// Scan by name ("MOSER"), manufacturer ID (0x61C2), or Moser service UUID.
@@ -104,7 +204,7 @@ class MoserBleService {
     String? savedRemoteId,
     Duration timeout = const Duration(seconds: 7),
   }) async {
-    await _waitAdapterOn();
+    await _ensureAdapterOn();
 
     final found = <String, DiscoveredWatch>{};
 
@@ -164,6 +264,11 @@ class MoserBleService {
         earlyStop.future,
         Future<void>.delayed(timeout),
       ]);
+    } catch (e) {
+      if (isBluetoothOffError(e)) {
+        throw const MoserBluetoothOffException();
+      }
+      rethrow;
     } finally {
       await FlutterBluePlus.stopScan();
       await sub.cancel();
@@ -183,47 +288,67 @@ class MoserBleService {
     required void Function(int stepIndex) onStep,
     required String handshakeTimeoutMsg,
     required String Function(String code, int uid) authErrBuilder,
-  }) async {
-    _device = device;
-    await _connSub?.cancel();
-    _connSub = device.connectionState.listen((state) {
-      if (state == BluetoothConnectionState.disconnected && _authed) {
-        _authed = false;
-        _rtcChar = null;
-        _cityChar = null;
-        _alarmChar = null;
-        _handshakeChar = null;
-        _infoChar = null;
-        _batteryChar = null;
-        _deviceInfoChars.clear();
-        onDisconnected?.call();
+  }) {
+    return _enqueue(() async {
+      final epoch = _sessionEpoch;
+      try {
+        await _ensureAdapterOn();
+        if (await _abortIfCancelled(epoch, device)) return;
+        _device = device;
+        await _connSub?.cancel();
+        _connSub = device.connectionState.listen((state) {
+          if (state == BluetoothConnectionState.disconnected && _authed) {
+            _markGattClosed();
+            _clearSession(keepDevice: true);
+            onDisconnected?.call();
+          }
+        });
+
+        // A previous handshake failure can leave GATT open without auth.
+        // Reusing that session makes every later retry fail until the process dies.
+        if (!_authed && device.isConnected && _handshakeChar != null) {
+          try {
+            await device.disconnect();
+          } catch (_) {}
+          _markGattClosed();
+          _clearCharacteristics();
+        }
+
+        if (!device.isConnected) {
+          onStep(2);
+          await _waitAndroidReconnectSettle();
+          if (await _abortIfCancelled(epoch, device)) return;
+          await device.connect(timeout: const Duration(seconds: 12), autoConnect: false);
+          await Future<void>.delayed(const Duration(milliseconds: 350));
+          if (await _abortIfCancelled(epoch, device)) return;
+          _authed = false;
+        }
+
+        // FBP requires discoverServices after every new connection.
+        if (!_authed) {
+          await _waitAndroidReconnectSettle();
+          if (await _abortIfCancelled(epoch, device)) return;
+          onStep(3);
+          final services = await device.discoverServices();
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+          if (await _abortIfCancelled(epoch, device)) return;
+          onStep(4);
+          _bindCharacteristics(services);
+          onStep(5);
+          await _handshake(
+            userId: userId,
+            timeoutMsg: handshakeTimeoutMsg,
+            authErrBuilder: authErrBuilder,
+          );
+          if (await _abortIfCancelled(epoch, device)) return;
+          _authed = true;
+        }
+      } catch (e) {
+        if (_sessionCancelled(epoch)) return;
+        await _disconnectNow();
+        rethrow;
       }
     });
-    if (!device.isConnected) {
-      onStep(2);
-      await device.connect(timeout: const Duration(seconds: 12), autoConnect: false);
-      await Future<void>.delayed(const Duration(milliseconds: 350));
-      _authed = false;
-    }
-
-    if (_handshakeChar == null || _rtcChar == null || _infoChar == null || _alarmChar == null || _cityChar == null) {
-      onStep(3);
-      final services = await device.discoverServices();
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      onStep(4);
-      _bindCharacteristics(services);
-      _authed = false;
-    }
-
-    if (!_authed) {
-      onStep(5);
-      await _handshake(
-        userId: userId,
-        timeoutMsg: handshakeTimeoutMsg,
-        authErrBuilder: authErrBuilder,
-      );
-      _authed = true;
-    }
   }
 
   void _bindCharacteristics(List<BluetoothService> services) {
@@ -290,14 +415,16 @@ class MoserBleService {
     required String Function(String code, int uid) authErrBuilder,
   }) async {
     final ch = _handshakeChar!;
-    await ch.setNotifyValue(true);
     final completer = Completer<String>();
+    var acceptNotify = false;
+    // Listen before enabling notify so a fast watch reply is not dropped.
     final sub = ch.onValueReceived.listen((val) {
-      if (!completer.isCompleted && val.isNotEmpty) {
-        completer.complete(MoserProtocol.toHex(val));
-      }
+      if (!acceptNotify || completer.isCompleted || val.isEmpty) return;
+      completer.complete(MoserProtocol.handshakeStatusHex(val));
     });
     try {
+      await ch.setNotifyValue(true);
+      acceptNotify = true;
       await ch.write(MoserProtocol.buildHandshakePayload(userId), withoutResponse: false);
       final code = await completer.future.timeout(
         const Duration(seconds: 5),
@@ -486,12 +613,21 @@ class MoserBleService {
   }
 
   Future<void> disconnect() async {
+    _sessionEpoch++;
+    await _disconnectNow();
+  }
+
+  Future<void> _disconnectNow() async {
     await _connSub?.cancel();
     _connSub = null;
     try {
       await _device?.disconnect();
     } catch (_) {}
-    _authed = false;
+    _markGattClosed();
+    _clearSession(keepDevice: false);
+  }
+
+  void _clearCharacteristics() {
     _rtcChar = null;
     _cityChar = null;
     _alarmChar = null;
@@ -499,5 +635,13 @@ class MoserBleService {
     _infoChar = null;
     _batteryChar = null;
     _deviceInfoChars.clear();
+  }
+
+  void _clearSession({required bool keepDevice}) {
+    _authed = false;
+    _clearCharacteristics();
+    if (!keepDevice) {
+      _device = null;
+    }
   }
 }

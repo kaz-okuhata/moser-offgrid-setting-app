@@ -21,7 +21,8 @@ All settings are stored strictly on your device:
 ### 3. Device Permissions Used
 - **Bluetooth (`NSBluetoothAlwaysUsageDescription`)**: Used solely to communicate directly with your compatible watch over BLE GATT to read battery/device info and write alarms, GMT cities, RTC time, and display preferences.
 - **Microphone & Speech Recognition (`NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription`)**: Used solely when you tap the microphone button in the AI tab to transcribe your spoken watch command into text. Audio is never uploaded to the developer.
-- **Optional Location — Significant Location Changes (`NSLocationAlwaysAndWhenInUseUsageDescription`, Default OFF)**: Requested **only** if you explicitly enable *Timezone Change Alert* in Settings. Used solely as a low-power cell-tower handover wake trigger after flights so the app can compare your iPhone's OS timezone against your watch's GMT Home City and show a local notification. Coordinates are **never** read, stored, logged, or transmitted off your device.
+- **Optional Notifications (Default OFF)**: Requested **only** if you enable *Timezone Change Alert* or *Also Notify on This Phone (Quick Alarm)* in Settings. Timezone alerts show a local notice when the phone's timezone differs from the watch Home city while the app is not on screen. On Android this uses the OS timezone-change broadcast and does not use location. Quick Alarm alerts fire on the phone at the Alarm 2 ring time. On Android this also uses the exact-alarm capability so the notice can arrive at that ring time.
+- **Optional Location — Significant Location Changes (`NSLocationAlwaysAndWhenInUseUsageDescription`, iOS only, Default OFF)**: Requested **only** on iOS if you explicitly enable *Timezone Change Alert* in Settings. Used solely as a low-power cell-tower handover wake trigger after flights so the app can compare your iPhone's OS timezone against your watch's GMT Home City and show a local notification. Coordinates are **never** read, stored, logged, or transmitted off your device.
 
 ### 4. Optional Third-Party AI Services (BYOK)
 - By default, Off-Grid+ operates **100% offline** using its built-in local parser.
@@ -55,7 +56,8 @@ For questions or issues, please open an issue on the GitHub repository:
 ### 3. 使用する端末権限
 - **Bluetooth**：互換時計と BLE GATT で直接通信し、バッテリー・端末情報の読み取り、アラーム・GMT 都市・内部時刻（RTC）・表示設定の書き込みを行うためのみに使用します。
 - **マイクおよび音声認識**：AI タブでマイクボタンを押した際、話しかけた時計操作コマンドを文字起こしするためのみに使用します。音声データが開発者へ送信されることはありません。
-- **任意の位置情報（大幅な位置変化・デフォルト OFF）**：設定画面でユーザーが任意に **「タイムゾーン変更を通知」** を ON にした場合のみ許可を求めます。フライト着陸後の携帯基地局切替を低消費電力トリガーとして使い、iPhone の OS タイムゾーンと時計のホーム都市の差を端末内で照合してローカル通知するためだけに使用します。緯度・経度などの位置座標は**一切読み取り・保存・外部送信しません**。
+- **任意の通知（デフォルト OFF）**：設定画面で **「タイムゾーン変更を通知」** または **「端末にも通知（クイックアラーム）」** を ON にした場合のみ許可を求めます。タイムゾーン変更の通知は、アプリが前面にないとき、端末のタイムゾーンと時計のホーム都市が違うことを知らせます。Android は OS のタイムゾーン変更を使い、位置情報は使いません。クイックアラームの通知は、Alarm 2 の鳴動時刻に端末へ出します。Android ではその時刻に届けるため、正確なアラームの権限も使います。
+- **任意の位置情報（大幅な位置変化・iOS のみ・デフォルト OFF）**：iOS で **「タイムゾーン変更を通知」** を ON にした場合のみ許可を求めます。フライト着陸後の携帯基地局切替を低消費電力トリガーとして使い、iPhone の OS タイムゾーンと時計のホーム都市の差を端末内で照合してローカル通知するためだけに使用します。緯度・経度などの位置座標は**一切読み取り・保存・外部送信しません**。
 
 ### 4. 任意の外部 AI サービス（BYOK）について
 - 初期状態では **100% オフライン**（端末内ローカルパーサー）で動作します。

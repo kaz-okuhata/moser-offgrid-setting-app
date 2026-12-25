@@ -283,176 +283,49 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
   }
 
   Future<void> _openAddTripDialog() async {
-    final s = widget.strings;
-    final p = widget.palette;
-    var fromIdx = widget.vm.activeCity.index;
+    final fromIdx = widget.vm.activeCity.index;
     final schaffhausenIdx =
         kGmtCities.firstWhere((c) => c.name == 'SCHAFFHAUSEN', orElse: () => kGmtCities[14]).index;
     final tokyoIdx =
         kGmtCities.firstWhere((c) => c.name == 'TOKYO', orElse: () => kGmtCities[31]).index;
-    var toIdx = fromIdx != schaffhausenIdx
+    final toIdx = fromIdx != schaffhausenIdx
         ? schaffhausenIdx
         : widget.vm.cityIndices.firstWhere((i) => i != schaffhausenIdx, orElse: () => tokyoIdx);
-    var pickedDate = DateTime.now();
-    final noteCtrl = TextEditingController();
 
-    final saved = await showDialog<bool>(
+    final draft = await showDialog<_AddTripDraft>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setLocal) => AlertDialog(
-          backgroundColor: MoserPalette.card,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: p.accent.withValues(alpha: 0.35)),
-          ),
-          title: Text(s.journalAddTrip, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(s.journalFromCity, style: const TextStyle(fontSize: 11, color: MoserPalette.muted, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<int>(
-                  initialValue: fromIdx,
-                  dropdownColor: MoserPalette.card2,
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: MoserPalette.card2,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-                  ),
-                  items: [
-                    for (final c in kGmtCities)
-                      DropdownMenuItem(value: c.index, child: Text('${c.name} (${c.utcOffsetLabel()})', style: const TextStyle(fontSize: 13))),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setLocal(() => fromIdx = v);
-                  },
-                ),
-                const SizedBox(height: 12),
-                Text(s.journalToCity, style: const TextStyle(fontSize: 11, color: MoserPalette.muted, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<int>(
-                  initialValue: toIdx,
-                  dropdownColor: MoserPalette.card2,
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: MoserPalette.card2,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-                  ),
-                  items: [
-                    for (final c in kGmtCities)
-                      DropdownMenuItem(value: c.index, child: Text('${c.name} (${c.utcOffsetLabel()})', style: const TextStyle(fontSize: 13))),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setLocal(() => toIdx = v);
-                  },
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: MoserPalette.text,
-                    side: const BorderSide(color: MoserPalette.border),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                  onPressed: () async {
-                    final d = await showDatePicker(
-                      context: ctx,
-                      initialDate: pickedDate,
-                      firstDate: DateTime(2020),
-                      lastDate: DateTime.now().add(const Duration(days: 1)),
-                    );
-                    if (d != null) setLocal(() => pickedDate = d);
-                  },
-                  child: Text(
-                    '${pickedDate.year}-${pickedDate.month.toString().padLeft(2, '0')}-${pickedDate.day.toString().padLeft(2, '0')}',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: noteCtrl,
-                  maxLength: 36,
-                  style: const TextStyle(fontSize: 13),
-                  decoration: InputDecoration(
-                    hintText: s.journalNoteHint,
-                    hintStyle: const TextStyle(fontSize: 12, color: MoserPalette.muted),
-                    filled: true,
-                    fillColor: MoserPalette.card2,
-                    counterText: '',
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(s.cancel, style: const TextStyle(color: MoserPalette.muted)),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: p.accent, foregroundColor: const Color(0xFF04101B)),
-              onPressed: fromIdx == toIdx ? null : () => Navigator.of(ctx).pop(true),
-              child: Text(s.journalSaveTrip, style: const TextStyle(fontWeight: FontWeight.w800)),
-            ),
-          ],
-        ),
+      builder: (ctx) => _AddTripDialog(
+        strings: widget.strings,
+        palette: widget.palette,
+        initialFromIdx: fromIdx,
+        initialToIdx: toIdx,
       ),
     );
+    if (draft == null || draft.fromIdx == draft.toIdx) return;
 
-    if (saved == true && fromIdx != toIdx) {
-      await widget.vm.addManualTravelEntry(
-        fromCityIndex: fromIdx,
-        toCityIndex: toIdx,
-        date: pickedDate,
-        note: noteCtrl.text,
-      );
-      if (mounted && _selectedYear != null && _selectedYear != pickedDate.year) {
-        setState(() => _selectedYear = pickedDate.year);
-      }
+    await widget.vm.addManualTravelEntry(
+      fromCityIndex: draft.fromIdx,
+      toCityIndex: draft.toIdx,
+      date: draft.date,
+      note: draft.note,
+    );
+    if (mounted && _selectedYear != null && _selectedYear != draft.date.year) {
+      setState(() => _selectedYear = draft.date.year);
     }
-    noteCtrl.dispose();
   }
 
   Future<void> _editEntryNote(TravelJournalEntry entry) async {
-    final s = widget.strings;
-    final p = widget.palette;
-    final ctrl = TextEditingController(text: entry.note);
-    final ok = await showDialog<bool>(
+    final note = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: MoserPalette.card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(s.journalNoteHint, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          maxLength: 36,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: MoserPalette.card2,
-            counterText: '',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(s.cancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: p.accent, foregroundColor: const Color(0xFF04101B)),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(s.doneBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
-          ),
-        ],
+      builder: (ctx) => _EditTripNoteDialog(
+        strings: widget.strings,
+        palette: widget.palette,
+        initialNote: entry.note,
       ),
     );
-    if (ok == true) {
-      await widget.vm.updateTravelEntryNote(entry.id, ctrl.text);
+    if (note != null) {
+      await widget.vm.updateTravelEntryNote(entry.id, note);
     }
-    ctrl.dispose();
   }
 
   Future<void> _confirmDeleteEntry(TravelJournalEntry entry) async {
@@ -595,6 +468,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
               const SizedBox(height: 12),
               Expanded(
                 child: ListView(
+                  key: const Key('watch-passport-scroll'),
                   controller: scrollCtrl,
                   physics: _mapPointerCount > 0 ? const NeverScrollableScrollPhysics() : null,
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
@@ -682,6 +556,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             ),
+                            key: const Key('watch-passport-share'),
                             onPressed: _sharing ? null : () => _shareJourneyCard(summary),
                             icon: _sharing
                                 ? SizedBox(
@@ -698,6 +573,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
                         ),
                         const SizedBox(width: 10),
                         OutlinedButton(
+                          key: const Key('watch-passport-add-trip'),
                           style: OutlinedButton.styleFrom(
                             backgroundColor: MoserPalette.card,
                             foregroundColor: MoserPalette.text,
@@ -921,6 +797,223 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AddTripDraft {
+  const _AddTripDraft({
+    required this.fromIdx,
+    required this.toIdx,
+    required this.date,
+    required this.note,
+  });
+
+  final int fromIdx;
+  final int toIdx;
+  final DateTime date;
+  final String note;
+}
+
+class _AddTripDialog extends StatefulWidget {
+  const _AddTripDialog({
+    required this.strings,
+    required this.palette,
+    required this.initialFromIdx,
+    required this.initialToIdx,
+  });
+
+  final AppStrings strings;
+  final MoserPalette palette;
+  final int initialFromIdx;
+  final int initialToIdx;
+
+  @override
+  State<_AddTripDialog> createState() => _AddTripDialogState();
+}
+
+class _AddTripDialogState extends State<_AddTripDialog> {
+  late int _fromIdx = widget.initialFromIdx;
+  late int _toIdx = widget.initialToIdx;
+  DateTime _pickedDate = DateTime.now();
+  final TextEditingController _noteCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _noteCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.strings;
+    final p = widget.palette;
+    return AlertDialog(
+      backgroundColor: MoserPalette.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: p.accent.withValues(alpha: 0.35)),
+      ),
+      title: Text(s.journalAddTrip, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(s.journalFromCity, style: const TextStyle(fontSize: 11, color: MoserPalette.muted, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<int>(
+              initialValue: _fromIdx,
+              dropdownColor: MoserPalette.card2,
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: MoserPalette.card2,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+              ),
+              items: [
+                for (final c in kGmtCities)
+                  DropdownMenuItem(value: c.index, child: Text('${c.name} (${c.utcOffsetLabel()})', style: const TextStyle(fontSize: 13))),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _fromIdx = v);
+              },
+            ),
+            const SizedBox(height: 12),
+            Text(s.journalToCity, style: const TextStyle(fontSize: 11, color: MoserPalette.muted, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<int>(
+              initialValue: _toIdx,
+              dropdownColor: MoserPalette.card2,
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: MoserPalette.card2,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+              ),
+              items: [
+                for (final c in kGmtCities)
+                  DropdownMenuItem(value: c.index, child: Text('${c.name} (${c.utcOffsetLabel()})', style: const TextStyle(fontSize: 13))),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _toIdx = v);
+              },
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: MoserPalette.text,
+                side: const BorderSide(color: MoserPalette.border),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: () async {
+                final d = await showDatePicker(
+                  context: context,
+                  initialDate: _pickedDate,
+                  firstDate: DateTime(2020),
+                  lastDate: DateTime.now().add(const Duration(days: 1)),
+                );
+                if (d != null) setState(() => _pickedDate = d);
+              },
+              child: Text(
+                '${_pickedDate.year}-${_pickedDate.month.toString().padLeft(2, '0')}-${_pickedDate.day.toString().padLeft(2, '0')}',
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _noteCtrl,
+              maxLength: 36,
+              style: const TextStyle(fontSize: 13),
+              decoration: InputDecoration(
+                hintText: s.journalNoteHint,
+                hintStyle: const TextStyle(fontSize: 12, color: MoserPalette.muted),
+                filled: true,
+                fillColor: MoserPalette.card2,
+                counterText: '',
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(s.cancel, style: const TextStyle(color: MoserPalette.muted)),
+        ),
+        FilledButton(
+          key: const Key('watch-passport-save-trip'),
+          style: FilledButton.styleFrom(backgroundColor: p.accent, foregroundColor: const Color(0xFF04101B)),
+          onPressed: _fromIdx == _toIdx
+              ? null
+              : () => Navigator.of(context).pop(
+                    _AddTripDraft(
+                      fromIdx: _fromIdx,
+                      toIdx: _toIdx,
+                      date: _pickedDate,
+                      note: _noteCtrl.text,
+                    ),
+                  ),
+          child: Text(s.journalSaveTrip, style: const TextStyle(fontWeight: FontWeight.w800)),
+        ),
+      ],
+    );
+  }
+}
+
+class _EditTripNoteDialog extends StatefulWidget {
+  const _EditTripNoteDialog({
+    required this.strings,
+    required this.palette,
+    required this.initialNote,
+  });
+
+  final AppStrings strings;
+  final MoserPalette palette;
+  final String initialNote;
+
+  @override
+  State<_EditTripNoteDialog> createState() => _EditTripNoteDialogState();
+}
+
+class _EditTripNoteDialogState extends State<_EditTripNoteDialog> {
+  late final TextEditingController _ctrl = TextEditingController(text: widget.initialNote);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.strings;
+    final p = widget.palette;
+    return AlertDialog(
+      backgroundColor: MoserPalette.card,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: Text(s.journalNoteHint, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        maxLength: 36,
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: MoserPalette.card2,
+          counterText: '',
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(s.cancel)),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: p.accent, foregroundColor: const Color(0xFF04101B)),
+          onPressed: () => Navigator.of(context).pop(_ctrl.text),
+          child: Text(s.doneBtn, style: const TextStyle(fontWeight: FontWeight.w800)),
+        ),
+      ],
     );
   }
 }

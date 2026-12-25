@@ -156,6 +156,10 @@ class MoserProtocol {
   static String toHex(List<int> bytes) =>
       bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
+  /// Handshake notify status is the first byte (`aa` / `e1` / `f0`).
+  static String handshakeStatusHex(List<int> bytes) =>
+      bytes.isEmpty ? '' : toHex([bytes.first]);
+
   static const Map<String, int> _cityAliases = {
     'ハワイ': 0, 'ホノルル': 0, 'honolulu': 0,
     'アンカレッジ': 1,
