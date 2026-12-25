@@ -54,13 +54,21 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
   bool _is3D = true;
   _PassportCardFinish _finish = _PassportCardFinish.fume;
 
-  // 3D Globe camera rotation in radians (lon, lat) + smooth inertia
+  // 3D Globe camera rotation in radians (lon, lat), zoom scale & smooth inertia
   double _rotLon = 103.8 * math.pi / 180.0;
   double _rotLat = 18.0 * math.pi / 180.0;
+  double _globeScale = 1.0;
+  double _baseGlobeScale = 1.0;
+  Offset? _lastFocalPoint;
   double _velLon = 0.0;
   double _velLat = 0.0;
   Ticker? _inertiaTicker;
   Duration? _lastTick;
+
+  // 2D Map zoom & pan
+  double _mapScale = 1.0;
+  double _baseMapScale = 1.0;
+  Offset _mapPan = Offset.zero;
 
   @override
   void initState() {
@@ -86,11 +94,75 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
     if (!animate) {
       _rotLon = targetLon;
       _rotLat = targetLat;
+      _globeScale = 1.0;
+      _mapScale = 1.0;
+      _mapPan = Offset.zero;
     } else {
       setState(() {
         _rotLon = targetLon;
         _rotLat = targetLat;
+        _globeScale = 1.0;
+        _mapScale = 1.0;
+        _mapPan = Offset.zero;
       });
+    }
+  }
+
+  void _stepZoom(double factor) {
+    _stopInertia();
+    setState(() {
+      if (_is3D) {
+        _globeScale = (_globeScale * factor).clamp(0.85, 3.2);
+      } else {
+        _mapScale = (_mapScale * factor).clamp(1.0, 3.5);
+        if (_mapScale <= 1.01) _mapPan = Offset.zero;
+      }
+    });
+  }
+
+  void _handleScaleStart(ScaleStartDetails details) {
+    _stopInertia();
+    _lastFocalPoint = details.localFocalPoint;
+    _baseGlobeScale = _globeScale;
+    _baseMapScale = _mapScale;
+  }
+
+  void _handleScaleUpdate(ScaleUpdateDetails details) {
+    final prev = _lastFocalPoint ?? details.localFocalPoint;
+    final delta = details.localFocalPoint - prev;
+    _lastFocalPoint = details.localFocalPoint;
+
+    setState(() {
+      if (_is3D) {
+        if (details.pointerCount >= 2 || (details.scale - 1.0).abs() > 0.005) {
+          _globeScale = (_baseGlobeScale * details.scale).clamp(0.85, 3.2);
+        }
+        final sensitivity = 0.0085 / _globeScale.clamp(0.85, 3.2);
+        _rotLon = (_rotLon - delta.dx * sensitivity) % (math.pi * 2);
+        _rotLat = (_rotLat + delta.dy * sensitivity * 0.88).clamp(-0.96, 0.96);
+      } else {
+        if (details.pointerCount >= 2 || (details.scale - 1.0).abs() > 0.005) {
+          _mapScale = (_baseMapScale * details.scale).clamp(1.0, 3.5);
+        }
+        if (_mapScale > 1.01) {
+          final maxPan = 130.0 * (_mapScale - 1.0);
+          _mapPan = Offset(
+            (_mapPan.dx + delta.dx).clamp(-maxPan, maxPan),
+            (_mapPan.dy + delta.dy).clamp(-maxPan * 0.7, maxPan * 0.7),
+          );
+        } else {
+          _mapPan = Offset.zero;
+        }
+      }
+    });
+  }
+
+  void _handleScaleEnd(ScaleEndDetails details) {
+    _lastFocalPoint = null;
+    if (_is3D && details.pointerCount == 0) {
+      final v = details.velocity.pixelsPerSecond;
+      final invScale = 1.0 / _globeScale.clamp(0.85, 3.2);
+      _startInertia(v.dx * 0.0065 * invScale, v.dy * 0.0055 * invScale);
     }
   }
 
@@ -547,20 +619,17 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
                         capturing: _capturing,
                         rotLon: _rotLon,
                         rotLat: _rotLat,
+                        globeScale: _globeScale,
+                        mapScale: _mapScale,
+                        mapPan: _mapPan,
                         palette: p,
                         strings: s,
                         onToggle3D: () => setState(() => _is3D = !_is3D),
-                        onGlobePanStart: (_) => _stopInertia(),
-                        onGlobePanUpdate: (d) {
-                          setState(() {
-                            _rotLon = (_rotLon - d.delta.dx * 0.0085) % (math.pi * 2);
-                            _rotLat = (_rotLat + d.delta.dy * 0.0075).clamp(-0.96, 0.96);
-                          });
-                        },
-                        onGlobePanEnd: (d) {
-                          final v = d.velocity.pixelsPerSecond;
-                          _startInertia(v.dx * 0.007, v.dy * 0.006);
-                        },
+                        onZoomIn: () => _stepZoom(1.35),
+                        onZoomOut: () => _stepZoom(1 / 1.35),
+                        onScaleStart: _handleScaleStart,
+                        onScaleUpdate: _handleScaleUpdate,
+                        onScaleEnd: _handleScaleEnd,
                         onGlobeDoubleTap: () => _centerGlobeOnHome(animate: true),
                       ),
                     ),
@@ -806,12 +875,17 @@ class _AnnualJourneyCard extends StatelessWidget {
     required this.capturing,
     required this.rotLon,
     required this.rotLat,
+    required this.globeScale,
+    required this.mapScale,
+    required this.mapPan,
     required this.palette,
     required this.strings,
     required this.onToggle3D,
-    required this.onGlobePanStart,
-    required this.onGlobePanUpdate,
-    required this.onGlobePanEnd,
+    required this.onZoomIn,
+    required this.onZoomOut,
+    required this.onScaleStart,
+    required this.onScaleUpdate,
+    required this.onScaleEnd,
     required this.onGlobeDoubleTap,
   });
 
@@ -822,12 +896,17 @@ class _AnnualJourneyCard extends StatelessWidget {
   final bool capturing;
   final double rotLon;
   final double rotLat;
+  final double globeScale;
+  final double mapScale;
+  final Offset mapPan;
   final MoserPalette palette;
   final AppStrings strings;
   final VoidCallback onToggle3D;
-  final GestureDragStartCallback onGlobePanStart;
-  final GestureDragUpdateCallback onGlobePanUpdate;
-  final GestureDragEndCallback onGlobePanEnd;
+  final VoidCallback onZoomIn;
+  final VoidCallback onZoomOut;
+  final GestureScaleStartCallback onScaleStart;
+  final GestureScaleUpdateCallback onScaleUpdate;
+  final GestureScaleEndCallback onScaleEnd;
   final VoidCallback onGlobeDoubleTap;
 
   String _computeHeadline() {
@@ -971,28 +1050,38 @@ class _AnnualJourneyCard extends StatelessWidget {
                           children: [
                             GestureDetector(
                               behavior: HitTestBehavior.opaque,
-                              onPanStart: is3D ? onGlobePanStart : null,
-                              onPanUpdate: is3D ? onGlobePanUpdate : null,
-                              onPanEnd: is3D ? onGlobePanEnd : null,
-                              onDoubleTap: is3D ? onGlobeDoubleTap : null,
-                              child: CustomPaint(
-                                painter: is3D
-                                    ? _HorologicalGlobePainter(
+                              onScaleStart: onScaleStart,
+                              onScaleUpdate: onScaleUpdate,
+                              onScaleEnd: onScaleEnd,
+                              onDoubleTap: onGlobeDoubleTap,
+                              child: is3D
+                                  ? CustomPaint(
+                                      painter: _HorologicalGlobePainter(
                                         summary: summary,
                                         rotLon: rotLon,
                                         rotLat: rotLat,
+                                        globeScale: globeScale,
                                         accent: accent,
                                         accent2: accent2,
                                         isNoir: isNoir,
                                         nowUtc: DateTime.now().toUtc(),
-                                      )
-                                    : _WorldRouteArcPainter(
-                                        summary: summary,
-                                        accent: accent,
-                                        accent2: accent2,
-                                        isNoir: isNoir,
                                       ),
-                              ),
+                                    )
+                                  : Transform.translate(
+                                      offset: mapPan,
+                                      child: Transform.scale(
+                                        scale: mapScale,
+                                        child: CustomPaint(
+                                          painter: _WorldRouteArcPainter(
+                                            summary: summary,
+                                            accent: accent,
+                                            accent2: accent2,
+                                            isNoir: isNoir,
+                                            maxLabels: mapScale > 1.35 ? 12 : 7,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                             ),
                             if (!capturing)
                               Positioned(
@@ -1026,6 +1115,38 @@ class _AnnualJourneyCard extends StatelessWidget {
                                         ),
                                       ],
                                     ),
+                                  ),
+                                ),
+                              ),
+                            if (!capturing)
+                              Positioned(
+                                bottom: 8,
+                                right: 8,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xCC060910),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(color: accent.withValues(alpha: 0.35), width: 0.8),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      GestureDetector(
+                                        onTap: onZoomOut,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                          child: Icon(Icons.remove_rounded, size: 13, color: accent),
+                                        ),
+                                      ),
+                                      Container(width: 0.6, height: 12, color: accent.withValues(alpha: 0.25)),
+                                      GestureDetector(
+                                        onTap: onZoomIn,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                          child: Icon(Icons.add_rounded, size: 13, color: accent),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -1324,6 +1445,7 @@ class _HorologicalGlobePainter extends CustomPainter {
     required this.summary,
     required this.rotLon,
     required this.rotLat,
+    required this.globeScale,
     required this.accent,
     required this.accent2,
     required this.isNoir,
@@ -1333,6 +1455,7 @@ class _HorologicalGlobePainter extends CustomPainter {
   final TravelJournalSummary summary;
   final double rotLon;
   final double rotLat;
+  final double globeScale;
   final Color accent;
   final Color accent2;
   final bool isNoir;
@@ -1382,7 +1505,7 @@ class _HorologicalGlobePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) * 0.43;
+    final radius = math.min(size.width, size.height) * 0.43 * globeScale;
 
     // 1. Subtle deep-space starfield around the globe
     for (final st in _stars) {
@@ -1696,7 +1819,8 @@ class _HorologicalGlobePainter extends CustomPainter {
       canvas.drawCircle(pt, isHub ? 3.1 : 2.3, Paint()..color = accent);
       canvas.drawCircle(pt, isHub ? 1.3 : 1.0, Paint()..color = Colors.white);
 
-      if (labelsDrawn >= 7 || cam.z < 0.16) continue;
+      final maxLabels = globeScale > 1.35 ? 12 : 7;
+      if (labelsDrawn >= maxLabels || cam.z < 0.16) continue;
       final tp = TextPainter(
         text: TextSpan(
           text: city.name,
@@ -1733,6 +1857,7 @@ class _HorologicalGlobePainter extends CustomPainter {
       oldDelegate.summary != summary ||
       oldDelegate.rotLon != rotLon ||
       oldDelegate.rotLat != rotLat ||
+      oldDelegate.globeScale != globeScale ||
       oldDelegate.accent != accent ||
       oldDelegate.isNoir != isNoir;
 }
@@ -1743,12 +1868,14 @@ class _WorldRouteArcPainter extends CustomPainter {
     required this.accent,
     required this.accent2,
     this.isNoir = false,
+    this.maxLabels = 7,
   });
 
   final TravelJournalSummary summary;
   final Color accent;
   final Color accent2;
   final bool isNoir;
+  final int maxLabels;
 
   Offset _project(double lat, double lon, Size size) {
     final padX = size.width * 0.04;
@@ -1895,7 +2022,7 @@ class _WorldRouteArcPainter extends CustomPainter {
       canvas.drawCircle(pt, isHub ? 3.0 : 2.2, Paint()..color = accent);
       canvas.drawCircle(pt, isHub ? 1.25 : 0.95, Paint()..color = Colors.white);
 
-      if (labelsDrawn >= 7) continue;
+      if (labelsDrawn >= maxLabels) continue;
       final tp = TextPainter(
         text: TextSpan(
           text: city.name,
