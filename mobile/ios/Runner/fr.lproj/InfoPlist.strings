@@ -2,3 +2,5 @@
 "NSBluetoothPeripheralUsageDescription" = "Se connecte directement à votre montre compatible Calibre D10 / Off-Grid via Bluetooth LE.";
 "NSMicrophoneUsageDescription" = "Permet d'utiliser la commande vocale pour régler alarmes, villes GMT et préférences sur votre montre.";
 "NSSpeechRecognitionUsageDescription" = "Transcrit localement vos commandes vocales sur l'appareil.";
+"NSLocationWhenInUseUsageDescription" = "Utilisé uniquement si l’alerte de fuseau horaire est activée afin de détecter un changement d’antenne après un vol et proposer la mise à jour de la ville d’origine. Aucune coordonnée n’est enregistrée ni transmise.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Utilisé uniquement si l’alerte de fuseau horaire est activée afin de détecter un changement d’antenne dès l’atterrissage et proposer la mise à jour de la ville d’origine. Aucune coordonnée n’est enregistrée ni transmise.";

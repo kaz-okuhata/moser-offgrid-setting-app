@@ -1,5 +1,5 @@
 import AVFoundation
-import BackgroundTasks
+import CoreLocation
 import Flutter
 import Speech
 import StoreKit
@@ -11,7 +11,7 @@ import ActivityKit
 #endif
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, CLLocationManagerDelegate {
   private static weak var sharedInstance: AppDelegate?
   private static var pendingDeepLinkURL: String?
   private static var isFlutterWidgetBridgeReady = false
@@ -33,6 +33,7 @@ import ActivityKit
   private var pendingResult: FlutterResult?
   private var latestTranscript: String = ""
   private var lastLevelTime: TimeInterval = 0
+  private var travelLocationManager: CLLocationManager?
 
   override func application(
     _ application: UIApplication,
@@ -40,13 +41,19 @@ import ActivityKit
   ) -> Bool {
     AppDelegate.sharedInstance = self
     UNUserNotificationCenter.current().delegate = self
-    AppDelegate.registerBackgroundTasks()
     NotificationCenter.default.addObserver(
       self,
       selector: #selector(handleSystemTimeZoneDidChange),
       name: NSNotification.Name.NSSystemTimeZoneDidChange,
       object: nil
     )
+    if let defaults = OffGridAppGroup.userDefaults,
+       defaults.bool(forKey: AppDelegate.travelNotifyEnabledKey) {
+      self.startTravelLocationMonitoringIfAuthorized()
+      if launchOptions?[.location] != nil {
+        AppDelegate.checkAndNotifyTimezoneChange(allowOnlyStrictlyBackground: false)
+      }
+    }
     AppDelegate.endExpiredLiveActivitiesIfNeeded()
     if let url = launchOptions?[.url] as? URL {
       AppDelegate.handleIncomingDeepLink(url)
@@ -441,38 +448,65 @@ import ActivityKit
   private static let travelNotifyLangKey = "offgrid_travel_notify_lang"
   private static let travelLastNotifiedOffsetKey = "offgrid_travel_last_notified_offset"
 
-  private static var travelRefreshTaskId: String {
-    "\(Bundle.main.bundleIdentifier ?? "com.offgridplus.app").traveltz"
+  private func ensureTravelLocationManager() -> CLLocationManager {
+    if let existing = travelLocationManager {
+      return existing
+    }
+    let mgr = CLLocationManager()
+    mgr.delegate = self
+    mgr.allowsBackgroundLocationUpdates = true
+    mgr.pausesLocationUpdatesAutomatically = true
+    travelLocationManager = mgr
+    return mgr
   }
 
-  private static func registerBackgroundTasks() {
-    BGTaskScheduler.shared.register(forTaskWithIdentifier: travelRefreshTaskId, using: nil) { task in
-      guard let refreshTask = task as? BGAppRefreshTask else {
-        task.setTaskCompleted(success: false)
-        return
-      }
-      AppDelegate.handleTravelBackgroundRefresh(refreshTask)
+  private func startTravelLocationMonitoringIfAuthorized() {
+    guard CLLocationManager.significantLocationChangeMonitoringAvailable() else { return }
+    let mgr = ensureTravelLocationManager()
+    let status = mgr.authorizationStatus
+    if status == .authorizedAlways || status == .authorizedWhenInUse {
+      mgr.startMonitoringSignificantLocationChanges()
     }
   }
 
-  static func scheduleTravelRefreshIfNeeded() {
+  private func requestTravelLocationAuthorizationAndStart() {
+    guard CLLocationManager.significantLocationChangeMonitoringAvailable() else { return }
+    let mgr = ensureTravelLocationManager()
+    switch mgr.authorizationStatus {
+    case .notDetermined:
+      mgr.requestAlwaysAuthorization()
+    case .authorizedWhenInUse:
+      mgr.requestAlwaysAuthorization()
+      mgr.startMonitoringSignificantLocationChanges()
+    case .authorizedAlways:
+      mgr.startMonitoringSignificantLocationChanges()
+    case .denied, .restricted:
+      break
+    @unknown default:
+      break
+    }
+  }
+
+  func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
     guard let defaults = OffGridAppGroup.userDefaults,
-          defaults.bool(forKey: travelNotifyEnabledKey) else {
-      BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: travelRefreshTaskId)
+          defaults.bool(forKey: AppDelegate.travelNotifyEnabledKey) else {
       return
     }
-    let request = BGAppRefreshTaskRequest(identifier: travelRefreshTaskId)
-    request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
-    try? BGTaskScheduler.shared.submit(request)
+    let status = manager.authorizationStatus
+    if status == .authorizedAlways || status == .authorizedWhenInUse {
+      if CLLocationManager.significantLocationChangeMonitoringAvailable() {
+        manager.startMonitoringSignificantLocationChanges()
+      }
+    }
   }
 
-  private static func handleTravelBackgroundRefresh(_ task: BGAppRefreshTask) {
-    scheduleTravelRefreshIfNeeded()
-    task.expirationHandler = {
-      task.setTaskCompleted(success: false)
+  func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+    // Coordinates are intentionally never read, stored, or transmitted.
+    // Significant Location Changes (cell-tower handover after landing) is used purely
+    // as a low-power wake trigger to compare the device's OS timezone against the watch city.
+    if UIApplication.shared.applicationState != .active {
+      AppDelegate.checkAndNotifyTimezoneChange(allowOnlyStrictlyBackground: false)
     }
-    checkAndNotifyTimezoneChange(allowOnlyStrictlyBackground: false)
-    task.setTaskCompleted(success: true)
   }
 
   override func userNotificationCenter(
@@ -505,9 +539,13 @@ import ActivityKit
       defaults.synchronize()
     }
     if enabled {
-      AppDelegate.scheduleTravelRefreshIfNeeded()
+      DispatchQueue.main.async {
+        self.requestTravelLocationAuthorizationAndStart()
+      }
     } else {
-      BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: AppDelegate.travelRefreshTaskId)
+      DispatchQueue.main.async {
+        self.travelLocationManager?.stopMonitoringSignificantLocationChanges()
+      }
       let center = UNUserNotificationCenter.current()
       center.removePendingNotificationRequests(withIdentifiers: [AppDelegate.travelTimezoneNotificationId])
       center.removeDeliveredNotifications(withIdentifiers: [AppDelegate.travelTimezoneNotificationId])

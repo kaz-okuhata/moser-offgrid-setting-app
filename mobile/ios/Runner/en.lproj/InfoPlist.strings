@@ -2,3 +2,5 @@
 "NSBluetoothPeripheralUsageDescription" = "Connects directly to your compatible Calibre D10 / Off-Grid watch via Bluetooth LE.";
 "NSMicrophoneUsageDescription" = "Allows voice commands to set alarms, GMT cities, and clock preferences on your watch.";
 "NSSpeechRecognitionUsageDescription" = "Transcribes your spoken watch commands locally on device.";
+"NSLocationWhenInUseUsageDescription" = "Used only when Timezone Change Alert is enabled to detect significant cell-tower changes after flights and notify you to update your watch Home City. Location coordinates are never stored or transmitted.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Used only when Timezone Change Alert is enabled to detect significant cell-tower changes after flights and notify you right upon landing to update your watch Home City. Location coordinates are never stored or transmitted.";

@@ -2,3 +2,5 @@
 "NSBluetoothPeripheralUsageDescription" = "Verbindet sich per Bluetooth LE direkt mit Ihrer kompatiblen Calibre D10 / Off-Grid Uhr.";
 "NSMicrophoneUsageDescription" = "Ermöglicht Sprachbefehle zum Einstellen von Weckern, GMT-Städten und Uhr-Optionen.";
 "NSSpeechRecognitionUsageDescription" = "Transkribiert Ihre gesprochenen Uhr-Befehle lokal auf dem Gerät.";
+"NSLocationWhenInUseUsageDescription" = "Wird nur bei aktiviertem Zeitzonen-Hinweis genutzt, um nach Flügen über Funkzellenwechsel eine neue Zeitzone zu erkennen. Standortdaten werden weder gespeichert noch übertragen.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Wird nur bei aktiviertem Zeitzonen-Hinweis genutzt, um direkt nach der Landung über Funkzellenwechsel eine neue Zeitzone zu erkennen. Standortdaten werden weder gespeichert noch übertragen.";

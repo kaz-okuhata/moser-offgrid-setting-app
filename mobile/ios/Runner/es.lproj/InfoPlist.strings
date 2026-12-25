@@ -2,3 +2,5 @@
 "NSBluetoothPeripheralUsageDescription" = "Se conecta directamente a tu reloj compatible Calibre D10 / Off-Grid por Bluetooth LE.";
 "NSMicrophoneUsageDescription" = "Permite usar comandos de voz para configurar alarmas, ciudades GMT y preferencias en tu reloj.";
 "NSSpeechRecognitionUsageDescription" = "Transcribe localmente en el dispositivo tus comandos de voz para el reloj.";
+"NSLocationWhenInUseUsageDescription" = "Se usa solo cuando el aviso de zona horaria está activo para detectar cambios de antena tras un vuelo y sugerir actualizar la ciudad local del reloj. Nunca se guardan ni envían coordenadas.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Se usa solo cuando el aviso de zona horaria está activo para detectar cambios de antena al aterrizar y sugerir actualizar la ciudad local del reloj. Nunca se guardan ni envían coordenadas.";

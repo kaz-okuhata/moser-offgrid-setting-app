@@ -2,3 +2,5 @@
 "NSBluetoothPeripheralUsageDescription" = "互換性のある Calibre D10 / Off-Grid 時計と Bluetooth LE で直接通信するために使用します。";
 "NSMicrophoneUsageDescription" = "AI タブで話しかけてアラームや GMT 都市・時刻同期を設定する音声入力のために使用します。";
 "NSSpeechRecognitionUsageDescription" = "話しかけた時計操作コマンドを端末内で文字起こしするために使用します。";
+"NSLocationWhenInUseUsageDescription" = "タイムゾーン変更通知をオンにした場合のみ、フライト後の基地局切替から時差を検知して時計のホーム都市更新をお知らせするために使用します。位置座標の保存・外部送信は一切行いません。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "タイムゾーン変更通知をオンにした場合のみ、フライト後の基地局切替から着陸直後に時差を検知して時計のホーム都市更新をお知らせするために使用します。位置座標の保存・外部送信は一切行いません。";

@@ -35,14 +35,14 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<key>BGTaskSchedulerPermittedIdentifiers</key>
-	<array>
-		<string>$(PRODUCT_BUNDLE_IDENTIFIER).traveltz</string>
-	</array>
 	<key>UIBackgroundModes</key>
 	<array>
-		<string>fetch</string>
+		<string>location</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Used only when Timezone Change Alert is enabled to detect significant cell-tower changes after flights and notify you to update your watch Home City. Location coordinates are never stored or transmitted.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Used only when Timezone Change Alert is enabled to detect significant cell-tower changes after flights and notify you right upon landing to update your watch Home City. Location coordinates are never stored or transmitted.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>OffGridAppGroupID</key>
