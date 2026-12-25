@@ -761,9 +761,15 @@ class _AnnualJourneyCard extends StatelessWidget {
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFF04060C).withValues(alpha: 0.82),
+                        gradient: RadialGradient(
+                          center: const Alignment(0.0, -0.1),
+                          radius: 1.05,
+                          colors: isNoir
+                              ? const [Color(0xFF121318), Color(0xFF050608)]
+                              : [Color.lerp(const Color(0xFF0A1626), palette.dial1, 0.22)!, const Color(0xFF03060C)],
+                        ),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: hairline, width: 0.7),
+                        border: Border.all(color: accent.withValues(alpha: 0.28), width: 0.85),
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(13.5),
@@ -772,6 +778,7 @@ class _AnnualJourneyCard extends StatelessWidget {
                             summary: summary,
                             accent: accent,
                             accent2: accent2,
+                            isNoir: isNoir,
                           ),
                         ),
                       ),
@@ -935,13 +942,38 @@ class _SubtleGuillochePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width * 0.82, size.height * 0.08);
-    final paint = Paint()
+    final center = Offset(size.width * 0.86, size.height * 0.08);
+
+    // 1. Delicate radial sunburst flinqué rays
+    final rayPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..color = accent.withValues(alpha: isNoir ? 0.075 : 0.085);
+    final maxR = size.longestSide * 1.25;
+    const rayCount = 28;
+    for (var i = 0; i < rayCount; i++) {
+      final angle = (i / rayCount) * math.pi * 2;
+      canvas.drawLine(
+        center + Offset(math.cos(angle) * 20, math.sin(angle) * 20),
+        center + Offset(math.cos(angle) * maxR, math.sin(angle) * maxR),
+        rayPaint,
+      );
+    }
+
+    // 2. Engine-turned concentric guilloché rings (clearly legible on OLED)
+    final primaryRing = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.85
+      ..color = accent.withValues(alpha: isNoir ? 0.16 : 0.18);
+    final fineRing = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.55
-      ..color = accent.withValues(alpha: isNoir ? 0.045 : 0.06);
-    for (var r = 36.0; r < size.width * 1.1; r += 26.0) {
-      canvas.drawCircle(center, r, paint);
+      ..color = accent.withValues(alpha: isNoir ? 0.08 : 0.095);
+
+    var idx = 0;
+    for (var r = 24.0; r < maxR; r += 13.0) {
+      canvas.drawCircle(center, r, idx.isEven ? primaryRing : fineRing);
+      idx++;
     }
   }
 
@@ -996,11 +1028,13 @@ class _WorldRouteArcPainter extends CustomPainter {
     required this.summary,
     required this.accent,
     required this.accent2,
+    this.isNoir = false,
   });
 
   final TravelJournalSummary summary;
   final Color accent;
   final Color accent2;
+  final bool isNoir;
 
   // Lightweight offline vector landmass silhouettes (lat, lon) for instant world-map recognition.
   static const List<List<(double, double)>> _landmasses = [
@@ -1068,8 +1102,8 @@ class _WorldRouteArcPainter extends CustomPainter {
         _project(lat, -180, size),
         _project(lat, 180, size),
         Paint()
-          ..color = Colors.white.withValues(alpha: lat == 0 ? 0.10 : 0.045)
-          ..strokeWidth = 0.6,
+          ..color = Colors.white.withValues(alpha: lat == 0 ? 0.16 : 0.08)
+          ..strokeWidth = lat == 0 ? 0.75 : 0.6,
       );
     }
     for (final lon in const [-120.0, -60.0, 0.0, 60.0, 120.0]) {
@@ -1077,20 +1111,22 @@ class _WorldRouteArcPainter extends CustomPainter {
         _project(78, lon, size),
         _project(-62, lon, size),
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.045)
+          ..color = Colors.white.withValues(alpha: 0.075)
           ..strokeWidth = 0.6,
       );
     }
 
-    // 2. Minimalist world continent silhouettes
+    // 2. High-contrast minimalist world continent silhouettes (clear on OLED)
     final landFill = Paint()
       ..style = PaintingStyle.fill
-      ..color = Colors.white.withValues(alpha: 0.055);
+      ..color = isNoir
+          ? const Color(0xFF2B2823).withValues(alpha: 0.82)
+          : Color.lerp(const Color(0xFF1B3149), accent, 0.24)!.withValues(alpha: 0.64);
     final landStroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.65
+      ..strokeWidth = 0.95
       ..strokeJoin = StrokeJoin.round
-      ..color = Colors.white.withValues(alpha: 0.11);
+      ..color = accent.withValues(alpha: isNoir ? 0.42 : 0.46);
 
     for (final poly in _landmasses) {
       final path = Path();
@@ -1232,5 +1268,8 @@ class _WorldRouteArcPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WorldRouteArcPainter oldDelegate) =>
-      oldDelegate.summary != summary || oldDelegate.accent != accent || oldDelegate.accent2 != accent2;
+      oldDelegate.summary != summary ||
+      oldDelegate.accent != accent ||
+      oldDelegate.accent2 != accent2 ||
+      oldDelegate.isNoir != isNoir;
 }
