@@ -802,6 +802,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
+                                    _buildTravelSuggestionBanner(vm, s, p),
                                     if (pageIndex == 0)
                                       _buildHeroDialCard(vm, s, p)
                                     else
@@ -1692,102 +1693,121 @@ class _HomeScreenState extends State<HomeScreen>
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
         key: const ValueKey('travel-suggestion-banner'),
-        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        padding: const EdgeInsets.fromLTRB(15, 13, 12, 13),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
+              p.accent.withValues(alpha: 0.24),
+              p.dial2.withValues(alpha: 0.94),
               MoserPalette.card,
-              p.dial2.withValues(alpha: 0.72),
             ],
           ),
-          border: Border.all(color: p.accent.withValues(alpha: 0.42), width: 1.0),
+          border: Border.all(color: p.accent.withValues(alpha: 0.82), width: 1.4),
           boxShadow: [
             BoxShadow(
-              color: p.accent.withValues(alpha: 0.14),
-              blurRadius: 14,
+              color: p.accent.withValues(alpha: 0.28),
+              blurRadius: 20,
+              spreadRadius: 0,
             ),
           ],
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: p.accentSoft,
-                border: Border.all(color: p.accent.withValues(alpha: 0.45), width: 0.8),
-              ),
-              alignment: Alignment.center,
-              child: MoserIcon(MoserSvgs.globe, size: 17, color: p.accent),
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    s.travelDetectedTag,
-                    style: TextStyle(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.0,
-                      color: p.accent,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: p.accent.withValues(alpha: 0.22),
+                    border: Border.all(color: p.accent.withValues(alpha: 0.75), width: 1.0),
+                    boxShadow: [
+                      BoxShadow(color: p.accent.withValues(alpha: 0.45), blurRadius: 8),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      '$fromCity → $toCity ($toOffset)',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: MoserPalette.text,
+                  alignment: Alignment.center,
+                  child: MoserIcon(MoserSvgs.globe, size: 16, color: p.accent),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.travelDetectedTag,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.1,
+                          color: p.accent,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                    ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          '$fromCity  →  $toCity ($toOffset)',
+                          style: const TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w800,
+                            color: MoserPalette.text,
+                          ),
+                          maxLines: 1,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                IconButton(
+                  key: const ValueKey('travel-suggestion-dismiss'),
+                  onPressed: vm.dismissTravelSuggestion,
+                  icon: const Icon(Icons.close, size: 17, color: MoserPalette.muted),
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
+            const SizedBox(height: 11),
             GestureDetector(
               key: const ValueKey('travel-suggestion-apply'),
               onTap: () => vm.applyTravelSuggestion(picker: _pickWatchDialog),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                height: 38,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [p.accent.withValues(alpha: 0.28), p.accent2.withValues(alpha: 0.16)],
+                    colors: [p.accent, p.accent2],
                   ),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: p.accent.withValues(alpha: 0.55), width: 0.9),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: p.accent.withValues(alpha: 0.38),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
+                alignment: Alignment.center,
                 child: Text(
-                  s.travelApplyBtn,
+                  '${s.travelApplyBtn} · $toCity',
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: MoserPalette.text,
+                    letterSpacing: 0.4,
+                    color: MoserPalette.bg,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-            ),
-            const SizedBox(width: 2),
-            IconButton(
-              key: const ValueKey('travel-suggestion-dismiss'),
-              onPressed: vm.dismissTravelSuggestion,
-              icon: const Icon(Icons.close, size: 16, color: MoserPalette.muted),
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
             ),
           ],
         ),
@@ -1804,7 +1824,6 @@ class _HomeScreenState extends State<HomeScreen>
 
     return Column(
       children: [
-        _buildTravelSuggestionBanner(vm, s, p),
         _buildLiveCountdownCard(vm, s, p),
         Card(
           child: Padding(
