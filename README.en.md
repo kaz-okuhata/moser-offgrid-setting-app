@@ -14,15 +14,41 @@
 <!-- Quick Navigation Menu -->
 | Documents | Jump to Section | Code & Releases |
 | :--- | :--- | :--- |
-| [English README](./README.en.md) · [日本語](./README.md) | [Key Features](#key-features-v110-ios-widgetkit--live-activity--ephemeris) · [On-Device Guide](#on-device-natural-language-guide-zero-ai-key--100-offline) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
-| [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [Architecture](#system-architecture) · [Getting Started](#getting-started-end-users) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
-| [License (AGPL-3.0)](./LICENSE) | [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Product Page (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
+| [English README](./README.en.md) · [日本語](./README.md) | [What's New in v1.1.0](#whats-new-in-v110--your-timepiece-across-all-of-iphone) · [Key Features](#key-features-v110-ios-widgetkit--live-activity--ephemeris) | [Product Page & 24s Demo (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [App Store](https://apps.apple.com/app/id6850928474) |
+| [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [On-Device Voice Guide](#on-device-natural-language-guide-zero-ai-key--100-offline) · [Getting Started](#getting-started-end-users) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
+| [License (AGPL-3.0)](./LICENSE) | [Architecture](#system-architecture) · [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
 
 <p align="center">
-  <img src="./docs/architecture.svg" alt="Off-Grid+ System Architecture" width="100%" />
+  <img src="./docs/v1.1-widget-live-activity.svg" alt="Off-Grid+ v1.1.0 — Dynamic Island, Linear Power Reserve Live Activity, Home & Lock Widgets, Solar Horizon & Voice-First" width="100%" />
 </p>
 
-An offline-first **Native iOS & Android App (Flutter)** and **Standalone Web Bluetooth PWA** suite for controlling the **H. Moser & Cie. Streamliner Off-Grid (Calibre D10 / Sequent platform)** directly from your phone or desktop—no official app and no backend required for BLE.
+<p align="center">
+  <a href="https://apps.apple.com/app/id6850928474"><strong> Download on the App Store</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://kaz-okuhata.github.io/offgrid-plus/"><strong>Explore Landing Page &amp; 24s Demo Video</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest"><strong>Android Beta APK</strong></a>
+</p>
+
+An offline-first **Native iOS & Android App (Flutter)** and **Self-Hosted Web Bluetooth PWA** suite for controlling the **H. Moser & Cie. Streamliner Off-Grid (Calibre D10 / Sequent platform)** directly from your phone or desktop—no official app and no backend required for BLE.
+
+---
+
+## What's New in `v1.1.0` — Your Timepiece Across All of iPhone
+
+| | Highlight | Experience |
+| :--- | :--- | :--- |
+| **01** | **Dynamic Island & Linear Power Reserve Live Activity** | Setting a one-shot Quick Alarm (`+N min Once`) instantly launches a rotating bezel countdown in Dynamic Island and a **21-tick Linear Power Reserve gauge** on your Lock Screen—synced to the watch's exact `:00`-second ring boundary & RTC drift. |
+| **02** | **Home & Lock Screen Widgets (with 1-Tap `↻` Sync)** | Supports Small, Medium, and Lock Screen (Circular, Rectangular, Inline). Features the pure Fumé dial, Medium **Solar Horizon & Moon Age**, 1-tap `Voice` / `Voice AI` launch, instant Fumé theme parity, and an interactive `↻` refresh button. |
+| **03** | **Offline NOAA Astronomy, Constellations & Antique Moon Face** | Zero GPS, zero network. Computes exact sunrise/sunset across all 37 cities, renders a daytime solar arc or pitch-dark starry dome with **6 seasonal & hemisphere constellations**, and engraves a 34px **Antique Horological Moon Face** with **4 lunar-phase expressions** (Slumber / Awakening / Radiant / Repose). |
+| **04** | **Pure Voice-First Stage (6 Languages · 0ms Offline)** | Redesigned into a distraction-free Tap-to-Speak stage with 60fps 5-ring acoustic ripples and a calm 2×2 guide. Runs 100% offline without an API key, while syncing 12H/24H & Auto DST seamlessly across watch, app, and widgets. |
+
+<p align="center">
+  <img src="./docs/v1.1-antique-moon-face.svg" alt="Off-Grid+ v1.1.0 Antique Horological Moon Face & 4 Lunar-Phase Expressions" width="100%" />
+</p>
+
+> **Classical haute-horlogerie astronomy—computed 100% offline on your device.**  
+> Built-in NOAA solar & lunar ephemeris across all 37 cities. Watch the sun arc across your Fumé horizon by day, and step into a deep night dome by night featuring seasonal constellations (Northern: `ORION`, `URSA MAJOR`, `CYGNUS`, `CASSIOPEIA`; Southern: `CRUX`, `SCORPIUS`) beside an engraved Antique Moon Face that shifts expressions across the 29.53-day synodic cycle.
 
 ---
 
@@ -42,10 +68,6 @@ I wanted the timeless joy of wearing a fine Swiss hybrid timepiece **without giv
 ---
 
 ## Key Features (`v1.1.0`: iOS WidgetKit, Live Activity & Ephemeris)
-
-<p align="center">
-  <img src="./docs/v1.1-widget-live-activity.svg" alt="Off-Grid+ v1.1.0 Live Activity, WidgetKit, Solar Horizon & On-Device NLP" width="100%" />
-</p>
 
 <p align="center">
   <img src="./docs/ui-overview.svg" alt="Off-Grid+ UI/UX Design System" width="100%" />
@@ -122,6 +144,10 @@ Whether you are in Airplane Mode, underground, or traveling abroad without mobil
 ---
 
 ## System Architecture
+
+<p align="center">
+  <img src="./docs/architecture.svg" alt="Off-Grid+ System Architecture" width="100%" />
+</p>
 
 ```mermaid
 flowchart LR
@@ -279,7 +305,7 @@ flowchart LR
 | `.github/workflows/auto-close-prs.yml` / `.github/PULL_REQUEST_TEMPLATE.md` | Auto-closes external PRs (excluding owner & `dependabot[bot]`) with a polite redirect to Issues |
 | `.github/dependabot.yml` / `.github/FUNDING.yml` | Weekly dependency security updates (`github-actions` / `pub`) and GitHub Sponsors config |
 | `SECURITY.md` | Vulnerability disclosure policy and security design summary |
-| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | Bilingual luxury marketing LP (JSON-LD, `robots.txt`, `sitemap.xml`, 18s product video, 5-screenshot gallery) |
+| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | Bilingual luxury marketing LP (JSON-LD, `robots.txt`, `sitemap.xml`, 24s v1.1.0 product video, 5-screenshot gallery, Widget/Astronomy showcase) |
 | `docs/appstore-screenshots/01..05.png` / `docs/APP_STORE_LAUNCH_KIT.md` | 5 App Store Connect 6.9" PNG screenshots (1320×2868) + submission copy & launch templates |
 | `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` / `docs/v1.1-widget-live-activity.svg` / `docs/v1.1-antique-moon-face.svg` | System architecture, UI/UX design system, BLE onboarding/Demo Mode flow, **`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon diagram, and Antique Moon Face 4-expression diagram** |
 
@@ -356,10 +382,7 @@ flowchart LR
        | **Southern** (`lat < 0`) | **Dec–May** | `CRUX` | Southern Cross (Gacrux, Acrux, Mimosa, Imai + Epsilon: 5 stars, 2 edges) | Sydney, Auckland, Sao Paulo, La Paz, Noumea, Apia, S. Georgia (7 cities) |
        | **Southern** (`lat < 0`) | **Jun–Nov** | `SCORPIUS` | Antares + curved tail (7 stars, 6 edges) | Same as above |
 
-     - **Antique Horological Moon Face (4 Lunar-Phase Expressions) & Label**:
-       <p align="center">
-         <img src="./docs/v1.1-antique-moon-face.svg" alt="Off-Grid+ v1.1.0 Antique Horological Moon Face & 4 Lunar-Phase Expressions" width="100%" />
-       </p>
+     - **Antique Horological Moon Face (4 Lunar-Phase Expressions) & Label** (see top showcase [`v1.1-antique-moon-face.svg`](./docs/v1.1-antique-moon-face.svg)):
        - Computed from reference New Moon `2000-01-06 18:14:00 UTC` (`947182440`) and synodic month `29.53058867` days (`phase ∈ [0.0, 1.0)`).
        - Render the shadowed side in pitch-obsidian **`#03050A`** with a crisp metallic outer rim (`62% / 1.2px` app, `68% / 1.1pt` widget). Inside the illuminated hemisphere (`litPath` clip), engrave a classic Breguet/Blancpain-inspired **Antique Moon Face** whose expression evolves across the synodic cycle:
 

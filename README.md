@@ -14,15 +14,41 @@
 <!-- Quick Navigation Menu -->
 | ドキュメント | ページ内メニュー | リソース & リリース |
 | :--- | :--- | :--- |
-| [日本語 README](./README.md) · [English](./README.en.md) | [主な機能](#主な機能v110-ios-widgetkit--live-activity--天文コンプリケーション) · [オンデバイス自然語](#オンデバイス自然語コマンドガイドaiapiキー不要完全オフライン) | [Web 版 (`web/`)](./web) · [モバイル版 (`mobile/`)](./mobile) |
-| [サポート / FAQ](./SUPPORT.md) · [プライバシー](./PRIVACY.md) | [システム構成](#システム構成図) · [使い方 & ゲストモード](#使い方エンドユーザー向け) | [図解 (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
-| [ライセンス (AGPL-3.0)](./LICENSE) | [ファイルマップ](#リポジトリ構成全ファイルマップ) · [引き継ぎ仕様](#ai-エージェント開発者向け-100-引き継ぎ技術仕様) | [紹介ページ (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [Issues](https://github.com/kaz-okuhata/offgrid-plus/issues) |
+| [日本語 README](./README.md) · [English](./README.en.md) | [v1.1.0 新機能ハイライト](#whats-new-in-v110--腕元の高級時計を-iphone-全体へ拡張) · [主な機能](#主な機能v110-ios-widgetkit--live-activity--天文コンプリケーション) | [紹介ページ & 24秒デモ動画 (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [App Store](https://apps.apple.com/app/id6850928474) |
+| [サポート / FAQ](./SUPPORT.md) · [プライバシー](./PRIVACY.md) | [オンデバイス自然語](#オンデバイス自然語コマンドガイドaiapiキー不要完全オフライン) · [使い方 & ゲストモード](#使い方エンドユーザー向け) | [Web 版 (`web/`)](./web) · [モバイル版 (`mobile/`)](./mobile) |
+| [ライセンス (AGPL-3.0)](./LICENSE) | [システム構成](#システム構成図) · [ファイルマップ](#リポジトリ構成全ファイルマップ) · [引き継ぎ仕様](#ai-エージェント開発者向け-100-引き継ぎ技術仕様) | [図解 (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
 
 <p align="center">
-  <img src="./docs/architecture.svg" alt="Off-Grid+ System Architecture" width="100%" />
+  <img src="./docs/v1.1-widget-live-activity.svg" alt="Off-Grid+ v1.1.0 — Dynamic Island, Linear Power Reserve Live Activity, Home & Lock Widgets, Solar Horizon & Voice-First" width="100%" />
 </p>
 
-**H. Moser & Cie. Streamliner Off-Grid（Calibre D10 / Sequent 基盤）** を、公式アプリなし・バックエンド不要・オフライン環境でもスマホや PC から直感的に操作できる **ネイティブ iOS / Android アプリ（Flutter）＋ スタンドアロン Web Bluetooth PWA** スイートです。
+<p align="center">
+  <a href="https://apps.apple.com/app/id6850928474"><strong> App Store でダウンロード</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://kaz-okuhata.github.io/offgrid-plus/"><strong>紹介ページ &amp; 24秒デモ動画を見る</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest"><strong>Android ベータ APK</strong></a>
+</p>
+
+**H. Moser & Cie. Streamliner Off-Grid（Calibre D10 / Sequent 基盤）** を、公式アプリなし・バックエンド不要・完全オフラインで操作できる **ネイティブ iOS / Android アプリ（Flutter）＋ セルフホスト Web Bluetooth PWA** スイートです。
+
+---
+
+## What's New in `v1.1.0` — 腕元の高級時計を iPhone 全体へ拡張
+
+| | 新機能 | 体験のポイント |
+| :--- | :--- | :--- |
+| **01** | **Dynamic Island & Linear Power Reserve ライブアクティビティ** | 単発クイックアラーム（`+N分 Once`）をセットした瞬間に、Dynamic Island の回転ベゼルとロック画面の **21目盛り Linear Power Reserve 計** が起動。時計本体の `:00` 秒鳴動＆RTC ズレに1秒単位で完全同期します。 |
+| **02** | **Home & Lock Screen ウィジェット（`↻` ワンタップ即時同期）** | Small / Medium / Lock 3種に対応。純粋フュメ文字盤、Medium の **Solar Horizon & 月齢**、ワンタップ音声起動（`Voice` / `Voice AI`）、フュメテーマ連動、そして iOS 制限を飛び越えて即更新する `↻` 同期ボタンを搭載。 |
+| **03** | **オフライン NOAA 天文・季節星座 & アンティーク・ムーンフェイス** | GPS も通信も一切不要。全37都市の日の出/日の入り、昼の太陽軌道、夜の漆黒夜空に浮かぶ **季節×南北半球の6代表星座**、そして月齢に応じて **4つの表情（眠り／目覚め／満月／微睡み）** を見せる 34px アンティーク・ムーンフェイスを彫刻。 |
+| **04** | **純粋ボイス主役ステージ（6言語 0ms・完全オフライン）** | テキスト欄を排したタップ即発話ステージと 60fps 5重音波リップルへ刷新。API キー不要で 6 言語の音声コマンドを 0ms 実行し、12H/24H・Auto DST も時計・アプリ・ウィジェット間で完全同期します。 |
+
+<p align="center">
+  <img src="./docs/v1.1-antique-moon-face.svg" alt="Off-Grid+ v1.1.0 Antique Horological Moon Face & 4 Lunar-Phase Expressions" width="100%" />
+</p>
+
+> **クラシカルな高級時計の天文機構を、完全オフラインで手のひらに。**  
+> NOAA 天文計算＋全37都市座標を端末内に内蔵。昼はフュメに輝く太陽軌道アーチ、夜は漆黒の夜空に季節の星座（北半球：`ORION` / `URSA MAJOR` / `CYGNUS` / `CASSIOPEIA`、南半球：`CRUX` / `SCORPIUS`）と、満ち欠けに連動して表情が移ろうアンティーク・ムーンフェイスが浮かび上がります。
 
 ---
 
@@ -42,10 +68,6 @@
 ---
 
 ## 主な機能（`v1.1.0`: iOS WidgetKit / Live Activity / 天文コンプリケーション）
-
-<p align="center">
-  <img src="./docs/v1.1-widget-live-activity.svg" alt="Off-Grid+ v1.1.0 Live Activity, WidgetKit, Solar Horizon & On-Device NLP" width="100%" />
-</p>
 
 <p align="center">
   <img src="./docs/ui-overview.svg" alt="Off-Grid+ UI/UX Design System" width="100%" />
@@ -125,6 +147,10 @@ Off-Grid+ は、**OpenAI や Gemini などの外部 AI（APIキー）を一切�
 ---
 
 ## システム構成図
+
+<p align="center">
+  <img src="./docs/architecture.svg" alt="Off-Grid+ System Architecture" width="100%" />
+</p>
 
 ```mermaid
 flowchart LR
@@ -288,7 +314,7 @@ flowchart LR
 | `.github/workflows/auto-close-prs.yml` / `.github/PULL_REQUEST_TEMPLATE.md` | オーナー＆`dependabot[bot]` 以外の外部 PR を案内コメント付きで自動クローズ |
 | `.github/dependabot.yml` / `.github/FUNDING.yml` | 週次依存脆弱性チェック（GitHub Actions / Flutter pub）および GitHub Sponsors 設定 |
 | `SECURITY.md` | Public リポジトリ向け脆弱性報告ポリシー・セキュリティ設計要約 |
-| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | 日英切替対応ランディングページ（JSON-LD / `robots.txt` / `sitemap.xml` / 18秒動画 / 5枚スクリーンショットギャラリー付き） |
+| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | 日英切替対応ランディングページ（JSON-LD / `robots.txt` / `sitemap.xml` / 24秒動画 / 5枚スクリーンショットギャラリー / v1.1.0 天文・ウィジェット図解付き） |
 | `docs/appstore-screenshots/01..05.png` / `docs/APP_STORE_LAUNCH_KIT.md` | App Store Connect 提出用 6.9インチ PNG 5枚（1320×2868）＆申請メタデータ・SNS ローンチキット |
 | `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` / `docs/v1.1-widget-live-activity.svg` / `docs/v1.1-antique-moon-face.svg` | システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解・**`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon 図解・アンティーク・ムーンフェイス月齢4表情図解** |
 | `README.md` / `README.en.md` | 日本語 / 英語 100% 引き継ぎドキュメント |
@@ -412,10 +438,7 @@ sequenceDiagram
        | **南半球** (`lat < 0`) | **12〜5月** | `CRUX` | 南十字星（ガクルクス・アクルクス・ミモザ・イマイ＋エプシロン：5星・2線） | シドニー・オークランド・サンパウロ・ラパス・ヌメア・アピア・S. GEORGIA（7都市） |
        | **南半球** (`lat < 0`) | **6〜11月** | `SCORPIUS` | さそり座（アンタレス＋優美な曲線尾：7星・6線） | 同上 |
 
-     - **アンティーク・ムーンフェイス（月齢連動 4 表情）＆ラベル仕様**:
-       <p align="center">
-         <img src="./docs/v1.1-antique-moon-face.svg" alt="Off-Grid+ v1.1.0 Antique Horological Moon Face & 4 Lunar-Phase Expressions" width="100%" />
-       </p>
+     - **アンティーク・ムーンフェイス（月齢連動 4 表情）＆ラベル仕様**（図解は冒頭 [`v1.1-antique-moon-face.svg`](./docs/v1.1-antique-moon-face.svg) を参照）：
        - 基準新月 `2000-01-06 18:14:00 UTC`（Epoch `947182440`）・朔望月 `29.53058867日` で月齢と位相 `phase ∈ [0.0, 1.0)` を計算。
        - 影側は背景より一段暗い漆黒 **`#03050A`**＋くっきりしたシルバー外周リム（アプリ `62% / 1.2px`・ウィジェット `68% / 1.1pt`）とし、クラシカルな高級時計（Breguet / Blancpain 等）に着想を得た **アンティーク・ムーンフェイス彫刻** を **光側半球（`litPath`）のみにクリップ描画**（欠けている部分は影に隠れ、満ちるにつれて表情が現れる）。
        - **月齢による 4 段階の表情変化（Dart / Swift 共通境界）**:
