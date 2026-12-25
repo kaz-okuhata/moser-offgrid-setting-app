@@ -59,6 +59,8 @@ class AppStrings {
     required this.prefAutoRtcSub,
     required this.prefAutoConnect,
     required this.prefAutoConnectSub,
+    required this.travelDetectedTag,
+    required this.travelApplyBtn,
     required this.prefRtc,
     required this.prefRtcSub,
     required this.syncNow,
@@ -197,6 +199,8 @@ class AppStrings {
   final String prefAutoRtcSub;
   final String prefAutoConnect;
   final String prefAutoConnectSub;
+  final String travelDetectedTag;
+  final String travelApplyBtn;
   final String prefRtc;
   final String prefRtcSub;
   final String syncNow;
@@ -517,6 +521,8 @@ class AppStrings {
       prefAutoRtcSub: '接続時に2秒以上のズレがあれば自動で±0秒へ補正',
       prefAutoConnect: '起動時に自動接続',
       prefAutoConnectSub: 'アプリを開いた時に前回の時計へ自動で再接続（電池消費最小）',
+      travelDetectedTag: 'タイムゾーン変更を検知',
+      travelApplyBtn: 'ホームに設定',
       prefRtc: '内部時刻 (RTC) 同期',
       prefRtcSub: 'UTC時刻をこの端末に合わせる',
       syncNow: '今すぐ同期',
@@ -671,6 +677,8 @@ class AppStrings {
       prefAutoRtcSub: 'Automatically sync watch to ±0s on connect when off by ≥2s',
       prefAutoConnect: 'Auto-Connect on Launch',
       prefAutoConnectSub: 'Silently reconnect to your last watch when opening the app',
+      travelDetectedTag: 'TRAVEL DETECTED',
+      travelApplyBtn: 'Set Home',
       prefRtc: 'Sync Internal Clock (RTC)',
       prefRtcSub: 'Match watch UTC time to this device',
       syncNow: 'Sync Now',
@@ -825,6 +833,8 @@ class AppStrings {
       prefAutoRtcSub: 'Corrige automatiquement à ±0s à la connexion dès 2s d’écart',
       prefAutoConnect: 'Connexion auto au lancement',
       prefAutoConnectSub: 'Se reconnecte silencieusement à la dernière montre à l’ouverture',
+      travelDetectedTag: 'FUSEAU HORAIRE DÉTECTÉ',
+      travelApplyBtn: 'Appliquer',
       prefRtc: 'Synchroniser l\'heure (RTC)',
       prefRtcSub: 'Aligner l\'heure UTC sur cet appareil',
       syncNow: 'Synchroniser',
@@ -979,6 +989,8 @@ class AppStrings {
       prefAutoRtcSub: 'Bei Verbindung ab 2s Abweichung automatisch auf ±0s stellen',
       prefAutoConnect: 'Beim Start automatisch verbinden',
       prefAutoConnectSub: 'Verbindet sich beim Öffnen leise mit der letzten Uhr',
+      travelDetectedTag: 'ZEITZONE ERKANNT',
+      travelApplyBtn: 'Übernehmen',
       prefRtc: 'Uhrzeit synchronisieren (RTC)',
       prefRtcSub: 'UTC-Zeit mit diesem Gerät abgleichen',
       syncNow: 'Jetzt sync',
@@ -1133,6 +1145,8 @@ class AppStrings {
       prefAutoRtcSub: 'Allinea automaticamente a ±0s alla connessione se ≥2s fuori',
       prefAutoConnect: 'Connessione auto all’avvio',
       prefAutoConnectSub: 'Riconnette silenziosamente l’ultimo orologio all’apertura',
+      travelDetectedTag: 'FUSO ORARIO RILEVATO',
+      travelApplyBtn: 'Imposta Home',
       prefRtc: 'Sincronizza ora (RTC)',
       prefRtcSub: 'Allinea l\'ora UTC a questo dispositivo',
       syncNow: 'Sincronizza',
@@ -1287,6 +1301,8 @@ class AppStrings {
       prefAutoRtcSub: 'Ajusta automáticamente a ±0s al conectar si hay ≥2s de desfase',
       prefAutoConnect: 'Conexión automática al abrir',
       prefAutoConnectSub: 'Reconecta silenciosamente al último reloj al abrir la app',
+      travelDetectedTag: 'ZONA HORARIA DETECTADA',
+      travelApplyBtn: 'Aplicar',
       prefRtc: 'Sincronizar reloj (RTC)',
       prefRtcSub: 'Igualar hora UTC con este dispositivo',
       syncNow: 'Sincronizar',

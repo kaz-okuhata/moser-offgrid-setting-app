@@ -212,8 +212,11 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    if (state == AppLifecycleState.resumed && !widget.vm.needsOnboarding) {
-      widget.vm.trySilentAutoConnect();
+    if (state == AppLifecycleState.resumed) {
+      widget.vm.refreshDeviceTimezone();
+      if (!widget.vm.needsOnboarding) {
+        widget.vm.trySilentAutoConnect();
+      }
     }
   }
 
@@ -1677,6 +1680,121 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
+  Widget _buildTravelSuggestionBanner(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    final suggested = vm.suggestedTravelCity;
+    if (suggested == null) return const SizedBox.shrink();
+
+    final fromCity = vm.activeCity.name;
+    final toCity = suggested.name;
+    final toOffset = suggested.utcOffsetLabel(dstEnabled: vm.isDst);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        key: const ValueKey('travel-suggestion-banner'),
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              MoserPalette.card,
+              p.dial2.withValues(alpha: 0.72),
+            ],
+          ),
+          border: Border.all(color: p.accent.withValues(alpha: 0.42), width: 1.0),
+          boxShadow: [
+            BoxShadow(
+              color: p.accent.withValues(alpha: 0.14),
+              blurRadius: 14,
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: p.accentSoft,
+                border: Border.all(color: p.accent.withValues(alpha: 0.45), width: 0.8),
+              ),
+              alignment: Alignment.center,
+              child: MoserIcon(MoserSvgs.globe, size: 17, color: p.accent),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    s.travelDetectedTag,
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.0,
+                      color: p.accent,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '$fromCity → $toCity ($toOffset)',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: MoserPalette.text,
+                      ),
+                      maxLines: 1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            GestureDetector(
+              key: const ValueKey('travel-suggestion-apply'),
+              onTap: () => vm.applyTravelSuggestion(picker: _pickWatchDialog),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [p.accent.withValues(alpha: 0.28), p.accent2.withValues(alpha: 0.16)],
+                  ),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: p.accent.withValues(alpha: 0.55), width: 0.9),
+                ),
+                child: Text(
+                  s.travelApplyBtn,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: MoserPalette.text,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 2),
+            IconButton(
+              key: const ValueKey('travel-suggestion-dismiss'),
+              onPressed: vm.dismissTravelSuggestion,
+              icon: const Icon(Icons.close, size: 16, color: MoserPalette.muted),
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildQuickTab(WatchViewModel vm, AppStrings s, MoserPalette p) {
     final now = vm.currentWatchTime;
     final target = vm.sliderTargetTime;
@@ -1686,6 +1804,7 @@ class _HomeScreenState extends State<HomeScreen>
 
     return Column(
       children: [
+        _buildTravelSuggestionBanner(vm, s, p),
         _buildLiveCountdownCard(vm, s, p),
         Card(
           child: Padding(

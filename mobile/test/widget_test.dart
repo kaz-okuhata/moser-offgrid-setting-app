@@ -343,6 +343,75 @@ void main() {
     expect(WatchViewModel.shouldAutoSyncRtc(enabled: true, driftSec: -7), isTrue);
   });
 
+  test('WatchViewModel.computeTravelSuggestion detects timezone offset drift without false positives', () {
+    final decUtc = DateTime.utc(2026, 12, 25, 8, 0);
+    final tokyo = kCityByIndex[31]!; // UTC+9
+    final singapore = kCityByIndex[27]!; // UTC+8
+
+    // Disconnected -> never suggest
+    expect(
+      WatchViewModel.computeTravelSuggestion(
+        isConnectedOrDemo: false,
+        activeCity: tokyo,
+        isDst: true,
+        deviceOffset: const Duration(hours: 0),
+        deviceTzName: 'GMT',
+        referenceUtc: decUtc,
+      ),
+      isNull,
+    );
+
+    // Same UTC offset (Singapore UTC+8 vs Hong Kong HKT UTC+8) -> no false positive
+    expect(
+      WatchViewModel.computeTravelSuggestion(
+        isConnectedOrDemo: true,
+        activeCity: singapore,
+        isDst: true,
+        deviceOffset: const Duration(hours: 8),
+        deviceTzName: 'HKT',
+        referenceUtc: decUtc,
+      ),
+      isNull,
+    );
+
+    // Different UTC offset (Watch TOKYO UTC+9 -> Device GMT UTC+0) -> suggests LONDON
+    final london = WatchViewModel.computeTravelSuggestion(
+      isConnectedOrDemo: true,
+      activeCity: tokyo,
+      isDst: true,
+      deviceOffset: const Duration(hours: 0),
+      deviceTzName: 'GMT',
+      referenceUtc: decUtc,
+    );
+    expect(london?.name, 'LONDON');
+
+    // Dismissed for GMT (0 min) -> suppressed
+    expect(
+      WatchViewModel.computeTravelSuggestion(
+        isConnectedOrDemo: true,
+        activeCity: tokyo,
+        isDst: true,
+        deviceOffset: const Duration(hours: 0),
+        deviceTzName: 'GMT',
+        referenceUtc: decUtc,
+        dismissedOffsetMin: 0,
+      ),
+      isNull,
+    );
+
+    // Moved to a new timezone (EST UTC-5 = -300 min) -> re-appears with NEW YORK
+    final ny = WatchViewModel.computeTravelSuggestion(
+      isConnectedOrDemo: true,
+      activeCity: tokyo,
+      isDst: true,
+      deviceOffset: const Duration(hours: -5),
+      deviceTzName: 'EST',
+      referenceUtc: decUtc,
+      dismissedOffsetMin: 0,
+    );
+    expect(ny?.name, 'NEW YORK');
+  });
+
   test('WatchViewModel.shouldAutoConnect requires enabled, disconnected, non-demo, and saved watch ID', () {
     expect(
       WatchViewModel.shouldAutoConnect(

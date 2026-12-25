@@ -84,6 +84,7 @@ class WatchViewModel extends ChangeNotifier {
   bool _autoConnect = true;
   bool _autoConnecting = false;
   DateTime? _lastAutoConnectAttemptAt;
+  int? _dismissedTravelOffsetMin;
   AiConfig _aiConfig = const AiConfig();
 
   bool _isConnected = false;
@@ -246,6 +247,64 @@ class WatchViewModel extends ChangeNotifier {
     required String? lastWatchId,
   }) {
     return enabled && !isConnected && !demoMode && lastWatchId != null && lastWatchId.isNotEmpty;
+  }
+
+  /// Suggests a new Home City when the device's OS timezone UTC offset differs from the
+  /// watch's current active city (zero GPS/location permissions). Comparing UTC offset
+  /// avoids false positives between same-offset cities (e.g. Singapore vs Hong Kong).
+  static GmtCity? computeTravelSuggestion({
+    required bool isConnectedOrDemo,
+    required GmtCity activeCity,
+    required bool isDst,
+    Duration? deviceOffset,
+    String? deviceTzName,
+    DateTime? referenceUtc,
+    int? dismissedOffsetMin,
+  }) {
+    if (!isConnectedOrDemo) return null;
+    final nowLocal = DateTime.now();
+    final targetOffset = deviceOffset ?? nowLocal.timeZoneOffset;
+    if (dismissedOffsetMin != null && dismissedOffsetMin == targetOffset.inMinutes) {
+      return null;
+    }
+    final utc = referenceUtc ?? nowLocal.toUtc();
+    final watchOffsetMin = activeCity.nowInCity(baseUtc: utc, dstEnabled: isDst).timeZoneOffset.inMinutes;
+    if (watchOffsetMin == targetOffset.inMinutes) return null;
+    final suggested = findClosestCityToDevice(
+      offset: targetOffset,
+      timeZoneName: deviceTzName ?? nowLocal.timeZoneName,
+      referenceUtc: utc,
+    );
+    if (suggested.index == activeCity.index) return null;
+    return suggested;
+  }
+
+  GmtCity? get suggestedTravelCity => computeTravelSuggestion(
+        isConnectedOrDemo: _isConnected || _demoMode,
+        activeCity: activeCity,
+        isDst: _isDst,
+        referenceUtc: _now.toUtc(),
+        dismissedOffsetMin: _dismissedTravelOffsetMin,
+      );
+
+  void dismissTravelSuggestion() {
+    _dismissedTravelOffsetMin = DateTime.now().timeZoneOffset.inMinutes;
+    notifyListeners();
+  }
+
+  void refreshDeviceTimezone() {
+    _now = DateTime.now();
+    notifyListeners();
+  }
+
+  Future<void> applyTravelSuggestion({WatchPicker? picker}) async {
+    final target = suggestedTravelCity;
+    if (target == null) return;
+    final rest = _cityIndices.where((i) => i != target.index).toList();
+    _cityIndices = [target.index, ...rest].take(6).toList();
+    _dismissedTravelOffsetMin = null;
+    notifyListeners();
+    await saveCities(picker: picker);
   }
 
   static bool shouldAutoSyncRtc({
