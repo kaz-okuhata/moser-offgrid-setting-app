@@ -35,4 +35,9 @@ class SceneDelegate: FlutterSceneDelegate {
     super.sceneWillResignActive(scene)
     AppDelegate.flushPendingWidgetReloadIfNeeded()
   }
+
+  override func sceneDidEnterBackground(_ scene: UIScene) {
+    super.sceneDidEnterBackground(scene)
+    AppDelegate.scheduleTravelRefreshIfNeeded()
+  }
 }

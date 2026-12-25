@@ -1,4 +1,5 @@
 import AVFoundation
+import BackgroundTasks
 import Flutter
 import Speech
 import StoreKit
@@ -39,6 +40,7 @@ import ActivityKit
   ) -> Bool {
     AppDelegate.sharedInstance = self
     UNUserNotificationCenter.current().delegate = self
+    AppDelegate.registerBackgroundTasks()
     NotificationCenter.default.addObserver(
       self,
       selector: #selector(handleSystemTimeZoneDidChange),
@@ -439,6 +441,40 @@ import ActivityKit
   private static let travelNotifyLangKey = "offgrid_travel_notify_lang"
   private static let travelLastNotifiedOffsetKey = "offgrid_travel_last_notified_offset"
 
+  private static var travelRefreshTaskId: String {
+    "\(Bundle.main.bundleIdentifier ?? "com.offgridplus.app").traveltz"
+  }
+
+  private static func registerBackgroundTasks() {
+    BGTaskScheduler.shared.register(forTaskWithIdentifier: travelRefreshTaskId, using: nil) { task in
+      guard let refreshTask = task as? BGAppRefreshTask else {
+        task.setTaskCompleted(success: false)
+        return
+      }
+      AppDelegate.handleTravelBackgroundRefresh(refreshTask)
+    }
+  }
+
+  static func scheduleTravelRefreshIfNeeded() {
+    guard let defaults = OffGridAppGroup.userDefaults,
+          defaults.bool(forKey: travelNotifyEnabledKey) else {
+      BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: travelRefreshTaskId)
+      return
+    }
+    let request = BGAppRefreshTaskRequest(identifier: travelRefreshTaskId)
+    request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
+    try? BGTaskScheduler.shared.submit(request)
+  }
+
+  private static func handleTravelBackgroundRefresh(_ task: BGAppRefreshTask) {
+    scheduleTravelRefreshIfNeeded()
+    task.expirationHandler = {
+      task.setTaskCompleted(success: false)
+    }
+    checkAndNotifyTimezoneChange(allowOnlyStrictlyBackground: false)
+    task.setTaskCompleted(success: true)
+  }
+
   override func userNotificationCenter(
     _ center: UNUserNotificationCenter,
     willPresent notification: UNNotification,
@@ -468,7 +504,10 @@ import ActivityKit
       }
       defaults.synchronize()
     }
-    if !enabled {
+    if enabled {
+      AppDelegate.scheduleTravelRefreshIfNeeded()
+    } else {
+      BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: AppDelegate.travelRefreshTaskId)
       let center = UNUserNotificationCenter.current()
       center.removePendingNotificationRequests(withIdentifiers: [AppDelegate.travelTimezoneNotificationId])
       center.removeDeliveredNotifications(withIdentifiers: [AppDelegate.travelTimezoneNotificationId])
@@ -476,12 +515,17 @@ import ActivityKit
   }
 
   @objc private func handleSystemTimeZoneDidChange() {
+    // Strictly require .background (NOT .inactive or .active) so waking the app to open it
+    // never fires a redundant notification on top of the prominent in-app Travel banner.
+    AppDelegate.checkAndNotifyTimezoneChange(allowOnlyStrictlyBackground: true)
+  }
+
+  private static func checkAndNotifyTimezoneChange(allowOnlyStrictlyBackground: Bool) {
     guard let defaults = OffGridAppGroup.userDefaults,
-          defaults.bool(forKey: AppDelegate.travelNotifyEnabledKey) else {
+          defaults.bool(forKey: travelNotifyEnabledKey) else {
       return
     }
-    // When foregrounded, the prominent in-app Travel Detected banner is already visible.
-    if UIApplication.shared.applicationState == .active {
+    if allowOnlyStrictlyBackground && UIApplication.shared.applicationState != .background {
       return
     }
     guard let snap = OffGridSharedSnapshot.loadIfPresent() else { return }
@@ -492,11 +536,11 @@ import ActivityKit
     let watchOffsetSec = snap.timeZone.secondsFromGMT(for: now)
     guard deviceOffsetSec != watchOffsetSec else { return }
 
-    if defaults.object(forKey: AppDelegate.travelLastNotifiedOffsetKey) != nil,
-       defaults.integer(forKey: AppDelegate.travelLastNotifiedOffsetKey) == deviceOffsetSec {
+    if defaults.object(forKey: travelLastNotifiedOffsetKey) != nil,
+       defaults.integer(forKey: travelLastNotifiedOffsetKey) == deviceOffsetSec {
       return
     }
-    defaults.set(deviceOffsetSec, forKey: AppDelegate.travelLastNotifiedOffsetKey)
+    defaults.set(deviceOffsetSec, forKey: travelLastNotifiedOffsetKey)
     defaults.synchronize()
 
     let sign = deviceOffsetSec < 0 ? "-" : "+"
@@ -504,7 +548,7 @@ import ActivityKit
     let h = absMin / 60
     let m = absMin % 60
     let offsetStr = m == 0 ? "UTC\(sign)\(h)" : String(format: "UTC%@%d:%02d", sign, h, m)
-    let lang = (defaults.string(forKey: AppDelegate.travelNotifyLangKey) ?? "en").lowercased()
+    let lang = (defaults.string(forKey: travelNotifyLangKey) ?? "en").lowercased()
 
     let title: String
     let body: String
@@ -535,7 +579,7 @@ import ActivityKit
     content.sound = .default
 
     let req = UNNotificationRequest(
-      identifier: AppDelegate.travelTimezoneNotificationId,
+      identifier: travelTimezoneNotificationId,
       content: content,
       trigger: nil
     )
