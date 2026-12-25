@@ -57,7 +57,7 @@ class SolarHorizonWidget extends StatelessWidget {
                   width: 34,
                   height: 34,
                   child: CustomPaint(
-                    painter: _MoonPhasePainter(
+                    painter: AntiqueMoonFacePainter(
                       phase: astro.moonPhase,
                       accent: accent,
                     ),
@@ -451,7 +451,7 @@ class _SolarHorizonPainter extends CustomPainter {
       );
 
       // Seasonal & hemisphere-aware constellation inside the night sky dome
-      final spec = _constellationSpec(astro.constellation);
+      final spec = seasonalConstellationSpec(astro.constellation);
       final pts = spec.stars
           .map((st) => Offset(padX + spanW * st.$1, horizonY - arcH * st.$2))
           .toList();
@@ -524,100 +524,6 @@ class _SolarHorizonPainter extends CustomPainter {
     }
   }
 
-  static ({List<(double, double, bool)> stars, List<(int, int)> edges}) _constellationSpec(
-    SeasonalConstellation c,
-  ) {
-    switch (c) {
-      case SeasonalConstellation.orion:
-        // Betelgeuse, Bellatrix, Belt (3), Saiph, Rigel
-        return (
-          stars: const [
-            (0.38, 0.82, true),
-            (0.60, 0.78, false),
-            (0.45, 0.50, false),
-            (0.50, 0.53, true),
-            (0.55, 0.56, false),
-            (0.40, 0.20, false),
-            (0.62, 0.24, true),
-          ],
-          edges: const [
-            (0, 1),
-            (0, 2),
-            (1, 4),
-            (2, 3),
-            (3, 4),
-            (2, 5),
-            (4, 6),
-            (5, 6),
-          ],
-        );
-      case SeasonalConstellation.ursaMajor:
-        // Big Dipper (7 stars)
-        return (
-          stars: const [
-            (0.26, 0.62, false),
-            (0.35, 0.68, false),
-            (0.44, 0.60, false),
-            (0.53, 0.52, true),
-            (0.55, 0.26, false),
-            (0.71, 0.28, false),
-            (0.73, 0.58, true),
-          ],
-          edges: const [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 3)],
-        );
-      case SeasonalConstellation.cygnus:
-        // Northern Cross (Deneb, Sadr, Albireo, Left/Right wings)
-        return (
-          stars: const [
-            (0.50, 0.86, true),
-            (0.50, 0.54, true),
-            (0.50, 0.18, false),
-            (0.31, 0.60, false),
-            (0.69, 0.48, false),
-          ],
-          edges: const [(0, 1), (1, 2), (3, 1), (1, 4)],
-        );
-      case SeasonalConstellation.cassiopeia:
-        // Iconic W-shape (5 stars)
-        return (
-          stars: const [
-            (0.28, 0.68, false),
-            (0.39, 0.34, true),
-            (0.50, 0.60, true),
-            (0.61, 0.32, false),
-            (0.72, 0.70, true),
-          ],
-          edges: const [(0, 1), (1, 2), (2, 3), (3, 4)],
-        );
-      case SeasonalConstellation.crux:
-        // Southern Cross (Gacrux, Acrux, Mimosa, Imai, Epsilon)
-        return (
-          stars: const [
-            (0.50, 0.84, true),
-            (0.50, 0.20, true),
-            (0.38, 0.54, true),
-            (0.62, 0.58, false),
-            (0.44, 0.38, false),
-          ],
-          edges: const [(0, 1), (2, 3)],
-        );
-      case SeasonalConstellation.scorpius:
-        // Antares + curved scorpion tail
-        return (
-          stars: const [
-            (0.30, 0.72, false),
-            (0.37, 0.62, true),
-            (0.45, 0.52, false),
-            (0.51, 0.34, false),
-            (0.60, 0.22, false),
-            (0.69, 0.28, true),
-            (0.72, 0.42, false),
-          ],
-          edges: const [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6)],
-        );
-    }
-  }
-
   @override
   bool shouldRepaint(covariant _SolarHorizonPainter oldDelegate) {
     return oldDelegate.astro.currentMinutes != astro.currentMinutes ||
@@ -627,8 +533,98 @@ class _SolarHorizonPainter extends CustomPainter {
   }
 }
 
-class _MoonPhasePainter extends CustomPainter {
-  const _MoonPhasePainter({
+/// Shared seasonal constellation star & edge definitions (Northern & Southern hemispheres).
+({List<(double, double, bool)> stars, List<(int, int)> edges}) seasonalConstellationSpec(
+  SeasonalConstellation c,
+) {
+  switch (c) {
+    case SeasonalConstellation.orion:
+      return (
+        stars: const [
+          (0.38, 0.82, true),
+          (0.60, 0.78, false),
+          (0.45, 0.50, false),
+          (0.50, 0.53, true),
+          (0.55, 0.56, false),
+          (0.40, 0.20, false),
+          (0.62, 0.24, true),
+        ],
+        edges: const [
+          (0, 1),
+          (0, 2),
+          (1, 4),
+          (2, 3),
+          (3, 4),
+          (2, 5),
+          (4, 6),
+          (5, 6),
+        ],
+      );
+    case SeasonalConstellation.ursaMajor:
+      return (
+        stars: const [
+          (0.26, 0.62, false),
+          (0.35, 0.68, false),
+          (0.44, 0.60, false),
+          (0.53, 0.52, true),
+          (0.55, 0.26, false),
+          (0.71, 0.28, false),
+          (0.73, 0.58, true),
+        ],
+        edges: const [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 3)],
+      );
+    case SeasonalConstellation.cygnus:
+      return (
+        stars: const [
+          (0.50, 0.86, true),
+          (0.50, 0.54, true),
+          (0.50, 0.18, false),
+          (0.31, 0.60, false),
+          (0.69, 0.48, false),
+        ],
+        edges: const [(0, 1), (1, 2), (3, 1), (1, 4)],
+      );
+    case SeasonalConstellation.cassiopeia:
+      return (
+        stars: const [
+          (0.28, 0.68, false),
+          (0.39, 0.34, true),
+          (0.50, 0.60, true),
+          (0.61, 0.32, false),
+          (0.72, 0.70, true),
+        ],
+        edges: const [(0, 1), (1, 2), (2, 3), (3, 4)],
+      );
+    case SeasonalConstellation.crux:
+      return (
+        stars: const [
+          (0.50, 0.84, true),
+          (0.50, 0.20, true),
+          (0.38, 0.54, true),
+          (0.62, 0.58, false),
+          (0.44, 0.38, false),
+        ],
+        edges: const [(0, 1), (2, 3)],
+      );
+    case SeasonalConstellation.scorpius:
+      return (
+        stars: const [
+          (0.30, 0.72, false),
+          (0.37, 0.62, true),
+          (0.45, 0.52, false),
+          (0.51, 0.34, false),
+          (0.60, 0.22, false),
+          (0.69, 0.28, true),
+          (0.72, 0.42, false),
+        ],
+        edges: const [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6)],
+      );
+  }
+}
+
+/// Reusable Antique Horological Moon Face painter shared by the Hero card and Watch Passport.
+class AntiqueMoonFacePainter extends CustomPainter {
+  const AntiqueMoonFacePainter({
     required this.phase,
     required this.accent,
   });
@@ -804,6 +800,6 @@ class _MoonPhasePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _MoonPhasePainter oldDelegate) =>
+  bool shouldRepaint(covariant AntiqueMoonFacePainter oldDelegate) =>
       oldDelegate.phase != phase || oldDelegate.accent != accent;
 }

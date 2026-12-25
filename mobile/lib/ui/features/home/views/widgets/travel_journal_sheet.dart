@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../domain/models/astronomy.dart';
 import '../../../../../domain/models/watch_models.dart';
 import '../../../../core/i18n.dart';
+import '../../../../core/solar_horizon.dart';
 import '../../../../core/theme.dart';
 import '../../view_models/watch_view_model.dart';
 
@@ -607,6 +608,10 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
                         mapScale: _mapScale,
                         mapPan: _mapPan,
                         watchTime: widget.vm.currentWatchTime,
+                        todayAstro: AstronomyInfo.compute(
+                          cityName: widget.vm.activeCity.name,
+                          cityLocalTime: widget.vm.currentWatchTime,
+                        ),
                         palette: p,
                         strings: s,
                         onToggle3D: () => setState(() => _is3D = !_is3D),
@@ -779,6 +784,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
     final dateStr =
         '${dt.year}.${dt.month.toString().padLeft(2, '0')}.${dt.day.toString().padLeft(2, '0')}';
     final distStr = AstronomyInfo.formatDistance(entry.distanceKm, useMiles: useMiles);
+    final tripAstro = AstronomyInfo.compute(cityName: toName, cityLocalTime: dt);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -853,6 +859,18 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      // That trip's exact historical moon phase
+                      SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CustomPaint(
+                          painter: AntiqueMoonFacePainter(
+                            phase: tripAstro.moonPhase,
+                            accent: p.accent,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -914,6 +932,7 @@ class _AnnualJourneyCard extends StatelessWidget {
     required this.mapScale,
     required this.mapPan,
     required this.watchTime,
+    required this.todayAstro,
     required this.palette,
     required this.strings,
     required this.onToggle3D,
@@ -937,6 +956,7 @@ class _AnnualJourneyCard extends StatelessWidget {
   final double mapScale;
   final Offset mapPan;
   final DateTime watchTime;
+  final AstronomyInfo todayAstro;
   final MoserPalette palette;
   final AppStrings strings;
   final VoidCallback onToggle3D;
@@ -1062,14 +1082,46 @@ class _AnnualJourneyCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Text(
-                        'CALIBRE D10',
-                        style: TextStyle(
-                          fontSize: 8,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
-                          color: MoserPalette.muted.withValues(alpha: 0.78),
-                        ),
+                      // Right: Today's Antique Horological Moon Face (symmetrical pair with the live watch dial)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                'LUNAR',
+                                style: TextStyle(
+                                  fontSize: 7,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.2,
+                                  color: MoserPalette.muted.withValues(alpha: 0.72),
+                                ),
+                              ),
+                              Text(
+                                todayAstro.moonLabel,
+                                style: TextStyle(
+                                  fontSize: 8.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.5,
+                                  color: MoserPalette.text.withValues(alpha: 0.88),
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(width: 7),
+                          SizedBox(
+                            width: 30,
+                            height: 30,
+                            child: CustomPaint(
+                              painter: AntiqueMoonFacePainter(
+                                phase: todayAstro.moonPhase,
+                                accent: accent,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -1114,6 +1166,7 @@ class _AnnualJourneyCard extends StatelessWidget {
                                           accent2: accent2,
                                           isNoir: isNoir,
                                           nowUtc: DateTime.now().toUtc(),
+                                          constellation: todayAstro.constellation,
                                         ),
                                       )
                                     : Transform.translate(
@@ -1295,9 +1348,9 @@ class _AnnualJourneyCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 5),
-                  // Caseback-style micro engraving
+                  // Caseback-style micro engraving with live lunar stamp
                   Text(
-                    'CALIBRE D10  ·  RECORDED OFFLINE  ·  OFF-GRID+',
+                    'CALIBRE D10  ·  ${todayAstro.moonLabel}  ·  OFF-GRID+',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 7.2,
@@ -1529,6 +1582,7 @@ class _HorologicalGlobePainter extends CustomPainter {
     required this.accent2,
     required this.isNoir,
     required this.nowUtc,
+    required this.constellation,
   });
 
   final TravelJournalSummary summary;
@@ -1539,6 +1593,7 @@ class _HorologicalGlobePainter extends CustomPainter {
   final Color accent2;
   final bool isNoir;
   final DateTime nowUtc;
+  final SeasonalConstellation constellation;
 
   static const List<(double, double, double)> _stars = [
     (0.08, 0.14, 1.1), (0.17, 0.28, 0.8), (0.24, 0.10, 1.3), (0.86, 0.16, 1.0),
@@ -1586,13 +1641,14 @@ class _HorologicalGlobePainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = math.min(size.width, size.height) * 0.43 * globeScale;
 
-    // 1. Subtle deep-space starfield around the globe
+    // 1. Subtle deep-space starfield + current seasonal constellation engraved in upper-left corner
     for (final st in _stars) {
       final pt = Offset(st.$1 * size.width, st.$2 * size.height);
       if ((pt - center).distance > radius * 1.04) {
-        canvas.drawCircle(pt, st.$3, Paint()..color = Colors.white.withValues(alpha: 0.35));
+        canvas.drawCircle(pt, st.$3, Paint()..color = Colors.white.withValues(alpha: 0.30));
       }
     }
+    _paintCornerConstellation(canvas, size, center, radius);
 
     // 2. Luminous atmospheric rim halo
     canvas.drawCircle(
@@ -1916,6 +1972,63 @@ class _HorologicalGlobePainter extends CustomPainter {
     }
   }
 
+  /// Draws the current season's constellation delicately in the starry upper-left deep space.
+  void _paintCornerConstellation(Canvas canvas, Size size, Offset center, double radius) {
+    final spec = seasonalConstellationSpec(constellation);
+    final boxW = math.min(72.0, size.width * 0.25);
+    final boxH = math.min(54.0, size.height * 0.25);
+    const origin = Offset(8, 8);
+
+    final pts = <Offset>[
+      for (final st in spec.stars)
+        Offset(origin.dx + st.$1 * boxW, origin.dy + (1.0 - st.$2) * boxH),
+    ];
+
+    final edgePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.6
+      ..color = Colors.white.withValues(alpha: 0.16);
+    for (final e in spec.edges) {
+      if (e.$1 < pts.length && e.$2 < pts.length) {
+        final a = pts[e.$1];
+        final b = pts[e.$2];
+        if ((a - center).distance > radius * 1.02 && (b - center).distance > radius * 1.02) {
+          canvas.drawLine(a, b, edgePaint);
+        }
+      }
+    }
+    for (var i = 0; i < spec.stars.length; i++) {
+      final pt = pts[i];
+      if ((pt - center).distance <= radius * 1.02) continue;
+      final bright = spec.stars[i].$3;
+      if (bright) {
+        canvas.drawCircle(pt, 2.6, Paint()..color = accent.withValues(alpha: 0.20));
+      }
+      canvas.drawCircle(
+        pt,
+        bright ? 1.3 : 0.85,
+        Paint()..color = Colors.white.withValues(alpha: bright ? 0.85 : 0.50),
+      );
+    }
+
+    final tp = TextPainter(
+      text: TextSpan(
+        text: constellation.label,
+        style: TextStyle(
+          fontSize: 6.2,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.2,
+          color: Colors.white.withValues(alpha: 0.34),
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final labelPt = Offset(origin.dx + 4, origin.dy + boxH + 2);
+    if ((labelPt - center).distance > radius * 1.02) {
+      tp.paint(canvas, labelPt);
+    }
+  }
+
   /// Computes and renders a soft, atmospheric 3D solar twilight penumbra & night hemisphere.
   void _paintSolarTerminator3D(
     Canvas canvas,
@@ -2015,7 +2128,8 @@ class _HorologicalGlobePainter extends CustomPainter {
       oldDelegate.rotLat != rotLat ||
       oldDelegate.globeScale != globeScale ||
       oldDelegate.accent != accent ||
-      oldDelegate.isNoir != isNoir;
+      oldDelegate.isNoir != isNoir ||
+      oldDelegate.constellation != constellation;
 }
 
 class _WorldRouteArcPainter extends CustomPainter {
