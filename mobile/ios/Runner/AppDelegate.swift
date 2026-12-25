@@ -172,6 +172,14 @@ import ActivityKit
         let lang = (args["lang"] as? String) ?? "en"
         self.setTravelNotifyConfig(enabled: enabled, lang: lang)
         result(true)
+      case "shareImage":
+        let args = (call.arguments as? [String: Any]) ?? [:]
+        guard let typed = args["bytes"] as? FlutterStandardTypedData else {
+          result(false)
+          return
+        }
+        let filename = (args["filename"] as? String) ?? "offgrid-journey.png"
+        self.presentImageShareSheet(data: typed.data, filename: filename, result: result)
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -849,6 +857,36 @@ import ActivityKit
     silenceTimer?.invalidate()
     silenceTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
       self?.finishListening()
+    }
+  }
+
+  private func presentImageShareSheet(data: Data, filename: String, result: @escaping FlutterResult) {
+    DispatchQueue.main.async {
+      let safeName = filename.replacingOccurrences(of: "/", with: "_")
+      let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent(safeName)
+      do {
+        try data.write(to: fileURL, options: .atomic)
+      } catch {
+        result(false)
+        return
+      }
+      guard let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene,
+            var topVC = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
+        result(false)
+        return
+      }
+      while let presented = topVC.presentedViewController {
+        topVC = presented
+      }
+      let activityVC = UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+      if let popover = activityVC.popoverPresentationController {
+        popover.sourceView = topVC.view
+        popover.sourceRect = CGRect(x: topVC.view.bounds.midX, y: topVC.view.bounds.midY, width: 1, height: 1)
+        popover.permittedArrowDirections = []
+      }
+      topVC.present(activityVC, animated: true) {
+        result(true)
+      }
     }
   }
 

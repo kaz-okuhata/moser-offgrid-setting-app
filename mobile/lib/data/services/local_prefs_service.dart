@@ -33,6 +33,8 @@ class LocalPrefsService {
   static const _kAiHistory = 'moser_ai_history';
   static const _kLastWatchId = 'moser_last_watch_id';
   static const _kOnboardingDone = 'moser_onboarding_done';
+  static const _kTravelJournal = 'moser_travel_journal_v1';
+  static const _kUseMiles = 'moser_distance_miles';
   static const _kLastActiveCityIndex = 'moser_last_active_city_index';
   static const _kIs24h = 'moser_is_24h';
   static const _kIsDst = 'moser_is_dst';
@@ -284,5 +286,37 @@ class LocalPrefsService {
     } else {
       await prefs.setString(_kWatchTelemetry, jsonEncode(items));
     }
+  }
+
+  Future<List<Map<String, dynamic>>> getTravelJournal() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kTravelJournal);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return decoded.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
+      }
+    } catch (_) {}
+    return const [];
+  }
+
+  Future<void> setTravelJournal(List<Map<String, dynamic>> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (items.isEmpty) {
+      await prefs.remove(_kTravelJournal);
+    } else {
+      await prefs.setString(_kTravelJournal, jsonEncode(items));
+    }
+  }
+
+  Future<bool> getUseMiles() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kUseMiles) ?? false;
+  }
+
+  Future<void> setUseMiles(bool useMiles) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kUseMiles, useMiles);
   }
 }

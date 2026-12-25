@@ -218,6 +218,24 @@ class WidgetBridgeService {
     } catch (_) {}
   }
 
+  Future<bool> shareImageBytes({
+    required Uint8List bytes,
+    required String filename,
+  }) async {
+    if (!_isSupported) return false;
+    try {
+      final ok = await _channel.invokeMethod<bool>('shareImage', {
+        'bytes': bytes,
+        'filename': filename,
+      });
+      return ok ?? false;
+    } on MissingPluginException {
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static ({String label, String timeText, bool enabled}) _summarizeNextAlarm(
     List<AlarmItem> alarms,
     int? quickOnceTargetEpochSec,

@@ -389,6 +389,119 @@ class WatchTelemetrySummary {
   }
 }
 
+class TravelJournalEntry {
+  const TravelJournalEntry({
+    required this.id,
+    required this.epochSec,
+    required this.fromCityIndex,
+    required this.toCityIndex,
+    required this.distanceKm,
+    this.note = '',
+  });
+
+  final String id;
+  final int epochSec;
+  final int fromCityIndex;
+  final int toCityIndex;
+  final int distanceKm;
+  final String note;
+
+  DateTime get dateTime => DateTime.fromMillisecondsSinceEpoch(epochSec * 1000);
+  int get year => dateTime.year;
+
+  TravelJournalEntry copyWith({String? note}) => TravelJournalEntry(
+        id: id,
+        epochSec: epochSec,
+        fromCityIndex: fromCityIndex,
+        toCityIndex: toCityIndex,
+        distanceKm: distanceKm,
+        note: note ?? this.note,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        't': epochSec,
+        'from': fromCityIndex,
+        'to': toCityIndex,
+        'km': distanceKm,
+        if (note.isNotEmpty) 'n': note,
+      };
+
+  static TravelJournalEntry? fromJson(Map<String, dynamic> j) {
+    final id = j['id']?.toString();
+    final t = (j['t'] as num?)?.toInt();
+    final from = (j['from'] as num?)?.toInt();
+    final to = (j['to'] as num?)?.toInt();
+    final km = (j['km'] as num?)?.toInt() ?? 0;
+    if (id == null || id.isEmpty || t == null || t <= 0 || from == null || to == null) {
+      return null;
+    }
+    return TravelJournalEntry(
+      id: id,
+      epochSec: t,
+      fromCityIndex: from,
+      toCityIndex: to,
+      distanceKm: km,
+      note: (j['n']?.toString() ?? '').trim(),
+    );
+  }
+}
+
+class TravelJournalSummary {
+  const TravelJournalSummary({
+    required this.year,
+    required this.entries,
+    required this.uniqueCityIndices,
+    required this.totalDistanceKm,
+    this.mostVisitedCityIndex,
+  });
+
+  /// Null means "All Years".
+  final int? year;
+  final List<TravelJournalEntry> entries;
+  final List<int> uniqueCityIndices;
+  final int totalDistanceKm;
+  final int? mostVisitedCityIndex;
+
+  int get tripCount => entries.length;
+  int get cityCount => uniqueCityIndices.length;
+
+  static TravelJournalSummary compute(List<TravelJournalEntry> all, {int? year}) {
+    final filtered = (year == null
+            ? List<TravelJournalEntry>.from(all)
+            : all.where((e) => e.year == year).toList())
+      ..sort((a, b) => a.epochSec.compareTo(b.epochSec));
+
+    final unique = <int>[];
+    final counts = <int, int>{};
+    var totalKm = 0;
+
+    for (final e in filtered) {
+      totalKm += e.distanceKm;
+      if (!unique.contains(e.fromCityIndex)) unique.add(e.fromCityIndex);
+      if (!unique.contains(e.toCityIndex)) unique.add(e.toCityIndex);
+      counts[e.toCityIndex] = (counts[e.toCityIndex] ?? 0) + 1;
+    }
+
+    int? topCity;
+    var topCount = 0;
+    counts.forEach((cityIdx, c) {
+      if (c > topCount) {
+        topCount = c;
+        topCity = cityIdx;
+      }
+    });
+
+    return TravelJournalSummary(
+      year: year,
+      entries: filtered,
+      uniqueCityIndices: unique,
+      totalDistanceKm: totalKm,
+      mostVisitedCityIndex: topCity,
+    );
+  }
+}
+
 enum NaturalCommandType {
   alarmIn,
   alarmSet,

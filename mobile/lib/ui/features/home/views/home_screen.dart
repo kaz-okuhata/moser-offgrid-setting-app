@@ -22,6 +22,7 @@ import '../view_models/watch_view_model.dart';
 import 'widgets/chronometer_telemetry_card.dart';
 import 'widgets/device_info_card.dart';
 import 'widgets/tip_jar_card.dart';
+import 'widgets/travel_journal_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.vm});
@@ -2547,7 +2548,7 @@ class _HomeScreenState extends State<HomeScreen>
             ],
             const SizedBox(height: 12),
             for (var slotIdx = 0; slotIdx < vm.cityIndices.length; slotIdx++)
-              _buildCityRow(vm, slotIdx, p),
+              _buildCityRow(vm, slotIdx, s, p),
             if (_gmtEditMode) ...[
               const SizedBox(height: 8),
               Row(
@@ -2573,18 +2574,81 @@ class _HomeScreenState extends State<HomeScreen>
             ],
             const SizedBox(height: 10),
             Text(s.gmtHint, style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted, height: 1.5)),
+            const SizedBox(height: 14),
+            _buildWatchPassportBanner(vm, s, p),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildCityRow(WatchViewModel vm, int slotIdx, MoserPalette p) {
+  Widget _buildWatchPassportBanner(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    final summary = vm.travelJournalSummary(year: DateTime.now().year);
+    final distText = AstronomyInfo.formatDistance(summary.totalDistanceKm, useMiles: vm.useMiles);
+    return InkWell(
+      key: const Key('watch-passport-open-btn'),
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => TravelJournalSheet.show(context, vm: vm, strings: s, palette: p),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              p.dial2.withValues(alpha: 0.85),
+              MoserPalette.card2,
+            ],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: p.accent.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: p.accentSoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(Icons.flight_takeoff_rounded, size: 18, color: p.accent),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(s.journalTitle, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 2),
+                  Text(
+                    summary.tripCount > 0
+                        ? '${DateTime.now().year} · ${summary.cityCount} ${s.journalCitiesLbl} · $distText'
+                        : s.journalSubtitle,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: MoserPalette.muted,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: p.accent, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCityRow(WatchViewModel vm, int slotIdx, AppStrings s, MoserPalette p) {
     final cityIdx = vm.cityIndices[slotIdx];
     final info = kCityByIndex[cityIdx] ?? kGmtCities[31];
     final dt = info.nowInCity(dstEnabled: vm.isDst);
     final hhmm = vm.formatTime(dt.hour, dt.minute);
-    final isDay = dt.hour >= 6 && dt.hour < 18;
+    final astro = AstronomyInfo.compute(cityName: info.name, cityLocalTime: dt);
+    final isDay = astro.isDaytime;
+    final isBusinessHours = dt.hour >= 9 && dt.hour < 18;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -2624,6 +2688,22 @@ class _HomeScreenState extends State<HomeScreen>
                         MoserIcon(isDay ? MoserSvgs.sun : MoserSvgs.moon, size: 14, color: isDay ? MoserPalette.warn : const Color(0xFF93C5FD)),
                         const SizedBox(width: 5),
                         Text(info.utcOffsetLabel(dstEnabled: vm.isDst), style: const TextStyle(fontSize: 12, color: MoserPalette.muted)),
+                        if (isBusinessHours) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: const BoxDecoration(
+                              color: MoserPalette.emerald,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            s.gmtBusinessHours,
+                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: MoserPalette.emerald),
+                          ),
+                        ],
                       ],
                     ),
                   ],

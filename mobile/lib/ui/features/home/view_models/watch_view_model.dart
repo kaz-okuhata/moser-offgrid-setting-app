@@ -9,6 +9,7 @@ import '../../../../data/services/local_prefs_service.dart';
 import '../../../../data/services/moser_ble_service.dart';
 import '../../../../data/services/voice_input_service.dart';
 import '../../../../data/services/widget_bridge_service.dart';
+import '../../../../domain/models/astronomy.dart';
 import '../../../../domain/models/moser_protocol.dart';
 import '../../../../domain/models/watch_models.dart';
 import '../../../core/chime_player.dart';
@@ -115,6 +116,8 @@ class WatchViewModel extends ChangeNotifier {
   int _celebrationNonce = 0;
   List<AiLogEntry> _aiHistory = const [];
   List<WatchTelemetrySample> _telemetry = const [];
+  List<TravelJournalEntry> _travelJournal = const [];
+  bool _useMiles = false;
   bool _isListening = false;
   String _liveTranscript = '';
   double _voiceLevel = 0.0;
@@ -341,6 +344,136 @@ class WatchViewModel extends ChangeNotifier {
   List<AiLogEntry> get aiHistory => List.unmodifiable(_aiHistory);
   List<WatchTelemetrySample> get telemetrySamples => List.unmodifiable(_telemetry);
   WatchTelemetrySummary get telemetrySummary => WatchTelemetrySummary.compute(_telemetry);
+  List<TravelJournalEntry> get travelJournal => List.unmodifiable(_travelJournal);
+  bool get useMiles => _useMiles;
+
+  List<int> get travelJournalYears {
+    final years = _travelJournal.map((e) => e.year).toSet().toList()..sort((a, b) => b.compareTo(a));
+    final currentYear = _now.year;
+    if (!years.contains(currentYear)) years.insert(0, currentYear);
+    return years;
+  }
+
+  TravelJournalSummary travelJournalSummary({int? year}) =>
+      TravelJournalSummary.compute(_travelJournal, year: year);
+
+  Future<void> setUseMiles(bool value) async {
+    _useMiles = value;
+    await _prefs.setUseMiles(value);
+    notifyListeners();
+  }
+
+  static List<TravelJournalEntry> applyTravelTransition({
+    required List<TravelJournalEntry> existing,
+    required int fromCityIndex,
+    required int toCityIndex,
+    required int nowEpochSec,
+    String note = '',
+  }) {
+    if (fromCityIndex == toCityIndex) return existing;
+    final fromCity = kCityByIndex[fromCityIndex];
+    final toCity = kCityByIndex[toCityIndex];
+    if (fromCity == null || toCity == null) return existing;
+
+    final next = List<TravelJournalEntry>.from(existing);
+    if (next.isNotEmpty) {
+      final last = next.last;
+      // Undo accidental switch back within 10 minutes instead of adding noise.
+      if ((nowEpochSec - last.epochSec).abs() <= 600 &&
+          last.fromCityIndex == toCityIndex &&
+          last.toCityIndex == fromCityIndex) {
+        next.removeLast();
+        return next;
+      }
+      // Deduplicate identical consecutive switch within 10 minutes.
+      if ((nowEpochSec - last.epochSec).abs() <= 600 &&
+          last.fromCityIndex == fromCityIndex &&
+          last.toCityIndex == toCityIndex) {
+        return existing;
+      }
+    }
+
+    final km = AstronomyInfo.distanceKmBetweenCities(fromCity.name, toCity.name);
+    next.add(
+      TravelJournalEntry(
+        id: '${nowEpochSec}_${fromCityIndex}_$toCityIndex',
+        epochSec: nowEpochSec,
+        fromCityIndex: fromCityIndex,
+        toCityIndex: toCityIndex,
+        distanceKm: km,
+        note: note.trim(),
+      ),
+    );
+    if (next.length > 200) {
+      return next.sublist(next.length - 200);
+    }
+    return next;
+  }
+
+  Future<void> _recordTravelTransition(int fromCityIndex, int toCityIndex) async {
+    if (_demoMode || fromCityIndex == toCityIndex) return;
+    final updated = applyTravelTransition(
+      existing: _travelJournal,
+      fromCityIndex: fromCityIndex,
+      toCityIndex: toCityIndex,
+      nowEpochSec: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+    );
+    _travelJournal = updated;
+    await _prefs.setTravelJournal(_travelJournal.map((e) => e.toJson()).toList());
+    notifyListeners();
+  }
+
+  Future<void> addManualTravelEntry({
+    required int fromCityIndex,
+    required int toCityIndex,
+    required DateTime date,
+    String note = '',
+  }) async {
+    if (fromCityIndex == toCityIndex) return;
+    final fromCity = kCityByIndex[fromCityIndex];
+    final toCity = kCityByIndex[toCityIndex];
+    if (fromCity == null || toCity == null) return;
+    final epochSec = date.millisecondsSinceEpoch ~/ 1000;
+    final km = AstronomyInfo.distanceKmBetweenCities(fromCity.name, toCity.name);
+    final next = List<TravelJournalEntry>.from(_travelJournal)
+      ..add(
+        TravelJournalEntry(
+          id: '${epochSec}_${fromCityIndex}_${toCityIndex}_${_travelJournal.length}',
+          epochSec: epochSec,
+          fromCityIndex: fromCityIndex,
+          toCityIndex: toCityIndex,
+          distanceKm: km,
+          note: note.trim(),
+        ),
+      )
+      ..sort((a, b) => a.epochSec.compareTo(b.epochSec));
+    _travelJournal = next.length > 200 ? next.sublist(next.length - 200) : next;
+    await _prefs.setTravelJournal(_travelJournal.map((e) => e.toJson()).toList());
+    notifyListeners();
+  }
+
+  Future<void> updateTravelEntryNote(String id, String note) async {
+    _travelJournal = _travelJournal
+        .map((e) => e.id == id ? e.copyWith(note: note.trim()) : e)
+        .toList();
+    await _prefs.setTravelJournal(_travelJournal.map((e) => e.toJson()).toList());
+    notifyListeners();
+  }
+
+  Future<void> deleteTravelEntry(String id) async {
+    _travelJournal = _travelJournal.where((e) => e.id != id).toList();
+    await _prefs.setTravelJournal(_travelJournal.map((e) => e.toJson()).toList());
+    notifyListeners();
+  }
+
+  Future<void> clearTravelJournal() async {
+    _travelJournal = const [];
+    await _prefs.setTravelJournal(const []);
+    notifyListeners();
+  }
+
+  Future<bool> shareJourneyCardImage(Uint8List bytes, String filename) =>
+      _widgetBridge.shareImageBytes(bytes: bytes, filename: filename);
   bool get isListening => _isListening;
   String get liveTranscript => _liveTranscript;
   double get voiceLevel => _voiceLevel;
@@ -400,6 +533,12 @@ class WatchViewModel extends ChangeNotifier {
         .map(WatchTelemetrySample.fromJson)
         .whereType<WatchTelemetrySample>()
         .toList();
+    final savedJournal = await _prefs.getTravelJournal();
+    _travelJournal = savedJournal
+        .map(TravelJournalEntry.fromJson)
+        .whereType<TravelJournalEntry>()
+        .toList();
+    _useMiles = await _prefs.getUseMiles();
     final savedLang = await _prefs.getLang();
     if (savedLang != null && AppStrings.supportedCodes.contains(savedLang)) {
       _langCode = savedLang;
@@ -1341,6 +1480,7 @@ class WatchViewModel extends ChangeNotifier {
   }
 
   Future<void> saveCities({WatchPicker? picker}) async {
+    final prevHomeIdx = _watchStatus?.homeCity?.index ?? _watchStatus?.activeCity?.index;
     _setStatus(strings.msgCitiesBusy, StatusKind.busy);
     if (_demoMode) {
       await Future<void>.delayed(const Duration(milliseconds: 160));
@@ -1351,6 +1491,9 @@ class WatchViewModel extends ChangeNotifier {
     try {
       if (!await _ensureConnected(picker)) return;
       _applyStatus(await _ble.writeCities(_cityIndices), forceWidgetReload: true);
+      if (prevHomeIdx != null && _cityIndices.isNotEmpty && prevHomeIdx != _cityIndices.first) {
+        unawaited(_recordTravelTransition(prevHomeIdx, _cityIndices.first));
+      }
       _setStatus(strings.msgCitiesOk, StatusKind.ok, celebrate: true);
     } catch (e) {
       _setStatus('${strings.errPrefix}: $e', StatusKind.error);

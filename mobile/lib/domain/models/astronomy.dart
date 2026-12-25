@@ -209,4 +209,36 @@ class AstronomyInfo {
     final m = total % 60;
     return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
   }
+
+  static ({double lat, double lon})? coordinatesForCity(String cityName) =>
+      _cityCoords[cityName.toUpperCase()];
+
+  /// Great-circle (Haversine) distance in kilometers between two Moser cities.
+  static int distanceKmBetweenCities(String fromCityName, String toCityName) {
+    final a = coordinatesForCity(fromCityName);
+    final b = coordinatesForCity(toCityName);
+    if (a == null || b == null) return 0;
+    if (a.lat == b.lat && a.lon == b.lon) return 0;
+    const earthRadiusKm = 6371.0;
+    final dLat = (b.lat - a.lat) * math.pi / 180.0;
+    final dLon = (b.lon - a.lon) * math.pi / 180.0;
+    final lat1 = a.lat * math.pi / 180.0;
+    final lat2 = b.lat * math.pi / 180.0;
+    final h = math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(lat1) * math.cos(lat2) * math.sin(dLon / 2) * math.sin(dLon / 2);
+    final c = 2 * math.atan2(math.sqrt(h), math.sqrt((1.0 - h).clamp(0.0, 1.0)));
+    return (earthRadiusKm * c).round();
+  }
+
+  /// Formats a kilometer distance into `5,310 km` or `3,300 mi`.
+  static String formatDistance(int km, {required bool useMiles}) {
+    final value = useMiles ? (km * 0.621371).round() : km;
+    final digits = value.toString();
+    final buf = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buf.write(',');
+      buf.write(digits[i]);
+    }
+    return useMiles ? '${buf.toString()} mi' : '${buf.toString()} km';
+  }
 }

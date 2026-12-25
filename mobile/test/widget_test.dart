@@ -369,6 +369,48 @@ void main() {
     expect(summary.batterySeries, [100, 99, 99, 95]);
   });
 
+  test('Watch Passport calculates great-circle distance, km/mi formatting, undo-dedupe, and yearly summary', () {
+    final km = AstronomyInfo.distanceKmBetweenCities('SINGAPORE', 'TOKYO');
+    expect(km, inInclusiveRange(5250, 5360));
+    expect(AstronomyInfo.formatDistance(5310, useMiles: false), '5,310 km');
+    expect(AstronomyInfo.formatDistance(5310, useMiles: true), '3,299 mi');
+
+    // Singapore (27) -> Tokyo (31) at t0
+    final t0 = DateTime.utc(2026, 6, 15, 10, 0).millisecondsSinceEpoch ~/ 1000;
+    final afterFirst = WatchViewModel.applyTravelTransition(
+      existing: const [],
+      fromCityIndex: 27,
+      toCityIndex: 31,
+      nowEpochSec: t0,
+    );
+    expect(afterFirst.length, 1);
+    expect(afterFirst.first.distanceKm, km);
+
+    // Accidental switch back within 10 minutes undoes the entry cleanly
+    final undone = WatchViewModel.applyTravelTransition(
+      existing: afterFirst,
+      fromCityIndex: 31,
+      toCityIndex: 27,
+      nowEpochSec: t0 + 180,
+    );
+    expect(undone, isEmpty);
+
+    // Genuine return flight 2 days later is recorded
+    final afterReturn = WatchViewModel.applyTravelTransition(
+      existing: afterFirst,
+      fromCityIndex: 31,
+      toCityIndex: 27,
+      nowEpochSec: t0 + 172800,
+    );
+    expect(afterReturn.length, 2);
+
+    final summary2026 = TravelJournalSummary.compute(afterReturn, year: 2026);
+    expect(summary2026.tripCount, 2);
+    expect(summary2026.cityCount, 2);
+    expect(summary2026.totalDistanceKm, km * 2);
+    expect(TravelJournalSummary.compute(afterReturn, year: 2025).tripCount, 0);
+  });
+
   test('WatchViewModel.computeTravelSuggestion detects timezone offset drift without false positives', () {
     final decUtc = DateTime.utc(2026, 12, 25, 8, 0);
     final tokyo = kCityByIndex[31]!; // UTC+9
