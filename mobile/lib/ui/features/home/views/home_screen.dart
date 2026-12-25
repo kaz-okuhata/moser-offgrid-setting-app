@@ -31,7 +31,8 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   int _tabIndex = 0;
   bool _gmtEditMode = false;
   bool _editingUid = false;
@@ -59,6 +60,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _pageController = PageController(initialPage: _tabIndex);
     _flashController = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
     _uidController.text = widget.vm.userId.toString();
@@ -208,7 +210,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed && !widget.vm.needsOnboarding) {
+      widget.vm.trySilentAutoConnect();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.vm.removeListener(_onVmChanged);
     _flashController.dispose();
     _uidController.dispose();
@@ -2742,6 +2753,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     value: vm.autoRtcSync,
                     accent: p.accent,
                     onChanged: (v) => vm.setAutoRtcSync(v, picker: _pickWatchDialog),
+                  ),
+                ),
+                const Divider(color: MoserPalette.border),
+                _prefRow(
+                  icon: MoserSvgs.ble,
+                  title: s.prefAutoConnect,
+                  subtitle: s.prefAutoConnectSub,
+                  p: p,
+                  trailing: _buildMoserSwitch(
+                    key: const ValueKey('pref-auto-connect-switch'),
+                    value: vm.autoConnect,
+                    accent: p.accent,
+                    onChanged: (v) => vm.setAutoConnect(v),
                   ),
                 ),
               ],

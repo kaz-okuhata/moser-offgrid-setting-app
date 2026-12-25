@@ -343,6 +343,54 @@ void main() {
     expect(WatchViewModel.shouldAutoSyncRtc(enabled: true, driftSec: -7), isTrue);
   });
 
+  test('WatchViewModel.shouldAutoConnect requires enabled, disconnected, non-demo, and saved watch ID', () {
+    expect(
+      WatchViewModel.shouldAutoConnect(
+        enabled: true,
+        isConnected: false,
+        demoMode: false,
+        lastWatchId: 'AA:BB:CC:DD:EE:FF',
+      ),
+      isTrue,
+    );
+    expect(
+      WatchViewModel.shouldAutoConnect(
+        enabled: false,
+        isConnected: false,
+        demoMode: false,
+        lastWatchId: 'AA:BB:CC:DD:EE:FF',
+      ),
+      isFalse,
+    );
+    expect(
+      WatchViewModel.shouldAutoConnect(
+        enabled: true,
+        isConnected: true,
+        demoMode: false,
+        lastWatchId: 'AA:BB:CC:DD:EE:FF',
+      ),
+      isFalse,
+    );
+    expect(
+      WatchViewModel.shouldAutoConnect(
+        enabled: true,
+        isConnected: false,
+        demoMode: true,
+        lastWatchId: 'AA:BB:CC:DD:EE:FF',
+      ),
+      isFalse,
+    );
+    expect(
+      WatchViewModel.shouldAutoConnect(
+        enabled: true,
+        isConnected: false,
+        demoMode: false,
+        lastWatchId: null,
+      ),
+      isFalse,
+    );
+  });
+
   test('formatClockTime and GmtCity.nowInCity respect 12h/24h and DST flags', () {
     expect(formatClockTime(0, 5, is24h: true), '00:05');
     expect(formatClockTime(0, 5, is24h: false), '12:05 AM');

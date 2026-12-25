@@ -81,6 +81,9 @@ class WatchViewModel extends ChangeNotifier {
   bool _soundEnabled = true;
   bool _phoneAlarmNotify = false;
   bool _autoRtcSync = false;
+  bool _autoConnect = true;
+  bool _autoConnecting = false;
+  DateTime? _lastAutoConnectAttemptAt;
   AiConfig _aiConfig = const AiConfig();
 
   bool _isConnected = false;
@@ -232,8 +235,18 @@ class WatchViewModel extends ChangeNotifier {
   bool get soundEnabled => _soundEnabled;
   bool get phoneAlarmNotify => _phoneAlarmNotify;
   bool get autoRtcSync => _autoRtcSync;
+  bool get autoConnect => _autoConnect;
 
   static const int autoRtcSyncThresholdSec = 2;
+
+  static bool shouldAutoConnect({
+    required bool enabled,
+    required bool isConnected,
+    required bool demoMode,
+    required String? lastWatchId,
+  }) {
+    return enabled && !isConnected && !demoMode && lastWatchId != null && lastWatchId.isNotEmpty;
+  }
 
   static bool shouldAutoSyncRtc({
     required bool enabled,
@@ -303,6 +316,7 @@ class WatchViewModel extends ChangeNotifier {
     _soundEnabled = await _prefs.getSoundEnabled();
     _phoneAlarmNotify = await _prefs.getPhoneAlarmNotify();
     _autoRtcSync = await _prefs.getAutoRtcSync();
+    _autoConnect = await _prefs.getAutoConnect();
     _is24h = await _prefs.getIs24h();
     _isDst = await _prefs.getIsDst();
     _aiConfig = await _prefs.getAiConfig();
@@ -374,6 +388,9 @@ class WatchViewModel extends ChangeNotifier {
     );
     _syncWidgetSnapshot();
     notifyListeners();
+    if (_onboardingDone) {
+      unawaited(trySilentAutoConnect());
+    }
   }
 
   @override
@@ -443,6 +460,81 @@ class WatchViewModel extends ChangeNotifier {
     notifyListeners();
     if (_isConnected && shouldAutoSyncRtc(enabled: enabled, driftSec: _watchStatus?.rtcDriftSec)) {
       await syncRtc(picker: picker);
+    }
+  }
+
+  Future<void> setAutoConnect(bool enabled) async {
+    _autoConnect = enabled;
+    await _prefs.setAutoConnect(enabled);
+    notifyListeners();
+    if (enabled) {
+      await trySilentAutoConnect();
+    }
+  }
+
+  /// Silently reconnects to the previously paired watch (`_lastWatchId`) on app launch
+  /// or foreground resume. Never runs a full BLE scan, never pops a picker or error toast
+  /// when the watch is out of range, and enforces a 5s cooldown between attempts.
+  Future<void> trySilentAutoConnect() async {
+    if (!shouldAutoConnect(
+      enabled: _autoConnect,
+      isConnected: _isConnected || _ble.isConnected,
+      demoMode: _demoMode,
+      lastWatchId: _lastWatchId,
+    )) {
+      return;
+    }
+    if (_autoConnecting) return;
+    final now = DateTime.now();
+    if (_lastAutoConnectAttemptAt != null &&
+        now.difference(_lastAutoConnectAttemptAt!) < const Duration(seconds: 5)) {
+      return;
+    }
+    _autoConnecting = true;
+    _lastAutoConnectAttemptAt = now;
+    try {
+      final dev = await _ble.tryFastDirectDevice(_lastWatchId!);
+      if (dev == null) return;
+      await _ble.connectAndAuth(
+        device: dev,
+        userId: _userId,
+        onStep: (_) {},
+        handshakeTimeoutMsg: strings.errHandshakeTimeout,
+        authErrBuilder: strings.errAuth,
+      );
+      _isConnected = true;
+      _battery = await _ble.readBattery();
+      final initialStatus = await _ble.readWatchStatus();
+      _applyStatus(initialStatus);
+      final alarms = await _ble.readAlarms();
+      _applyAlarms(alarms);
+      try {
+        _deviceInfo = await _ble.readDeviceInfo();
+      } catch (_) {}
+      int? autoSyncedFromDrift;
+      if (shouldAutoSyncRtc(enabled: _autoRtcSync, driftSec: initialStatus.rtcDriftSec)) {
+        try {
+          autoSyncedFromDrift = initialStatus.rtcDriftSec;
+          _applyStatus(await _ble.syncRtc());
+        } catch (_) {
+          autoSyncedFromDrift = null;
+        }
+      }
+      if (autoSyncedFromDrift != null) {
+        _setStatus(strings.msgAutoRtcOk(autoSyncedFromDrift), StatusKind.ok, celebrate: true);
+      } else {
+        _setStatus(strings.msgConnected(_ble.deviceName), StatusKind.ok);
+      }
+    } catch (_) {
+      // Silent failure when watch is out of range or Bluetooth is off.
+      _isConnected = _ble.isConnected;
+      if (!_isConnected) {
+        _statusKind = StatusKind.idle;
+        _statusMessage = strings.ready;
+        notifyListeners();
+      }
+    } finally {
+      _autoConnecting = false;
     }
   }
 

@@ -57,6 +57,8 @@ class AppStrings {
     required this.prefPhoneNotifySub,
     required this.prefAutoRtc,
     required this.prefAutoRtcSub,
+    required this.prefAutoConnect,
+    required this.prefAutoConnectSub,
     required this.prefRtc,
     required this.prefRtcSub,
     required this.syncNow,
@@ -193,6 +195,8 @@ class AppStrings {
   final String prefPhoneNotifySub;
   final String prefAutoRtc;
   final String prefAutoRtcSub;
+  final String prefAutoConnect;
+  final String prefAutoConnectSub;
   final String prefRtc;
   final String prefRtcSub;
   final String syncNow;
@@ -511,6 +515,8 @@ class AppStrings {
       prefPhoneNotifySub: '鳴動時刻に端末でも通知・振動（マナー時は振動のみ）',
       prefAutoRtc: '自動時刻同期（±2秒以上）',
       prefAutoRtcSub: '接続時に2秒以上のズレがあれば自動で±0秒へ補正',
+      prefAutoConnect: '起動時に自動接続',
+      prefAutoConnectSub: 'アプリを開いた時に前回の時計へ自動で再接続（電池消費最小）',
       prefRtc: '内部時刻 (RTC) 同期',
       prefRtcSub: 'UTC時刻をこの端末に合わせる',
       syncNow: '今すぐ同期',
@@ -663,6 +669,8 @@ class AppStrings {
       prefPhoneNotifySub: 'Alert & vibrate on iPhone at exact ring time',
       prefAutoRtc: 'Auto Time Sync (≥2s Drift)',
       prefAutoRtcSub: 'Automatically sync watch to ±0s on connect when off by ≥2s',
+      prefAutoConnect: 'Auto-Connect on Launch',
+      prefAutoConnectSub: 'Silently reconnect to your last watch when opening the app',
       prefRtc: 'Sync Internal Clock (RTC)',
       prefRtcSub: 'Match watch UTC time to this device',
       syncNow: 'Sync Now',
@@ -815,6 +823,8 @@ class AppStrings {
       prefPhoneNotifySub: 'Alerte et vibration iPhone à l’heure exacte',
       prefAutoRtc: 'Synchro auto de l’heure (≥2s)',
       prefAutoRtcSub: 'Corrige automatiquement à ±0s à la connexion dès 2s d’écart',
+      prefAutoConnect: 'Connexion auto au lancement',
+      prefAutoConnectSub: 'Se reconnecte silencieusement à la dernière montre à l’ouverture',
       prefRtc: 'Synchroniser l\'heure (RTC)',
       prefRtcSub: 'Aligner l\'heure UTC sur cet appareil',
       syncNow: 'Synchroniser',
@@ -967,6 +977,8 @@ class AppStrings {
       prefPhoneNotifySub: 'Hinweis & Vibration zur exakten Weckzeit',
       prefAutoRtc: 'Auto-Zeitsync (≥2s Abweichung)',
       prefAutoRtcSub: 'Bei Verbindung ab 2s Abweichung automatisch auf ±0s stellen',
+      prefAutoConnect: 'Beim Start automatisch verbinden',
+      prefAutoConnectSub: 'Verbindet sich beim Öffnen leise mit der letzten Uhr',
       prefRtc: 'Uhrzeit synchronisieren (RTC)',
       prefRtcSub: 'UTC-Zeit mit diesem Gerät abgleichen',
       syncNow: 'Jetzt sync',
@@ -1119,6 +1131,8 @@ class AppStrings {
       prefPhoneNotifySub: 'Avviso e vibrazione iPhone all’ora esatta',
       prefAutoRtc: 'Sincro ora automatica (≥2s)',
       prefAutoRtcSub: 'Allinea automaticamente a ±0s alla connessione se ≥2s fuori',
+      prefAutoConnect: 'Connessione auto all’avvio',
+      prefAutoConnectSub: 'Riconnette silenziosamente l’ultimo orologio all’apertura',
       prefRtc: 'Sincronizza ora (RTC)',
       prefRtcSub: 'Allinea l\'ora UTC a questo dispositivo',
       syncNow: 'Sincronizza',
@@ -1271,6 +1285,8 @@ class AppStrings {
       prefPhoneNotifySub: 'Alerta y vibración en iPhone a la hora exacta',
       prefAutoRtc: 'Sincro automática de hora (≥2s)',
       prefAutoRtcSub: 'Ajusta automáticamente a ±0s al conectar si hay ≥2s de desfase',
+      prefAutoConnect: 'Conexión automática al abrir',
+      prefAutoConnectSub: 'Reconecta silenciosamente al último reloj al abrir la app',
       prefRtc: 'Sincronizar reloj (RTC)',
       prefRtcSub: 'Igualar hora UTC con este dispositivo',
       syncNow: 'Sincronizar',

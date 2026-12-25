@@ -23,6 +23,7 @@ class LocalPrefsService {
   static const _kSound = 'moser_sound_enabled';
   static const _kPhoneAlarmNotify = 'moser_phone_alarm_notify';
   static const _kAutoRtcSync = 'moser_auto_rtc_sync';
+  static const _kAutoConnect = 'moser_auto_connect';
   static const _kAiProvider = 'moser_ai_provider';
   static const _kAiApiKey = 'moser_ai_api_key';
   static const _kAiModel = 'moser_ai_model';
@@ -107,6 +108,16 @@ class LocalPrefsService {
   Future<void> setAutoRtcSync(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kAutoRtcSync, enabled);
+  }
+
+  Future<bool> getAutoConnect() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kAutoConnect) ?? true;
+  }
+
+  Future<void> setAutoConnect(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kAutoConnect, enabled);
   }
 
   Future<AiConfig> getAiConfig() async {
