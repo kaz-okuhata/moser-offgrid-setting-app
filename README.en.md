@@ -57,6 +57,26 @@ An offline-first **Native iOS & Android App (Flutter)** and **Self-Hosted Web Bl
 > **A timeless travel archive crafted for owners of the 2,000-piece limited Streamliner Off-Grid (1,000 Blue PVD · 1,000 Black PVD).**  
 > Zero satellite tiles, zero maps watermarks, 100% offline. Spin and pinch-zoom a pitch-obsidian & smoked-pewter 3D globe wrapped in a soft atmospheric twilight shadow, elevated spherical flight arcs, and your current seasonal constellation—crowned by a live miniature dial paired symmetrically with today's Antique Moon Face, plus each past trip's exact historical moon phase.
 
+### Platform Version & Feature Parity Matrix (iOS / Android / Web)
+
+iOS and Android share the exact same Flutter codebase (`v1.1.1+1`), delivering **100% in-app feature parity**. Only OS-native system surfaces (Live Activity, WidgetKit, and background notification triggers) differ by platform:
+
+| Feature Area | iOS (`v1.1.1+1`) | Android (`v1.1.1+1`) | Web (`v1.1.0`) | Platform Notes |
+| :--- | :---: | :---: | :---: | :--- |
+| **BLE Handshake & Silent Auto-Connect** | ✅ | ✅ | ✅ *(manual)* | Direct launch/resume reconnect on both mobile OSes; Android adds post-disconnect BLE settle delay |
+| **Quick Alarm 2 (One-Shot ±30s Rounding)** | ✅ | ✅ | ✅ | 36-tick horological gauge + auto-OFF on next reconnect |
+| **Quick Alarm Phone Notification (Opt-In)** | ✅ | ✅ | — | iOS: `UNUserNotificationCenter` · Android: `AlarmManager` exact alarm (`QuickAlarmNotify.kt`) |
+| **On-Device 6-Language Voice & BYOK AI** | ✅ | ✅ | ✅ *(text)* | iOS: `SFSpeechRecognizer` · Android: `SpeechRecognizer` (`VoiceInput.kt`) + 0ms offline parser |
+| **Flight Arrival Timezone Banner** | ✅ | ✅ | — | **Zero location permissions** on both OSes (OS timezone offset comparison + 1-tap Home switch) |
+| **Timezone Change Landing Alert (Opt-In)** | ✅ | ✅ | — | iOS: cell-tower `SignificantLocationChanges` (zero stored coords) · Android: OS `ACTION_TIMEZONE_CHANGED` (zero location permissions, `TravelNotify.kt`) |
+| **Chronometer Precision & Battery Log** | ✅ | ✅ | — | Local 90-sample ring, daily rate (`s/d`), est. remaining days, dual custom sparklines |
+| **GMT Day/Night & 3D Celestial Watch Passport** | ✅ | ✅ | — | Pinch-zoom 3D globe, soft twilight penumbra, seasonal constellation, Antique Moon Face, `Fumé/Noir`, `km/mi`, 2,000-trip archive |
+| **Watch Passport 3× PNG System Share** | ✅ | ✅ | — | iOS: `UIActivityViewController` · Android: `Intent.ACTION_SEND` + `FileProvider` (zero extra packages) |
+| **NOAA Solar Horizon, Constellations & Moon Face** | ✅ | ✅ | — | 100% offline across all 37 Moser cities (identical in-app rendering on iOS & Android) |
+| **Dynamic Island & Lock Screen Live Activity** | ✅ | — | — | iOS `ActivityKit` exclusive (Android uses in-app live countdown + phone notification) |
+| **Home & Lock Screen Widgets (`↻` Sync)** | ✅ | — | — | iOS `WidgetKit` exclusive (Android home widgets not yet implemented) |
+| **In-App Tip Jar (Donationware)** | ✅ | — | — | iOS StoreKit 2 Consumable IAP (Android/Web via GitHub Sponsors) |
+
 ---
 
 ## What's New in `v1.1.0` — Your Timepiece Across All of iPhone
@@ -436,6 +456,23 @@ flowchart LR
      - **Chronometer Precision & Power Reserve Log (`v1.1.1`)**: Automatically logs `rtcDriftSec` and `batteryPercent` locally in `SharedPreferences` (`moser_watch_telemetry_v1`, max 90 samples, 10-min identical-value dedupe, Demo Mode excluded) on real watch connect and `syncRtc`. Settings' `ChronometerTelemetryCard` renders zero-dependency `CustomPainter` sparklines (zero-axis drift curve + Fumé gradient battery curve) alongside latest drift, mean abs drift, estimated daily rate (`s/d`, excluding post-sync jumps), and estimated remaining battery days in 6 languages.
      - **GMT Day/Night & Business Hours + 3D Celestial Watch Passport (`v1.1.1`)**: Upgrades GMT city rows with offline NOAA `AstronomyInfo.compute` day/night icons and a subtle local business-hours (9:00–18:00) indicator. Automatically logs Home city transitions locally (`moser_travel_journal_v1`, max 2,000 entries, 10-min accidental-return undo, delete confirmation dialog, `moser_distance_miles` for `km / mi` toggle, manual Add Trip defaults destination to `SCHAFFHAUSEN`) with offline Haversine great-circle distance. `TravelJournalSheet` renders an interactive **3D Antique Celestial Globe** (1-finger inertial spin, 2-finger pinch zoom with parent scroll-lock, `3D/2D` toggle, soft feathered solar twilight penumbra, upper-left seasonal constellation, live watch dial + today's `AntiqueMoonFacePainter`, `Fumé / Noir` finishes, Earth-orbit subtitle, and per-trip historical moon phases) and exports a 3× retina 4:5 PNG through the native share sheet: iOS `UIActivityViewController`, Android `ACTION_SEND`, with zero extra packages.
      - **Pure Voice-First Tab (Option B)**: Removed the text field and tappable example chips in favor of a centered Tap-to-Speak voice stage + non-interactive 2×2 visual command guide (Timer / Alarm / GMT City / Watch) + recent history. Bottom tab dynamically switches between `Voice` (mic icon) when On-Device and `AI` (✨ icon) when BYOK AI is configured; changing app language (`setLang`) resets `_voiceLangOverride` so voice recognition automatically tracks the app language by default.
+   - **iOS / Android Implementation Parity & Release Handoff Matrix (100% AI-Agent Ready)**:
+     - **Single Source of Version Truth**: `mobile/pubspec.yaml` (`version: 1.1.1+1`) drives Android (`flutter.versionName` / `flutter.versionCode`), iOS `Runner` (`FLUTTER_BUILD_NAME` / `FLUTTER_BUILD_NUMBER`), and the dynamic Settings footer version string.
+       - **Pre-App-Store Reminder**: `OffGridWidgetExtension` in `mobile/ios/Runner.xcodeproj/project.pbxproj` currently has `MARKETING_VERSION = 1.0` / `CURRENT_PROJECT_VERSION = 1`; align it to `1.1.1` / `1` before uploading an archive to App Store Connect.
+       - **Web Edition (`web/`)**: Remains at `v1.1.0` (`web/index.html`, `web/sw.js`); mobile-only `v1.1.1` features (auto-connect, alerts, telemetry, Watch Passport) are intentionally omitted from Web.
+     - **Native Bridge (`MethodChannel('offgrid/widget')` & `MethodChannel('offgrid/voice')`) Platform Map**:
+
+       | Capability / Method | Dart Guard (`widget_bridge_service.dart` / `voice_input_service.dart`) | iOS Native (`mobile/ios/Runner/`) | Android Native (`mobile/android/.../moser_offgrid_mobile/`) |
+       | :--- | :--- | :--- | :--- |
+       | `shareImage` (Watch Passport PNG) | `_isIos \|\| _isAndroid` | `AppDelegate.swift` (`UIActivityViewController` + temp PNG) | `MainActivity.kt` + `res/xml/file_paths.xml` (`FileProvider` + `Intent.ACTION_SEND`) |
+       | `requestNotificationPermission` | `_canNotify` (`_isIos \|\| _isAndroid`) | `AppDelegate.swift` (`UNUserNotificationCenter`) | `MainActivity.kt` (`POST_NOTIFICATIONS` on Android 13+) |
+       | `scheduleQuickAlarmNotification` / `cancel...` | `_canNotify` | `AppDelegate.swift` (`UNTimeIntervalNotificationTrigger`) | `QuickAlarmNotify.kt` (`AlarmManager` `USE_EXACT_ALARM` + `BroadcastReceiver`) |
+       | `setTravelNotifyConfig` | `_canNotify` | `AppDelegate.swift` (`CLLocationManager.startMonitoringSignificantLocationChanges`, `UIBackgroundModes: location`, zero stored coords) | `TravelNotify.kt` (`TravelTimezoneReceiver` listening to `ACTION_TIMEZONE_CHANGED`, zero location permissions) |
+       | `syncSnapshot` | `_isIos \|\| _isAndroid` | `AppDelegate.swift` (`OffGridSharedSnapshot` + immediate WidgetKit reload) | `MainActivity.kt` (persists Home city IANA timezone for `TravelNotify` only) |
+       | `startLiveActivity` / `endLiveActivity` / `getSyncedTheme` / DeepLink | `_isIos` only | `AppDelegate.swift` + `OffGridWidgetExtension` (`ActivityKit` / `WidgetKit`) | Not implemented (no-op) |
+       | `startListening` / `stopListening` (`offgrid/voice`) | iOS & Android | `AppDelegate.swift` (`SFSpeechRecognizer` + `AVAudioEngine`) | `VoiceInput.kt` (`SpeechRecognizer` + `RECORD_AUDIO`) |
+       | BLE Handshake & Reconnect | Shared `moser_ble_service.dart` | Direct CoreBluetooth reconnect | Post-disconnect settle cooldown (`androidReconnectSettleRemaining`) + `BLUETOOTH_SCAN` / `BLUETOOTH_CONNECT` |
+     - **Test Coverage**: `flutter test` **30/30 passing** (covers Android notification permission guards, Android Watch Passport share, Android reconnect settle gap, Bluetooth-off detection, and dynamic pubspec version footer).
 
 ---
 

@@ -57,6 +57,26 @@
 > **世界限定 2,000 本（Blue PVD 1,000 本 · Black PVD 1,000 本）のオーナーへ贈る、10 年先まで色褪せない旅のアーカイブ。**  
 > 衛星写真も通信も使わず、漆黒エナメルと燻し銀の 6 大陸・大気越しに溶け込むソフトな昼夜半影・宇宙へせり上がる立体フライトアークを完全オフラインで 120fps 描画。左のリアルタイム文字盤と右のアンティーク・ムーンフェイスが左右対称に並び、過去の各フライトには「その日の夜に浮かんでいた月」まで静かに刻まれます。
 
+### プラットフォーム別バージョン・機能対応表（iOS / Android / Web）
+
+iOS・Android は同じ Flutter コードベース（`1.1.1+1`）で **アプリ内の全機能が 100% 揃っています**。OS 固有のシステム連携（Live Activity / ウィジェット / 通知トリガー）の違いは以下のとおりです。
+
+| 機能カテゴリ | iOS (`v1.1.1+1`) | Android (`v1.1.1+1`) | Web (`v1.1.0`) | 違い・補足 |
+| :--- | :---: | :---: | :---: | :--- |
+| **BLE 接続・ハンドシェイク・自動再接続** | ✅ | ✅ | ✅ *(手動)* | iOS/Android とも起動時サイレント自動接続対応。Android は切断後の BLE クールダウン待機も内蔵 |
+| **クイックアラーム 2（1回だけ鳴動・±30秒丸め）** | ✅ | ✅ | ✅ | 36目盛りホロジカルゲージ・次回接続時自動 OFF |
+| **クイックアラーム端末通知（任意・デフォルト OFF）** | ✅ | ✅ | — | iOS: `UNUserNotificationCenter` / Android: `AlarmManager` 正確アラーム（`QuickAlarmNotify.kt`） |
+| **オンデバイス 6 言語音声コマンド & BYOK AI** | ✅ | ✅ | ✅ *(テキスト)* | iOS: `SFSpeechRecognizer` / Android: `SpeechRecognizer`（`VoiceInput.kt`）＋6言語0msオフライン解析 |
+| **フライト到着・タイムゾーン自動提案バナー** | ✅ | ✅ | — | 両 OS とも **位置情報ゼロ**（OS タイムゾーン比較のみ）で全タブ最上部に 1 タップ切替バナー表示 |
+| **着陸・タイムゾーン変更通知（任意・デフォルト OFF）** | ✅ | ✅ | — | iOS: 基地局切替（`SignificantLocationChanges`・座標非保存） / Android: OS `ACTION_TIMEZONE_CHANGED`（位置情報権限ゼロ・`TravelNotify.kt`） |
+| **クロノメーター精度 & バッテリー履歴** | ✅ | ✅ | — | 端末内自動記録（最大 90 件）・日差 `s/d`・推定残日数・2本スパークライン |
+| **GMT 昼夜＆営業時間表示 & 3D 天球儀 Watch Passport** | ✅ | ✅ | — | 3D 地球儀ピンチズーム・ソフト昼夜半影・季節星座・アンティーク月齢・`Fumé/Noir`・`km/mi`・2,000件保存 |
+| **Watch Passport 3× PNG 共有シート** | ✅ | ✅ | — | iOS: `UIActivityViewController` / Android: `Intent.ACTION_SEND` + `FileProvider`（外部パッケージゼロ） |
+| **NOAA 太陽軌道・季節星座 & アンティーク・ムーンフェイス** | ✅ | ✅ | — | 全 37 都市完全オフライン計算（アプリ本体は iOS/Android 完全同一） |
+| **Dynamic Island & ロック画面 Live Activity** | ✅ | — | — | iOS `ActivityKit` 固有機能（Android はアプリ内ライブカウントダウン＋端末通知で対応） |
+| **Home / Lock Screen ウィジェット（`↻` 即時同期）** | ✅ | — | — | iOS `WidgetKit` 固有機能（Android ウィジェットは未実装） |
+| **アプリ内 Tip Jar（ドネーション）** | ✅ | — | — | iOS StoreKit 2 消耗型 IAP のみ（Android / Web は外部リンク・GitHub Sponsors） |
+
 ---
 
 ## What's New in `v1.1.0` — 腕元の高級時計を iPhone 全体へ拡張
@@ -492,6 +512,23 @@ sequenceDiagram
      - **クロノメーター精度＆バッテリー履歴（`v1.1.1`）**: 実機接続時（手動・サイレント自動接続）および時刻同期（`syncRtc`）後に、`rtcDriftSec` と `batteryPercent` を端末内 `SharedPreferences`（`moser_watch_telemetry_v1`・最大90件・10分以内の同一値重複除外・デモモード除外）へ自動記録。設定タブの `ChronometerTelemetryCard`（外部ライブラリなしの純粋 `CustomPainter` 2本スパークライン）で最新ズレ・平均絶対ズレ・推定日差（`s/d`、`syncEvent` 跨ぎ除外）・バッテリー推定残日数を 6 言語で可視化する。
      - **GMT 昼夜＆営業時間インジケーター＆3D 天球儀 Watch Passport（`v1.1.1`）**: GMT タブの各都市行を NOAA `AstronomyInfo.compute` に基づく正確な昼夜判定＋現地 9:00–18:00 の営業中インジケーターへ刷新。Home 都市切替時に端末内 `SharedPreferences`（`moser_travel_journal_v1`・最大 2,000 件・10分以内の戻し誤操作を自動取消・`moser_distance_miles` で `km / mi` 切替・削除確認ダイアログ付き・手動追加の到着都市デフォルトは `SCHAFFHAUSEN`）へ大圏距離（Haversine 公式）付きで自動記録。`TravelJournalSheet` では **1本指慣性回転＋2本指ピンチズーム（地図タッチ時スクロール完全ロック）＋`3D/2D` 切替＋ソフト・トワイライト昼夜半影＋季節星座＋左リアルタイム文字盤＆右アンティーク・ムーンフェイス＋`Fumé / Noir` 装丁切替＋地球周回サブタイトル＋各旅の過去月齢** を備え、好きな 3D 角度のまま `RepaintBoundary` 3× PNG として共有可能。iOS は `UIActivityViewController`、Android はシステムの共有シートを使う（外部パッケージゼロ）。
      - **完全ボイス主役 UI（案B）**: テキスト入力欄とタップ実行チップを廃止し、中央の「タップして話す」ボイスステージ＋非タップ型の静かな 2×2 話しかけガイド（タイマー／アラーム／GMT 都市／時計設定）＋最近の操作履歴に統一。下部タブはオンデバイス時 `音声 / Voice`（マイクアイコン）、BYOK AI 設定時のみ `AI`（✨アイコン）に動的切替し、音声認識言語（`🎤 JA ▾`）は `setLang` 時にアプリ設定言語へ自動追従リセットされる（個別上書きも可）。
+   - **iOS / Android 実装パリティ＆リリース引き継ぎマトリクス（AI エージェント向け 100% 引き継ぎ）**:
+     - **バージョン一元管理**: `mobile/pubspec.yaml` の `version: 1.1.1+1` が Android（`flutter.versionName` / `flutter.versionCode`）・iOS `Runner`（`FLUTTER_BUILD_NAME` / `FLUTTER_BUILD_NUMBER`）・設定画面フッター（動的表示）の唯一の正。
+       - **注意（App Store 提出前チェック）**: `mobile/ios/Runner.xcodeproj/project.pbxproj` の `OffGridWidgetExtension` ターゲットは現在 `MARKETING_VERSION = 1.0` / `CURRENT_PROJECT_VERSION = 1` になっているため、App Store Connect へアーカイブ提出する前にメインアプリ（`1.1.1` / `1`）と一致させること。
+       - **Web 版（`web/`）**: `v1.1.0` 維持（`web/index.html`・`web/sw.js`）。モバイル専用の `v1.1.1` 機能（自動接続・通知・テレメトリ・Watch Passport）は Web 版には含まない。
+     - **ネイティブブリッジ（`MethodChannel('offgrid/widget')` / `MethodChannel('offgrid/voice')`）の OS 別実装対応表**:
+
+       | 機能 / メソッド | Dart 側ガード (`widget_bridge_service.dart` / `voice_input_service.dart`) | iOS ネイティブ実装 (`mobile/ios/Runner/`) | Android ネイティブ実装 (`mobile/android/.../moser_offgrid_mobile/`) |
+       | :--- | :--- | :--- | :--- |
+       | `shareImage` (Watch Passport PNG) | `_isIos \|\| _isAndroid` | `AppDelegate.swift` (`UIActivityViewController` + tmp PNG) | `MainActivity.kt` + `res/xml/file_paths.xml` (`FileProvider` + `Intent.ACTION_SEND`) |
+       | `requestNotificationPermission` | `_canNotify` (`_isIos \|\| _isAndroid`) | `AppDelegate.swift` (`UNUserNotificationCenter`) | `MainActivity.kt` (`POST_NOTIFICATIONS` Android 13+) |
+       | `scheduleQuickAlarmNotification` / `cancel...` | `_canNotify` | `AppDelegate.swift` (`UNTimeIntervalNotificationTrigger`) | `QuickAlarmNotify.kt` (`AlarmManager` `USE_EXACT_ALARM` + `BroadcastReceiver`) |
+       | `setTravelNotifyConfig` | `_canNotify` | `AppDelegate.swift` (`CLLocationManager.startMonitoringSignificantLocationChanges`, `UIBackgroundModes: location`, 座標非保存) | `TravelNotify.kt` (`TravelTimezoneReceiver` で `ACTION_TIMEZONE_CHANGED` 監視、位置情報権限ゼロ) |
+       | `syncSnapshot` | `_isIos \|\| _isAndroid` | `AppDelegate.swift` (`OffGridSharedSnapshot` + WidgetKit 即時更新) | `MainActivity.kt` (`TravelNotify` 用の保存済み Home 都市タイムゾーン同期のみ) |
+       | `startLiveActivity` / `endLiveActivity` / `getSyncedTheme` / DeepLink | `_isIos` のみ | `AppDelegate.swift` + `OffGridWidgetExtension` (`ActivityKit` / `WidgetKit`) | 未実装（no-op） |
+       | `startListening` / `stopListening` (`offgrid/voice`) | iOS & Android 両対応 | `AppDelegate.swift` (`SFSpeechRecognizer` + `AVAudioEngine`) | `VoiceInput.kt` (`SpeechRecognizer` + `RECORD_AUDIO`) |
+       | BLE ハンドシェイク・再接続 | `moser_ble_service.dart` 共通 | CoreBluetooth 直接再接続 | Android 固有の切断後クールダウン待機（`androidReconnectSettleRemaining`）＆ `BLUETOOTH_SCAN` / `BLUETOOTH_CONNECT` 対応 |
+     - **テストカバレッジ**: `flutter test` **30/30 パス**（Android 通知権限拒否時ガード・Android Watch Passport 共有・Android 再接続クールダウン・Bluetooth OFF 検知・pubspec バージョン表示テストまで網羅済み）。
 
 ---
 
