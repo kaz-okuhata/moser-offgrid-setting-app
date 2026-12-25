@@ -10,6 +10,8 @@ import '../../../../core/i18n.dart';
 import '../../../../core/theme.dart';
 import '../../view_models/watch_view_model.dart';
 
+enum _PassportCardFinish { fume, noir }
+
 class TravelJournalSheet extends StatefulWidget {
   const TravelJournalSheet({
     super.key,
@@ -47,6 +49,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
   final GlobalKey _cardBoundaryKey = GlobalKey();
   int? _selectedYear;
   bool _sharing = false;
+  _PassportCardFinish _finish = _PassportCardFinish.fume;
 
   @override
   void initState() {
@@ -65,7 +68,8 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
       if (byteData == null) return;
       final bytes = byteData.buffer.asUint8List();
       final yearTag = summary.year?.toString() ?? 'all';
-      await widget.vm.shareJourneyCardImage(bytes, 'offgrid-journey-$yearTag.png');
+      final finishTag = _finish == _PassportCardFinish.noir ? '-noir' : '';
+      await widget.vm.shareJourneyCardImage(bytes, 'offgrid-passport-$yearTag$finishTag.png');
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
@@ -294,8 +298,8 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
 
         return DraggableScrollableSheet(
           expand: false,
-          initialChildSize: 0.90,
-          minChildSize: 0.60,
+          initialChildSize: 0.91,
+          minChildSize: 0.62,
           maxChildSize: 0.96,
           builder: (_, scrollCtrl) => Column(
             children: [
@@ -322,9 +326,9 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
                         ],
                       ),
                     ),
-                    // km / mi segmented toggle
+                    // Fumé / Noir card finish toggle
                     Container(
-                      padding: const EdgeInsets.all(3),
+                      padding: const EdgeInsets.all(2.5),
                       decoration: BoxDecoration(
                         color: MoserPalette.card2,
                         borderRadius: BorderRadius.circular(999),
@@ -333,8 +337,25 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _unitPill('km', !useMiles, p, () => widget.vm.setUseMiles(false)),
-                          _unitPill('mi', useMiles, p, () => widget.vm.setUseMiles(true)),
+                          _segPill('Fumé', _finish == _PassportCardFinish.fume, p.accent, () => setState(() => _finish = _PassportCardFinish.fume)),
+                          _segPill('Noir', _finish == _PassportCardFinish.noir, const Color(0xFFD6C29F), () => setState(() => _finish = _PassportCardFinish.noir)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    // km / mi segmented toggle
+                    Container(
+                      padding: const EdgeInsets.all(2.5),
+                      decoration: BoxDecoration(
+                        color: MoserPalette.card2,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: MoserPalette.border),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _segPill('km', !useMiles, p.accent, () => widget.vm.setUseMiles(false)),
+                          _segPill('mi', useMiles, p.accent, () => widget.vm.setUseMiles(true)),
                         ],
                       ),
                     ),
@@ -343,7 +364,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
               ),
               // Year filter chips
               SizedBox(
-                height: 36,
+                height: 34,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -363,12 +384,13 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
                   controller: scrollCtrl,
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
                   children: [
-                    // Annual Keepsake Card (RepaintBoundary for high-res PNG share)
+                    // Annual Keepsake Card (RepaintBoundary for 3x PNG share)
                     RepaintBoundary(
                       key: _cardBoundaryKey,
                       child: _AnnualJourneyCard(
                         summary: summary,
                         useMiles: useMiles,
+                        finish: _finish,
                         palette: p,
                         strings: s,
                       ),
@@ -379,7 +401,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
                         Expanded(
                           child: FilledButton.icon(
                             style: FilledButton.styleFrom(
-                              backgroundColor: p.accent,
+                              backgroundColor: _finish == _PassportCardFinish.noir ? const Color(0xFFD6C29F) : p.accent,
                               foregroundColor: const Color(0xFF04101B),
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -434,19 +456,19 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
     );
   }
 
-  Widget _unitPill(String label, bool active, MoserPalette p, VoidCallback onTap) {
+  Widget _segPill(String label, bool active, Color activeColor, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
         decoration: BoxDecoration(
-          color: active ? p.accent : Colors.transparent,
+          color: active ? activeColor : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 10.5,
             fontWeight: FontWeight.w800,
             color: active ? const Color(0xFF04101B) : MoserPalette.muted,
           ),
@@ -459,7 +481,7 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6.5),
         decoration: BoxDecoration(
           color: active ? p.accentSoft : MoserPalette.card2,
           borderRadius: BorderRadius.circular(999),
@@ -487,16 +509,53 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
       decoration: BoxDecoration(
         color: MoserPalette.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: MoserPalette.border),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          // Minimal vertical flight connector (departure hollow dot -> hairline -> arrival luminous dot)
+          SizedBox(
+            width: 14,
+            height: 34,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: MoserPalette.muted, width: 1.2),
+                  ),
+                ),
+                Expanded(
+                  child: Container(
+                    width: 1,
+                    margin: const EdgeInsets.symmetric(vertical: 2),
+                    color: p.accent.withValues(alpha: 0.35),
+                  ),
+                ),
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: p.accent,
+                    boxShadow: [BoxShadow(color: p.accent.withValues(alpha: 0.45), blurRadius: 4)],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: InkWell(
+              borderRadius: BorderRadius.circular(8),
               onTap: () => _editEntryNote(entry),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -513,36 +572,48 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: p.accentSoft,
-                          borderRadius: BorderRadius.circular(999),
+                      Text(
+                        distStr,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color: p.accent,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '$fromName  →  $toName',
+                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.edit_outlined,
+                        size: 12,
+                        color: entry.note.isNotEmpty
+                            ? p.accent.withValues(alpha: 0.8)
+                            : MoserPalette.muted.withValues(alpha: 0.5),
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
                         child: Text(
-                          distStr,
+                          entry.note.isNotEmpty ? entry.note : widget.strings.journalNoteHint,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: p.accent,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                            fontSize: 11,
+                            color: entry.note.isNotEmpty
+                                ? MoserPalette.muted
+                                : MoserPalette.muted.withValues(alpha: 0.45),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 5),
-                  Text(
-                    '$fromName  →  $toName',
-                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
-                  ),
-                  if (entry.note.isNotEmpty) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      entry.note,
-                      style: const TextStyle(fontSize: 11.5, color: MoserPalette.muted),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -562,24 +633,30 @@ class _AnnualJourneyCard extends StatelessWidget {
   const _AnnualJourneyCard({
     required this.summary,
     required this.useMiles,
+    required this.finish,
     required this.palette,
     required this.strings,
   });
 
   final TravelJournalSummary summary;
   final bool useMiles;
+  final _PassportCardFinish finish;
   final MoserPalette palette;
   final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
-    final p = palette;
+    final isNoir = finish == _PassportCardFinish.noir;
+    final accent = isNoir ? const Color(0xFFD6C29F) : palette.accent;
+    final accent2 = isNoir ? const Color(0xFFB89B6A) : palette.accent2;
+    final hairline = Colors.white.withValues(alpha: isNoir ? 0.12 : 0.11);
     final s = strings;
-    final yearHeadline = summary.year != null ? '${summary.year} JOURNEY' : 'ALL-TIME JOURNEY';
+    final yearHeadline = summary.year != null ? 'CHRONICLE ${summary.year}' : 'ALL-TIME CHRONICLE';
     final homeBaseName = summary.mostVisitedCityIndex != null
         ? (kCityByIndex[summary.mostVisitedCityIndex!]?.name ?? '—')
         : '—';
     final distText = AstronomyInfo.formatDistance(summary.totalDistanceKm, useMiles: useMiles);
+    final earthOrbits = summary.totalDistanceKm / 40075.0;
 
     // Rank visited cities by frequency so the passport stamp footer highlights key hubs cleanly.
     final visitCounts = <int, int>{};
@@ -598,7 +675,7 @@ class _AnnualJourneyCard extends StatelessWidget {
         .toList();
     final extraCities = rankedCityIndices.length - topStamps.length;
     final stampFooter = topStamps.isEmpty
-        ? 'SCHAFFHAUSEN · CALIBRE D10'
+        ? 'SCHAFFHAUSEN  ·  CALIBRE D10'
         : extraCities > 0
             ? '${topStamps.join('  ·  ')}  ·  ${s.journalMoreCities(extraCities)}'
             : topStamps.join('  ·  ');
@@ -611,168 +688,236 @@ class _AnnualJourneyCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              p.dial2,
-              const Color(0xFF070B14),
-              const Color(0xFF05070D),
-            ],
+            colors: isNoir
+                ? const [Color(0xFF101116), Color(0xFF07080B), Color(0xFF040507)]
+                : [palette.dial2, const Color(0xFF070B14), const Color(0xFF04060C)],
           ),
-          border: Border.all(color: p.accent.withValues(alpha: 0.42), width: 1.2),
+          border: Border.all(color: accent.withValues(alpha: isNoir ? 0.36 : 0.42), width: 1.1),
           boxShadow: [
             BoxShadow(
-              color: p.accent.withValues(alpha: 0.14),
+              color: accent.withValues(alpha: isNoir ? 0.08 : 0.14),
               blurRadius: 24,
               spreadRadius: 1,
             ),
           ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Header: Miniature Fumé Dial + Title
-              Row(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(21),
+          child: CustomPaint(
+            painter: _SubtleGuillochePainter(accent: accent, isNoir: isNoir),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 17, 18, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(
-                    width: 34,
-                    height: 34,
-                    child: CustomPaint(painter: _MiniFumeEmblemPainter(p)),
+                  // Header: Miniature Dial Emblem + Chronicle Title
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: CustomPaint(painter: _MiniFumeEmblemPainter(palette, isNoir: isNoir)),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'TIMEPIECE PASSPORT',
+                              style: TextStyle(
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.8,
+                                color: accent,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              yearHeadline,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.1,
+                                color: MoserPalette.text,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        'CALIBRE D10',
+                        style: TextStyle(
+                          fontSize: 8,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                          color: MoserPalette.muted.withValues(alpha: 0.78),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(height: 12),
+                  // Centerpiece: Minimalist World Continents + Flight Arc Map
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF04060C).withValues(alpha: 0.82),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: hairline, width: 0.7),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(13.5),
+                        child: CustomPaint(
+                          painter: _WorldRouteArcPainter(
+                            summary: summary,
+                            accent: accent,
+                            accent2: accent2,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // Swiss Observatory Ledger: Hero Distance Row (hairline rules, zero dashboard boxes)
+                  Container(height: 0.6, color: hairline),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(
-                          'OFF-GRID+ · CALIBRE D10',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.5,
-                            color: p.accent,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s.journalDistanceLbl,
+                                style: const TextStyle(
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.4,
+                                  color: MoserPalette.muted,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                distText,
+                                style: TextStyle(
+                                  fontSize: 25,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.05,
+                                  color: isNoir ? const Color(0xFFF5EFE4) : accent,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 1),
-                        Text(
-                          yearHeadline,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.8,
-                            color: MoserPalette.text,
+                        if (summary.totalDistanceKm > 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: accent.withValues(alpha: 0.35), width: 0.7),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              s.journalEarthOrbits(earthOrbits),
+                              style: TextStyle(
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.9,
+                                color: accent,
+                              ),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                    ),
-                    child: const Text(
-                      'PASSPORT',
-                      style: TextStyle(
-                        fontSize: 8.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.2,
-                        color: MoserPalette.muted,
+                  Container(height: 0.6, color: hairline),
+                  // 3-Column Swiss Ledger Secondary Metrics (separated by 0.6px vertical hairlines)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        children: [
+                          Expanded(child: _ledgerCol(s.journalCitiesLbl, '${summary.cityCount}', MoserPalette.text)),
+                          Container(width: 0.6, color: hairline),
+                          Expanded(child: _ledgerCol(s.journalFlightsLbl, '${summary.tripCount}', MoserPalette.text, centered: true)),
+                          Container(width: 0.6, color: hairline),
+                          Expanded(child: _ledgerCol(s.journalHomeBaseLbl, homeBaseName, accent, alignEnd: true)),
+                        ],
                       ),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              // Centerpiece: Minimalist World Flight Arc Map
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF04070E),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(15),
-                    child: CustomPaint(
-                      painter: _WorldRouteArcPainter(
-                        summary: summary,
-                        accent: p.accent,
-                        accent2: p.accent2,
-                      ),
+                  Container(height: 0.6, color: hairline),
+                  const SizedBox(height: 9),
+                  // Visited Cities Passport Stamp Row
+                  Text(
+                    stampFooter,
+                    maxLines: 1,
+                    overflow: TextOverflow.fade,
+                    softWrap: false,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 8.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.3,
+                      color: MoserPalette.text.withValues(alpha: 0.80),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              // 2x2 Horological Stats Grid
-              Row(
-                children: [
-                  Expanded(child: _statCell(s.journalCitiesLbl, '${summary.cityCount}', p.accent)),
-                  const SizedBox(width: 8),
-                  Expanded(child: _statCell(s.journalFlightsLbl, '${summary.tripCount}', MoserPalette.text)),
+                  const SizedBox(height: 6),
+                  // Caseback-style micro engraving
+                  Text(
+                    'CALIBRE D10  ·  RECORDED OFFLINE  ·  OFF-GRID+',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 7.2,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.6,
+                      color: MoserPalette.muted.withValues(alpha: 0.52),
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(child: _statCell(s.journalDistanceLbl, distText, p.accent)),
-                  const SizedBox(width: 8),
-                  Expanded(child: _statCell(s.journalHomeBaseLbl, homeBaseName, MoserPalette.text)),
-                ],
-              ),
-              const SizedBox(height: 10),
-              // Visited Cities Passport Stamp Footer (never truncates mid-word)
-              Text(
-                stampFooter,
-                maxLines: 1,
-                overflow: TextOverflow.fade,
-                softWrap: false,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                  color: MoserPalette.muted.withValues(alpha: 0.88),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _statCell(String label, String value, Color valueColor) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.045),
-        borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
-      ),
+  Widget _ledgerCol(
+    String label,
+    String value,
+    Color valueColor, {
+    bool centered = false,
+    bool alignEnd = false,
+  }) {
+    final align = alignEnd
+        ? CrossAxisAlignment.end
+        : (centered ? CrossAxisAlignment.center : CrossAxisAlignment.start);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: align,
         children: [
           Text(
             label,
             style: const TextStyle(
-              fontSize: 8.5,
+              fontSize: 7.5,
               fontWeight: FontWeight.w800,
-              letterSpacing: 1.0,
+              letterSpacing: 1.2,
               color: MoserPalette.muted,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 3),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w900,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
               color: valueColor,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
@@ -783,40 +928,67 @@ class _AnnualJourneyCard extends StatelessWidget {
   }
 }
 
+class _SubtleGuillochePainter extends CustomPainter {
+  const _SubtleGuillochePainter({required this.accent, required this.isNoir});
+  final Color accent;
+  final bool isNoir;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width * 0.82, size.height * 0.08);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.55
+      ..color = accent.withValues(alpha: isNoir ? 0.045 : 0.06);
+    for (var r = 36.0; r < size.width * 1.1; r += 26.0) {
+      canvas.drawCircle(center, r, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SubtleGuillochePainter oldDelegate) =>
+      oldDelegate.accent != accent || oldDelegate.isNoir != isNoir;
+}
+
 class _MiniFumeEmblemPainter extends CustomPainter {
-  _MiniFumeEmblemPainter(this.p);
+  _MiniFumeEmblemPainter(this.p, {this.isNoir = false});
   final MoserPalette p;
+  final bool isNoir;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final r = size.width / 2;
     final dialPaint = Paint()
-      ..shader = RadialGradient(colors: [p.dial0, p.dial1, p.dial2])
-          .createShader(Rect.fromCircle(center: center, radius: r));
+      ..shader = RadialGradient(
+        colors: isNoir
+            ? const [Color(0xFF2B2A28), Color(0xFF131315), Color(0xFF060608)]
+            : [p.dial0, p.dial1, p.dial2],
+      ).createShader(Rect.fromCircle(center: center, radius: r));
     canvas.drawCircle(center, r, dialPaint);
     canvas.drawCircle(
       center,
       r - 0.6,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0
-        ..color = p.accent.withValues(alpha: 0.55),
+        ..strokeWidth = 0.9
+        ..color = (isNoir ? const Color(0xFFD6C29F) : p.accent).withValues(alpha: 0.6),
     );
-    // Double 12 o'clock baton + 10:10 hands
+    final handColor = isNoir ? const Color(0xFFF3E7D3) : Colors.white;
     final handPaint = Paint()
-      ..color = Colors.white
+      ..color = handColor
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 1.4;
     canvas.drawLine(Offset(center.dx - 1.3, 4), Offset(center.dx - 1.3, 7.5), handPaint..strokeWidth = 1.0);
     canvas.drawLine(Offset(center.dx + 1.3, 4), Offset(center.dx + 1.3, 7.5), handPaint);
-    canvas.drawLine(center, Offset(center.dx - r * 0.42, center.dy - r * 0.28), handPaint..strokeWidth = 1.6);
-    canvas.drawLine(center, Offset(center.dx + r * 0.50, center.dy - r * 0.34), handPaint..strokeWidth = 1.3);
-    canvas.drawCircle(center, 1.8, Paint()..color = Colors.white);
+    canvas.drawLine(center, Offset(center.dx - r * 0.42, center.dy - r * 0.28), handPaint..strokeWidth = 1.5);
+    canvas.drawLine(center, Offset(center.dx + r * 0.50, center.dy - r * 0.34), handPaint..strokeWidth = 1.2);
+    canvas.drawCircle(center, 1.7, Paint()..color = handColor);
   }
 
   @override
-  bool shouldRepaint(covariant _MiniFumeEmblemPainter oldDelegate) => oldDelegate.p != p;
+  bool shouldRepaint(covariant _MiniFumeEmblemPainter oldDelegate) =>
+      oldDelegate.p != p || oldDelegate.isNoir != isNoir;
 }
 
 class _WorldRouteArcPainter extends CustomPainter {
@@ -830,9 +1002,57 @@ class _WorldRouteArcPainter extends CustomPainter {
   final Color accent;
   final Color accent2;
 
+  // Lightweight offline vector landmass silhouettes (lat, lon) for instant world-map recognition.
+  static const List<List<(double, double)>> _landmasses = [
+    // North America
+    [
+      (68, -165), (71, -135), (62, -95), (53, -57), (44, -65), (30, -81),
+      (25, -80), (29, -90), (20, -97), (15, -84), (9, -79), (16, -95),
+      (23, -106), (32, -117), (49, -125), (60, -148),
+    ],
+    // Greenland
+    [(82, -35), (70, -22), (60, -44), (72, -55)],
+    // South America
+    [
+      (11, -74), (10, -62), (0, -50), (-6, -35), (-22, -41), (-35, -56),
+      (-54, -68), (-42, -74), (-18, -71), (-5, -81), (5, -77),
+    ],
+    // Europe
+    [
+      (36, -9), (43, -9), (48, -4), (51, 2), (55, 8), (60, 5), (70, 20),
+      (70, 32), (60, 30), (50, 38), (44, 29), (38, 24), (40, 18), (44, 12),
+      (43, 5), (36, -5),
+    ],
+    // UK
+    [(58, -5), (58, -1), (51, 1), (50, -5)],
+    // Africa
+    [
+      (35, -6), (37, 10), (31, 32), (12, 44), (2, 45), (-10, 40), (-26, 33),
+      (-34, 19), (-22, 14), (-5, 12), (5, 9), (5, -8), (15, -17), (28, -13),
+    ],
+    // Asia
+    [
+      (70, 35), (73, 85), (72, 135), (66, 172), (55, 160), (42, 132),
+      (35, 129), (38, 121), (31, 122), (22, 114), (11, 109), (1, 104),
+      (15, 97), (22, 88), (8, 77), (23, 68), (25, 57), (13, 45), (30, 34),
+      (37, 27), (41, 29), (47, 40),
+    ],
+    // Japan
+    [(44, 145), (39, 142), (34, 137), (31, 130), (36, 136), (41, 140)],
+    // Indonesia / Maritime SE Asia
+    [(5, 96), (-6, 106), (-8, 116), (-6, 105), (2, 100)],
+    // Australia
+    [
+      (-12, 131), (-12, 142), (-25, 153), (-37, 150), (-38, 141),
+      (-33, 134), (-34, 115), (-22, 114), (-16, 123),
+    ],
+    // New Zealand
+    [(-35, 173), (-41, 176), (-46, 167), (-41, 172)],
+  ];
+
   Offset _project(double lat, double lon, Size size) {
-    final padX = size.width * 0.06;
-    final padY = size.height * 0.12;
+    final padX = size.width * 0.04;
+    final padY = size.height * 0.10;
     final w = size.width - padX * 2;
     final h = size.height - padY * 2;
     final x = padX + ((lon + 180.0) / 360.0) * w;
@@ -842,30 +1062,60 @@ class _WorldRouteArcPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Subtle horological graticule (equator, tropics, meridians)
-    final gridPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.06)
-      ..strokeWidth = 0.7;
+    // 1. Subtle horological graticule
     for (final lat in const [-45.0, 0.0, 45.0]) {
-      final p1 = _project(lat, -180, size);
-      final p2 = _project(lat, 180, size);
-      canvas.drawLine(p1, p2, gridPaint..color = Colors.white.withValues(alpha: lat == 0 ? 0.11 : 0.05));
+      canvas.drawLine(
+        _project(lat, -180, size),
+        _project(lat, 180, size),
+        Paint()
+          ..color = Colors.white.withValues(alpha: lat == 0 ? 0.10 : 0.045)
+          ..strokeWidth = 0.6,
+      );
     }
     for (final lon in const [-120.0, -60.0, 0.0, 60.0, 120.0]) {
-      final p1 = _project(78, lon, size);
-      final p2 = _project(-65, lon, size);
-      canvas.drawLine(p1, p2, gridPaint..color = Colors.white.withValues(alpha: 0.05));
+      canvas.drawLine(
+        _project(78, lon, size),
+        _project(-62, lon, size),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.045)
+          ..strokeWidth = 0.6,
+      );
     }
 
-    // Ambient dots for all 37 Moser cities
-    final ambientDot = Paint()..color = Colors.white.withValues(alpha: 0.14);
+    // 2. Minimalist world continent silhouettes
+    final landFill = Paint()
+      ..style = PaintingStyle.fill
+      ..color = Colors.white.withValues(alpha: 0.055);
+    final landStroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.65
+      ..strokeJoin = StrokeJoin.round
+      ..color = Colors.white.withValues(alpha: 0.11);
+
+    for (final poly in _landmasses) {
+      final path = Path();
+      for (var i = 0; i < poly.length; i++) {
+        final pt = _project(poly[i].$1, poly[i].$2, size);
+        if (i == 0) {
+          path.moveTo(pt.dx, pt.dy);
+        } else {
+          path.lineTo(pt.dx, pt.dy);
+        }
+      }
+      path.close();
+      canvas.drawPath(path, landFill);
+      canvas.drawPath(path, landStroke);
+    }
+
+    // 3. Ambient dots for all 37 Moser cities
+    final ambientDot = Paint()..color = Colors.white.withValues(alpha: 0.13);
     for (final c in kGmtCities) {
       final coord = AstronomyInfo.coordinatesForCity(c.name);
       if (coord == null) continue;
-      canvas.drawCircle(_project(coord.lat, coord.lon, size), 1.4, ambientDot);
+      canvas.drawCircle(_project(coord.lat, coord.lon, size), 1.2, ambientDot);
     }
 
-    // Deduplicate undirected route corridors (A<->B) and count frequency so 24–100+ flights stay crisp.
+    // 4. Deduplicate undirected route corridors (A<->B) and weight by frequency
     final corridorCounts = <String, ({int a, int b, int count})>{};
     final cityVisitCounts = <int, int>{};
     for (final entry in summary.entries) {
@@ -878,7 +1128,6 @@ class _WorldRouteArcPainter extends CustomPainter {
       cityVisitCounts[entry.toCityIndex] = (cityVisitCounts[entry.toCityIndex] ?? 0) + 1;
     }
 
-    // Draw unique corridors once, weighted by frequency (frequent trunks glow brighter; occasional routes stay delicate).
     final corridors = corridorCounts.values.toList()..sort((x, y) => x.count.compareTo(y.count));
     for (final c in corridors) {
       final fromCity = kCityByIndex[c.a];
@@ -900,8 +1149,8 @@ class _WorldRouteArcPainter extends CustomPainter {
 
       final isFrequent = c.count >= 3;
       final isRegular = c.count == 2;
-      final strokeW = isFrequent ? 1.9 : (isRegular ? 1.45 : 1.1);
-      final alpha = isFrequent ? 0.95 : (isRegular ? 0.78 : 0.56);
+      final strokeW = isFrequent ? 1.85 : (isRegular ? 1.45 : 1.1);
+      final alpha = isFrequent ? 0.96 : (isRegular ? 0.80 : 0.58);
 
       if (isFrequent || corridors.length <= 8) {
         canvas.drawPath(
@@ -910,7 +1159,7 @@ class _WorldRouteArcPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = strokeW + 2.0
             ..strokeCap = StrokeCap.round
-            ..color = accent.withValues(alpha: isFrequent ? 0.24 : 0.14),
+            ..color = accent.withValues(alpha: isFrequent ? 0.22 : 0.13),
         );
       }
       canvas.drawPath(
@@ -920,12 +1169,16 @@ class _WorldRouteArcPainter extends CustomPainter {
           ..strokeWidth = strokeW
           ..strokeCap = StrokeCap.round
           ..shader = LinearGradient(
-            colors: [accent.withValues(alpha: alpha * 0.65), accent.withValues(alpha: alpha), accent2.withValues(alpha: alpha)],
+            colors: [
+              accent.withValues(alpha: alpha * 0.65),
+              accent.withValues(alpha: alpha),
+              accent2.withValues(alpha: alpha),
+            ],
           ).createShader(Offset.zero & size),
       );
     }
 
-    // Highlight visited cities ranked by frequency, with bounding-box collision avoidance for labels.
+    // 5. Highlight visited cities ranked by frequency, with collision-free labels
     final rankedCities = List<int>.from(summary.uniqueCityIndices)
       ..sort((a, b) => (cityVisitCounts[b] ?? 0).compareTo(cityVisitCounts[a] ?? 0));
 
@@ -941,9 +1194,9 @@ class _WorldRouteArcPainter extends CustomPainter {
       final visits = cityVisitCounts[cityIdx] ?? 1;
       final isHub = visits >= 3 || cityIdx == summary.mostVisitedCityIndex;
 
-      canvas.drawCircle(pt, isHub ? 6.2 : 4.5, Paint()..color = accent.withValues(alpha: isHub ? 0.30 : 0.20));
-      canvas.drawCircle(pt, isHub ? 3.1 : 2.3, Paint()..color = accent);
-      canvas.drawCircle(pt, isHub ? 1.3 : 1.0, Paint()..color = Colors.white);
+      canvas.drawCircle(pt, isHub ? 6.0 : 4.3, Paint()..color = accent.withValues(alpha: isHub ? 0.28 : 0.18));
+      canvas.drawCircle(pt, isHub ? 3.0 : 2.2, Paint()..color = accent);
+      canvas.drawCircle(pt, isHub ? 1.25 : 0.95, Paint()..color = Colors.white);
 
       if (labelsDrawn >= 7) continue;
       final tp = TextPainter(
@@ -951,7 +1204,7 @@ class _WorldRouteArcPainter extends CustomPainter {
           text: city.name,
           style: TextStyle(
             color: Colors.white.withValues(alpha: isHub ? 0.92 : 0.78),
-            fontSize: 7.5,
+            fontSize: 7.4,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.45,
           ),
@@ -959,7 +1212,6 @@ class _WorldRouteArcPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout();
 
-      // Try placing label below the pin first, then above if below collides.
       final dx = (pt.dx - tp.width / 2).clamp(6.0, size.width - tp.width - 6.0);
       final candidates = <double>[
         if (pt.dy + 6.5 + tp.height <= size.height - 4) pt.dy + 6.5,
@@ -980,5 +1232,5 @@ class _WorldRouteArcPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WorldRouteArcPainter oldDelegate) =>
-      oldDelegate.summary != summary || oldDelegate.accent != accent;
+      oldDelegate.summary != summary || oldDelegate.accent != accent || oldDelegate.accent2 != accent2;
 }

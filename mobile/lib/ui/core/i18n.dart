@@ -361,6 +361,18 @@ class AppStrings {
         _ => '+$count MORE',
       };
 
+  String journalEarthOrbits(double orbits) {
+    final v = orbits < 0.1 ? orbits.toStringAsFixed(2) : orbits.toStringAsFixed(1);
+    return switch (code) {
+      'ja' => '地球 $v 周分',
+      'fr' => '$v× TOUR DE LA TERRE',
+      'de' => '$v× UM DIE ERDE',
+      'it' => '$v× GIRO DELLA TERRA',
+      'es' => '$v× VUELTA AL MUNDO',
+      _ => '$v× AROUND THE EARTH',
+    };
+  }
+
   String msgAiParsing(String provider, String model) => switch (code) {
         'ja' => '$provider ($model) で解析中...',
         'fr' => 'Analyse via $provider ($model)...',
