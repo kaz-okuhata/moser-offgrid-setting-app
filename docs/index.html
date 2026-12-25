@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Off-Grid+ — Fine Horology Meets Effortless Everyday Control</title>
+  <title>Off-Grid+ v1.1.0 — Your Timepiece, Extended Across All of iPhone</title>
   <meta name="description" content="Off-Grid+ v1.1.0 is an unofficial, 100% offline-first BLE companion app for compatible Calibre D10 / Off-Grid watches. Dynamic Island &amp; Linear Power Reserve Live Activity, Home/Lock Widgets, Offline NOAA Solar Horizon &amp; Antique Moon Face, Pure Voice-First control, and 37 GMT cities." />
   <meta property="og:title" content="Off-Grid+ v1.1.0 — Fine Horology Across All of iPhone" />
   <meta property="og:description" content="Dynamic Island Live Activity, Home &amp; Lock Widgets, Offline NOAA Solar Horizon, Seasonal Constellations &amp; Antique Moon Face, and 6-language Voice-First control—100% offline BLE." />
@@ -464,7 +464,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow" data-i18n="hero_eyebrow">v1.1.0 Rolling Out · Dynamic Island · Widgets · Offline Ephemeris</div>
+          <div class="eyebrow" data-i18n="hero_eyebrow">v1.1.0 · Dynamic Island · Widgets · Offline Ephemeris</div>
           <h1 data-i18n-html="hero_h1">Your Timepiece, Extended Across <span>All of iPhone</span>.</h1>
           <p class="lead" data-i18n="hero_lead">
             Wear a timeless Swiss Calibre D10 watch without giving up everyday convenience. Set 1-second timers that flow into Dynamic Island &amp; Linear Power Reserve, glance at offline NOAA Solar Horizon &amp; Antique Moon Face widgets, and speak naturally in 6 languages—100% offline.
@@ -531,7 +531,7 @@
           <!-- Interactive v1.1.0 Solar Horizon & Antique Moon Face Preview -->
           <div class="celestial-mini">
             <div class="celestial-top">
-              <span id="skyTitle">OFFLINE EPHEMERIS · SINGAPORE</span>
+              <span id="skyTitle" data-i18n="sky_title">OFFLINE EPHEMERIS · SINGAPORE</span>
               <div class="sky-toggle">
                 <button type="button" class="sky-btn" data-sky="day" onclick="setSky('day')">☀ Day</button>
                 <button type="button" class="sky-btn active" data-sky="night" onclick="setSky('night')">✦ Night</button>
@@ -558,16 +558,21 @@
               <g id="skyNightLayer">
                 <path d="M 22 62 Q 128 -10 234 62 Z" fill="url(#nightDome)"/>
                 <path d="M 22 62 Q 128 -10 234 62" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-dasharray="2.5 3.5"/>
-                <!-- Orion constellation -->
-                <g stroke="rgba(226,232,240,0.42)" stroke-width="0.9" fill="none">
-                  <path d="M 102 22 L 146 25 L 136 44 L 109 42 Z"/>
-                  <line x1="115" y1="33" x2="124" y2="34"/>
-                  <line x1="124" y1="34" x2="133" y2="35"/>
+                <!-- True 7-star pinched hourglass Orion with upward-slanted 3-star belt -->
+                <g stroke="rgba(226,232,240,0.44)" stroke-width="0.9" fill="none" stroke-linecap="round">
+                  <line x1="100" y1="19" x2="150" y2="21"/>
+                  <line x1="100" y1="19" x2="116" y2="34"/>
+                  <line x1="150" y1="21" x2="138" y2="31"/>
+                  <line x1="116" y1="34" x2="127" y2="32.5"/>
+                  <line x1="127" y1="32.5" x2="138" y2="31"/>
+                  <line x1="116" y1="34" x2="104" y2="49"/>
+                  <line x1="138" y1="31" x2="154" y2="47"/>
+                  <line x1="104" y1="49" x2="154" y2="47"/>
                 </g>
                 <g fill="#f8fafc">
-                  <circle cx="102" cy="22" r="2.2"/><circle cx="146" cy="25" r="2.0"/>
-                  <circle cx="136" cy="44" r="2.2"/><circle cx="109" cy="42" r="1.8"/>
-                  <circle cx="115" cy="33" r="1.5"/><circle cx="124" cy="34" r="1.6"/><circle cx="133" cy="35" r="1.5"/>
+                  <circle cx="100" cy="19" r="2.2"/><circle cx="150" cy="21" r="1.6"/>
+                  <circle cx="116" cy="34" r="1.4"/><circle cx="127" cy="32.5" r="1.9"/><circle cx="138" cy="31" r="1.4"/>
+                  <circle cx="104" cy="49" r="1.5"/><circle cx="154" cy="47" r="2.2"/>
                 </g>
                 <text x="230" y="16" text-anchor="end" fill="rgba(226,232,240,0.68)" font-size="8.5" font-weight="700" letter-spacing="1.6">ORION</text>
               </g>
@@ -575,16 +580,18 @@
               <g id="skyDayLayer" style="display:none">
                 <path d="M 22 62 Q 128 -10 234 62 Z" fill="url(#dayDome)"/>
                 <path d="M 22 62 Q 128 -10 234 62" fill="none" style="stroke: var(--accent)" stroke-width="1.8" stroke-opacity="0.85"/>
-                <!-- 12-ray Sun Orb -->
+                <!-- 12-ray Sun Orb (alternating cardinal & intermediate rays) -->
                 <g transform="translate(154,23)">
                   <circle cx="0" cy="0" r="14" style="fill: var(--accent)" fill-opacity="0.22"/>
-                  <g style="stroke: var(--accent)" stroke-width="1.2" stroke-linecap="round">
-                    <line x1="0" y1="-10" x2="0" y2="-7"/><line x1="0" y1="7" x2="0" y2="10"/>
-                    <line x1="-10" y1="0" x2="-7" y2="0"/><line x1="7" y1="0" x2="10" y2="0"/>
-                    <line x1="-7" y1="-7" x2="-5" y2="-5"/><line x1="5" y1="5" x2="7" y2="7"/>
-                    <line x1="7" y1="-7" x2="5" y2="-5"/><line x1="-5" y1="5" x2="-7" y2="7"/>
+                  <g style="stroke: var(--accent)" stroke-width="1.15" stroke-linecap="round">
+                    <line x1="0" y1="-10.5" x2="0" y2="-7"/><line x1="0" y1="7" x2="0" y2="10.5"/>
+                    <line x1="-10.5" y1="0" x2="-7" y2="0"/><line x1="7" y1="0" x2="10.5" y2="0"/>
+                    <line x1="5.2" y1="-9.0" x2="3.5" y2="-6.1"/><line x1="-5.2" y1="9.0" x2="-3.5" y2="6.1"/>
+                    <line x1="9.0" y1="-5.2" x2="6.1" y2="-3.5"/><line x1="-9.0" y1="5.2" x2="-6.1" y2="3.5"/>
+                    <line x1="9.0" y1="5.2" x2="6.1" y2="3.5"/><line x1="-9.0" y1="-5.2" x2="-6.1" y2="-3.5"/>
+                    <line x1="5.2" y1="9.0" x2="3.5" y2="6.1"/><line x1="-5.2" y1="-9.0" x2="-3.5" y2="-6.1"/>
                   </g>
-                  <circle cx="0" cy="0" r="5" fill="#fff"/>
+                  <circle cx="0" cy="0" r="4.8" fill="#fff"/>
                 </g>
                 <text x="230" y="16" text-anchor="end" style="fill: var(--accent)" font-size="8.5" font-weight="700" letter-spacing="1.2">SOLAR ARC</text>
               </g>
@@ -903,7 +910,7 @@
     <div class="lb-inner">
       <img id="lbImg" class="lb-img" src="" alt="" />
       <div class="lb-bar">
-        <span id="lbCount" class="lb-count">1 / 5</span>
+        <span id="lbCount" class="lb-count">1 / 6</span>
         <span id="lbCaption"></span>
         <div id="lbDots" class="lb-dots"></div>
       </div>
@@ -943,7 +950,8 @@
     const COPY = {
       en: {
         nav_v11: "v1.1.0 New", nav_features: "Features", nav_showcase: "Demo & Design", nav_platforms: "Platforms", nav_support: "Support",
-        hero_eyebrow: "v1.1.0 Rolling Out · Dynamic Island · Widgets · Offline Ephemeris",
+        hero_eyebrow: "v1.1.0 · Dynamic Island · Widgets · Offline Ephemeris",
+        sky_title: "OFFLINE EPHEMERIS · SINGAPORE",
         hero_h1: "Your Timepiece, Extended Across <span>All of iPhone</span>.",
         hero_lead: "Wear a timeless Swiss Calibre D10 watch without giving up everyday convenience. Set 1-second timers that flow into Dynamic Island & Linear Power Reserve, glance at offline NOAA Solar Horizon & Antique Moon Face widgets, and speak naturally in 6 languages—100% offline.",
         cta_ios: " Download on the App Store", cta_demo: "▶ Watch 24s Demo", cta_apk: "Android Beta APK",
@@ -1009,7 +1017,8 @@
       },
       ja: {
         nav_v11: "v1.1.0 新機能", nav_features: "特徴", nav_showcase: "動画・デザイン", nav_platforms: "対応環境", nav_support: "サポート",
-        hero_eyebrow: "v1.1.0 配信準備中 · Dynamic Island · ウィジェット · オフライン天文",
+        hero_eyebrow: "v1.1.0 · Dynamic Island · ウィジェット · オフライン天文",
+        sky_title: "オフライン天文計算 · SINGAPORE",
         hero_h1: "腕元の高級時計を、<span>iPhone 全体</span>へ拡張する。",
         hero_lead: "Calibre D10 互換の腕時計を、スマホの隅々まで一体化する非公式コンパニオン。1秒単発タイマーが Dynamic Island と Linear Power Reserve 計へ連動し、オフライン NOAA 天文・アンティーク・ムーンフェイス搭載ウィジェットと6言語音声操作まで完全オフラインで完結します。",
         cta_ios: " App Store からダウンロード", cta_demo: "▶ 24秒デモ動画を見る", cta_apk: "Android ベータ APK",

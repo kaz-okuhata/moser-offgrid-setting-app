@@ -75,10 +75,10 @@
 
 | カテゴリ | できること |
 | :--- | :--- |
-| **Dynamic Island & Live Activity (`v1.1.0`)** | クイック Alarm 2（`Once / 1回だけ`）をセットした瞬間に、**回転ベゼル風リアルタイム円形カウントダウンリング＋鳴動予定時刻を指すフュメ文字盤＋21目盛りクロノグラフ・スケールバー**を Dynamic Island（Compact / Minimal / Expanded）およびロック画面バナーに表示。時計本体の `:00` 秒鳴動＆RTC ズレ補正（`rtcDriftSec`）に完全同期し、鳴動後 `+2秒` で自動終了。タップするとアプリ内 Quick タブ最上部の **ライブカウントダウン・カード（毎秒滑らか更新・1タップ `停止 / STOP` 付き）** が開く。設定タブにデフォルト OFF の **「iPhone にも通知（クイックアラーム）」**（`UNUserNotificationCenter` 完全オフラインローカル通知）も搭載 |
-| **Home & Lock Screen ウィジェット (`v1.1.0`)** | 1種類の洗練された `Off-Grid+` ウィジェットで **Small / Medium / Lock Screen（Circular・Rectangular・Inline）** に対応。純粋フュメ文字盤・接続状態（未接続時は赤 `NO WATCH` / `Watch Disconnected` で音声ボタンを自動無効化）・Medium サイズの **Solar Horizon Arc（昼：太陽軌道／夜：季節＆南北半球の代表星座＋漆黒夜空ドーム）＋月齢**・ワンタップ音声入力起動（BYOK 設定時は `Voice AI`、未設定時は `Voice` / `On-Device` 表示）・**App Group 同期によるフュメテーマ即時連動** |
+| **Dynamic Island & Live Activity (`v1.1.0`)** | クイック Alarm 2（`Once / 1回だけ`）をセットした瞬間に、Dynamic Island（Compact / Minimal の回転ベゼルカウントダウン・Expanded の純粋フュメ文字盤）およびロック画面バナー（**純粋フュメ文字盤＋21目盛り Linear Power Reserve 計**）を表示。時計本体の `:00` 秒鳴動＆RTC ズレ補正（`rtcDriftSec`）に完全同期し、鳴動後 `+2秒` で自動終了。タップするとアプリ内 Quick タブ最上部の **ライブカウントダウン・カード（毎秒滑らか更新・1タップ `停止 / STOP` 付き）** が開く。設定タブにデフォルト OFF の **「iPhone にも通知（クイックアラーム）」**（`UNUserNotificationCenter` 完全オフラインローカル通知）も搭載 |
+| **Home & Lock Screen ウィジェット (`v1.1.0`)** | 1種類の洗練された `Off-Grid+` ウィジェットで **Small / Medium / Lock Screen（Circular・Rectangular・Inline）** に対応。純粋フュメ文字盤・接続状態（未接続時は赤 `NO WATCH` / `Watch Disconnected` で音声ボタンを自動無効化）・Medium サイズの **Solar Horizon Arc（昼：太陽軌道／夜：季節＆南北半球の代表星座＋漆黒夜空ドーム）＋月齢**・ワンタップ音声入力起動（BYOK 設定時は `Voice AI`、未設定時は `Voice` 表示）・`↻` ワンタップ即時同期ボタン・**App Group 同期によるフュメテーマ即時連動** |
 | **Solar Horizon・季節星座 & アンティーク・ムーンフェイス (`v1.1.0`)** | GPS・ネットワーク一切不要の **オフライン NOAA 天文計算＋季節＆南北半球 6 星座エンジン**（全37都市対応）。アプリ本体の透過ダークグラス・文字盤カード下部に 64px の太陽軌道アーク（昼：12条太陽オーブ／夜：漆黒夜空ドーム＋季節の代表星座＋極小星座名印字）＋ **34px アンティーク・ムーンフェイス**（漆黒シャドウ `#03050A`＋光側 `litPath` クリップ彫刻・**月齢連動の4表情：新月／満ちる月／満月／欠ける月**）を搭載。満月/新月は `±12時間` 以内のみ `FULL MOON` / `NEW MOON`、それ以外は正確な月齢 `MOON 14.1` を表示 |
-| **実機再現フュメ文字盤 & 5タブ UI** | 実機 Off-Grid の造形を再現した**円形フュメ文字盤**（12時ダブル縦バー＋全12本丸バトン・筆記体 *Off-Grid+* ロゴ・段差シリンジ針・同心円ハブ）・3種のフュメカラー（**Funky Blue / Cosmic Green / Fiery Red**）・接続状態が一目で分かるヘッダーピル（接続時：落ち着いた1行 `● 接続中`、未接続時：赤2行 `未接続 / タップで接続`）・下部固定5タブ（`Quick / AI / Alarms / GMT / Settings`、**左右スワイプ切替＆タップ即時切替対応**） |
+| **実機再現フュメ文字盤 & 5タブ UI** | 実機 Off-Grid の造形を再現した**円形フュメ文字盤**（12時ダブル縦バー＋全12本丸バトン・筆記体 *Off-Grid+* ロゴ・段差シリンジ針・同心円ハブ）・3種のフュメカラー（**Funky Blue / Cosmic Green / Fiery Red**）・接続状態が一目で分かるヘッダーピル（接続時：落ち着いた1行 `● 接続中`、未接続時：赤2行 `未接続 / タップで接続`）・下部固定5タブ（`Quick / Voice (or AI) / Alarms / GMT / Settings`、**左右スワイプ切替＆タップ即時切替対応**） |
 | **Quick Alarm 2（ホロジカル・ゲージ）** | 36本の精密クロノグラフ目盛り＋リュウズ型金属ノブ＋ハプティクス付き非線形ゲージ（`1〜15分` は1分刻み、`20〜120分` は5分刻み）・**3モード切替（`1回だけ / 毎日 / 平日`）**・実機検証済み **`mask=0x00, enabled=1`（1回だけ鳴動・±30秒以内の四捨五入丸め）＋次回接続時の自動 OFF** |
 | **オンデバイス音声コマンド (`v1.1.0` 刷新)** | **AI・APIキー不要・完全オフライン・0ms** で 6 言語の音声指示を実行可能（下記詳細一覧参照）。テキスト欄・例チップを排した **完全ボイス主役ステージ**（タップで高感度音波リップルへ変形＋静かな 2×2 話しかけガイド）。下部タブはオンデバイス時 **`音声 / Voice`（マイク）**・AI 設定時のみ **`AI`（✨）** に動的切替。音声認識言語ピル（`🎤 JA ▾`）はアプリ設定言語へ自動追従しつつ任意言語への独立切替も可能 |
 | **BYOK マルチ AI（モバイル版・任意）** | より複雑な複合指示を使いたい場合のみ、端末から各 AI API へ直接通信（仲介サーバー不要）。**OpenAI** / **Google Gemini** / **Anthropic Claude** / **Custom** 対応。API キーは **iOS Keychain / Android Keystore に暗号化保存＆設定後は完全非表示（Write-Only）** |
@@ -140,7 +140,7 @@ Off-Grid+ は、**OpenAI や Gemini などの外部 AI（APIキー）を一切�
 
 > [!TIP]
 > **オンデバイス vs BYOK クラウド AI の使い分け & 独立した音声言語**
-> - **オンデバイス（初期設定・APIキー不要）**: 上記の単発コマンドすべてを完全オフライン・無料で即実行できます。ホーム画面ウィジェットには `Voice`（サブ表示 `On-Device`）と表示されます。
+> - **オンデバイス（初期設定・APIキー不要）**: 上記の単発コマンドすべてを完全オフライン・無料で即実行できます。ホーム画面ウィジェットには `Voice` と表示されます。
 > - **BYOK クラウド AI（任意設定）**: 「明日の朝7時にアラーム1をセットして、ついでにロンドンをホームにして時刻同期もして」のような **複数アクションを 1 文でまとめて頼む会話指示** を使いたいときだけ設定してください。設定するとウィジェット表示が自動で `Voice AI` に切り替わります。
 > - **独立した音声認識言語**: アプリの表示言語が英語（EN）のままでも、AI タブ右上の言語ピルを `JA` にすれば日本語で音声入力できます（逆も同様）。
 
@@ -177,7 +177,7 @@ flowchart LR
   subgraph iOSExt["iOS WidgetKit & ActivityKit (OffGridWidgetExtension)"]
     APPGRP["App Group Container\nUserDefaults + Application Support/*.json\n(Coalesced Foreground Reload)"]
     WGT["OffGridHomeWidget\nSmall / Medium (Solar Arc) / Lock (3)"]
-    LA["OffGridLiveActivity\nDynamic Island (Bezel + Target Dial)\n& Lock Screen Chronograph"]
+    LA["OffGridLiveActivity\nDynamic Island (Compact Bezel / Expanded)\n& Lock Screen Linear Power Reserve"]
     APPGRP --> WGT
     APPGRP --> LA
   end
@@ -285,7 +285,7 @@ flowchart LR
 | `mobile/lib/ui/features/home/views/widgets/tip_jar_card.dart` / `device_info_card.dart` | 設定タブ用の独立ウィジェット（StoreKit 2 実価格取得時のみ表示する Tip Jar カード・BLE `0x180A` 端末情報カード） |
 | `mobile/lib/ui/core/fume_dial.dart` | 実機 Off-Grid 再現 `CustomPainter` 文字盤（12本丸バトン・ダブル12・筆記体ロゴ・段差シリンジ針・同心円ハブ） |
 | `mobile/lib/ui/core/horological_slider.dart` | 36目盛り精密クロノグラフ・ホロジカルゲージスライダー（リュウズ型金属ノブ＋ハプティクス） |
-| `mobile/lib/ui/core/voice_wave.dart` | **(`v1.1.0` 刷新)** 60fps 高感度 RMS 連動・純粋音波リップル（極細5重同心円）＋2重即時 RMS 振動ハロー＋24目盛り極細コンパスリング（中央マイクアイコンなし・高さ `92px`・感度ブースト `((raw - 0.07) / 0.52)^0.72`） |
+| `mobile/lib/ui/core/voice_wave.dart` | **(`v1.1.0` 刷新)** 60fps 高感度 RMS 連動・純粋音波リップル（極細5重同心円）＋2重即時 RMS 振動ハロー＋24目盛り極細コンパスリング（中央マイクアイコンなし・ボイスステージ高さ `110px` / デフォルト `92px`・感度ブースト `((raw - 0.07) / 0.52)^0.72`） |
 | `mobile/lib/ui/core/chime_player.dart` | 完全オフライン 16-bit PCM WAV 2音チャイム（`C6 → G6`、`audioplayers` + iOS `playback / mixWithOthers`） |
 | `mobile/lib/ui/core/i18n.dart` / `moser_icons.dart` / `theme.dart` | 6言語完全辞書・案CカスタムSVG・3種フュメテーマ |
 | `mobile/lib/domain/models/astronomy.dart` | **(`v1.1.0`)** GPS・通信不要のオフライン NOAA 太陽位置（日の出・日の入り・太陽高度進捗）＆月齢計算モデル（全37都市座標内蔵） |
@@ -293,14 +293,14 @@ flowchart LR
 | `mobile/lib/ui/core/solar_horizon.dart` | **(`v1.1.0`)** アプリ本体向けの大型 64px Solar Horizon Arc（12条太陽オーブ／漆黒夜空＋季節・南北半球6星座）＆ 34px アンティーク・ムーンフェイス（月齢連動4表情） |
 | `mobile/ios/Shared/OffGridSharedState.swift` | **(`v1.1.0`)** Runner と Widget Extension 間で共有する App Group スナップショット（`UserDefaults`＋`Library/Application Support/*.json` アトミック二重保存＋旧 Cache フォールバック、`widgetVisibleEquals`）・3フュメパレット・ミニ文字盤・NOAA 天文計算＆Solar Horizon View |
 | `mobile/ios/Shared/OffGridAlarmAttributes.swift` | **(`v1.1.0`)** ActivityKit `ActivityAttributes` 定義（`startedAt` / `targetDate` / `themeId` / `cityLabel` / `alarmTimeText` / `minutesSet` / `presetLabel`） |
-| `mobile/ios/OffGridWidgetExtension/OffGridHomeWidget.swift` | **(`v1.1.0`)** 統合ホーム＆ロック画面ウィジェット（Small / Medium / Lock 3種、`contentMarginsDisabled()`、`.id(renderIdentity)` 強制再描画） |
-| `mobile/ios/OffGridWidgetExtension/OffGridLiveActivity.swift` | **(`v1.1.0`)** Dynamic Island（Compact / Minimal / Expanded）＆ロック画面ライブアクティビティ（回転ベゼルリング＋鳴動時刻ダイヤル＋21目盛りスケールバー） |
+| `mobile/ios/OffGridWidgetExtension/OffGridHomeWidget.swift` | **(`v1.1.0`)** 統合ホーム＆ロック画面ウィジェット（Small / Medium / Lock 3種、`↻` `RefreshOffGridWidgetIntent`、`contentMarginsDisabled()`、`.id(renderIdentity)` 強制再描画） |
+| `mobile/ios/OffGridWidgetExtension/OffGridLiveActivity.swift` | **(`v1.1.0`)** Dynamic Island（Compact / Minimal 回転ベゼル・Expanded 純粋文字盤）＆ロック画面 **Linear Power Reserve** ライブアクティビティ |
 | `mobile/ios/OffGridWidgetExtension/OffGridWidgetBundle.swift` | **(`v1.1.0`)** Widget Extension エントリポイント（`OffGridHomeWidget` + `OffGridLiveActivity`） |
 | `mobile/ios/Runner/SceneDelegate.swift` | **(`v1.1.0`)** Deep Link（`offgridplus://`）受信、フォアグラウンド復帰時の期限切れ Live Activity 清掃、`sceneWillResignActive` での遅延ウィジェット同期フラッシュ |
 | `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` リアルタイム RMS 計測、StoreKit 2 消耗型 Tip Jar（`offgrid/tipjar`）、**WidgetKit 省予算同期＆ActivityKit 制御（`offgrid/widget`）** ネイティブ実装 |
 | `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode ローカル課金テスト用 StoreKit Configuration（USD `$2.99` / `$7.99` / `$14.99`） |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `RecognizerIntent` による `moser/voice` 実装 |
-| `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・Deep Link・`:00`秒＆RTCズレ補正・四捨五入・天文計算・**端末タイムゾーン初期都市**・**自動時刻同期（±2秒以上）**・**テーマ連動＆ライブカウントダウン**・デモモード回帰テスト（**全17テスト**） |
+| `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・Deep Link・`:00`秒＆RTCズレ補正・四捨五入・天文計算・**端末タイムゾーン初期都市**・**自動時刻同期（±2秒以上）**・**テーマ連動＆ライブカウントダウン**・デモモード回帰テスト（**全18テスト**） |
 | `mobile/ios/Flutter/Debug.xcconfig` / `Release.xcconfig` | `TARGETED_DEVICE_FAMILY = 1`・デフォルト Bundle ID 設定＋`#include? "LocalSigning.xcconfig"`（個人署名は `.gitignore` 済みローカルファイルへ完全分離） |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ 必須の Privacy Manifest（トラッキングなし・`UserDefaults` `CA92.1` 宣言、`project.pbxproj` で `Runner.app` へバンドル済み） |
 | `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Bluetooth / マイク / 音声認識の iOS 権限ダイアログ 6言語ローカライズ（`project.pbxproj` の `PBXVariantGroup` で `Runner.app` へバンドル済み） |

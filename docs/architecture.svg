@@ -63,26 +63,29 @@
   <rect x="384" y="92" width="356" height="432" rx="18" fill="url(#cardGrad)" stroke="rgba(56,189,248,0.3)"/>
   <text x="404" y="122" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1">2. CLIENT APPS (OFFLINE-FIRST)</text>
 
-  <rect x="402" y="138" width="320" height="218" rx="14" fill="#090e18" stroke="rgba(56,189,248,0.4)"/>
-  <text x="418" y="162" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="800">Mobile Native (mobile/ · Flutter)</text>
-  <text x="418" y="180" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="600">iOS CoreBluetooth + Android BluetoothGatt</text>
-  <text x="418" y="201" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Layered MVVM + Offline NOAA Solar Horizon &amp; Moon</text>
-  <text x="418" y="218" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Linear Power Reserve Live Activity + 12H/24H &amp; DST Sync</text>
-  <text x="418" y="235" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• WidgetKit (0ms Reload + ↻ AppIntent) · Settings-Only Theme</text>
-  <text x="418" y="252" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Pure Voice-First Stage + Acoustic Ripple RMS Visualizer</text>
-  <text x="418" y="269" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• On-Device 6-Lang NLP (Zero AI Key) + PCM Chime</text>
-  <text x="418" y="286" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Fast Reconnect + Auto Disconnect + Demo Mode</text>
-  <text x="418" y="303" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Whole-Second RTC (±0s) + StoreKit 2 Tip Jar</text>
-  <text x="418" y="320" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">100% SwiftPM · MethodChannel(voice/widget/tipjar)</text>
-  <text x="418" y="338" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10.5">Keychain (this_device) · Android allowBackup=false</text>
+  <rect x="402" y="138" width="320" height="172" rx="14" fill="#090e18" stroke="rgba(56,189,248,0.4)"/>
+  <text x="418" y="160" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="800">Mobile Native (mobile/ · Flutter)</text>
+  <text x="418" y="177" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600">iOS CoreBluetooth + Android BluetoothGatt</text>
+  <text x="418" y="196" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• MVVM + Offline NOAA Solar Horizon &amp; Moon Face</text>
+  <text x="418" y="212" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Pure Voice-First Stage + Acoustic Ripple (0ms 6-Lang)</text>
+  <text x="418" y="228" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Whole-Second RTC (±0s) + 12H/24H &amp; Auto DST</text>
+  <text x="418" y="244" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Fast Reconnect + Demo Mode + StoreKit 2 Tip Jar</text>
+  <text x="418" y="262" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="9.2">moser/voice · offgrid/widget · offgrid/tipjar</text>
+  <text x="418" y="278" fill="#64748b" font-family="-apple-system, sans-serif" font-size="10">100% SwiftPM · Keychain (this_device) · noBackup</text>
+  <text x="418" y="296" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="9.2">↕ App Group Dual Store + offgridplus:// Deep Link</text>
 
-  <rect x="402" y="372" width="320" height="134" rx="14" fill="#090e18" stroke="rgba(255,255,255,0.12)"/>
-  <text x="418" y="396" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="800">Self-Hosted Web PWA (web/ · Single HTML)</text>
-  <text x="418" y="414" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="600">Chrome / Edge / iOS Bluefy Web Bluetooth</text>
-  <text x="418" y="435" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Parity 5-Tab UI + Web Speech API + Canvas Wave</text>
-  <text x="418" y="452" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Service Worker (offline PWA cache v1.1.0)</text>
-  <text x="418" y="469" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="11">• Web Audio Chime + Deep Link (?in=15 / ?q=...)</text>
-  <text x="418" y="486" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">• m1_user_id stored in localStorage only</text>
+  <rect x="402" y="318" width="320" height="72" rx="12" fill="#081523" stroke="rgba(52,211,153,0.45)"/>
+  <text x="418" y="338" fill="#34d399" font-family="-apple-system, sans-serif" font-size="12" font-weight="800">OffGridWidgetExtension (iOS Native)</text>
+  <text x="418" y="355" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.2">• Home/Lock Widgets (0ms Reload + ↻ AppIntent)</text>
+  <text x="418" y="371" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.2">• Dynamic Island &amp; 21-Tick Linear Power Reserve LA</text>
+  <text x="418" y="384" fill="#64748b" font-family="ui-monospace, Menlo, monospace" font-size="8.8">UserDefaults + Application Support/*.json</text>
+
+  <rect x="402" y="398" width="320" height="108" rx="14" fill="#090e18" stroke="rgba(255,255,255,0.12)"/>
+  <text x="418" y="420" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="800">Self-Hosted Web PWA (web/ · Single HTML)</text>
+  <text x="418" y="437" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600">Chrome / Edge / iOS Bluefy Web Bluetooth</text>
+  <text x="418" y="456" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Core 5-Tab BLE UI + Web Speech API + Canvas Wave</text>
+  <text x="418" y="472" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="10.5">• Offline Service Worker (v1.1.0) + Web Audio Chime</text>
+  <text x="418" y="488" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10">• m1_user_id in localStorage · ?in=15 / ?q=... links</text>
 
   <!-- Column 3: Watch Hardware -->
   <rect x="790" y="92" width="296" height="432" rx="18" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.12)"/>
@@ -102,7 +105,7 @@
   <text x="824" y="342" fill="#e2e8f0" font-family="monospace" font-size="10.5">...ecdd  0x20 RTC / 0x21 b[8]=DST b[9]=24H</text>
   <line x1="824" y1="356" x2="1052" y2="356" stroke="rgba(255,255,255,0.08)"/>
   <text x="824" y="374" fill="#94a3b8" font-family="monospace" font-size="10.5">0x180F   Battery Level (uint8 %)</text>
-  <text x="824" y="391" fill="#94a3b8" font-family="monospace" font-size="10.5">0x180A   Device Info (FW/HW/SW/SN)</text>
+  <text x="824" y="391" fill="#94a3b8" font-family="monospace" font-size="10.5">0x180A   Device Info (FW/HW/SW)</text>
 
   <rect x="808" y="414" width="260" height="92" rx="13" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.35)"/>
   <text x="824" y="438" fill="#fca5a5" font-family="-apple-system, sans-serif" font-size="12" font-weight="800">SAFETY BOUNDARY</text>
