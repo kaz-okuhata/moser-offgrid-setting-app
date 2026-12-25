@@ -286,7 +286,13 @@ class _TravelJournalSheetState extends State<TravelJournalSheet> with SingleTick
     final s = widget.strings;
     final p = widget.palette;
     var fromIdx = widget.vm.activeCity.index;
-    var toIdx = kGmtCities.firstWhere((c) => c.index != fromIdx, orElse: () => kGmtCities[14]).index;
+    final schaffhausenIdx =
+        kGmtCities.firstWhere((c) => c.name == 'SCHAFFHAUSEN', orElse: () => kGmtCities[14]).index;
+    final tokyoIdx =
+        kGmtCities.firstWhere((c) => c.name == 'TOKYO', orElse: () => kGmtCities[31]).index;
+    var toIdx = fromIdx != schaffhausenIdx
+        ? schaffhausenIdx
+        : widget.vm.cityIndices.firstWhere((i) => i != schaffhausenIdx, orElse: () => tokyoIdx);
     var pickedDate = DateTime.now();
     final noteCtrl = TextEditingController();
 
