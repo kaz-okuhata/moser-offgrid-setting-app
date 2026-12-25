@@ -305,8 +305,8 @@ flowchart LR
 | `.github/workflows/auto-close-prs.yml` / `.github/PULL_REQUEST_TEMPLATE.md` | Auto-closes external PRs (excluding owner & `dependabot[bot]`) with a polite redirect to Issues |
 | `.github/dependabot.yml` / `.github/FUNDING.yml` | Weekly dependency security updates (`github-actions` / `pub`) and GitHub Sponsors config |
 | `SECURITY.md` | Vulnerability disclosure policy and security design summary |
-| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | Bilingual luxury marketing LP (JSON-LD, `robots.txt`, `sitemap.xml`, 24s v1.1.0 product video, 5-screenshot gallery, Widget/Astronomy showcase) |
-| `docs/appstore-screenshots/01..05.png` / `docs/APP_STORE_LAUNCH_KIT.md` | 5 App Store Connect 6.9" PNG screenshots (1320×2868) + submission copy & launch templates |
+| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | Bilingual luxury marketing LP (JSON-LD, `robots.txt`, `sitemap.xml`, 24s v1.1.0 product video, 6-screenshot gallery, Widget/Astronomy showcase) |
+| `docs/appstore-screenshots/01..06.png` / `docs/APP_STORE_LAUNCH_KIT.md` | 6 App Store Connect 6.9" PNG screenshots (1320×2868 — Dynamic Island, Astronomy/Moon Face, Widgets, Voice-First, GMT/RTC, 3 Fumé Themes) + submission copy & launch templates |
 | `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` / `docs/v1.1-widget-live-activity.svg` / `docs/v1.1-antique-moon-face.svg` | System architecture, UI/UX design system, BLE onboarding/Demo Mode flow, **`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon diagram, and Antique Moon Face 4-expression diagram** |
 
 > **Strict Privacy Rule**: Local files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, **`mobile/ios/Flutter/LocalSigning.xcconfig`**) are `.gitignore`d. **NEVER commit personal `m1_user_id`, watch MAC/suffix, personal Railway URL, or personal Apple Team ID / Bundle ID** (always put iOS local signing in `LocalSigning.xcconfig`, never in `project.pbxproj`).

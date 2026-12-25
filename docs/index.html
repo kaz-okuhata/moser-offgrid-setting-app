@@ -301,7 +301,7 @@
     }
     .gallery-hint { font-size: 12px; color: var(--muted); }
     .gallery-grid {
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px;
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px;
       margin-bottom: 40px;
     }
     .screen-card {
@@ -756,52 +756,62 @@
         <div class="gallery-grid" id="screenGallery">
           <button type="button" class="screen-card" onclick="openLightbox('screens', 0)">
             <div class="screen-thumb">
-              <img src="./appstore-screenshots/01-timer.png" alt="1-Second One-Shot Timer" loading="lazy" />
+              <img src="./appstore-screenshots/01-dynamic-island.png" alt="Dynamic Island &amp; 1-Second Timer" loading="lazy" />
               <span class="screen-zoom" aria-hidden="true">⤢</span>
             </div>
             <div class="screen-meta">
               <span class="screen-num">01</span>
-              <span class="screen-label" data-i18n="sc_1">One-Shot Timer</span>
+              <span class="screen-label" data-i18n="sc_1">Dynamic Island</span>
             </div>
           </button>
           <button type="button" class="screen-card" onclick="openLightbox('screens', 1)">
             <div class="screen-thumb">
-              <img src="./appstore-screenshots/02-voice.png" alt="Voice &amp; BYOK AI Commands" loading="lazy" />
+              <img src="./appstore-screenshots/02-astronomy-moon.png" alt="Offline Astronomy &amp; Antique Moon Face" loading="lazy" />
               <span class="screen-zoom" aria-hidden="true">⤢</span>
             </div>
             <div class="screen-meta">
               <span class="screen-num">02</span>
-              <span class="screen-label" data-i18n="sc_2">Voice &amp; AI</span>
+              <span class="screen-label" data-i18n="sc_2">Astronomy &amp; Moon</span>
             </div>
           </button>
           <button type="button" class="screen-card" onclick="openLightbox('screens', 2)">
             <div class="screen-thumb">
-              <img src="./appstore-screenshots/03-gmt.png" alt="37 GMT Cities &amp; ±0s RTC Sync" loading="lazy" />
+              <img src="./appstore-screenshots/03-widgets.png" alt="Home &amp; Lock Screen Widgets" loading="lazy" />
               <span class="screen-zoom" aria-hidden="true">⤢</span>
             </div>
             <div class="screen-meta">
               <span class="screen-num">03</span>
-              <span class="screen-label" data-i18n="sc_3">37 GMT &amp; RTC</span>
+              <span class="screen-label" data-i18n="sc_3">Home &amp; Lock Widgets</span>
             </div>
           </button>
           <button type="button" class="screen-card" onclick="openLightbox('screens', 3)">
             <div class="screen-thumb">
-              <img src="./appstore-screenshots/04-themes.png" alt="3 Iconic Fumé Dial Themes" loading="lazy" />
+              <img src="./appstore-screenshots/04-voice-first.png" alt="Pure Voice-First 100% Offline" loading="lazy" />
               <span class="screen-zoom" aria-hidden="true">⤢</span>
             </div>
             <div class="screen-meta">
               <span class="screen-num">04</span>
-              <span class="screen-label" data-i18n="sc_4">3 Fumé Themes</span>
+              <span class="screen-label" data-i18n="sc_4">Voice-First</span>
             </div>
           </button>
           <button type="button" class="screen-card" onclick="openLightbox('screens', 4)">
             <div class="screen-thumb">
-              <img src="./appstore-screenshots/05-privacy-demo.png" alt="100% Offline, Privacy &amp; Demo Mode" loading="lazy" />
+              <img src="./appstore-screenshots/05-gmt-rtc.png" alt="37 GMT Cities &amp; ±0s Precision Sync" loading="lazy" />
               <span class="screen-zoom" aria-hidden="true">⤢</span>
             </div>
             <div class="screen-meta">
               <span class="screen-num">05</span>
-              <span class="screen-label" data-i18n="sc_5">Offline &amp; Demo</span>
+              <span class="screen-label" data-i18n="sc_5">37 GMT &amp; RTC</span>
+            </div>
+          </button>
+          <button type="button" class="screen-card" onclick="openLightbox('screens', 5)">
+            <div class="screen-thumb">
+              <img src="./appstore-screenshots/06-themes-privacy.png" alt="3 Fumé Themes &amp; Zero Tracking" loading="lazy" />
+              <span class="screen-zoom" aria-hidden="true">⤢</span>
+            </div>
+            <div class="screen-meta">
+              <span class="screen-num">06</span>
+              <span class="screen-label" data-i18n="sc_6">Themes &amp; Demo</span>
             </div>
           </button>
         </div>
@@ -978,7 +988,7 @@
         vid_dl: "Download 24s Demo MP4 →",
         gal_eyebrow: "APP SCREENSHOTS (iOS · 6.9\")",
         gal_hint: "Click any screen to inspect in full-screen lightbox",
-        sc_1: "One-Shot Timer", sc_2: "Voice & AI", sc_3: "37 GMT & RTC", sc_4: "3 Fumé Themes", sc_5: "Offline & Demo",
+        sc_1: "Dynamic Island", sc_2: "Astronomy & Moon", sc_3: "Home & Lock Widgets", sc_4: "Voice-First", sc_5: "37 GMT & RTC", sc_6: "Themes & Demo",
         bp_eyebrow: "TECHNICAL BLUEPRINTS (CLICK TO EXPAND)",
         plat_eyebrow: "OPEN-SOURCE SUITE", plat_title: "iOS, Android & Self-Hosted Web",
         plat_desc: "Ready-to-use apps are provided for iOS and Android. The Web Edition is a self-hosted option for developers who can deploy and run it on their own Railway or Node.js environment (no public hosted Web URL is provided).",
@@ -1044,7 +1054,7 @@
         vid_dl: "24秒デモ動画 MP4 を保存 →",
         gal_eyebrow: "アプリ画面ギャラリー（iOS · 6.9インチ）",
         gal_hint: "各画面をクリックすると拡大表示されます（← / → キー・スワイプ対応）",
-        sc_1: "1回だけタイマー", sc_2: "音声 & AI", sc_3: "37都市GMT & RTC", sc_4: "3種フュメテーマ", sc_5: "オフライン & デモ",
+        sc_1: "Dynamic Island", sc_2: "天文 & ムーンフェイス", sc_3: "ウィジェット", sc_4: "音声ステージ", sc_5: "37都市 GMT", sc_6: "3テーマ & デモ",
         bp_eyebrow: "設計図・アーキテクチャ（クリックで拡大）",
         plat_eyebrow: "OPEN-SOURCE SUITE", plat_title: "iOS・Android・セルフホスト Web 版",
         plat_desc: "そのまま使いたい方は iOS / Android ネイティブ版をご利用ください。Web 版は一般向けの公開 URL を提供しておらず、Railway やローカル Node.js 等でご自身で環境構築・デプロイできる開発者向けです。",
@@ -1097,11 +1107,12 @@
         { src: "./v1.1-antique-moon-face.svg", en: "v1.1.0 · Antique Horological Moon Face (4 Lunar-Phase Expressions & NOAA Ephemeris)", ja: "v1.1.0 · アンティーク・ムーンフェイス（月齢連動 4 表情＆オフライン NOAA 天文計算）" }
       ],
       screens: [
-        { src: "./appstore-screenshots/01-timer.png", en: "1-Second One-Shot Timer · 36-Tick Horological Gauge", ja: "1秒でセットできる単発タイマー · 36目盛りホロジカルゲージ" },
-        { src: "./appstore-screenshots/02-voice.png", en: "Voice Commands & BYOK AI · Pure Voice-First Stage", ja: "声と自然なことばで操作 · ボイス主役ステージ & BYOK AI" },
-        { src: "./appstore-screenshots/03-gmt.png", en: "37 GMT Cities & ±0s Whole-Second RTC Sync", ja: "全37都市 GMT & ±0秒の正秒境界 RTC 同期" },
-        { src: "./appstore-screenshots/04-themes.png", en: "3 Iconic Fumé Dial Themes · Funky Blue / Cosmic Green / Fiery Red", ja: "3種のフュメ文字盤テーマ · Funky Blue / Cosmic Green / Fiery Red" },
-        { src: "./appstore-screenshots/05-privacy-demo.png", en: "100% Offline BLE · Keychain Write-Only · Virtual Demo Mode", ja: "完全オフライン BLE · 端末内暗号化 · 仮想デモモード内蔵" }
+        { src: "./appstore-screenshots/01-dynamic-island.png", en: "Dynamic Island & 1-Second One-Shot Timer · 21-Tick Linear Power Reserve", ja: "1秒タイマーが Dynamic Island へ · 21目盛り Linear Power Reserve" },
+        { src: "./appstore-screenshots/02-astronomy-moon.png", en: "Offline NOAA Astronomy · 6 Seasonal Constellations & 4-Expression Antique Moon Face", ja: "オフライン NOAA 天文 · 季節の6星座＆4表情アンティーク・ムーンフェイス" },
+        { src: "./appstore-screenshots/03-widgets.png", en: "Home & Lock Screen Widgets · Solar Horizon, 1-Tap Voice & ↻ Instant Sync", ja: "ホーム＆ロック画面ウィジェット · 太陽軌道・音声起動・↻即時同期" },
+        { src: "./appstore-screenshots/04-voice-first.png", en: "Pure Voice-First Stage · 5-Ring Acoustic Ripple · 6 Languages 0ms Offline", ja: "完全ボイス主役ステージ · 5重音波リップル · 6言語 0ms オフライン" },
+        { src: "./appstore-screenshots/05-gmt-rtc.png", en: "37 GMT Cities · 12H/24H + Auto DST & ±0s Whole-Second RTC Sync", ja: "全37都市 GMT · 12H/24H・Auto DST 連動 & ±0秒正秒境界 RTC 同期" },
+        { src: "./appstore-screenshots/06-themes-privacy.png", en: "3 Fumé Themes (Funky Blue / Fiery Red / Cosmic Green) · Zero Tracking & Demo Mode", ja: "3種フュメテーマ（Blue / Red / Green）· 広告ゼロ & 仮想デモモード内蔵" }
       ],
       blueprints: [
         { src: "./ui-overview.svg", en: "Off-Grid+ UI / UX Design System (v1.1.0)", ja: "Off-Grid+ UI / UX デザインシステム (v1.1.0)" },
