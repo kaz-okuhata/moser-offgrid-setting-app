@@ -1103,6 +1103,7 @@ class _AnnualJourneyCard extends StatelessWidget {
                                               accent2: accent2,
                                               isNoir: isNoir,
                                               maxLabels: mapScale > 1.35 ? 12 : 7,
+                                              nowUtc: DateTime.now().toUtc(),
                                             ),
                                           ),
                                         ),
@@ -1559,12 +1560,12 @@ class _HorologicalGlobePainter extends CustomPainter {
     canvas.save();
     canvas.clipPath(Path()..addOval(Rect.fromCircle(center: center, radius: radius)));
 
-    // 3D enamel ocean shading
+    // 3D sunlit enamel ocean shading (brighter on day hemisphere so night terminator pops clearly)
     final sunWorld = _subsolarVector();
     final sunCam = _toCamera(sunWorld);
     final lightAlign = Alignment(
-      (sunCam.x * 0.55).clamp(-0.65, 0.65),
-      (-sunCam.y * 0.55).clamp(-0.65, 0.65),
+      (sunCam.x * 0.65).clamp(-0.85, 0.85),
+      (-sunCam.y * 0.65).clamp(-0.85, 0.85),
     );
     canvas.drawCircle(
       center,
@@ -1572,13 +1573,13 @@ class _HorologicalGlobePainter extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           center: lightAlign,
-          radius: 1.15,
+          radius: 1.25,
           colors: isNoir
-              ? const [Color(0xFF1B1C22), Color(0xFF0B0C10), Color(0xFF040507)]
+              ? const [Color(0xFF282A32), Color(0xFF13151B), Color(0xFF07080C)]
               : [
-                  Color.lerp(const Color(0xFF102842), accent, 0.22)!,
-                  const Color(0xFF071324),
-                  const Color(0xFF03070F),
+                  Color.lerp(const Color(0xFF193C61), accent, 0.28)!,
+                  const Color(0xFF0B1F38),
+                  const Color(0xFF040B16),
                 ],
         ).createShader(Rect.fromCircle(center: center, radius: radius)),
     );
@@ -1630,17 +1631,17 @@ class _HorologicalGlobePainter extends CustomPainter {
       canvas.drawPath(path, gratPaint..color = Colors.white.withValues(alpha: 0.085));
     }
 
-    // 3D Projected 6 Continents (subdivided & horizon-clamped so shapes wrap cleanly around the limb)
+    // 3D Projected 6 Continents (sunlit tone; night shadow overlays cleanly below)
     final landFill = Paint()
       ..style = PaintingStyle.fill
       ..color = isNoir
-          ? const Color(0xFF2F2B25).withValues(alpha: 0.85)
-          : Color.lerp(const Color(0xFF1E3752), accent, 0.26)!.withValues(alpha: 0.68);
+          ? const Color(0xFF3D3830).withValues(alpha: 0.90)
+          : Color.lerp(const Color(0xFF2B4D6F), accent, 0.24)!.withValues(alpha: 0.82);
     final landStroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.95
+      ..strokeWidth = 1.0
       ..strokeJoin = StrokeJoin.round
-      ..color = accent.withValues(alpha: isNoir ? 0.45 : 0.50);
+      ..color = accent.withValues(alpha: isNoir ? 0.52 : 0.58);
 
     for (final poly in _kWorldLandmasses) {
       final pts = <Offset>[];
@@ -1676,35 +1677,24 @@ class _HorologicalGlobePainter extends CustomPainter {
       canvas.drawPath(path, landStroke);
     }
 
-    // Real-time Solar Night Terminator Shadow (soft hemisphere darkening opposite the sun)
-    final nightCenter = Alignment(
-      (-sunCam.x * 0.85).clamp(-1.0, 1.0),
-      (sunCam.y * 0.85).clamp(-1.0, 1.0),
-    );
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..shader = RadialGradient(
-          center: nightCenter,
-          radius: 1.05,
-          colors: [
-            const Color(0xFF020409).withValues(alpha: 0.62),
-            const Color(0xFF020409).withValues(alpha: 0.24),
-            Colors.transparent,
-          ],
-          stops: const [0.0, 0.55, 0.92],
-        ).createShader(Rect.fromCircle(center: center, radius: radius)),
-    );
+    // Exact 3D Astronomical Solar Day/Night Terminator & Night Hemisphere Shadow
+    _paintSolarTerminator3D(canvas, center, radius, sunWorld, sunCam);
 
-    // Ambient 37 Moser city micro-dots on front hemisphere
-    final ambientDot = Paint()..color = Colors.white.withValues(alpha: 0.18);
+    // Ambient 37 Moser cities: warm golden city lights on the night side, subtle silver dots on the day side
     for (final c in kGmtCities) {
       final coord = AstronomyInfo.coordinatesForCity(c.name);
       if (coord == null) continue;
-      final cam = _toCamera(_latLonToUnit(coord.lat, coord.lon));
+      final world = _latLonToUnit(coord.lat, coord.lon);
+      final cam = _toCamera(world);
       if (cam.z > 0.05) {
-        canvas.drawCircle(Offset(center.dx + cam.x * radius, center.dy - cam.y * radius), 1.2, ambientDot);
+        final pt = Offset(center.dx + cam.x * radius, center.dy - cam.y * radius);
+        final isNightCity = (world.x * sunWorld.x + world.y * sunWorld.y + world.z * sunWorld.z) < 0;
+        if (isNightCity) {
+          canvas.drawCircle(pt, 3.0, Paint()..color = const Color(0xFFFBBF24).withValues(alpha: 0.22));
+          canvas.drawCircle(pt, 1.35, Paint()..color = const Color(0xFFFDE68A).withValues(alpha: 0.85));
+        } else {
+          canvas.drawCircle(pt, 1.15, Paint()..color = Colors.white.withValues(alpha: 0.22));
+        }
       }
     }
 
@@ -1878,6 +1868,96 @@ class _HorologicalGlobePainter extends CustomPainter {
     }
   }
 
+  /// Computes and renders the exact 3D sunrise/sunset terminator curve and deep obsidian night hemisphere.
+  void _paintSolarTerminator3D(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    ({double x, double y, double z}) sunWorld,
+    ({double x, double y, double z}) sunCam,
+  ) {
+    final nightFill = Paint()
+      ..style = PaintingStyle.fill
+      ..color = const Color(0xFF010309).withValues(alpha: 0.72);
+
+    final ref = sunCam.y.abs() < 0.9 ? (x: 0.0, y: 1.0, z: 0.0) : (x: 1.0, y: 0.0, z: 0.0);
+    final ux = ref.y * sunCam.z - ref.z * sunCam.y;
+    final uy = ref.z * sunCam.x - ref.x * sunCam.z;
+    final uz = ref.x * sunCam.y - ref.y * sunCam.x;
+    final uLen = math.sqrt(ux * ux + uy * uy + uz * uz);
+    if (uLen < 1e-6) return;
+    final u = (x: ux / uLen, y: uy / uLen, z: uz / uLen);
+    final v = (
+      x: sunCam.y * u.z - sunCam.z * u.y,
+      y: sunCam.z * u.x - sunCam.x * u.z,
+      z: sunCam.x * u.y - sunCam.y * u.x,
+    );
+
+    final zAmp = math.sqrt(u.z * u.z + v.z * v.z);
+    if (zAmp < 0.01) {
+      if (sunCam.z < 0) {
+        canvas.drawCircle(center, radius, nightFill);
+      }
+      return;
+    }
+
+    final thetaPeak = math.atan2(v.z, u.z);
+    const steps = 64;
+    final arcPts = <Offset>[];
+    for (var i = 0; i <= steps; i++) {
+      final th = (thetaPeak - math.pi / 2) + (math.pi * i / steps);
+      final c = math.cos(th);
+      final s = math.sin(th);
+      final px = u.x * c + v.x * s;
+      final py = u.y * c + v.y * s;
+      arcPts.add(Offset(center.dx + px * radius, center.dy - py * radius));
+    }
+
+    final aStart = math.atan2(arcPts.first.dy - center.dy, arcPts.first.dx - center.dx);
+    final aEnd = math.atan2(arcPts.last.dy - center.dy, arcPts.last.dx - center.dx);
+
+    var cwSweep = (aStart - aEnd) % (2 * math.pi);
+    if (cwSweep < 0) cwSweep += 2 * math.pi;
+    final midAngle = aEnd + cwSweep / 2;
+    final midDotSun = math.cos(midAngle) * sunCam.x + (-math.sin(midAngle)) * sunCam.y;
+    final useCw = midDotSun < 0;
+    final sweep = useCw ? cwSweep : (cwSweep - 2 * math.pi);
+
+    final nightPath = Path()..moveTo(arcPts.first.dx, arcPts.first.dy);
+    for (var i = 1; i < arcPts.length; i++) {
+      nightPath.lineTo(arcPts[i].dx, arcPts[i].dy);
+    }
+    const limbSteps = 36;
+    for (var i = 1; i <= limbSteps; i++) {
+      final a = aEnd + sweep * (i / limbSteps);
+      nightPath.lineTo(center.dx + math.cos(a) * radius, center.dy + math.sin(a) * radius);
+    }
+    nightPath.close();
+    canvas.drawPath(nightPath, nightFill);
+
+    final termPath = Path()..moveTo(arcPts.first.dx, arcPts.first.dy);
+    for (var i = 1; i < arcPts.length; i++) {
+      termPath.lineTo(arcPts[i].dx, arcPts[i].dy);
+    }
+    canvas.drawPath(
+      termPath,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7.5
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFFF59E0B).withValues(alpha: 0.14)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
+    );
+    canvas.drawPath(
+      termPath,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.15
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFFFDE68A).withValues(alpha: 0.48),
+    );
+  }
+
   @override
   bool shouldRepaint(covariant _HorologicalGlobePainter oldDelegate) =>
       oldDelegate.summary != summary ||
@@ -1895,6 +1975,7 @@ class _WorldRouteArcPainter extends CustomPainter {
     required this.accent2,
     this.isNoir = false,
     this.maxLabels = 7,
+    required this.nowUtc,
   });
 
   final TravelJournalSummary summary;
@@ -1902,6 +1983,7 @@ class _WorldRouteArcPainter extends CustomPainter {
   final Color accent2;
   final bool isNoir;
   final int maxLabels;
+  final DateTime nowUtc;
 
   Offset _project(double lat, double lon, Size size) {
     final padX = size.width * 0.04;
@@ -1960,7 +2042,10 @@ class _WorldRouteArcPainter extends CustomPainter {
       canvas.drawPath(path, landStroke);
     }
 
-    final ambientDot = Paint()..color = Colors.white.withValues(alpha: 0.13);
+    // 2D Astronomical Solar Day/Night Terminator wave
+    _paintSolarTerminator2D(canvas, size);
+
+    final ambientDot = Paint()..color = Colors.white.withValues(alpha: 0.16);
     for (final c in kGmtCities) {
       final coord = AstronomyInfo.coordinatesForCity(c.name);
       if (coord == null) continue;
@@ -2077,6 +2162,55 @@ class _WorldRouteArcPainter extends CustomPainter {
         }
       }
     }
+  }
+
+  void _paintSolarTerminator2D(Canvas canvas, Size size) {
+    final startOfYear = DateTime.utc(nowUtc.year, 1, 1);
+    final dayOfYear = nowUtc.difference(startOfYear).inDays + 1;
+    final declDeg = 23.44 * math.sin((2 * math.pi / 365.0) * (dayOfYear - 81));
+    final declRad = declDeg * math.pi / 180.0;
+    final tanDecl = math.tan(declRad);
+    final sunLonDeg = (12.0 - (nowUtc.hour + nowUtc.minute / 60.0)) * 15.0;
+
+    final termPts = <Offset>[];
+    for (var lon = -180.0; lon <= 180.0; lon += 4.0) {
+      final dLonRad = (lon - sunLonDeg) * math.pi / 180.0;
+      double latDeg;
+      if (tanDecl.abs() < 0.005) {
+        latDeg = math.cos(dLonRad) >= 0 ? -85.0 : 85.0;
+      } else {
+        latDeg = (math.atan(-math.cos(dLonRad) / tanDecl) * 180.0 / math.pi).clamp(-85.0, 85.0);
+      }
+      termPts.add(_project(latDeg, lon, size));
+    }
+    if (termPts.length < 2) return;
+
+    final nightY = declDeg < 0 ? 0.0 : size.height;
+    final nightPath = Path()..moveTo(termPts.first.dx, nightY);
+    for (final pt in termPts) {
+      nightPath.lineTo(pt.dx, pt.dy);
+    }
+    nightPath
+      ..lineTo(termPts.last.dx, nightY)
+      ..close();
+    canvas.drawPath(
+      nightPath,
+      Paint()
+        ..style = PaintingStyle.fill
+        ..color = const Color(0xFF010309).withValues(alpha: 0.64),
+    );
+
+    final wavePath = Path()..moveTo(termPts.first.dx, termPts.first.dy);
+    for (var i = 1; i < termPts.length; i++) {
+      wavePath.lineTo(termPts[i].dx, termPts[i].dy);
+    }
+    canvas.drawPath(
+      wavePath,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = const Color(0xFFFDE68A).withValues(alpha: 0.45),
+    );
   }
 
   @override
