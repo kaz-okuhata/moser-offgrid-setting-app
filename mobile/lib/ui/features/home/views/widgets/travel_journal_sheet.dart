@@ -1868,7 +1868,7 @@ class _HorologicalGlobePainter extends CustomPainter {
     }
   }
 
-  /// Computes and renders the exact 3D sunrise/sunset terminator curve and deep obsidian night hemisphere.
+  /// Computes and renders a soft, atmospheric 3D solar twilight penumbra & night hemisphere.
   void _paintSolarTerminator3D(
     Canvas canvas,
     Offset center,
@@ -1876,9 +1876,11 @@ class _HorologicalGlobePainter extends CustomPainter {
     ({double x, double y, double z}) sunWorld,
     ({double x, double y, double z}) sunCam,
   ) {
+    final softSigma = (radius * 0.13).clamp(6.0, 26.0);
     final nightFill = Paint()
       ..style = PaintingStyle.fill
-      ..color = const Color(0xFF010309).withValues(alpha: 0.72);
+      ..color = const Color(0xFF010309).withValues(alpha: 0.72)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, softSigma);
 
     final ref = sunCam.y.abs() < 0.9 ? (x: 0.0, y: 1.0, z: 0.0) : (x: 1.0, y: 0.0, z: 0.0);
     final ux = ref.y * sunCam.z - ref.z * sunCam.y;
@@ -1896,7 +1898,11 @@ class _HorologicalGlobePainter extends CustomPainter {
     final zAmp = math.sqrt(u.z * u.z + v.z * v.z);
     if (zAmp < 0.01) {
       if (sunCam.z < 0) {
-        canvas.drawCircle(center, radius, nightFill);
+        canvas.drawCircle(
+          center,
+          radius,
+          Paint()..color = const Color(0xFF010309).withValues(alpha: 0.70),
+        );
       }
       return;
     }
@@ -1923,18 +1929,22 @@ class _HorologicalGlobePainter extends CustomPainter {
     final useCw = midDotSun < 0;
     final sweep = useCw ? cwSweep : (cwSweep - 2 * math.pi);
 
+    // Extend outer limb beyond the sphere radius so Gaussian blur stays dense at the night edge
+    // while feathering silkily across the twilight terminator inside the clipped globe.
+    final outerR = radius + softSigma * 2.2;
     final nightPath = Path()..moveTo(arcPts.first.dx, arcPts.first.dy);
     for (var i = 1; i < arcPts.length; i++) {
       nightPath.lineTo(arcPts[i].dx, arcPts[i].dy);
     }
     const limbSteps = 36;
-    for (var i = 1; i <= limbSteps; i++) {
+    for (var i = 0; i <= limbSteps; i++) {
       final a = aEnd + sweep * (i / limbSteps);
-      nightPath.lineTo(center.dx + math.cos(a) * radius, center.dy + math.sin(a) * radius);
+      nightPath.lineTo(center.dx + math.cos(a) * outerR, center.dy + math.sin(a) * outerR);
     }
     nightPath.close();
     canvas.drawPath(nightPath, nightFill);
 
+    // Subtle atmospheric dusk warmth along the twilight zone (no hard line)
     final termPath = Path()..moveTo(arcPts.first.dx, arcPts.first.dy);
     for (var i = 1; i < arcPts.length; i++) {
       termPath.lineTo(arcPts[i].dx, arcPts[i].dy);
@@ -1943,18 +1953,10 @@ class _HorologicalGlobePainter extends CustomPainter {
       termPath,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 7.5
+        ..strokeWidth = (radius * 0.08).clamp(5.0, 14.0)
         ..strokeCap = StrokeCap.round
-        ..color = const Color(0xFFF59E0B).withValues(alpha: 0.14)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
-    );
-    canvas.drawPath(
-      termPath,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.15
-        ..strokeCap = StrokeCap.round
-        ..color = const Color(0xFFFDE68A).withValues(alpha: 0.48),
+        ..color = const Color(0xFFF59E0B).withValues(alpha: 0.085)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, softSigma * 0.75),
     );
   }
 
@@ -2185,32 +2187,27 @@ class _WorldRouteArcPainter extends CustomPainter {
     }
     if (termPts.length < 2) return;
 
-    final nightY = declDeg < 0 ? 0.0 : size.height;
-    final nightPath = Path()..moveTo(termPts.first.dx, nightY);
+    final padBlur = (size.height * 0.08).clamp(8.0, 20.0);
+    final nightY = declDeg < 0 ? -padBlur * 2 : size.height + padBlur * 2;
+    final nightPath = Path()..moveTo(-padBlur * 2, nightY);
+    nightPath.lineTo(-padBlur * 2, termPts.first.dy);
     for (final pt in termPts) {
       nightPath.lineTo(pt.dx, pt.dy);
     }
     nightPath
-      ..lineTo(termPts.last.dx, nightY)
+      ..lineTo(size.width + padBlur * 2, termPts.last.dy)
+      ..lineTo(size.width + padBlur * 2, nightY)
       ..close();
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
     canvas.drawPath(
       nightPath,
       Paint()
         ..style = PaintingStyle.fill
-        ..color = const Color(0xFF010309).withValues(alpha: 0.64),
+        ..color = const Color(0xFF010309).withValues(alpha: 0.66)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, padBlur),
     );
-
-    final wavePath = Path()..moveTo(termPts.first.dx, termPts.first.dy);
-    for (var i = 1; i < termPts.length; i++) {
-      wavePath.lineTo(termPts[i].dx, termPts[i].dy);
-    }
-    canvas.drawPath(
-      wavePath,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0
-        ..color = const Color(0xFFFDE68A).withValues(alpha: 0.45),
-    );
+    canvas.restore();
   }
 
   @override
