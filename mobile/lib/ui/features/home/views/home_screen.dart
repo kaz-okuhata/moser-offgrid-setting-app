@@ -1393,6 +1393,7 @@ class _HomeScreenState extends State<HomeScreen>
             astro: astro,
             palette: p,
             isActive: vm.isConnected,
+            showGoldenHour: true,
           ),
         ],
       ),

@@ -43,11 +43,12 @@ class SolarHorizonWidget extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Left: Sunrise emblem + label + time
+            // Left: Sunrise emblem + label + time (+ optional morning golden hour)
             _SolarEndpointColumn(
               isSunrise: true,
               label: 'SUNRISE',
               timeText: astro.sunriseText,
+              goldenRangeText: showGoldenHour ? astro.goldenMorningRangeText : null,
               accent: accent,
               alignment: CrossAxisAlignment.start,
             ),
@@ -96,11 +97,12 @@ class SolarHorizonWidget extends StatelessWidget {
               ],
             ),
             const Spacer(),
-            // Right: Sunset emblem + label + time
+            // Right: Sunset emblem + label + time (+ optional evening golden hour)
             _SolarEndpointColumn(
               isSunrise: false,
               label: 'SUNSET',
               timeText: astro.sunsetText,
+              goldenRangeText: showGoldenHour ? astro.goldenEveningRangeText : null,
               accent: accent,
               alignment: CrossAxisAlignment.end,
             ),
@@ -116,6 +118,7 @@ class _SolarEndpointColumn extends StatelessWidget {
     required this.isSunrise,
     required this.label,
     required this.timeText,
+    this.goldenRangeText,
     required this.accent,
     required this.alignment,
   });
@@ -123,6 +126,7 @@ class _SolarEndpointColumn extends StatelessWidget {
   final bool isSunrise;
   final String label;
   final String timeText;
+  final String? goldenRangeText;
   final Color accent;
   final CrossAxisAlignment alignment;
 
@@ -168,6 +172,19 @@ class _SolarEndpointColumn extends StatelessWidget {
             fontFeatures: [FontFeature.tabularFigures()],
           ),
         ),
+        if (goldenRangeText != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            isSunrise ? '✦ $goldenRangeText' : '$goldenRangeText ✦',
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+              color: const Color(0xFFFCD34D).withValues(alpha: 0.84),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
       ],
     );
   }
