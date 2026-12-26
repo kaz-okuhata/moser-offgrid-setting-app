@@ -55,11 +55,11 @@ void main() {
       expect(AppStrings.of('ja').errBluetoothOff, 'Bluetooth をオンにしてください');
     });
 
-    test('TipJarService is available on iPhone and Android', () {
+    test('TipJarService is enabled on iPhone only (Android stays non-monetized)', () {
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final tipJar = TipJarService();
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      expect(tipJar.isSupportedPlatform, isTrue);
+      expect(tipJar.isSupportedPlatform, isFalse);
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       expect(tipJar.isSupportedPlatform, isTrue);
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
@@ -860,6 +860,7 @@ void main() {
   });
 
   testWidgets('Settings shows Tip Jar after store prices load', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     const channel = MethodChannel('offgrid/tipjar');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
@@ -874,6 +875,7 @@ void main() {
       return null;
     });
     addTearDown(() {
+      debugDefaultTargetPlatformOverride = null;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);
     });

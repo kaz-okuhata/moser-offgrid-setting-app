@@ -36,10 +36,9 @@ class TipJarService {
     TipTier(id: patronId, defaultUsdPrice: r'$14.99', storePrice: null),
   ];
 
+  // Enabled on iOS (StoreKit 2) only; Android Google Play edition stays 100% non-monetized (no BILLING permission).
   bool get isSupportedPlatform =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.iOS ||
-          defaultTargetPlatform == TargetPlatform.android);
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   Future<({List<TipTier> tiers, bool storeLoaded})> loadTiers() async {
     if (!isSupportedPlatform) {
