@@ -1,5 +1,12 @@
 import 'dart:math' as math;
 
+enum SolarPhaseKind {
+  goldenMorning,
+  day,
+  goldenEvening,
+  night,
+}
+
 enum SeasonalConstellation {
   orion('ORION'),
   ursaMajor('URSA MAJOR'),
@@ -83,6 +90,54 @@ class AstronomyInfo {
     final set = sunsetMinutes;
     if (rise == null || set == null) return true;
     return currentMinutes >= rise && currentMinutes <= set;
+  }
+
+  static const double goldenHourDurationMin = 45.0;
+
+  SolarPhaseKind get solarPhase {
+    final rise = sunriseMinutes;
+    final set = sunsetMinutes;
+    if (rise == null || set == null || set <= rise) {
+      return SolarPhaseKind.day;
+    }
+    if (currentMinutes < rise || currentMinutes > set) {
+      return SolarPhaseKind.night;
+    }
+    if (currentMinutes <= rise + goldenHourDurationMin) {
+      return SolarPhaseKind.goldenMorning;
+    }
+    if (currentMinutes >= set - goldenHourDurationMin) {
+      return SolarPhaseKind.goldenEvening;
+    }
+    return SolarPhaseKind.day;
+  }
+
+  /// Fraction of the solar arc [0..1] occupied by morning golden hour.
+  double get goldenMorningProgressEnd {
+    final rise = sunriseMinutes;
+    final set = sunsetMinutes;
+    if (rise == null || set == null || set <= rise) return 0.0;
+    return (goldenHourDurationMin / (set - rise)).clamp(0.0, 0.25);
+  }
+
+  /// Start fraction [0..1] of evening golden hour on the solar arc.
+  double get goldenEveningProgressStart {
+    final rise = sunriseMinutes;
+    final set = sunsetMinutes;
+    if (rise == null || set == null || set <= rise) return 1.0;
+    return (1.0 - (goldenHourDurationMin / (set - rise))).clamp(0.75, 1.0);
+  }
+
+  String? get goldenMorningRangeText {
+    final rise = sunriseMinutes;
+    if (rise == null) return null;
+    return '${_formatMinutes(rise)}–${_formatMinutes(rise + goldenHourDurationMin)}';
+  }
+
+  String? get goldenEveningRangeText {
+    final set = sunsetMinutes;
+    if (set == null) return null;
+    return '${_formatMinutes(set - goldenHourDurationMin)}–${_formatMinutes(set)}';
   }
 
   double get solarProgress {
@@ -240,5 +295,98 @@ class AstronomyInfo {
       buf.write(digits[i]);
     }
     return useMiles ? '${buf.toString()} mi' : '${buf.toString()} km';
+  }
+}
+
+/// Offline 24-hour multi-city business-hours overlap ("Sweet Spot") analyzer.
+/// Evaluates 96 slots (15-minute steps from 0 to +24h) across all registered cities.
+class WorldTimeSweetSpot {
+  const WorldTimeSweetSpot({
+    required this.slotMatches,
+    required this.totalCities,
+    required this.maxMatches,
+    required this.bestStartOffsetMin,
+    required this.bestEndOffsetMin,
+  });
+
+  static const int slotMinutes = 15;
+  static const int totalSlots = 96; // 24 hours * 4 slots/hour
+
+  /// Number of cities in business hours (09:00–18:00) for each 15-min slot [0..95].
+  final List<int> slotMatches;
+  final int totalCities;
+  final int maxMatches;
+  final int? bestStartOffsetMin;
+  final int? bestEndOffsetMin;
+
+  bool get hasOverlap => maxMatches >= 2 && bestStartOffsetMin != null && bestEndOffsetMin != null;
+  bool get isAllCitiesOverlap => totalCities >= 2 && maxMatches == totalCities;
+
+  /// Pure computation from each city's current local [DateTime].
+  static WorldTimeSweetSpot compute(List<DateTime> cityLocalTimesNow) {
+    final total = cityLocalTimesNow.length;
+    if (total == 0) {
+      return const WorldTimeSweetSpot(
+        slotMatches: [],
+        totalCities: 0,
+        maxMatches: 0,
+        bestStartOffsetMin: null,
+        bestEndOffsetMin: null,
+      );
+    }
+
+    final baseMinutes = cityLocalTimesNow.map((dt) => dt.hour * 60 + dt.minute).toList();
+    final counts = List<int>.filled(totalSlots, 0);
+    var maxCount = 0;
+
+    for (var i = 0; i < totalSlots; i++) {
+      final addMin = i * slotMinutes;
+      var inBiz = 0;
+      for (final m0 in baseMinutes) {
+        final m = (m0 + addMin) % 1440;
+        if (m >= 9 * 60 && m < 18 * 60) {
+          inBiz++;
+        }
+      }
+      counts[i] = inBiz;
+      if (inBiz > maxCount) maxCount = inBiz;
+    }
+
+    if (maxCount < 2) {
+      return WorldTimeSweetSpot(
+        slotMatches: counts,
+        totalCities: total,
+        maxMatches: maxCount,
+        bestStartOffsetMin: null,
+        bestEndOffsetMin: null,
+      );
+    }
+
+    // Find the earliest longest contiguous run achieving `maxCount`.
+    int? bestStart;
+    var bestLen = 0;
+    int? curStart;
+    var curLen = 0;
+    for (var i = 0; i < totalSlots; i++) {
+      if (counts[i] == maxCount) {
+        curStart ??= i;
+        curLen++;
+        if (curLen > bestLen) {
+          bestLen = curLen;
+          bestStart = curStart;
+        }
+      } else {
+        curStart = null;
+        curLen = 0;
+      }
+    }
+
+    return WorldTimeSweetSpot(
+      slotMatches: counts,
+      totalCities: total,
+      maxMatches: maxCount,
+      bestStartOffsetMin: bestStart == null ? null : bestStart * slotMinutes,
+      bestEndOffsetMin: bestStart == null ? null : (bestStart + bestLen) * slotMinutes,
+    );
   }
 }

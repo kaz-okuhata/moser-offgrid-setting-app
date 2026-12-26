@@ -14,11 +14,13 @@ class SolarHorizonWidget extends StatelessWidget {
     required this.astro,
     required this.palette,
     required this.isActive,
+    this.showGoldenHour = false,
   });
 
   final AstronomyInfo astro;
   final MoserPalette palette;
   final bool isActive;
+  final bool showGoldenHour;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,7 @@ class SolarHorizonWidget extends StatelessWidget {
             painter: _SolarHorizonPainter(
               astro: astro,
               accent: accent,
+              showGoldenHour: showGoldenHour,
             ),
           ),
         ),
@@ -255,10 +258,12 @@ class _SolarHorizonPainter extends CustomPainter {
   const _SolarHorizonPainter({
     required this.astro,
     required this.accent,
+    this.showGoldenHour = false,
   });
 
   final AstronomyInfo astro;
   final Color accent;
+  final bool showGoldenHour;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -322,6 +327,43 @@ class _SolarHorizonPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..style = PaintingStyle.stroke,
     );
+
+    // Optional warm amber Golden Hour bands at sunrise & sunset horizon edges
+    if (showGoldenHour) {
+      const amber = Color(0xFFF59E0B);
+      void drawGoldenArc(double tStart, double tEnd) {
+        if (tEnd <= tStart) return;
+        final path = Path();
+        const segs = 12;
+        for (var i = 0; i <= segs; i++) {
+          final pt = arcPoint(tStart + (tEnd - tStart) * (i / segs));
+          if (i == 0) {
+            path.moveTo(pt.dx, pt.dy);
+          } else {
+            path.lineTo(pt.dx, pt.dy);
+          }
+        }
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = amber.withValues(alpha: 0.24)
+            ..strokeWidth = 7.5
+            ..strokeCap = StrokeCap.round
+            ..style = PaintingStyle.stroke,
+        );
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = amber.withValues(alpha: 0.82)
+            ..strokeWidth = 2.4
+            ..strokeCap = StrokeCap.round
+            ..style = PaintingStyle.stroke,
+        );
+      }
+
+      drawGoldenArc(0.0, astro.goldenMorningProgressEnd);
+      drawGoldenArc(astro.goldenEveningProgressStart, 1.0);
+    }
 
     // Sunrise & Sunset horizon anchor nodes
     final anchorRing = Paint()

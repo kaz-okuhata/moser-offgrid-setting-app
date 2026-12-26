@@ -1047,4 +1047,96 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+
+  test('AstronomyInfo computes morning/evening Golden Hour windows and solar phases', () {
+    final base = AstronomyInfo.compute(
+      cityName: 'TOKYO',
+      cityLocalTime: DateTime(2026, 12, 26, 12, 0),
+    );
+    expect(base.solarPhase, SolarPhaseKind.day);
+    expect(base.sunriseMinutes, isNotNull);
+    expect(base.sunsetMinutes, isNotNull);
+    expect(base.goldenMorningRangeText, isNotNull);
+    expect(base.goldenEveningRangeText, isNotNull);
+    expect(base.goldenMorningProgressEnd, greaterThan(0.0));
+    expect(base.goldenEveningProgressStart, lessThan(1.0));
+
+    final riseMin = base.sunriseMinutes!.round() + 15;
+    final morning = AstronomyInfo.compute(
+      cityName: 'TOKYO',
+      cityLocalTime: DateTime(2026, 12, 26, riseMin ~/ 60, riseMin % 60),
+    );
+    expect(morning.solarPhase, SolarPhaseKind.goldenMorning);
+
+    final setMin = base.sunsetMinutes!.round() - 15;
+    final evening = AstronomyInfo.compute(
+      cityName: 'TOKYO',
+      cityLocalTime: DateTime(2026, 12, 26, setMin ~/ 60, setMin % 60),
+    );
+    expect(evening.solarPhase, SolarPhaseKind.goldenEvening);
+
+    final night = AstronomyInfo.compute(
+      cityName: 'TOKYO',
+      cityLocalTime: DateTime(2026, 12, 26, 22, 0),
+    );
+    expect(night.solarPhase, SolarPhaseKind.night);
+  });
+
+  test('WorldTimeSweetSpot finds optimal business-hours overlap across multiple cities', () {
+    // Base times: Singapore 09:00, Tokyo 10:00, Schaffhausen 02:00, London 01:00
+    // In +8h: SG 17:00, TY 18:00 (out), ZRH 10:00, LON 09:00 -> 3/4 match (SG, ZRH, LON)
+    // In +7h: SG 16:00, TY 17:00, ZRH 09:00, LON 08:00 -> 3/4 match (SG, TY, ZRH)
+    final spot = WorldTimeSweetSpot.compute([
+      DateTime(2026, 12, 26, 9, 0),
+      DateTime(2026, 12, 26, 10, 0),
+      DateTime(2026, 12, 26, 2, 0),
+      DateTime(2026, 12, 26, 1, 0),
+    ]);
+    expect(spot.totalCities, 4);
+    expect(spot.hasOverlap, isTrue);
+    expect(spot.maxMatches, 3);
+    expect(spot.bestStartOffsetMin, isNotNull);
+    expect(spot.bestEndOffsetMin, greaterThan(spot.bestStartOffsetMin!));
+
+    // Two cities in close timezones (SG 09:00, Tokyo 10:00) overlap 100% (2/2) immediately.
+    final full = WorldTimeSweetSpot.compute([
+      DateTime(2026, 12, 26, 9, 0),
+      DateTime(2026, 12, 26, 10, 0),
+    ]);
+    expect(full.isAllCitiesOverlap, isTrue);
+    expect(full.maxMatches, 2);
+  });
+
+  testWidgets('GMT tab shows WorldTimeScrubber and expands Destination Sky on city tap', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MoserOffGridApp());
+    await tester.pumpAndSettle();
+
+    final demoEn = find.text('Try Demo Mode');
+    final demoJa = find.text('デモモードで試す');
+    if (demoEn.evaluate().isNotEmpty) {
+      await tester.tap(demoEn);
+      await tester.pumpAndSettle();
+    } else if (demoJa.evaluate().isNotEmpty) {
+      await tester.tap(demoJa);
+      await tester.pumpAndSettle();
+    }
+
+    final gmtJa = find.text('GMT都市');
+    final gmtEn = find.text('GMT');
+    await tester.tap(gmtJa.evaluate().isNotEmpty ? gmtJa : gmtEn);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('world-time-scrubber-track')), findsOneWidget);
+    expect(find.byKey(const Key('gmt-city-sky-0')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('gmt-city-row-0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('gmt-city-sky-0')), findsOneWidget);
+
+    // Tap again collapses cleanly
+    await tester.tap(find.byKey(const Key('gmt-city-row-0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('gmt-city-sky-0')), findsNothing);
+  });
 }

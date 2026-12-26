@@ -89,6 +89,11 @@ class AppStrings {
     required this.journalDeleteTitle,
     required this.journalDeleteBtn,
     required this.gmtBusinessHours,
+    required this.worldScrubberTitle,
+    required this.worldScrubberNow,
+    required this.worldSweetSpotBest,
+    required this.goldenHourLbl,
+    required this.skyTonightLbl,
     required this.prefRtc,
     required this.prefRtcSub,
     required this.syncNow,
@@ -258,6 +263,11 @@ class AppStrings {
   final String journalDeleteTitle;
   final String journalDeleteBtn;
   final String gmtBusinessHours;
+  final String worldScrubberTitle;
+  final String worldScrubberNow;
+  final String worldSweetSpotBest;
+  final String goldenHourLbl;
+  final String skyTonightLbl;
   final String prefRtc;
   final String prefRtcSub;
   final String syncNow;
@@ -648,6 +658,11 @@ class AppStrings {
       journalDeleteTitle: 'この旅の記録を削除しますか？',
       journalDeleteBtn: '削除',
       gmtBusinessHours: '営業中',
+      worldScrubberTitle: '時差スクラバー',
+      worldScrubberNow: 'NOW',
+      worldSweetSpotBest: '最適',
+      goldenHourLbl: 'ゴールデンアワー',
+      skyTonightLbl: '今夜の星座',
       prefRtc: '内部時刻 (RTC) 同期',
       prefRtcSub: 'UTC時刻をこの端末に合わせる',
       syncNow: '今すぐ同期',
@@ -833,6 +848,11 @@ class AppStrings {
       journalDeleteTitle: 'Delete this trip?',
       journalDeleteBtn: 'Delete',
       gmtBusinessHours: 'Business',
+      worldScrubberTitle: 'TIME SCRUBBER',
+      worldScrubberNow: 'NOW',
+      worldSweetSpotBest: 'Best',
+      goldenHourLbl: 'GOLDEN HOUR',
+      skyTonightLbl: "TONIGHT'S SKY",
       prefRtc: 'Sync Internal Clock (RTC)',
       prefRtcSub: 'Match watch UTC time to this device',
       syncNow: 'Sync Now',
@@ -1018,6 +1038,11 @@ class AppStrings {
       journalDeleteTitle: 'Supprimer ce voyage ?',
       journalDeleteBtn: 'Supprimer',
       gmtBusinessHours: 'Bureau',
+      worldScrubberTitle: 'CURSEUR HORAIRE',
+      worldScrubberNow: 'MAINT.',
+      worldSweetSpotBest: 'Idéal',
+      goldenHourLbl: 'HEURE DORÉE',
+      skyTonightLbl: 'CIEL DU SOIR',
       prefRtc: 'Synchroniser l\'heure (RTC)',
       prefRtcSub: 'Aligner l\'heure UTC sur cet appareil',
       syncNow: 'Synchroniser',
@@ -1203,6 +1228,11 @@ class AppStrings {
       journalDeleteTitle: 'Diese Reise löschen?',
       journalDeleteBtn: 'Löschen',
       gmtBusinessHours: 'Bürozeit',
+      worldScrubberTitle: 'ZEITREGLER',
+      worldScrubberNow: 'JETZT',
+      worldSweetSpotBest: 'Optimal',
+      goldenHourLbl: 'GOLDENE STUNDE',
+      skyTonightLbl: 'NACHTHIMMEL',
       prefRtc: 'Uhrzeit synchronisieren (RTC)',
       prefRtcSub: 'UTC-Zeit mit diesem Gerät abgleichen',
       syncNow: 'Jetzt sync',
@@ -1388,6 +1418,11 @@ class AppStrings {
       journalDeleteTitle: 'Eliminare questo viaggio?',
       journalDeleteBtn: 'Elimina',
       gmtBusinessHours: 'Ufficio',
+      worldScrubberTitle: 'CURSORE ORARIO',
+      worldScrubberNow: 'ORA',
+      worldSweetSpotBest: 'Ideale',
+      goldenHourLbl: 'ORA D’ORO',
+      skyTonightLbl: 'CIELO NOTTURNO',
       prefRtc: 'Sincronizza ora (RTC)',
       prefRtcSub: 'Allinea l\'ora UTC a questo dispositivo',
       syncNow: 'Sincronizza',
@@ -1573,6 +1608,11 @@ class AppStrings {
       journalDeleteTitle: '¿Eliminar este viaje?',
       journalDeleteBtn: 'Eliminar',
       gmtBusinessHours: 'Oficina',
+      worldScrubberTitle: 'SELECTOR HORARIO',
+      worldScrubberNow: 'AHORA',
+      worldSweetSpotBest: 'Óptimo',
+      goldenHourLbl: 'HORA DORADA',
+      skyTonightLbl: 'CIELO NOCTURNO',
       prefRtc: 'Sincronizar reloj (RTC)',
       prefRtcSub: 'Igualar hora UTC con este dispositivo',
       syncNow: 'Sincronizar',
