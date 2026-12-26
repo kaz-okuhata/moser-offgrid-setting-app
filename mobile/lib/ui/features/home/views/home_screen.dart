@@ -2565,37 +2565,84 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildSkyHighlightBanner(AstronomyInfo astro, AppStrings s, MoserPalette p) {
-    final isDay = astro.isDaytime;
+    final phase = astro.solarPhase;
+    String fmtWait(int mins) {
+      final h = mins ~/ 60;
+      final m = mins % 60;
+      if (h == 0) return '${m}m';
+      if (m == 0) return '${h}h';
+      return '${h}h ${m.toString().padLeft(2, '0')}m';
+    }
+
+    late final Color borderColor;
+    late final Color iconColor;
+    late final Color textColor;
+    late final IconData icon;
+    late final String label;
+
+    switch (phase) {
+      case SolarPhaseKind.goldenMorning:
+        borderColor = const Color(0xFFF59E0B).withValues(alpha: 0.58);
+        iconColor = const Color(0xFFF59E0B);
+        textColor = const Color(0xFFFDE68A);
+        icon = Icons.wb_twilight_rounded;
+        label = '${s.goldenHourNowLbl} · ${astro.goldenMorningRangeText ?? "--"}';
+      case SolarPhaseKind.goldenEvening:
+        borderColor = const Color(0xFFEA580C).withValues(alpha: 0.62);
+        iconColor = const Color(0xFFF59E0B);
+        textColor = const Color(0xFFFDE68A);
+        icon = Icons.wb_twilight_rounded;
+        label = '${s.goldenHourNowLbl} · ${astro.goldenEveningRangeText ?? "--"}';
+      case SolarPhaseKind.blueMorning:
+        borderColor = const Color(0xFF3B82F6).withValues(alpha: 0.56);
+        iconColor = const Color(0xFF60A5FA);
+        textColor = const Color(0xFFBFDBFE);
+        icon = Icons.nights_stay_rounded;
+        label = '${s.blueHourNowLbl} · ${astro.blueMorningRangeText ?? "--"}';
+      case SolarPhaseKind.blueEvening:
+        borderColor = const Color(0xFF3B82F6).withValues(alpha: 0.56);
+        iconColor = const Color(0xFF60A5FA);
+        textColor = const Color(0xFFBFDBFE);
+        icon = Icons.nights_stay_rounded;
+        label = '${s.blueHourNowLbl} · ${astro.blueEveningRangeText ?? "--"}';
+      case SolarPhaseKind.day:
+        borderColor = const Color(0xFFF59E0B).withValues(alpha: 0.34);
+        iconColor = const Color(0xFFF59E0B);
+        textColor = const Color(0xFFFCD34D);
+        icon = Icons.wb_twilight_rounded;
+        final wait = astro.minutesUntilNextGoldenHour;
+        final nextRange = astro.goldenEveningRangeText ?? '--';
+        label = (wait != null && wait > 0)
+            ? '${s.goldenHourInLbl} ${fmtWait(wait)} · $nextRange'
+            : '${s.goldenHourLbl} · ${astro.goldenMorningRangeText ?? "--"} / $nextRange';
+      case SolarPhaseKind.night:
+        borderColor = p.accent.withValues(alpha: 0.28);
+        iconColor = p.accent;
+        textColor = MoserPalette.text;
+        icon = Icons.auto_awesome_rounded;
+        label = '${s.skyTonightLbl} · ${astro.constellation.label} · ${astro.moonLabel}';
+    }
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
       decoration: BoxDecoration(
         color: MoserPalette.bg.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(11),
-        border: Border.all(
-          color: isDay
-              ? const Color(0xFFF59E0B).withValues(alpha: 0.34)
-              : p.accent.withValues(alpha: 0.28),
-        ),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         children: [
-          Icon(
-            isDay ? Icons.wb_twilight_rounded : Icons.auto_awesome_rounded,
-            size: 14,
-            color: isDay ? const Color(0xFFF59E0B) : p.accent,
-          ),
+          Icon(icon, size: 14, color: iconColor),
           const SizedBox(width: 7),
           Expanded(
             child: Text(
-              isDay
-                  ? '${s.goldenHourLbl} · ${astro.goldenMorningRangeText ?? "--"} / ${astro.goldenEveningRangeText ?? "--"}'
-                  : '${s.skyTonightLbl} · ${astro.constellation.label} · ${astro.moonLabel}',
+              label,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.3,
-                color: isDay ? const Color(0xFFFCD34D) : MoserPalette.text,
+                color: textColor,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

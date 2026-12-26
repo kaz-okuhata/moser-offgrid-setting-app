@@ -1074,12 +1074,22 @@ void main() {
       cityLocalTime: DateTime(2026, 12, 26, setMin ~/ 60, setMin % 60),
     );
     expect(evening.solarPhase, SolarPhaseKind.goldenEvening);
+    expect(evening.minutesUntilNextGoldenHour, 0);
+
+    final blueEveMin = base.sunsetMinutes!.round() + 10;
+    final blueEve = AstronomyInfo.compute(
+      cityName: 'TOKYO',
+      cityLocalTime: DateTime(2026, 12, 26, blueEveMin ~/ 60, blueEveMin % 60),
+    );
+    expect(blueEve.solarPhase, SolarPhaseKind.blueEvening);
+    expect(blueEve.blueEveningRangeText, isNotNull);
 
     final night = AstronomyInfo.compute(
       cityName: 'TOKYO',
       cityLocalTime: DateTime(2026, 12, 26, 22, 0),
     );
     expect(night.solarPhase, SolarPhaseKind.night);
+    expect(base.minutesUntilNextGoldenHour, greaterThan(0));
   });
 
   test('WorldTimeSweetSpot finds optimal business-hours overlap across multiple cities', () {

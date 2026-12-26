@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 enum SolarPhaseKind {
+  blueMorning,
   goldenMorning,
   day,
   goldenEvening,
+  blueEvening,
   night,
 }
 
@@ -93,12 +95,19 @@ class AstronomyInfo {
   }
 
   static const double goldenHourDurationMin = 45.0;
+  static const double blueHourDurationMin = 25.0;
 
   SolarPhaseKind get solarPhase {
     final rise = sunriseMinutes;
     final set = sunsetMinutes;
     if (rise == null || set == null || set <= rise) {
       return SolarPhaseKind.day;
+    }
+    if (currentMinutes >= rise - blueHourDurationMin && currentMinutes < rise) {
+      return SolarPhaseKind.blueMorning;
+    }
+    if (currentMinutes > set && currentMinutes <= set + blueHourDurationMin) {
+      return SolarPhaseKind.blueEvening;
     }
     if (currentMinutes < rise || currentMinutes > set) {
       return SolarPhaseKind.night;
@@ -110,6 +119,38 @@ class AstronomyInfo {
       return SolarPhaseKind.goldenEvening;
     }
     return SolarPhaseKind.day;
+  }
+
+  /// Minutes until the next Golden Hour starts (returns 0 if currently in Golden Hour).
+  int? get minutesUntilNextGoldenHour {
+    final rise = sunriseMinutes;
+    final set = sunsetMinutes;
+    if (rise == null || set == null || set <= rise) return null;
+    final phase = solarPhase;
+    if (phase == SolarPhaseKind.goldenMorning || phase == SolarPhaseKind.goldenEvening) {
+      return 0;
+    }
+    final eveningStart = set - goldenHourDurationMin;
+    if (currentMinutes < rise) {
+      return (rise - currentMinutes).round();
+    }
+    if (currentMinutes < eveningStart) {
+      return (eveningStart - currentMinutes).round();
+    }
+    // After sunset: next golden hour is tomorrow's sunrise.
+    return ((1440.0 - currentMinutes) + rise).round();
+  }
+
+  String? get blueMorningRangeText {
+    final rise = sunriseMinutes;
+    if (rise == null) return null;
+    return '${_formatMinutes(rise - blueHourDurationMin)}–${_formatMinutes(rise)}';
+  }
+
+  String? get blueEveningRangeText {
+    final set = sunsetMinutes;
+    if (set == null) return null;
+    return '${_formatMinutes(set)}–${_formatMinutes(set + blueHourDurationMin)}';
   }
 
   /// Fraction of the solar arc [0..1] occupied by morning golden hour.
