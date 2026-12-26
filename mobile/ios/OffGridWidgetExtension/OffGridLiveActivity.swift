@@ -20,8 +20,8 @@ struct OffGridLiveActivity: Widget {
         ? "\(context.state.presetLabel!.uppercased()) · +\(context.state.minutesSet)m"
         : "ONCE · +\(context.state.minutesSet)m"
       let bottomLabel = (context.state.presetLabel?.isEmpty == false)
-        ? "ALARM 2 · \(context.state.presetLabel!.uppercased())"
-        : "CALIBRE D10 · ALARM 2"
+        ? context.state.presetLabel!.uppercased()
+        : "ALARM 2"
 
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
@@ -34,20 +34,12 @@ struct OffGridLiveActivity: Widget {
               dialSize: 40
             )
 
-            VStack(alignment: .leading, spacing: 2) {
-              Text("OFF-GRID+")
-                .font(.system(size: 10, weight: .bold, design: .rounded))
-                .tracking(1.2)
-                .foregroundColor(palette.accent)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-              Text("CALIBRE D10")
-                .font(.system(size: 8.5, weight: .semibold, design: .rounded))
-                .tracking(0.6)
-                .foregroundColor(OffGridFumePalette.muted)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            }
+            Text("OFF-GRID+")
+              .font(.system(size: 10.5, weight: .bold, design: .rounded))
+              .tracking(1.3)
+              .foregroundColor(palette.accent)
+              .lineLimit(1)
+              .minimumScaleFactor(0.8)
           }
           .padding(.leading, 4)
         }
@@ -83,25 +75,23 @@ struct OffGridLiveActivity: Widget {
 
         DynamicIslandExpandedRegion(.bottom) {
           VStack(spacing: 7) {
-            HStack(alignment: .center, spacing: 10) {
-              VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 5) {
-                  Circle()
-                    .fill(expired ? OffGridFumePalette.muted : palette.accent)
-                    .frame(width: 5, height: 5)
-                    .shadow(color: expired ? .clear : palette.accent.opacity(0.9), radius: 3)
-                  Text(context.state.cityLabel)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(OffGridFumePalette.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.72)
-                }
-                Text(bottomLabel)
-                  .font(.system(size: 9, weight: .semibold, design: .rounded))
-                  .tracking(1.0)
+            HStack(alignment: .lastTextBaseline, spacing: 6) {
+              HStack(spacing: 5) {
+                Circle()
+                  .fill(expired ? OffGridFumePalette.muted : palette.accent)
+                  .frame(width: 5, height: 5)
+                  .shadow(color: expired ? .clear : palette.accent.opacity(0.9), radius: 3)
+                Text(context.state.cityLabel)
+                  .font(.system(size: 14, weight: .bold, design: .rounded))
+                  .foregroundColor(OffGridFumePalette.text)
+                  .lineLimit(1)
+                  .minimumScaleFactor(0.72)
+                Text("· \(bottomLabel)")
+                  .font(.system(size: 9.5, weight: .semibold, design: .rounded))
+                  .tracking(0.8)
                   .foregroundColor(OffGridFumePalette.muted)
                   .lineLimit(1)
-                  .padding(.leading, 10)
+                  .fixedSize(horizontal: true, vertical: false)
               }
               .layoutPriority(1)
 
