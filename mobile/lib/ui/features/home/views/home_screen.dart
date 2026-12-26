@@ -1395,6 +1395,8 @@ class _HomeScreenState extends State<HomeScreen>
             isActive: vm.isConnected,
             showGoldenHour: true,
           ),
+          const SizedBox(height: 10),
+          _buildSkyHighlightBanner(astro, s, p),
         ],
       ),
             ),
@@ -2562,6 +2564,47 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
+  Widget _buildSkyHighlightBanner(AstronomyInfo astro, AppStrings s, MoserPalette p) {
+    final isDay = astro.isDaytime;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+      decoration: BoxDecoration(
+        color: MoserPalette.bg.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(
+          color: isDay
+              ? const Color(0xFFF59E0B).withValues(alpha: 0.34)
+              : p.accent.withValues(alpha: 0.28),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isDay ? Icons.wb_twilight_rounded : Icons.auto_awesome_rounded,
+            size: 14,
+            color: isDay ? const Color(0xFFF59E0B) : p.accent,
+          ),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              isDay
+                  ? '${s.goldenHourLbl} · ${astro.goldenMorningRangeText ?? "--"} / ${astro.goldenEveningRangeText ?? "--"}'
+                  : '${s.skyTonightLbl} · ${astro.constellation.label} · ${astro.moonLabel}',
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.3,
+                color: isDay ? const Color(0xFFFCD34D) : MoserPalette.text,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildCitiesTab(WatchViewModel vm, AppStrings s, MoserPalette p) {
     final nowUtc = DateTime.now().toUtc();
     final cities = vm.cityIndices
@@ -2910,43 +2953,7 @@ class _HomeScreenState extends State<HomeScreen>
                                     showGoldenHour: true,
                                   ),
                                   const SizedBox(height: 10),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                                    decoration: BoxDecoration(
-                                      color: MoserPalette.bg.withValues(alpha: 0.72),
-                                      borderRadius: BorderRadius.circular(11),
-                                      border: Border.all(
-                                        color: isDay
-                                            ? const Color(0xFFF59E0B).withValues(alpha: 0.34)
-                                            : p.accent.withValues(alpha: 0.28),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          isDay ? Icons.wb_twilight_rounded : Icons.auto_awesome_rounded,
-                                          size: 14,
-                                          color: isDay ? const Color(0xFFF59E0B) : p.accent,
-                                        ),
-                                        const SizedBox(width: 7),
-                                        Expanded(
-                                          child: Text(
-                                            isDay
-                                                ? '${s.goldenHourLbl} · ${astro.goldenMorningRangeText ?? "--"} / ${astro.goldenEveningRangeText ?? "--"}'
-                                                : '${s.skyTonightLbl} · ${astro.constellation.label} · ${astro.moonLabel}',
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 0.3,
-                                              color: isDay ? const Color(0xFFFCD34D) : MoserPalette.text,
-                                              fontFeatures: const [FontFeature.tabularFigures()],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                  _buildSkyHighlightBanner(astro, s, p),
                                 ],
                               ),
                             )
