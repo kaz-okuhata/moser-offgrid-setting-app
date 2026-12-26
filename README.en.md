@@ -14,7 +14,7 @@
 <!-- Quick Navigation Menu -->
 | Documents | Jump to Section | Code & Releases |
 | :--- | :--- | :--- |
-| [English README](./README.en.md) · [日本語](./README.md) | [What's New in v1.1.1](#whats-new-in-v111--effortless-connection-travel-awareness--chronometer-telemetry) · [v1.1.0 Highlights](#whats-new-in-v110--your-timepiece-across-all-of-iphone) | [Product Page & 24s Demo (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [App Store](https://apps.apple.com/app/id6850928474) |
+| [English README](./README.en.md) · [日本語](./README.md) | [What's New in v1.1.1](#whats-new-in-v111--effortless-connection-travel-awareness--chronometer-telemetry) · [v1.1.0 Highlights](#whats-new-in-v110--your-timepiece-across-all-of-iphone) | [Product Page & 26s Demo (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [App Store](https://apps.apple.com/app/id6850928474) |
 | [Support / FAQ](./SUPPORT.md) · [Privacy Policy](./PRIVACY.md) | [On-Device Voice Guide](#on-device-natural-language-guide-zero-ai-key--100-offline) · [Getting Started](#getting-started-end-users) | [Web Edition (`web/`)](./web) · [Mobile (`mobile/`)](./mobile) |
 | [License (AGPL-3.0)](./LICENSE) | [Architecture](#system-architecture) · [File Map](#repository-file-map) · [Technical Handoff](#technical-handoff-specification-for-ai-agents--developers) | [Diagrams (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
 
@@ -25,7 +25,7 @@
 <p align="center">
   <a href="https://apps.apple.com/app/id6850928474"><strong> Download on the App Store</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://kaz-okuhata.github.io/offgrid-plus/"><strong>Explore Landing Page &amp; 24s Demo Video</strong></a>
+  <a href="https://kaz-okuhata.github.io/offgrid-plus/"><strong>Explore Landing Page &amp; 26s Demo Video</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest"><strong>Android APK</strong></a>
 </p>
@@ -337,7 +337,7 @@ flowchart LR
 | `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode local StoreKit 2 test configuration (USD `$2.99` / `$7.99` / `$14.99`) |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `SpeechRecognizer` implementation of `moser/voice`. Recognition stays in-app and streams partial text plus level through `onPartial` / `onLevel`. Watch Passport PNG share goes through `FileProvider` to the system share sheet. Tip Jar uses `offgrid/tipjar` |
 | `mobile/android/app/src/main/kotlin/.../TipJarBilling.kt` | Google Play Billing consumable Tip Jar (`offgrid_tip_coffee` / `offgrid_tip_lunch` / `offgrid_tip_patron`). Purchases are consumed so the same tip can be sent again |
-| `mobile/test/widget_test.dart` | Protocol, BYOK AI, 6-language, `#XXXX` extraction, deep links, `:00`-sec/RTC drift, nearest-minute rounding, astronomy, **device-timezone initial city**, **Auto RTC Sync (≥2s)**, **widget theme sync & live countdown**, and Demo Mode regression tests (**18 tests**) |
+| `mobile/test/widget_test.dart` | Protocol, BYOK AI, 6-language, `#XXXX` extraction, deep links, `:00`-sec/RTC drift, nearest-minute rounding, astronomy, device-timezone initial city, Auto RTC Sync (≥2s), widget theme sync & live countdown, Watch Passport, Smart Auto-Connect, and Demo Mode regression tests (**32 tests**) |
 | `mobile/ios/Flutter/Debug.xcconfig` / `Release.xcconfig` | `TARGETED_DEVICE_FAMILY = 1`, default Bundle ID, and optional `#include? "LocalSigning.xcconfig"` (keeps personal signing cleanly gitignored) |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ Privacy Manifest (zero tracking/collection, `UserDefaults` `CA92.1`, bundled into `Runner.app` via `project.pbxproj`) |
 | `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Localized iOS Bluetooth / Microphone / Speech Recognition permission prompts (6 languages, bundled into `Runner.app` via `PBXVariantGroup`) |
@@ -351,9 +351,9 @@ flowchart LR
 | `.github/workflows/auto-close-prs.yml` / `.github/PULL_REQUEST_TEMPLATE.md` | Auto-closes external PRs (excluding owner & `dependabot[bot]`) with a polite redirect to Issues |
 | `.github/dependabot.yml` / `.github/FUNDING.yml` | Weekly dependency security updates (`github-actions` / `pub`) and GitHub Sponsors config |
 | `SECURITY.md` | Vulnerability disclosure policy and security design summary |
-| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | Bilingual luxury marketing LP (JSON-LD, `robots.txt`, `sitemap.xml`, 24s v1.1.0 product video, 6-screenshot gallery, Widget/Astronomy showcase) |
-| `docs/appstore-screenshots/01..06.png` / `docs/APP_STORE_LAUNCH_KIT.md` | 6 App Store Connect 6.9" PNG screenshots (1320×2868 — Dynamic Island, Astronomy/Moon Face, Widgets, Voice-First, GMT/RTC, 3 Fumé Themes) + submission copy & launch templates |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` / `docs/v1.1-widget-live-activity.svg` / `docs/v1.1-antique-moon-face.svg` | System architecture, UI/UX design system, BLE onboarding/Demo Mode flow, **`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon diagram, and Antique Moon Face 4-expression diagram** |
+| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | Bilingual luxury marketing LP (JSON-LD, `robots.txt`, `sitemap.xml`, 26s v1.1.1 product film, 8-screenshot gallery, Watch Passport / Smart Companion / Widget / Astronomy showcase) |
+| `docs/appstore-screenshots-v1.1.1/01..08.png` / `docs/APP_STORE_LAUNCH_KIT.md` | 8 App Store Connect 6.9" PNG screenshots (1320×2868 — Dynamic Island, 3D Watch Passport, Astronomy/Moon Face, Widgets, Voice-First, Smart Companion, GMT/RTC, 3 Fumé Themes) + submission copy & launch templates |
+| `docs/v1.1.1-watch-passport.svg` / `docs/v1.1.1-smart-companion.svg` / `docs/v1.1-widget-live-activity.svg` / `docs/v1.1-antique-moon-face.svg` / `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | **`v1.1.1` 3D Watch Passport & Smart Companion diagrams**, `v1.1.0` WidgetKit / Dynamic Island / Solar Horizon & Antique Moon Face 4-expression diagrams, system architecture, UI/UX design system, and BLE onboarding flow |
 
 > **Strict Privacy Rule**: Local files (`config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, **`mobile/ios/Flutter/LocalSigning.xcconfig`**) are `.gitignore`d. **NEVER commit personal `m1_user_id`, watch MAC/suffix, personal Railway URL, or personal Apple Team ID / Bundle ID** (always put iOS local signing in `LocalSigning.xcconfig`, never in `project.pbxproj`).
 

@@ -14,7 +14,7 @@
 <!-- Quick Navigation Menu -->
 | ドキュメント | ページ内メニュー | リソース & リリース |
 | :--- | :--- | :--- |
-| [日本語 README](./README.md) · [English](./README.en.md) | [v1.1.1 新機能ハイライト](#whats-new-in-v111--開くだけで繋がり旅と精度を見守るスマートコンパニオン) · [v1.1.0 ハイライト](#whats-new-in-v110--腕元の高級時計を-iphone-全体へ拡張) | [紹介ページ & 24秒デモ動画 (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [App Store](https://apps.apple.com/app/id6850928474) |
+| [日本語 README](./README.md) · [English](./README.en.md) | [v1.1.1 新機能ハイライト](#whats-new-in-v111--開くだけで繋がり旅と精度を見守るスマートコンパニオン) · [v1.1.0 ハイライト](#whats-new-in-v110--腕元の高級時計を-iphone-全体へ拡張) | [紹介ページ & 26秒デモ動画 (LP)](https://kaz-okuhata.github.io/offgrid-plus/) · [App Store](https://apps.apple.com/app/id6850928474) |
 | [サポート / FAQ](./SUPPORT.md) · [プライバシー](./PRIVACY.md) | [オンデバイス自然語](#オンデバイス自然語コマンドガイドaiapiキー不要完全オフライン) · [使い方 & ゲストモード](#使い方エンドユーザー向け) | [Web 版 (`web/`)](./web) · [モバイル版 (`mobile/`)](./mobile) |
 | [ライセンス (AGPL-3.0)](./LICENSE) | [システム構成](#システム構成図) · [ファイルマップ](#リポジトリ構成全ファイルマップ) · [引き継ぎ仕様](#ai-エージェント開発者向け-100-引き継ぎ技術仕様) | [図解 (`docs/`)](./docs) · [Releases (APK)](https://github.com/kaz-okuhata/offgrid-plus/releases) |
 
@@ -25,7 +25,7 @@
 <p align="center">
   <a href="https://apps.apple.com/app/id6850928474"><strong> App Store でダウンロード</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://kaz-okuhata.github.io/offgrid-plus/"><strong>紹介ページ &amp; 24秒デモ動画を見る</strong></a>
+  <a href="https://kaz-okuhata.github.io/offgrid-plus/"><strong>紹介ページ &amp; 26秒デモ動画を見る</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest"><strong>Android 版 APK</strong></a>
 </p>
@@ -346,7 +346,7 @@ flowchart LR
 | `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode ローカル課金テスト用 StoreKit Configuration（USD `$2.99` / `$7.99` / `$14.99`） |
 | `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `SpeechRecognizer` による `moser/voice` 実装。認識はアプリ内で行い、途中経過と音量を `onPartial` / `onLevel` で返す。Watch Passport の PNG は `FileProvider` 経由でシステムの共有シートへ渡す。Tip Jar は `offgrid/tipjar` |
 | `mobile/android/app/src/main/kotlin/.../TipJarBilling.kt` | Google Play Billing の消耗型 Tip Jar（`offgrid_tip_coffee` / `offgrid_tip_lunch` / `offgrid_tip_patron`）。購入後に consume して再購入できるようにする |
-| `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・Deep Link・`:00`秒＆RTCズレ補正・四捨五入・天文計算・**端末タイムゾーン初期都市**・**自動時刻同期（±2秒以上）**・**テーマ連動＆ライブカウントダウン**・デモモード回帰テスト（**全18テスト**） |
+| `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・Deep Link・`:00`秒＆RTCズレ補正・四捨五入・天文計算・端末タイムゾーン初期都市・自動時刻同期（±2秒以上）・テーマ連動＆ライブカウントダウン・Watch Passport・Smart Auto-Connect・デモモード回帰テスト（**全32テスト**） |
 | `mobile/ios/Flutter/Debug.xcconfig` / `Release.xcconfig` | `TARGETED_DEVICE_FAMILY = 1`・デフォルト Bundle ID 設定＋`#include? "LocalSigning.xcconfig"`（個人署名は `.gitignore` 済みローカルファイルへ完全分離） |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ 必須の Privacy Manifest（トラッキングなし・`UserDefaults` `CA92.1` 宣言、`project.pbxproj` で `Runner.app` へバンドル済み） |
 | `mobile/ios/Runner/{en,ja,fr,de,it,es}.lproj/InfoPlist.strings` | Bluetooth / マイク / 音声認識の iOS 権限ダイアログ 6言語ローカライズ（`project.pbxproj` の `PBXVariantGroup` で `Runner.app` へバンドル済み） |
@@ -360,9 +360,9 @@ flowchart LR
 | `.github/workflows/auto-close-prs.yml` / `.github/PULL_REQUEST_TEMPLATE.md` | オーナー＆`dependabot[bot]` 以外の外部 PR を案内コメント付きで自動クローズ |
 | `.github/dependabot.yml` / `.github/FUNDING.yml` | 週次依存脆弱性チェック（GitHub Actions / Flutter pub）および GitHub Sponsors 設定 |
 | `SECURITY.md` | Public リポジトリ向け脆弱性報告ポリシー・セキュリティ設計要約 |
-| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | 日英切替対応ランディングページ（JSON-LD / `robots.txt` / `sitemap.xml` / 24秒動画 / 6枚スクリーンショットギャラリー / v1.1.0 天文・ウィジェット図解付き） |
-| `docs/appstore-screenshots/01..06.png` / `docs/APP_STORE_LAUNCH_KIT.md` | App Store Connect 提出用 6.9インチ PNG 6枚（1320×2868・Dynamic Island / 天文月齢 / ウィジェット / 音声 / GMT / 3テーマ）＆申請メタデータ・SNS ローンチキット |
-| `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` / `docs/v1.1-widget-live-activity.svg` / `docs/v1.1-antique-moon-face.svg` | システム構成図・UI/UX デザインシステム・BLE オンボーディング＆デモモード図解・**`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon 図解・アンティーク・ムーンフェイス月齢4表情図解** |
+| `docs/index.html` / `docs/demo.mp4` / `docs/og-card.png` / `docs/icon.svg` | 日英切替対応ランディングページ（JSON-LD / `robots.txt` / `sitemap.xml` / 26秒 v1.1.1 動画 / 8枚スクリーンショットギャラリー / v1.1.1 Watch Passport・Smart Companion・天文・ウィジェット図解付き） |
+| `docs/appstore-screenshots-v1.1.1/01..08.png` / `docs/APP_STORE_LAUNCH_KIT.md` | App Store Connect 提出用 6.9インチ PNG 8枚（1320×2868・Dynamic Island / 3D Watch Passport / 天文月齢 / ウィジェット / 音声 / Smart Companion / GMT / 3テーマ）＆申請メタデータ・SNS ローンチキット |
+| `docs/v1.1.1-watch-passport.svg` / `docs/v1.1.1-smart-companion.svg` / `docs/v1.1-widget-live-activity.svg` / `docs/v1.1-antique-moon-face.svg` / `docs/architecture.svg` / `docs/ui-overview.svg` / `docs/onboarding-demo-flow.svg` | **`v1.1.1` 3D Watch Passport＆Smart Companion 図解**、`v1.1.0` WidgetKit / Dynamic Island / Solar Horizon・アンティーク月齢 4 表情図解、システム構成図・UI/UX デザインシステム・BLE オンボーディング図解 |
 | `README.md` / `README.en.md` | 日本語 / 英語 100% 引き継ぎドキュメント |
 
 > **プライバシー厳守ルール**: `config.json`, `ble_scan.json`, `gatt_dump.json`, `*.py`, **`mobile/ios/Flutter/LocalSigning.xcconfig`** は `.gitignore` 済み。**個人の `m1_user_id`、時計 MAC アドレス／末尾4桁、個人 Railway URL、および個人 Apple Team ID / Bundle ID は絶対に Git にコミットしないこと**（iOS 実機署名は必ず `LocalSigning.xcconfig` に記載し、`project.pbxproj` を汚さないこと）。
