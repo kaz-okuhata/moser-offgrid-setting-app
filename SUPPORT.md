@@ -54,7 +54,7 @@
 
 ### Q8. アプリ内 Tip Jar（開発者応援）を使わなくても全機能使えますか？返金方法は？
 - はい、**課金なしで全機能が 100% 無料・広告なし**でご利用いただけます。Tip Jar は完全に任意の応援チップ（消耗型 IAP）です。
-- 誤って購入された場合などの返金手続きは、Apple の公式窓口 [reportaproblem.apple.com](https://reportaproblem.apple.com/) から申請してください（決済はすべて Apple が管理しています）。
+- 誤って購入された場合などの返金手続きは、iPhone では Apple の公式窓口 [reportaproblem.apple.com](https://reportaproblem.apple.com/)、Android では [Google Play の払い戻し](https://support.google.com/googleplay/answer/2479637) から申請してください。決済は各ストアが管理しています。
 
 ---
 
@@ -87,7 +87,7 @@ Welcome to the official support page for **Off-Grid+** (Unofficial Calibre D10 /
 - **Why doesn't a "+3 min" alarm start at exactly 3:00? Is this a bug?**: **No—this is intentional so your countdown matches the watch's exact ring second.** The Calibre D10 watch stores alarms at hour/minute resolution only and always rings at `:00` seconds (no hardware second-level timer). Off-Grid+ rounds current seconds to the nearest minute (`00–29s` rounds down; `30–59s` rounds up `+1 min`), keeping the actual wait within **±30 seconds** (`2m 31s – 3m 30s` for `+3m`). Example: setting `+3m` at `12:00:10` schedules `12:03:00` (2m 50s wait); at `12:00:40` it schedules `12:04:00` (3m 20s wait). Dynamic Island and the in-app Live Countdown Card sync directly to that exact `:00`-second watch ring time.
 - **BYOK AI API Key Privacy**: Stored encrypted in iOS Keychain / Android Keystore (write-only; never revealed again). Command text goes directly from your device to your chosen AI provider, never to the developer.
 - **Switching Watches**: Go to **Settings → Switch Watch** to forget the remembered watch and scan again (multi-watch pickers show `#XXXX` and sort by proximity).
-- **In-App Tip Jar & Refunds**: Every feature of Off-Grid+ is **100% free** with no ads or subscriptions. The iOS Tip Jar is strictly optional. Because all payments are processed by Apple, any refund requests must be submitted through [reportaproblem.apple.com](https://reportaproblem.apple.com/).
+- **In-App Tip Jar & Refunds**: Every feature of Off-Grid+ is **100% free** with no ads or subscriptions. The Tip Jar is strictly optional on iPhone and Android. iPhone payments are processed by Apple, so refund requests go through [reportaproblem.apple.com](https://reportaproblem.apple.com/). Android payments are processed by Google Play, so refund requests go through [Google Play refunds](https://support.google.com/googleplay/answer/2479637).
 
 ### Contact & Links
 - **Report an Issue / Ask a Question**: https://github.com/kaz-okuhata/offgrid-plus/issues

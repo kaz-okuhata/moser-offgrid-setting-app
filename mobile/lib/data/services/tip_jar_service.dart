@@ -36,7 +36,10 @@ class TipJarService {
     TipTier(id: patronId, defaultUsdPrice: r'$14.99', storePrice: null),
   ];
 
-  bool get isSupportedPlatform => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  bool get isSupportedPlatform =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android);
 
   Future<({List<TipTier> tiers, bool storeLoaded})> loadTiers() async {
     if (!isSupportedPlatform) {

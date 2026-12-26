@@ -467,12 +467,12 @@ class _HomeScreenState extends State<HomeScreen>
                     ? '• 開発者によるデータ収集・トラッキング・広告は一切ありません。\n'
                         '• 設定・履歴・API キーはすべて端末内（Keychain / Keystore）にのみ保存されます。\n'
                         '• AI アシスタントを有効にした場合、入力した指示テキストのみが選択した AI プロバイダー（OpenAI / Gemini / Claude / Custom）へ直接送信されます。\n'
-                        '• 任意のアプリ内 Tip Jar 決済は Apple App Store 経由で処理され、開発者が決済情報を受け取ることはありません。\n'
+                        '• 任意のアプリ内 Tip Jar 決済は App Store または Google Play 経由で処理され、開発者が決済情報を受け取ることはありません。\n'
                         '• 本アプリは個人開発の非公式アプリ（AGPL-3.0 ライセンス・無保証）であり、時計メーカーとは一切関係ありません。'
                     : '• Zero developer data collection, analytics, or tracking.\n'
                         '• All preferences and API keys are stored strictly on-device (Keychain / Keystore).\n'
                         '• When BYOK AI is enabled, only your command text is sent directly to your chosen AI provider (OpenAI / Gemini / Claude / Custom).\n'
-                        '• Optional In-App Tip Jar payments are processed exclusively by Apple through the App Store; the developer never receives payment details.\n'
+                        '• Optional In-App Tip Jar payments are processed by the App Store or Google Play; the developer never receives payment details.\n'
                         '• Unofficial personal project under the AGPL-3.0 License (AS IS), unaffiliated with any watch manufacturer.',
                 style: const TextStyle(fontSize: 12.5, color: MoserPalette.muted, height: 1.55),
               ),
@@ -990,6 +990,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildTopBar(WatchViewModel vm, AppStrings s, MoserPalette p) {
+    final reconnecting = vm.isAutoConnecting && !vm.isConnected;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -1007,13 +1008,16 @@ class _HomeScreenState extends State<HomeScreen>
           ],
         ),
         Flexible(
-          child: Container(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 240),
             decoration: BoxDecoration(
-              color: vm.isConnected ? p.accentSoft : MoserPalette.danger.withValues(alpha: 0.16),
+              color: (vm.isConnected || reconnecting)
+                  ? p.accentSoft
+                  : MoserPalette.danger.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: vm.isConnected
-                    ? p.accent.withValues(alpha: 0.48)
+                color: (vm.isConnected || reconnecting)
+                    ? p.accent.withValues(alpha: reconnecting ? 0.56 : 0.48)
                     : MoserPalette.danger.withValues(alpha: 0.62),
               ),
             ),
@@ -1030,76 +1034,100 @@ class _HomeScreenState extends State<HomeScreen>
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: 12,
-                        vertical: vm.isConnected ? 8 : 6,
+                        vertical: (vm.isConnected || reconnecting) ? 8 : 6,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: vm.isConnected ? p.accent : MoserPalette.danger,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: (vm.isConnected ? p.accent : MoserPalette.danger).withValues(alpha: 0.75),
-                                  blurRadius: 6,
-                                ),
-                              ],
+                          if (reconnecting) ...[
+                            SizedBox(
+                              width: 11,
+                              height: 11,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 1.6,
+                                color: p.accent,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          if (vm.isConnected)
+                            const SizedBox(width: 7),
                             Flexible(
                               child: Text(
-                                vm.isDemoMode ? 'DEMO' : s.watchConnected,
+                                s.reconnecting,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.6,
                                   color: p.accent,
                                 ),
                               ),
-                            )
-                          else ...[
-                            MoserIcon(
-                              MoserSvgs.ble,
-                              size: 13.5,
-                              color: MoserPalette.danger,
                             ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    s.watchDisconnected,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 8.5,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.5,
-                                      height: 1.05,
-                                      color: MoserPalette.danger.withValues(alpha: 0.9),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 1.5),
-                                  Text(
-                                    s.tapToConnect,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.1,
-                                      color: MoserPalette.text,
-                                    ),
+                          ] else ...[
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: vm.isConnected ? p.accent : MoserPalette.danger,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: (vm.isConnected ? p.accent : MoserPalette.danger).withValues(alpha: 0.75),
+                                    blurRadius: 6,
                                   ),
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 6),
+                            if (vm.isConnected)
+                              Flexible(
+                                child: Text(
+                                  vm.isDemoMode ? 'DEMO' : s.watchConnected,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.6,
+                                    color: p.accent,
+                                  ),
+                                ),
+                              )
+                            else ...[
+                              MoserIcon(
+                                MoserSvgs.ble,
+                                size: 13.5,
+                                color: MoserPalette.danger,
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      s.watchDisconnected,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 8.5,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.5,
+                                        height: 1.05,
+                                        color: MoserPalette.danger.withValues(alpha: 0.9),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 1.5),
+                                    Text(
+                                      s.tapToConnect,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        height: 1.1,
+                                        color: MoserPalette.text,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ],
                         ],
                       ),
@@ -1235,9 +1263,12 @@ class _HomeScreenState extends State<HomeScreen>
     final a1 = vm.alarms[0];
     final a2 = vm.alarms[1];
     final astro = AstronomyInfo.compute(cityName: vm.activeCity.name, cityLocalTime: dt);
+    final reconnecting = vm.isAutoConnecting && !vm.isConnected;
     final cityLabel = vm.isDemoMode
         ? '● DEMO · ${vm.activeCity.name}'
-        : (vm.isConnected ? '● ${vm.activeCity.name}' : s.disconnected);
+        : (vm.isConnected
+            ? '● ${vm.activeCity.name}'
+            : (reconnecting ? s.findingWatch : s.disconnected));
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
@@ -1276,25 +1307,50 @@ class _HomeScreenState extends State<HomeScreen>
         children: [
           Row(
             children: [
-              FumeDial(time: dt, palette: p, size: 114),
+              _BreathingDialAura(
+                active: reconnecting,
+                accent: p.accent,
+                size: 114,
+                child: FumeDial(time: dt, palette: p, size: 114),
+              ),
               const SizedBox(width: 18),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 240),
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                       decoration: BoxDecoration(
-                        color: vm.isConnected ? p.accentSoft : MoserPalette.card2,
+                        color: (vm.isConnected || reconnecting) ? p.accentSoft : MoserPalette.card2,
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: Text(
-                        cityLabel,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: vm.isConnected ? p.accent : MoserPalette.muted,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (reconnecting) ...[
+                            SizedBox(
+                              width: 9,
+                              height: 9,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 1.4,
+                                color: p.accent,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Flexible(
+                            child: Text(
+                              cityLabel,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: (vm.isConnected || reconnecting) ? p.accent : MoserPalette.muted,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -3529,6 +3585,82 @@ class _HomeScreenState extends State<HomeScreen>
           trailing,
         ],
       ),
+    );
+  }
+}
+
+class _BreathingDialAura extends StatefulWidget {
+  const _BreathingDialAura({
+    required this.active,
+    required this.accent,
+    required this.size,
+    required this.child,
+  });
+
+  final bool active;
+  final Color accent;
+  final double size;
+  final Widget child;
+
+  @override
+  State<_BreathingDialAura> createState() => _BreathingDialAuraState();
+}
+
+class _BreathingDialAuraState extends State<_BreathingDialAura>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    );
+    if (widget.active) {
+      _ctrl.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _BreathingDialAura oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !_ctrl.isAnimating) {
+      _ctrl.repeat(reverse: true);
+    } else if (!widget.active && _ctrl.isAnimating) {
+      _ctrl.stop();
+      _ctrl.value = 0.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.active) return widget.child;
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (_, child) {
+        final t = Curves.easeInOut.transform(_ctrl.value);
+        return Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: widget.accent.withValues(alpha: 0.14 + 0.28 * t),
+                blurRadius: 16 + 14 * t,
+                spreadRadius: 1 + 4 * t,
+              ),
+            ],
+          ),
+          child: child,
+        );
+      },
+      child: widget.child,
     );
   }
 }

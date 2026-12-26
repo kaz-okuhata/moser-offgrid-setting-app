@@ -8,6 +8,8 @@ class AppStrings {
     required this.watchDisconnected,
     required this.tapToConnect,
     required this.watchConnected,
+    required this.reconnecting,
+    required this.findingWatch,
     required this.reload,
     required this.disconnect,
     required this.disconnected,
@@ -175,6 +177,8 @@ class AppStrings {
   final String watchDisconnected;
   final String tapToConnect;
   final String watchConnected;
+  final String reconnecting;
+  final String findingWatch;
   final String reload;
   final String disconnect;
   final String disconnected;
@@ -563,6 +567,8 @@ class AppStrings {
       watchDisconnected: '未接続',
       tapToConnect: 'タップで接続',
       watchConnected: '接続中',
+      reconnecting: '自動接続中...',
+      findingWatch: '時計を探しています...',
       reload: '再読込',
       disconnect: '切断',
       disconnected: '● 未接続',
@@ -737,8 +743,8 @@ class AppStrings {
       tipLunch: 'ランチ',
       tipPatron: 'パトロン',
       tipThanks: '温かいご支援ありがとうございます！今後の開発の励みにします。',
-      tipPending: 'App Store で決済の承認待ちです。',
-      tipUnavailable: 'App Store 決済の準備中です（App Store 公開後に利用可能になります）。',
+      tipPending: '決済の承認待ちです。',
+      tipUnavailable: '決済の準備中です（ストア公開後に利用可能になります）。',
     ),
     'en': AppStrings(
       code: 'en',
@@ -746,6 +752,8 @@ class AppStrings {
       watchDisconnected: 'DISCONNECTED',
       tapToConnect: 'Tap to Connect',
       watchConnected: 'CONNECTED',
+      reconnecting: 'RECONNECTING...',
+      findingWatch: 'Finding watch...',
       reload: 'Refresh',
       disconnect: 'Disconnect',
       disconnected: '● Disconnected',
@@ -920,8 +928,8 @@ class AppStrings {
       tipLunch: 'Lunch',
       tipPatron: 'Patron',
       tipThanks: 'Thank you so much for supporting Off-Grid+!',
-      tipPending: 'Payment is pending approval in the App Store.',
-      tipUnavailable: 'App Store Tip Jar is being prepared and will activate upon release.',
+      tipPending: 'Payment is pending approval.',
+      tipUnavailable: 'Tip Jar is being prepared and will activate upon release.',
     ),
     'fr': AppStrings(
       code: 'fr',
@@ -929,6 +937,8 @@ class AppStrings {
       watchDisconnected: 'DÉCONNECTÉE',
       tapToConnect: 'Toucher pour connecter',
       watchConnected: 'CONNECTÉE',
+      reconnecting: 'RECONNEXION...',
+      findingWatch: 'Recherche de la montre...',
       reload: 'Lire',
       disconnect: 'Déconnecter',
       disconnected: '● Déconnecté',
@@ -1103,8 +1113,8 @@ class AppStrings {
       tipLunch: 'Déjeuner',
       tipPatron: 'Mécène',
       tipThanks: 'Merci beaucoup pour votre soutien à Off-Grid+ !',
-      tipPending: 'Paiement en attente d’approbation sur l’App Store.',
-      tipUnavailable: 'Le Tip Jar App Store est en cours de préparation.',
+      tipPending: 'Paiement en attente d’approbation.',
+      tipUnavailable: 'Le Tip Jar est en cours de préparation.',
     ),
     'de': AppStrings(
       code: 'de',
@@ -1112,6 +1122,8 @@ class AppStrings {
       watchDisconnected: 'GETRENNT',
       tapToConnect: 'Zum Verbinden tippen',
       watchConnected: 'VERBUNDEN',
+      reconnecting: 'VERBINDE...',
+      findingWatch: 'Suche Uhr...',
       reload: 'Laden',
       disconnect: 'Trennen',
       disconnected: '● Getrennt',
@@ -1286,8 +1298,8 @@ class AppStrings {
       tipLunch: 'Mittagessen',
       tipPatron: 'Förderer',
       tipThanks: 'Vielen Dank für Ihre Unterstützung von Off-Grid+!',
-      tipPending: 'Zahlung wartet im App Store auf Freigabe.',
-      tipUnavailable: 'App Store Tip Jar wird derzeit vorbereitet.',
+      tipPending: 'Zahlung wartet auf Freigabe.',
+      tipUnavailable: 'Tip Jar wird derzeit vorbereitet.',
     ),
     'it': AppStrings(
       code: 'it',
@@ -1295,6 +1307,8 @@ class AppStrings {
       watchDisconnected: 'DISCONNESSO',
       tapToConnect: 'Tocca per connettere',
       watchConnected: 'CONNESSO',
+      reconnecting: 'RICONNESSIONE...',
+      findingWatch: 'Ricerca orologio...',
       reload: 'Leggi',
       disconnect: 'Disconnetti',
       disconnected: '● Disconnesso',
@@ -1469,8 +1483,8 @@ class AppStrings {
       tipLunch: 'Pranzo',
       tipPatron: 'Sostenitore',
       tipThanks: 'Grazie mille per il tuo supporto a Off-Grid+!',
-      tipPending: 'Pagamento in attesa di approvazione su App Store.',
-      tipUnavailable: 'Il Tip Jar di App Store è in preparazione.',
+      tipPending: 'Pagamento in attesa di approvazione.',
+      tipUnavailable: 'Il Tip Jar è in preparazione.',
     ),
     'es': AppStrings(
       code: 'es',
@@ -1478,6 +1492,8 @@ class AppStrings {
       watchDisconnected: 'DESCONECTADO',
       tapToConnect: 'Toca para conectar',
       watchConnected: 'CONECTADO',
+      reconnecting: 'RECONECTANDO...',
+      findingWatch: 'Buscando reloj...',
       reload: 'Leer',
       disconnect: 'Desconectar',
       disconnected: '● Desconectado',
@@ -1652,8 +1668,8 @@ class AppStrings {
       tipLunch: 'Almuerzo',
       tipPatron: 'Mecenas',
       tipThanks: '¡Muchas gracias por apoyar a Off-Grid+!',
-      tipPending: 'El pago está pendiente de aprobación en la App Store.',
-      tipUnavailable: 'El Tip Jar de la App Store está en preparación.',
+      tipPending: 'El pago está pendiente de aprobación.',
+      tipUnavailable: 'El Tip Jar está en preparación.',
     ),
   };
 }

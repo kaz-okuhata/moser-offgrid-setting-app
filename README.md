@@ -75,7 +75,7 @@ iOS・Android は同じ Flutter コードベース（`1.1.1+1`）で **アプリ
 | **NOAA 太陽軌道・季節星座 & アンティーク・ムーンフェイス** | ✅ | ✅ | — | 全 37 都市完全オフライン計算（アプリ本体は iOS/Android 完全同一） |
 | **Dynamic Island & ロック画面 Live Activity** | ✅ | — | — | iOS `ActivityKit` 固有機能（Android はアプリ内ライブカウントダウン＋端末通知で対応） |
 | **Home / Lock Screen ウィジェット（`↻` 即時同期）** | ✅ | — | — | iOS `WidgetKit` 固有機能（Android ウィジェットは未実装） |
-| **アプリ内 Tip Jar（ドネーション）** | ✅ | — | — | iOS StoreKit 2 消耗型 IAP のみ（Android / Web は外部リンク・GitHub Sponsors） |
+| **アプリ内 Tip Jar（ドネーション）** | ✅ | ✅ | — | iOS は StoreKit 2、Android は Google Play Billing の消耗型 IAP。Web は GitHub Sponsors |
 
 ---
 
@@ -323,11 +323,11 @@ flowchart LR
 | `mobile/lib/data/services/moser_ble_service.dart` | `flutter_blue_plus` ドライバ（`BluetoothAdapterState.on` 待機、`systemDevices` 確認、名前/Manufacturer ID `0x61C2`/Service UUID 3重マッチ、再接続時 Char バインド保証、正秒境界 RTC 同期、`0x180A` 端末情報読み取り） |
 | `mobile/lib/data/services/ai_watch_parser_service.dart` | BYOK マルチプロバイダー AI パーサー（OpenAI / Gemini / Claude / Custom、`AiModelOption` プルダウン定義、`temperature` 非送信） |
 | `mobile/lib/data/services/voice_input_service.dart` | 依存ゼロのネイティブ音声認識ブリッジ（`MethodChannel('moser/voice')`、`onPartial` リアルタイム文字起こし＋`onLevel` 音量 RMS 配信） |
-| `mobile/lib/data/services/tip_jar_service.dart` | 依存ゼロの iOS StoreKit 2 消耗型 Tip Jar ブリッジ（`MethodChannel('offgrid/tipjar')`、USD `$2.99` / `$7.99` / `$14.99` 基準） |
+| `mobile/lib/data/services/tip_jar_service.dart` | 依存ゼロの消耗型 Tip Jar ブリッジ（`MethodChannel('offgrid/tipjar')`、iOS StoreKit 2 / Android Play Billing、USD `$2.99` / `$7.99` / `$14.99` 基準） |
 | `mobile/lib/data/services/local_prefs_service.dart` | `SharedPreferences`（設定・履歴・1回だけアラーム自動OFFメタ）＋ `flutter_secure_storage: ^11.2.0`（Keychain/Keystore 暗号化 API キー保存） |
 | `mobile/lib/ui/features/home/view_models/watch_view_model.dart` | 全状態管理（未接続時自動接続＋全状態ハイドレーション、即時反映トグル＋失敗時ロールバック、1回だけ Alarm 2 次回接続自動 OFF、音声・AI 履歴） |
 | `mobile/lib/ui/features/home/views/home_screen.dart` | 5タブ画面本体（`PageView.builder` 左右スワイプ＋タブタップ即時 `jumpToPage`、各タブ独立 `ScrollController`、カスタムダークグラス・モーザートグル、ロック表示/編集モードの API キー & `m1_user_id`、手動時刻同期は設定タブへ集約） |
-| `mobile/lib/ui/features/home/views/widgets/tip_jar_card.dart` / `device_info_card.dart` | 設定タブ用の独立ウィジェット（StoreKit 2 実価格取得時のみ表示する Tip Jar カード・BLE `0x180A` 端末情報カード） |
+| `mobile/lib/ui/features/home/views/widgets/tip_jar_card.dart` / `device_info_card.dart` | 設定タブ用の独立ウィジェット（ストア実価格取得時のみ表示する Tip Jar カード・BLE `0x180A` 端末情報カード） |
 | `mobile/lib/ui/core/fume_dial.dart` | 実機 Off-Grid 再現 `CustomPainter` 文字盤（12本丸バトン・ダブル12・筆記体ロゴ・段差シリンジ針・同心円ハブ） |
 | `mobile/lib/ui/core/horological_slider.dart` | 36目盛り精密クロノグラフ・ホロジカルゲージスライダー（リュウズ型金属ノブ＋ハプティクス） |
 | `mobile/lib/ui/core/voice_wave.dart` | **(`v1.1.0` 刷新)** 60fps 高感度 RMS 連動・純粋音波リップル（極細5重同心円）＋2重即時 RMS 振動ハロー＋24目盛り極細コンパスリング（中央マイクアイコンなし・ボイスステージ高さ `110px` / デフォルト `92px`・感度ブースト `((raw - 0.07) / 0.52)^0.72`） |
@@ -344,7 +344,8 @@ flowchart LR
 | `mobile/ios/Runner/SceneDelegate.swift` | **(`v1.1.0`)** Deep Link（`offgridplus://`）受信、フォアグラウンド復帰時の期限切れ Live Activity 清掃、`sceneWillResignActive` での遅延ウィジェット同期フラッシュ |
 | `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` リアルタイム RMS 計測、StoreKit 2 消耗型 Tip Jar（`offgrid/tipjar`）、**WidgetKit 省予算同期＆ActivityKit 制御（`offgrid/widget`）** ネイティブ実装 |
 | `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode ローカル課金テスト用 StoreKit Configuration（USD `$2.99` / `$7.99` / `$14.99`） |
-| `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `SpeechRecognizer` による `moser/voice` 実装。認識はアプリ内で行い、途中経過と音量を `onPartial` / `onLevel` で返す。Watch Passport の PNG は `FileProvider` 経由でシステムの共有シートへ渡す |
+| `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `SpeechRecognizer` による `moser/voice` 実装。認識はアプリ内で行い、途中経過と音量を `onPartial` / `onLevel` で返す。Watch Passport の PNG は `FileProvider` 経由でシステムの共有シートへ渡す。Tip Jar は `offgrid/tipjar` |
+| `mobile/android/app/src/main/kotlin/.../TipJarBilling.kt` | Google Play Billing の消耗型 Tip Jar（`offgrid_tip_coffee` / `offgrid_tip_lunch` / `offgrid_tip_patron`）。購入後に consume して再購入できるようにする |
 | `mobile/test/widget_test.dart` | プロトコル・BYOK AI・6言語・`#XXXX` 抽出・Deep Link・`:00`秒＆RTCズレ補正・四捨五入・天文計算・**端末タイムゾーン初期都市**・**自動時刻同期（±2秒以上）**・**テーマ連動＆ライブカウントダウン**・デモモード回帰テスト（**全18テスト**） |
 | `mobile/ios/Flutter/Debug.xcconfig` / `Release.xcconfig` | `TARGETED_DEVICE_FAMILY = 1`・デフォルト Bundle ID 設定＋`#include? "LocalSigning.xcconfig"`（個人署名は `.gitignore` 済みローカルファイルへ完全分離） |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ 必須の Privacy Manifest（トラッキングなし・`UserDefaults` `CA92.1` 宣言、`project.pbxproj` で `Runner.app` へバンドル済み） |
@@ -448,7 +449,7 @@ sequenceDiagram
      - タブ切替に `AnimatedSwitcher` を使わないこと（高さ違いによる残像・ガタつき防止）。
      - API キーは Write-Only（保存後は一切再表示不可）、Custom AI エンドポイントは `https://` 必須（ローカル開発用の `http://localhost` / `http://127.0.0.1` のみ例外）、`m1_user_id` はロック表示＋編集ボタン展開を維持すること。
      - BLE `0x180A` の `Serial`（`0x2A25`）は実機でハードウェア番号と同じ値が返るため、Watch Device Info では非表示を維持すること。
-     - **App Store 審査 & セキュリティ対応**：`PrivacyInfo.xcprivacy`（`Runner.app` バンドル済み）、`ITSAppUsesNonExemptEncryption = false`、`TARGETED_DEVICE_FAMILY = 1`（iPhone 専用）、縦画面固定（Portrait のみ）、6言語 `InfoPlist.strings`（`Runner.app` バンドル済み）、`PRIVACY.md`、`SUPPORT.md`、`SECURITY.md`、iOS Keychain `first_unlock_this_device`、Android `allowBackup="false"` & `usesCleartextTraffic="false"`、Tip Jar は StoreKit 実価格取得時のみ表示、ダーク `LaunchScreen.storyboard`、仮想時計 **Demo Mode（`Calibre D10 (Demo)`）**、BLE `connectionState` 自動切断検知、UI 文言の第三者商標非使用を維持すること。
+     - **App Store 審査 & セキュリティ対応**：`PrivacyInfo.xcprivacy`（`Runner.app` バンドル済み）、`ITSAppUsesNonExemptEncryption = false`、`TARGETED_DEVICE_FAMILY = 1`（iPhone 専用）、縦画面固定（Portrait のみ）、6言語 `InfoPlist.strings`（`Runner.app` バンドル済み）、`PRIVACY.md`、`SUPPORT.md`、`SECURITY.md`、iOS Keychain `first_unlock_this_device`、Android `allowBackup="false"` & `usesCleartextTraffic="false"`、Tip Jar はストア実価格取得時のみ表示、ダーク `LaunchScreen.storyboard`、仮想時計 **Demo Mode（`Calibre D10 (Demo)`）**、BLE `connectionState` 自動切断検知、UI 文言の第三者商標非使用を維持すること。
      - `web/index.html` 更新時は必ず `web/sw.js` の `CACHE_NAME` をインクリメントすること。
 7. **【`v1.1.0` 必須不変条件】WidgetKit / Live Activity / 天文コンプリケーション引き継ぎ仕様**
    - **App Group ID の完全分離（個人情報保護）**: `OFFGRID_APP_GROUP_ID` は `Debug.xcconfig` / `Release.xcconfig` にプレースホルダ（`group.com.offgridplus.app`）のみ置き、個人用 App Group ID は必ず `.gitignore` 済みの `mobile/ios/Flutter/LocalSigning.xcconfig` に記載すること。`Runner.entitlements` と `OffGridWidgetExtension.entitlements` の双方で `$(OFFGRID_APP_GROUP_ID)` を参照する。`PrivacyInfo.xcprivacy` には App Group `UserDefaults` 用に `1C8F.1` を宣言済み。
@@ -560,7 +561,7 @@ xcrun devicectl device install app --device <YOUR_IPHONE_UDID> \
 
 ---
 
-## ドネーションウェア & App Store 審査（Tip Jar）
+## ドネーションウェア & ストア審査（Tip Jar）
 
 Off-Grid+ は**全機能完全無料・広告なし・サブスクリプションなし**のドネーションウェアです。
 
@@ -568,6 +569,7 @@ Off-Grid+ は**全機能完全無料・広告なし・サブスクリプショ�
   - `offgrid_tip_coffee` — `$2.99 USD`（Coffee）
   - `offgrid_tip_lunch` — `$7.99 USD`（Lunch）
   - `offgrid_tip_patron` — `$14.99 USD`（Watchmaker Patron）
+- **Android アプリ内（Google Play Billing 消耗型）**：同じ 3 つの Product ID を Play Console の one-time product として登録します。価格が取れたときだけ設定画面に Tip Jar を出します。アプリ内に外部決済リンクは置きません。
 - **GitHub / LP**：[`.github/FUNDING.yml`](./.github/FUNDING.yml) および [docs/index.html](./docs/index.html) にて GitHub Sponsors（および任意の Buy Me a Coffee / Ko-fi）へ対応。
 
 ---

@@ -15,9 +15,11 @@ import java.io.File
 class MainActivity : FlutterActivity() {
     private val voiceChannelName = "moser/voice"
     private val widgetChannelName = "offgrid/widget"
+    private val tipJarChannelName = "offgrid/tipjar"
     private val notificationPermissionCode = 7413
     private var pendingPermissionResult: MethodChannel.Result? = null
     private var voiceInput: VoiceInput? = null
+    private var tipJarBilling: TipJarBilling? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -66,6 +68,28 @@ class MainActivity : FlutterActivity() {
                         val bytes = call.argument<ByteArray>("bytes")
                         val filename = call.argument<String>("filename") ?: "offgrid-journey.png"
                         result.success(shareImage(bytes, filename))
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        val tipJar = TipJarBilling(this)
+        tipJarBilling = tipJar
+        tipJar.start()
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, tipJarChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "fetchProducts" -> {
+                        val ids = (call.argument<List<Any?>>("ids") ?: emptyList())
+                            .mapNotNull { it?.toString()?.takeIf(String::isNotEmpty) }
+                        tipJar.fetchProducts(ids, result)
+                    }
+                    "purchase" -> {
+                        val productId = call.argument<String>("id").orEmpty()
+                        if (productId.isEmpty()) {
+                            result.error("INVALID_ARG", "Missing product id", null)
+                        } else {
+                            tipJar.purchase(productId, result)
+                        }
                     }
                     else -> result.notImplemented()
                 }
@@ -133,6 +157,8 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         voiceInput?.destroy()
         voiceInput = null
+        tipJarBilling?.destroy()
+        tipJarBilling = null
         super.onDestroy()
     }
 }

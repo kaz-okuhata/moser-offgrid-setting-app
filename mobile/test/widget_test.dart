@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moser_offgrid_mobile/data/services/ai_watch_parser_service.dart';
 import 'package:moser_offgrid_mobile/data/services/local_prefs_service.dart';
 import 'package:moser_offgrid_mobile/data/services/moser_ble_service.dart';
+import 'package:moser_offgrid_mobile/data/services/tip_jar_service.dart';
 import 'package:moser_offgrid_mobile/data/services/widget_bridge_service.dart';
 import 'package:moser_offgrid_mobile/domain/models/astronomy.dart';
 import 'package:moser_offgrid_mobile/ui/features/home/view_models/watch_view_model.dart';
@@ -52,6 +53,17 @@ void main() {
       );
       expect(MoserBleService.isBluetoothOffError(Exception('Handshake timed out')), isFalse);
       expect(AppStrings.of('ja').errBluetoothOff, 'Bluetooth をオンにしてください');
+    });
+
+    test('TipJarService is available on iPhone and Android', () {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final tipJar = TipJarService();
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(tipJar.isSupportedPlatform, isTrue);
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(tipJar.isSupportedPlatform, isTrue);
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      expect(tipJar.isSupportedPlatform, isFalse);
     });
 
     test('androidReconnectSettleRemaining waits out the post-disconnect gap', () {
@@ -843,6 +855,68 @@ void main() {
     );
     expect(footer, findsOneWidget);
     expect(find.text('Off-Grid+ (Mobile) · v1.1.0'), findsNothing);
+    expect(find.text('開発者を応援する（Tip Jar）'), findsNothing);
+    expect(find.text('Support Off-Grid+ (Tip Jar)'), findsNothing);
+  });
+
+  testWidgets('Settings shows Tip Jar after store prices load', (tester) async {
+    const channel = MethodChannel('offgrid/tipjar');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'fetchProducts') {
+        return [
+          {'id': TipJarService.coffeeId, 'displayPrice': r'$2.99'},
+          {'id': TipJarService.lunchId, 'displayPrice': r'$7.99'},
+          {'id': TipJarService.patronId, 'displayPrice': r'$14.99'},
+        ];
+      }
+      if (call.method == 'purchase') return 'purchased';
+      return null;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    await tester.pumpWidget(const MoserOffGridApp());
+    await tester.pumpAndSettle();
+
+    final demoEn = find.text('Try Demo Mode');
+    final demoJa = find.text('デモモードで試す');
+    if (demoEn.evaluate().isNotEmpty) {
+      await tester.tap(demoEn);
+      await tester.pumpAndSettle();
+    } else if (demoJa.evaluate().isNotEmpty) {
+      await tester.tap(demoJa);
+      await tester.pumpAndSettle();
+    }
+
+    final settingsJa = find.text('設定');
+    final settingsEn = find.text('Settings');
+    await tester.tap(settingsJa.evaluate().isNotEmpty ? settingsJa : settingsEn);
+    await tester.pumpAndSettle();
+
+    final tipJa = find.text('開発者を応援する（Tip Jar）');
+    final tipEn = find.text('Support Off-Grid+ (Tip Jar)');
+    final tipTitle = tipJa.evaluate().isNotEmpty ? tipJa : tipEn;
+    await tester.scrollUntilVisible(
+      tipTitle,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(tipTitle, findsOneWidget);
+    expect(find.text(r'$2.99'), findsOneWidget);
+    expect(find.text(r'$7.99'), findsOneWidget);
+    expect(find.text(r'$14.99'), findsOneWidget);
+
+    await tester.tap(find.text(r'$2.99'));
+    await tester.pumpAndSettle();
+    final thanksJa = find.text('温かいご支援ありがとうございます！今後の開発の励みにします。');
+    final thanksEn = find.text('Thank you so much for supporting Off-Grid+!');
+    expect(
+      thanksJa.evaluate().isNotEmpty || thanksEn.evaluate().isNotEmpty,
+      isTrue,
+    );
   });
 
   testWidgets('Watch Passport manual Add Trip saves and shows the journey', (tester) async {

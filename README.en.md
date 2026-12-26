@@ -75,7 +75,7 @@ iOS and Android share the exact same Flutter codebase (`v1.1.1+1`), delivering *
 | **NOAA Solar Horizon, Constellations & Moon Face** | ✅ | ✅ | — | 100% offline across all 37 Moser cities (identical in-app rendering on iOS & Android) |
 | **Dynamic Island & Lock Screen Live Activity** | ✅ | — | — | iOS `ActivityKit` exclusive (Android uses in-app live countdown + phone notification) |
 | **Home & Lock Screen Widgets (`↻` Sync)** | ✅ | — | — | iOS `WidgetKit` exclusive (Android home widgets not yet implemented) |
-| **In-App Tip Jar (Donationware)** | ✅ | — | — | iOS StoreKit 2 Consumable IAP (Android/Web via GitHub Sponsors) |
+| **In-App Tip Jar (Donationware)** | ✅ | ✅ | — | iOS StoreKit 2 and Android Google Play Billing consumable IAP (Web via GitHub Sponsors) |
 
 ---
 
@@ -314,11 +314,11 @@ flowchart LR
 | `mobile/lib/data/services/moser_ble_service.dart` | `flutter_blue_plus` driver (awaits `BluetoothAdapterState.on`, checks `systemDevices`, 3-way scan matching, reconnect char binding guard, whole-second boundary RTC sync, `0x180A` device info reader) |
 | `mobile/lib/data/services/ai_watch_parser_service.dart` | BYOK Multi-Provider AI parser (OpenAI / Gemini / Claude / Custom, curated `AiModelOption` dropdowns, omits `temperature`) |
 | `mobile/lib/data/services/voice_input_service.dart` | Zero-dependency native voice bridge (`MethodChannel('moser/voice')`, live `onPartial` + `onLevel` RMS callbacks) |
-| `mobile/lib/data/services/tip_jar_service.dart` | Zero-dependency iOS StoreKit 2 consumable Tip Jar bridge (`MethodChannel('offgrid/tipjar')`, USD `$2.99` / `$7.99` / `$14.99`) |
+| `mobile/lib/data/services/tip_jar_service.dart` | Zero-dependency consumable Tip Jar bridge (`MethodChannel('offgrid/tipjar')`, iOS StoreKit 2 / Android Play Billing, USD `$2.99` / `$7.99` / `$14.99`) |
 | `mobile/lib/data/services/local_prefs_service.dart` | `SharedPreferences` + `flutter_secure_storage: ^11.2.0` (Keychain/Keystore encrypted API key storage) |
 | `mobile/lib/ui/features/home/view_models/watch_view_model.dart` | Full state management (auto-connect full hydration, optimistic toggle with error rollback, expired one-shot Alarm 2 auto-OFF, voice & AI history) |
 | `mobile/lib/ui/features/home/views/home_screen.dart` | 5-tab UI (`PageView.builder` horizontal swipe + instant `jumpToPage` tap switching, per-tab `ScrollController`s, custom dark-glass Moser toggle, locked view/edit API key & `m1_user_id`, manual Sync Time consolidated into Settings) |
-| `mobile/lib/ui/features/home/views/widgets/tip_jar_card.dart` / `device_info_card.dart` | Modular Settings cards (StoreKit 2 Tip Jar hidden when offline/unavailable, BLE `0x180A` Device Info card) |
+| `mobile/lib/ui/features/home/views/widgets/tip_jar_card.dart` / `device_info_card.dart` | Modular Settings cards (Tip Jar hidden until store prices load, BLE `0x180A` Device Info card) |
 | `mobile/lib/ui/core/fume_dial.dart` | Authentic Off-Grid `CustomPainter` dial (12 pill batons, double 12, script logo, stepped syringe hands, concentric hub) |
 | `mobile/lib/ui/core/horological_slider.dart` | 36-tick horological precision gauge slider (metallic crown knob + haptics) |
 | `mobile/lib/ui/core/voice_wave.dart` | **(`v1.1.0` Redesigned)** 60fps high-sensitivity pure acoustic ripple visualizer — 5 fine concentric ripple rings + dual counter-rotating instantaneous RMS harmonic halos + 24-tick horological compass ring (no center mic icon, `110px` in Voice Stage / `92px` default, perceptual boost `((raw - 0.07) / 0.52)^0.72`) |
@@ -335,7 +335,8 @@ flowchart LR
 | `mobile/ios/Runner/SceneDelegate.swift` | **(`v1.1.0`)** `offgridplus://` deep link routing, expired Live Activity cleanup on foreground resume, and deferred widget reload flush on `sceneWillResignActive` |
 | `mobile/ios/Runner/AppDelegate.swift` | iOS `SFSpeechRecognizer` + `AVAudioEngine` live RMS metering, StoreKit 2 Tip Jar (`offgrid/tipjar`), and **budget-safe WidgetKit / ActivityKit bridge (`offgrid/widget`)** |
 | `mobile/ios/Runner/OffGridTipJar.storekit` | Xcode local StoreKit 2 test configuration (USD `$2.99` / `$7.99` / `$14.99`) |
-| `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `SpeechRecognizer` implementation of `moser/voice`. Recognition stays in-app and streams partial text plus level through `onPartial` / `onLevel`. Watch Passport PNG share goes through `FileProvider` to the system share sheet |
+| `mobile/android/app/src/main/kotlin/.../MainActivity.kt` | Android `SpeechRecognizer` implementation of `moser/voice`. Recognition stays in-app and streams partial text plus level through `onPartial` / `onLevel`. Watch Passport PNG share goes through `FileProvider` to the system share sheet. Tip Jar uses `offgrid/tipjar` |
+| `mobile/android/app/src/main/kotlin/.../TipJarBilling.kt` | Google Play Billing consumable Tip Jar (`offgrid_tip_coffee` / `offgrid_tip_lunch` / `offgrid_tip_patron`). Purchases are consumed so the same tip can be sent again |
 | `mobile/test/widget_test.dart` | Protocol, BYOK AI, 6-language, `#XXXX` extraction, deep links, `:00`-sec/RTC drift, nearest-minute rounding, astronomy, **device-timezone initial city**, **Auto RTC Sync (≥2s)**, **widget theme sync & live countdown**, and Demo Mode regression tests (**18 tests**) |
 | `mobile/ios/Flutter/Debug.xcconfig` / `Release.xcconfig` | `TARGETED_DEVICE_FAMILY = 1`, default Bundle ID, and optional `#include? "LocalSigning.xcconfig"` (keeps personal signing cleanly gitignored) |
 | `mobile/ios/Runner/PrivacyInfo.xcprivacy` | iOS 17+ Privacy Manifest (zero tracking/collection, `UserDefaults` `CA92.1`, bundled into `Runner.app` via `project.pbxproj`) |
@@ -395,7 +396,7 @@ flowchart LR
    - Always check characteristic bindings in `connectAndAuth` even when `device.isConnected` is already true (`systemDevices`).
    - After a failed handshake, close GATT and do not reuse an unauthenticated leftover connection. Leaving it open makes every later reconnect fail until the app process is killed.
    - On Android, wait `androidReconnectSettle` after GATT close before the next connect. Handshake fails if reconnect starts within about 6 seconds of disconnect.
-   - **UI/UX, Security & App Store Review Invariants**: Keep the dial calligraphic logo as **`Off-Grid+`** and header as **`OFF-GRID+ / Calibre D10 Companion`** (IP-safe, no third-party brand names in UI strings); keep all buttons, toggles, badges, and waves unified to the **Dark Luminous Glass + Active Fumé Theme** design language; avoid `AnimatedSwitcher` on tab switches; keep API keys write-only in Keychain (`first_unlock_this_device`) / Keystore, enforce `https://` on Custom AI endpoints (except `localhost`/`127.0.0.1`), enforce Android `allowBackup="false"` & `usesCleartextTraffic="false"`, and keep `m1_user_id` behind View/Edit mode; keep BLE `0x180A` `Serial` (`0x2A25`) hidden in Watch Device Info; hide Tip Jar card when offline or StoreKit products are unavailable; maintain `PrivacyInfo.xcprivacy` & 6-language `InfoPlist.strings` bundled in `Runner.app`, `ITSAppUsesNonExemptEncryption = false`, `TARGETED_DEVICE_FAMILY = 1` (iPhone-only), Portrait-only orientation, `LocalSigning.xcconfig` separation, `PRIVACY.md`, `SUPPORT.md`, `SECURITY.md`, dark `LaunchScreen`, virtual watch **Demo Mode**, and BLE `connectionState` auto-disconnect; bump `web/sw.js` `CACHE_NAME` whenever `web/index.html` changes.
+   - **UI/UX, Security & App Store Review Invariants**: Keep the dial calligraphic logo as **`Off-Grid+`** and header as **`OFF-GRID+ / Calibre D10 Companion`** (IP-safe, no third-party brand names in UI strings); keep all buttons, toggles, badges, and waves unified to the **Dark Luminous Glass + Active Fumé Theme** design language; avoid `AnimatedSwitcher` on tab switches; keep API keys write-only in Keychain (`first_unlock_this_device`) / Keystore, enforce `https://` on Custom AI endpoints (except `localhost`/`127.0.0.1`), enforce Android `allowBackup="false"` & `usesCleartextTraffic="false"`, and keep `m1_user_id` behind View/Edit mode; keep BLE `0x180A` `Serial` (`0x2A25`) hidden in Watch Device Info; hide Tip Jar card when offline or store products are unavailable; maintain `PrivacyInfo.xcprivacy` & 6-language `InfoPlist.strings` bundled in `Runner.app`, `ITSAppUsesNonExemptEncryption = false`, `TARGETED_DEVICE_FAMILY = 1` (iPhone-only), Portrait-only orientation, `LocalSigning.xcconfig` separation, `PRIVACY.md`, `SUPPORT.md`, `SECURITY.md`, dark `LaunchScreen`, virtual watch **Demo Mode**, and BLE `connectionState` auto-disconnect; bump `web/sw.js` `CACHE_NAME` whenever `web/index.html` changes.
 7. **`v1.1.0` iOS WidgetKit, Live Activity & Ephemeris Invariants**:
    - **App Group ID Separation (Privacy)**: Keep only placeholder `OFFGRID_APP_GROUP_ID = group.com.offgridplus.app` in tracked `Debug.xcconfig` / `Release.xcconfig`; put personal App Group IDs exclusively in gitignored `mobile/ios/Flutter/LocalSigning.xcconfig`. Both `Runner.entitlements` and `OffGridWidgetExtension.entitlements` reference `$(OFFGRID_APP_GROUP_ID)`. `PrivacyInfo.xcprivacy` declares `1C8F.1` for App Group `UserDefaults`.
    - **WidgetKit Reload Synchronization (Hardware-Verified `chronod` Design)**:
@@ -505,6 +506,7 @@ Off-Grid+ is **100% free, ad-free, and subscription-free** donationware:
   - `offgrid_tip_coffee` — `$2.99 USD` (Coffee)
   - `offgrid_tip_lunch` — `$7.99 USD` (Lunch)
   - `offgrid_tip_patron` — `$14.99 USD` (Watchmaker Patron)
+- **Android In-App Tip Jar (Google Play Billing consumable)**: Register the same 3 Product IDs as one-time products in Play Console. Settings shows the Tip Jar only after store prices load. The app does not include external payment links.
 - **GitHub & Landing Page**: Configured via [`.github/FUNDING.yml`](./.github/FUNDING.yml) and [docs/index.html](./docs/index.html) for GitHub Sponsors (and optional Buy Me a Coffee / Ko-fi).
 
 ---

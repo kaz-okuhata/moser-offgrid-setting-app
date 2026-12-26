@@ -133,6 +133,7 @@ class WatchViewModel extends ChangeNotifier {
   WidgetDeepLinkAction? _pendingWidgetAction;
   int _widgetActionNonce = 0;
 
+  bool get isAutoConnecting => _autoConnecting;
   WidgetDeepLinkAction? get pendingWidgetAction => _pendingWidgetAction;
   int get widgetActionNonce => _widgetActionNonce;
 
@@ -749,6 +750,7 @@ class WatchViewModel extends ChangeNotifier {
     }
     _autoConnecting = true;
     _lastAutoConnectAttemptAt = now;
+    notifyListeners();
     try {
       final dev = await _ble.tryFastDirectDevice(_lastWatchId!);
       if (dev == null) return;
@@ -802,6 +804,7 @@ class WatchViewModel extends ChangeNotifier {
       }
     } finally {
       _autoConnecting = false;
+      notifyListeners();
     }
   }
 
