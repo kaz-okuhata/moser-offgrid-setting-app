@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Off-Grid+ v1.1.0 — Your Timepiece, Extended Across All of iPhone</title>
-  <meta name="description" content="Off-Grid+ v1.1.0 is an unofficial, 100% offline-first BLE companion app for compatible Calibre D10 / Off-Grid watches. Dynamic Island &amp; Linear Power Reserve Live Activity, Home/Lock Widgets, Offline NOAA Solar Horizon &amp; Antique Moon Face, Pure Voice-First control, and 37 GMT cities." />
+  <meta name="description" content="Off-Grid+ v1.1.0 is an unofficial, 100% offline-first companion app for compatible Calibre D10 / Off-Grid watches. Dynamic Island &amp; Linear Power Reserve, Home &amp; Lock Widgets, Offline Astronomy &amp; Antique Moon Face, and 6-language Voice Control." />
   <meta property="og:title" content="Off-Grid+ v1.1.0 — Fine Horology Across All of iPhone" />
-  <meta property="og:description" content="Dynamic Island Live Activity, Home &amp; Lock Widgets, Offline NOAA Solar Horizon, Seasonal Constellations &amp; Antique Moon Face, and 6-language Voice-First control—100% offline BLE." />
+  <meta property="og:description" content="Dynamic Island, Home &amp; Lock Widgets, Offline Astronomy &amp; Antique Moon Face, and 6-language offline Voice Control—100% free &amp; zero tracking." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://kaz-okuhata.github.io/offgrid-plus/" />
   <meta property="og:image" content="https://kaz-okuhata.github.io/offgrid-plus/og-card.png" />
@@ -14,7 +14,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Off-Grid+ v1.1.0 — Calibre D10 Companion" />
-  <meta name="twitter:description" content="Dynamic Island, Linear Power Reserve, Home/Lock Widgets, Offline NOAA Astronomy &amp; Antique Moon Face, and 6-language offline voice—100% free &amp; zero tracking." />
+  <meta name="twitter:description" content="Dynamic Island, Linear Power Reserve, Home &amp; Lock Widgets, Offline Astronomy &amp; Antique Moon Face, and 6-language offline voice—100% free &amp; zero tracking." />
   <meta name="twitter:image" content="https://kaz-okuhata.github.io/offgrid-plus/og-card.png" />
   <link rel="canonical" href="https://kaz-okuhata.github.io/offgrid-plus/" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
@@ -33,7 +33,7 @@
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Unofficial, 100% offline-first BLE companion app for compatible Calibre D10 / Off-Grid watches. Features a 36-tick horological one-shot timer, Dynamic Island & Linear Power Reserve Live Activity, Home & Lock Screen widgets, offline NOAA Solar Horizon, seasonal constellations & 4-expression Antique Moon Face, Pure Voice-First 6-language offline control, 37 GMT cities, and ±0s RTC sync.",
+    "description": "Unofficial, 100% offline-first companion app for compatible Calibre D10 / Off-Grid watches. Features a 36-tick horological one-shot timer, Dynamic Island & Linear Power Reserve Live Activity, Home & Lock Screen widgets, offline astronomy, seasonal constellations & 4-expression Antique Moon Face, 6-language offline Voice Control, optional AI Concierge, and 37 GMT cities.",
     "url": "https://kaz-okuhata.github.io/offgrid-plus/",
     "downloadUrl": "https://apps.apple.com/app/id6850928474",
     "image": "https://kaz-okuhata.github.io/offgrid-plus/og-card.png",
@@ -43,23 +43,27 @@
   </script>
   <style>
     :root {
-      --bg: #07090f;
-      --card: #101623;
-      --card-2: #161f32;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #05070c;
+      --surface: #0b101b;
+      --surface-2: #111827;
+      --border: rgba(255, 255, 255, 0.085);
+      --hairline: rgba(255, 255, 255, 0.10);
+      --text: #f5f7fb;
+      --muted: #93a1b7;
+      --subtle: #64748b;
       --accent: #38bdf8;
       --accent-2: #3b82f6;
-      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-soft: rgba(56, 189, 248, 0.14);
       --dial-0: #38bdf8;
       --dial-1: #0d4a6e;
       --dial-2: #061829;
+      --serif: "Cormorant Garamond", "Baskerville", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Hiragino Sans", sans-serif;
     }
     body[data-theme="green"] {
       --accent: #34d399;
       --accent-2: #10b981;
-      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-soft: rgba(52, 211, 153, 0.14);
       --dial-0: #34d399;
       --dial-1: #065f46;
       --dial-2: #041f18;
@@ -67,7 +71,7 @@
     body[data-theme="red"] {
       --accent: #fb7185;
       --accent-2: #e11d48;
-      --accent-soft: rgba(251, 113, 133, 0.16);
+      --accent-soft: rgba(251, 113, 133, 0.14);
       --dial-0: #fb7185;
       --dial-1: #881337;
       --dial-2: #240710;
@@ -75,87 +79,90 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      background: radial-gradient(ellipse at 50% -12%, var(--accent-soft) 0%, var(--bg) 48%);
+      background: radial-gradient(ellipse at 50% -10%, var(--accent-soft) 0%, var(--bg) 44%);
       background-color: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Hiragino Sans", sans-serif;
-      line-height: 1.65;
+      font-family: var(--sans);
+      line-height: 1.7;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
     /* Nav */
     header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(7, 9, 15, 0.78);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
     }
     .nav {
-      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 1.4px; }
-    .brand-sub { font-size: 11px; color: var(--muted); display: block; line-height: 1.1; }
-    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 2.2px; }
+    .brand-sub { font-size: 10.5px; color: var(--muted); display: block; line-height: 1.1; letter-spacing: 0.08em; }
+    .nav-links { display: flex; align-items: center; gap: 26px; font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.03em; }
     .nav-links a:hover { color: var(--text); }
     .nav-right { display: flex; align-items: center; gap: 8px; }
     .pill-btn {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-      background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent);
-      cursor: pointer; transition: transform 0.15s, background 0.2s;
+      padding: 8px 15px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--accent-soft); border: 1px solid rgba(255,255,255,0.14); color: var(--accent);
+      cursor: pointer; transition: transform 0.16s, border-color 0.2s;
     }
-    .pill-btn:hover { transform: translateY(-1px); }
+    .pill-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
     .pill-btn.ghost {
-      background: rgba(255,255,255,0.04); border-color: var(--border); color: var(--text);
+      background: rgba(255,255,255,0.03); border-color: var(--border); color: var(--muted);
     }
+    .pill-btn.ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.22); }
 
     /* Hero */
-    .hero { padding: 64px 0 48px; }
+    .hero { padding: 72px 0 64px; }
     .hero-grid {
-      display: grid; grid-template-columns: 1.14fr 0.86fr; gap: 40px; align-items: center;
+      display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 48px; align-items: center;
     }
     .eyebrow {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      padding: 6px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      letter-spacing: 0.06em;
       background: var(--accent-soft); border: 1px solid rgba(255,255,255,0.12); color: var(--accent);
-      margin-bottom: 18px;
+      margin-bottom: 22px;
     }
     .hero h1 {
-      font-size: clamp(34px, 4.8vw, 50px); font-weight: 850; line-height: 1.12;
-      letter-spacing: -0.025em; margin-bottom: 18px;
+      font-family: var(--serif);
+      font-size: clamp(38px, 5vw, 56px); font-weight: 600; line-height: 1.12;
+      letter-spacing: -0.01em; margin-bottom: 20px;
     }
-    .hero h1 span { color: var(--accent); }
+    .hero h1 span { color: var(--accent); font-style: italic; }
     .hero p.lead {
-      font-size: 16px; color: var(--muted); max-width: 560px; margin-bottom: 26px;
+      font-size: 15.5px; color: var(--muted); max-width: 530px; margin-bottom: 30px; line-height: 1.8;
     }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
     .cta-primary {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 13px 22px; border-radius: 14px; font-size: 14px; font-weight: 800;
-      background: var(--accent-soft); border: 1.3px solid var(--accent); color: var(--accent);
-      box-shadow: 0 10px 28px rgba(0,0,0,0.32); transition: transform 0.16s;
+      padding: 13px 24px; border-radius: 999px; font-size: 13.5px; font-weight: 800;
+      background: var(--accent-soft); border: 1.2px solid var(--accent); color: var(--accent);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.38); transition: transform 0.16s, background 0.2s;
     }
-    .cta-primary:hover { transform: translateY(-2px); }
+    .cta-primary:hover { transform: translateY(-2px); background: rgba(255,255,255,0.08); }
     .cta-secondary {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 13px 20px; border-radius: 14px; font-size: 14px; font-weight: 700;
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      transition: transform 0.16s;
+      padding: 13px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--text);
+      transition: transform 0.16s, border-color 0.2s;
     }
-    .cta-secondary:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.2); }
+    .cta-secondary:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.24); }
     .trust-strip {
-      display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted);
+      display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--subtle);
+      letter-spacing: 0.02em;
     }
-    .trust-strip span { display: inline-flex; align-items: center; gap: 6px; }
 
-    /* Live Dial + Celestial Hero Card */
+    /* Interactive Dial + Celestial Hero Card */
     .dial-stage {
-      background: linear-gradient(155deg, rgba(16,22,35,0.94), rgba(6,9,16,0.98));
-      border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; padding: 24px 22px 22px;
-      text-align: center; box-shadow: 0 28px 72px rgba(0,0,0,0.55), 0 0 42px var(--accent-soft);
+      background: linear-gradient(155deg, rgba(16,22,35,0.92), rgba(5,8,14,0.98));
+      border: 1px solid rgba(255,255,255,0.10); border-radius: 30px; padding: 24px 22px 22px;
+      text-align: center; box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 48px var(--accent-soft);
       position: relative; overflow: hidden;
     }
     .hero-island-pill {
@@ -172,7 +179,7 @@
     .island-timer { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 800; }
     .hero-dial { width: 176px; height: 176px; display: block; margin: 0 auto 16px; filter: drop-shadow(0 16px 30px rgba(0,0,0,0.6)); cursor: pointer; }
     .celestial-mini {
-      background: rgba(4, 7, 14, 0.85); border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(3, 5, 10, 0.88); border: 1px solid rgba(255,255,255,0.08);
       border-radius: 18px; padding: 10px 12px 9px; margin-bottom: 14px;
     }
     .celestial-top {
@@ -194,7 +201,7 @@
       font-size: 10px; color: #94a3b8; margin-top: 4px; letter-spacing: 0.05em;
     }
     .celestial-foot strong { color: #e2e8f0; font-weight: 700; }
-    .theme-pills { display: inline-flex; gap: 6px; background: #090d16; padding: 4px; border-radius: 999px; border: 1px solid var(--border); }
+    .theme-pills { display: inline-flex; gap: 6px; background: #070a12; padding: 4px; border-radius: 999px; border: 1px solid var(--border); }
     .theme-pill {
       border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700;
       padding: 5px 11px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
@@ -204,283 +211,236 @@
     .swatch.blue { background: #38bdf8; }
     .swatch.green { background: #34d399; }
     .swatch.red { background: #fb7185; }
-    .dial-caption { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+    .dial-caption { font-size: 11px; color: var(--subtle); margin-top: 10px; letter-spacing: 0.03em; }
 
-    /* Sections */
-    section { padding: 54px 0; }
-    .sec-eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
-    .sec-title { font-size: clamp(24px, 3.4vw, 34px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
-    .sec-desc { font-size: 15px; color: var(--muted); max-width: 720px; margin-bottom: 28px; }
+    /* Maison Editorial Sections */
+    section { padding: 84px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+    .hero { border-top: none; }
+    .chapter-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 12px; display: block;
+    }
+    .chapter-title {
+      font-family: var(--serif);
+      font-size: clamp(28px, 3.8vw, 42px); font-weight: 500; line-height: 1.2;
+      letter-spacing: -0.01em; margin-bottom: 14px; color: var(--text);
+    }
+    .chapter-lead {
+      font-size: 15px; color: var(--muted); max-width: 620px; margin-bottom: 40px; line-height: 1.8;
+    }
 
-    /* What's New v1.1.0 Highlight Section */
-    .v11-pillars {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 26px;
-    }
-    .v11-card {
-      background: linear-gradient(155deg, rgba(16,22,35,0.95), rgba(9,13,22,0.96));
-      border: 1px solid rgba(255,255,255,0.09); border-radius: 22px; padding: 22px;
-      display: flex; flex-direction: column; gap: 10px;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-    .v11-card:hover { border-color: var(--accent); transform: translateY(-3px); }
-    .v11-num {
-      display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800;
-      letter-spacing: 0.1em; color: var(--accent);
-    }
-    .v11-card h3 { font-size: 17px; font-weight: 800; line-height: 1.3; }
-    .v11-card p { font-size: 13.5px; color: var(--muted); }
-    .v11-diagrams {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
-    }
-    .diagram-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 14px;
-      cursor: zoom-in; transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .diagram-card:hover {
-      border-color: var(--accent); transform: translateY(-4px);
-      box-shadow: 0 22px 48px rgba(0,0,0,0.5), 0 0 26px var(--accent-soft);
-    }
-    .diagram-card img { width: 100%; height: auto; display: block; border-radius: 14px; background: #07090f; }
-    .diagram-cap {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 6px;
-      font-size: 12.5px; font-weight: 700; color: #e2e8f0;
-    }
-    .diagram-cap span:last-child { color: var(--accent); font-size: 11.5px; white-space: nowrap; }
-
-    /* Story Quote */
-    .story-card {
-      background: linear-gradient(135deg, rgba(16,22,35,0.92), rgba(10,14,24,0.96));
-      border: 1px solid var(--border); border-radius: 24px; padding: 32px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
-    }
-    .story-quote { font-size: 19px; font-weight: 700; line-height: 1.5; color: var(--text); }
-    .story-quote span { color: var(--accent); }
-    .story-points { display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: var(--muted); }
-    .story-points strong { color: var(--text); }
-
-    /* Bento Grid */
-    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .bento-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 22px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .bento-tag {
-      align-self: flex-start; font-size: 11px; font-weight: 800; padding: 4px 10px;
-      border-radius: 999px; background: var(--accent-soft); color: var(--accent);
-    }
-    .bento-card h3 { font-size: 16.5px; font-weight: 800; }
-    .bento-card p { font-size: 13.5px; color: var(--muted); }
-
-    /* Showcase Video, App Screenshot Gallery & Lightbox */
+    /* Chapter 1: Film & Gallery */
     .video-stage {
-      display: grid; grid-template-columns: 270px 1fr; gap: 36px; align-items: center;
-      background: linear-gradient(145deg, rgba(16, 22, 35, 0.96), rgba(10, 14, 24, 0.92));
-      border: 1px solid var(--border); border-radius: 26px; padding: 28px 32px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); margin-bottom: 36px;
+      display: grid; grid-template-columns: 260px 1fr; gap: 44px; align-items: center;
+      padding: 36px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+      margin-bottom: 48px;
     }
     .video-bezel {
       border-radius: 30px; padding: 6px;
-      background: linear-gradient(160deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
-      box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 40px var(--accent-soft);
+      background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03));
+      box-shadow: 0 28px 64px rgba(0,0,0,0.65), 0 0 38px var(--accent-soft);
     }
-    .video-bezel video {
-      width: 100%; display: block; border-radius: 24px; background: #07090f;
+    .video-bezel video { width: 100%; display: block; border-radius: 24px; background: #05070c; }
+    .video-copy h3 {
+      font-family: var(--serif); font-size: 28px; font-weight: 500; line-height: 1.25; margin-bottom: 14px;
     }
-    .video-chapters {
-      display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px;
-    }
-    .vid-chip {
-      font-size: 11.5px; font-weight: 700; color: #cbd5e1;
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-      padding: 5px 11px; border-radius: 999px;
-    }
+    .video-copy p { color: var(--muted); font-size: 14.5px; line-height: 1.8; max-width: 540px; margin-bottom: 20px; }
+    .video-chapters { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 24px; font-size: 12px; color: var(--subtle); }
+    .video-chapters span { letter-spacing: 0.04em; }
+
     .gallery-header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
-      gap: 12px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 20px;
     }
-    .gallery-hint { font-size: 12px; color: var(--muted); }
+    .gallery-hint { font-size: 12px; color: var(--subtle); }
     .gallery-grid {
       display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px;
-      margin-bottom: 40px;
     }
     .screen-card {
-      position: relative; background: var(--card); border: 1px solid var(--border);
-      border-radius: 22px; padding: 10px 10px 14px; cursor: zoom-in;
-      text-align: left; color: var(--text); font: inherit;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      background: transparent; border: 1px solid var(--border); border-radius: 20px;
+      padding: 8px 8px 12px; cursor: zoom-in; text-align: left; color: var(--text); font: inherit;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .screen-card:hover {
-      transform: translateY(-6px);
-      border-color: var(--accent);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 28px var(--accent-soft);
+      transform: translateY(-5px); border-color: rgba(255,255,255,0.28);
+      box-shadow: 0 20px 44px rgba(0,0,0,0.55);
     }
-    .screen-thumb {
-      position: relative; border-radius: 15px; overflow: hidden;
-      background: #07090f; border: 1px solid rgba(255,255,255,0.06);
-    }
-    .screen-thumb img {
-      width: 100%; height: auto; display: block;
-      transition: transform 0.35s ease;
-    }
-    .screen-card:hover .screen-thumb img { transform: scale(1.025); }
-    .screen-zoom {
-      position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px;
-      border-radius: 999px; background: rgba(7, 9, 15, 0.78);
-      border: 1px solid rgba(255,255,255,0.2); color: #f8fafc;
-      display: flex; align-items: center; justify-content: center; font-size: 13px;
-      backdrop-filter: blur(8px); opacity: 0.85; transition: opacity 0.2s, border-color 0.2s;
-    }
-    .screen-card:hover .screen-zoom { opacity: 1; border-color: var(--accent); color: var(--accent); }
-    .screen-meta {
-      display: flex; align-items: center; gap: 7px; margin-top: 10px; padding: 0 4px;
-    }
-    .screen-num {
-      font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent);
-      background: var(--accent-soft); padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
-    }
-    .screen-label {
-      font-size: 12px; font-weight: 700; color: var(--text);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .showcase-grid { display: grid; gap: 22px; }
-    .shot-frame {
-      background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 14px;
-      box-shadow: 0 18px 44px rgba(0,0,0,0.4); cursor: zoom-in;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-    .shot-frame:hover { border-color: rgba(255,255,255,0.22); transform: translateY(-2px); }
-    .shot-frame img { width: 100%; height: auto; display: block; border-radius: 14px; }
+    .screen-thumb { position: relative; border-radius: 13px; overflow: hidden; background: #05070c; }
+    .screen-thumb img { width: 100%; height: auto; display: block; }
+    .screen-meta { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 0 4px; }
+    .screen-num { font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
+    .screen-label { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Premium Dark Glass Lightbox Modal */
+    /* Chapter 2: Editorial 3-Column Hairline Complications */
+    .editorial-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+      border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+    }
+    .editorial-col {
+      padding: 32px 28px; display: flex; flex-direction: column; gap: 12px;
+      border-right: 1px solid var(--hairline);
+    }
+    .editorial-col:first-child { padding-left: 0; }
+    .editorial-col:last-child { border-right: none; padding-right: 0; }
+    .ed-num {
+      font-family: var(--serif); font-size: 32px; font-style: italic; font-weight: 400;
+      color: var(--accent); line-height: 1;
+    }
+    .ed-sub { font-size: 10.5px; font-weight: 700; letter-spacing: 1.8px; color: var(--subtle); text-transform: uppercase; }
+    .editorial-col h3 { font-size: 18px; font-weight: 700; line-height: 1.35; }
+    .editorial-col p { font-size: 14px; color: var(--muted); line-height: 1.75; }
+
+    /* Chapter 3: Voice Showcase (Offline vs AI Concierge) */
+    .voice-split {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+    }
+    .voice-panel {
+      background: linear-gradient(160deg, rgba(16, 22, 35, 0.72), rgba(7, 10, 18, 0.92));
+      border: 1px solid var(--border); border-radius: 24px; padding: 32px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .voice-panel.ai-panel {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: linear-gradient(160deg, rgba(16, 26, 42, 0.80), rgba(7, 10, 18, 0.96));
+    }
+    .vp-head { border-bottom: 1px solid var(--hairline); padding-bottom: 16px; }
+    .vp-kicker {
+      font-size: 10.5px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase;
+      color: var(--accent); display: block; margin-bottom: 6px;
+    }
+    .vp-head h3 { font-family: var(--serif); font-size: 25px; font-weight: 500; margin-bottom: 6px; }
+    .vp-head p { font-size: 13.5px; color: var(--muted); }
+    .phrase-list { display: flex; flex-direction: column; gap: 14px; }
+    .phrase-row {
+      display: flex; flex-direction: column; gap: 3px;
+      padding-left: 14px; border-left: 1.5px solid var(--accent-soft);
+    }
+    .phrase-quote { font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .phrase-result { font-size: 12.5px; color: var(--muted); }
+    .vp-note {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid var(--hairline);
+      font-size: 12px; color: var(--subtle); line-height: 1.65;
+    }
+
+    /* Chapter 4: Story & Owner's Peace of Mind */
+    .maison-quote {
+      font-family: var(--serif); font-size: clamp(22px, 2.8vw, 31px); font-weight: 400;
+      line-height: 1.5; color: var(--text); max-width: 820px; margin-bottom: 44px;
+    }
+    .maison-quote span { color: var(--accent); font-style: italic; }
+    .steps-ledger {
+      margin-top: 40px; padding: 28px 30px; border-radius: 22px;
+      background: rgba(11, 16, 27, 0.72); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 22px;
+    }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .step-item { display: flex; gap: 12px; align-items: flex-start; }
+    .step-num {
+      font-family: var(--serif); font-size: 20px; font-style: italic; color: var(--accent);
+      line-height: 1.2; flex-shrink: 0; width: 22px;
+    }
+    .step-item strong { display: block; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .step-item span { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* Chapter 5: Download & Support */
+    .download-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 28px; }
+    .dl-card {
+      background: rgba(11, 16, 27, 0.75); border: 1px solid var(--border); border-radius: 22px;
+      padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+    }
+    .dl-card h3 { font-family: var(--serif); font-size: 24px; font-weight: 500; margin-bottom: 8px; }
+    .dl-card p { font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+    .donate-strip {
+      padding: 24px 28px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px;
+    }
+    .donate-strip p { font-size: 13.5px; color: var(--muted); max-width: 620px; }
+    .donate-strip strong { color: var(--text); }
+
+    /* Collapsible Developer Drawer */
+    .dev-details {
+      margin-top: 32px; background: rgba(11, 16, 27, 0.45);
+      border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+    }
+    .dev-details summary {
+      list-style: none; cursor: pointer; padding: 16px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      font-size: 13px; font-weight: 700; color: var(--muted);
+    }
+    .dev-details summary:hover { color: var(--text); }
+    .dev-details summary::-webkit-details-marker { display: none; }
+    .dev-details[open] summary { border-bottom: 1px solid var(--border); color: var(--text); }
+    .dev-body { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+    .bp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .shot-frame {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 10px;
+      cursor: zoom-in; transition: border-color 0.2s ease;
+    }
+    .shot-frame:hover { border-color: var(--accent); }
+    .shot-frame img { width: 100%; height: auto; display: block; border-radius: 10px; background: #05070c; }
+    .shot-cap { font-size: 11.5px; color: var(--muted); padding: 8px 4px 2px; font-weight: 600; }
+
+    /* Lightbox */
     .lightbox {
       position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center;
-      background: rgba(4, 6, 12, 0.86); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: rgba(3, 5, 10, 0.88); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
       opacity: 0; pointer-events: none; transition: opacity 0.22s ease; padding: 24px;
     }
     .lightbox.open { opacity: 1; pointer-events: auto; }
     .lb-inner {
       position: relative; max-width: min(92vw, 1080px); max-height: 92vh;
       display: flex; flex-direction: column; align-items: center; gap: 14px;
-      transform: scale(0.95); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(0.96); transition: transform 0.24s ease;
     }
     .lightbox.open .lb-inner { transform: scale(1); }
     .lb-img {
       max-width: 100%; max-height: 78vh; width: auto; height: auto;
-      border-radius: 24px; border: 1px solid rgba(255,255,255,0.16);
-      box-shadow: 0 32px 90px rgba(0,0,0,0.75); display: block; background: #07090f;
+      border-radius: 22px; border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 32px 90px rgba(0,0,0,0.8); display: block; background: #05070c;
     }
-    .lb-close {
-      position: fixed; top: 20px; right: 22px; width: 44px; height: 44px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.2); background: rgba(16, 22, 35, 0.85);
-      color: #f8fafc; font-size: 22px; line-height: 1; cursor: pointer;
+    .lb-close, .lb-nav {
+      position: fixed; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(11, 16, 27, 0.84); color: #f8fafc; cursor: pointer;
       display: flex; align-items: center; justify-content: center; transition: all 0.2s;
     }
-    .lb-close:hover { border-color: var(--accent); color: var(--accent); transform: scale(1.06); }
-    .lb-nav {
-      position: fixed; top: 50%; transform: translateY(-50%);
-      width: 46px; height: 46px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.18); background: rgba(16, 22, 35, 0.82);
-      color: #f8fafc; font-size: 24px; line-height: 1; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
-    }
-    .lb-nav:hover { border-color: var(--accent); color: var(--accent); }
+    .lb-close { top: 20px; right: 22px; width: 42px; height: 42px; font-size: 22px; }
+    .lb-nav { top: 50%; transform: translateY(-50%); width: 44px; height: 44px; font-size: 22px; }
     .lb-prev { left: 20px; }
     .lb-next { right: 20px; }
+    .lb-close:hover, .lb-nav:hover { border-color: var(--accent); color: var(--accent); }
     .lb-bar {
       display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
-      background: rgba(16, 22, 35, 0.82); border: 1px solid rgba(255,255,255,0.12);
-      padding: 8px 18px; border-radius: 999px; font-size: 13px; color: #e2e8f0;
+      background: rgba(11, 16, 27, 0.84); border: 1px solid rgba(255,255,255,0.12);
+      padding: 8px 18px; border-radius: 999px; font-size: 12.5px; color: #e2e8f0;
     }
     .lb-count { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
     .lb-dots { display: flex; gap: 6px; }
-    .lb-dot {
-      width: 7px; height: 7px; border-radius: 999px; border: 0; padding: 0; cursor: pointer;
-      background: rgba(255,255,255,0.25); transition: all 0.2s;
-    }
+    .lb-dot { width: 7px; height: 7px; border-radius: 999px; border: 0; padding: 0; cursor: pointer; background: rgba(255,255,255,0.25); }
     .lb-dot.active { width: 20px; background: var(--accent); }
-
-    /* Platforms */
-    .plat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .plat-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-    }
-    .plat-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
-    .plat-card p { font-size: 13.5px; color: var(--muted); }
-
-    /* Owner's Peace of Mind & 3-Step Quick Connect */
-    .peace-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
-    .peace-card {
-      background: linear-gradient(150deg, rgba(16, 22, 35, 0.94), rgba(10, 14, 24, 0.96));
-      border: 1px solid var(--border); border-radius: 20px; padding: 22px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .peace-badge {
-      align-self: flex-start; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em;
-      padding: 3px 9px; border-radius: 999px; background: rgba(52, 211, 153, 0.14); color: #34d399;
-    }
-    .peace-card h3 { font-size: 15.5px; font-weight: 800; }
-    .peace-card p { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
-    .steps-bar {
-      background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 24px 26px;
-      display: flex; flex-direction: column; gap: 18px;
-    }
-    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .step-item { display: flex; gap: 12px; align-items: flex-start; }
-    .step-num {
-      width: 28px; height: 28px; border-radius: 999px; flex-shrink: 0;
-      background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(255,255,255,0.12);
-      display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 900;
-    }
-    .step-item strong { display: block; font-size: 14px; margin-bottom: 3px; }
-    .step-item span { font-size: 13px; color: var(--muted); line-height: 1.55; }
-
-    /* Core Precision 2x2 Grid */
-    .bento-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-
-    /* Collapsible Developer & Blueprints Drawer */
-    .dev-details {
-      background: rgba(16, 22, 35, 0.65); border: 1px solid var(--border); border-radius: 22px;
-      overflow: hidden;
-    }
-    .dev-details summary {
-      list-style: none; cursor: pointer; padding: 20px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      font-weight: 800; font-size: 15px; color: var(--text);
-    }
-    .dev-details summary::-webkit-details-marker { display: none; }
-    .dev-details summary .dev-toggle {
-      font-size: 12px; font-weight: 700; color: var(--accent);
-      background: var(--accent-soft); padding: 4px 12px; border-radius: 999px;
-    }
-    .dev-details[open] summary { border-bottom: 1px solid var(--border); }
-    .dev-body { padding: 24px; display: flex; flex-direction: column; gap: 22px; }
 
     /* Footer */
     footer {
-      border-top: 1px solid var(--border); padding: 36px 0 48px; margin-top: 28px;
-      font-size: 12.5px; color: var(--muted);
+      border-top: 1px solid var(--border); padding: 36px 0 52px;
+      font-size: 12px; color: var(--subtle);
     }
     .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
-    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 600; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 20px; font-weight: 600; color: var(--muted); }
     .foot-links a:hover { color: var(--accent); }
-    .disclaimer { font-size: 11.5px; color: #64748b; line-height: 1.6; }
+    .disclaimer { font-size: 11px; color: #475569; line-height: 1.7; max-width: 820px; }
 
     @media (max-width: 860px) {
-      .hero-grid, .story-card, .bento, .bento-4, .plat-grid, .peace-grid, .steps-grid, .video-stage, .v11-pillars, .v11-diagrams { grid-template-columns: 1fr; }
-      .video-stage { padding: 22px; gap: 22px; }
-      .video-bezel { max-width: 260px; margin: 0 auto; }
+      section { padding: 56px 0; }
+      .hero { padding: 40px 0 40px; }
+      .hero-grid, .video-stage, .editorial-3, .voice-split, .steps-grid, .download-grid, .bp-grid { grid-template-columns: 1fr; }
+      .editorial-col { border-right: none; border-bottom: 1px solid var(--hairline); padding: 24px 0; }
+      .editorial-col:last-child { border-bottom: none; }
+      .video-bezel { max-width: 250px; margin: 0 auto; }
       .gallery-grid {
-        display: flex; overflow-x: auto; gap: 14px; padding-bottom: 12px;
+        display: flex; overflow-x: auto; gap: 12px; padding-bottom: 10px;
         scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
       }
-      .screen-card { flex: 0 0 210px; scroll-snap-align: center; }
-      .lb-nav { width: 38px; height: 38px; font-size: 20px; }
-      .lb-prev { left: 10px; }
-      .lb-next { right: 10px; }
+      .screen-card { flex: 0 0 204px; scroll-snap-align: center; }
       .nav-links { display: none; }
-      .hero { padding: 40px 0 32px; }
     }
   </style>
 </head>
@@ -494,39 +454,40 @@
         </div>
       </a>
       <nav class="nav-links">
-        <a href="#showcase" data-i18n="nav_showcase">Demo &amp; Screens</a>
-        <a href="#whats-new" data-i18n="nav_v11">v1.1.0 New</a>
-        <a href="#trust" data-i18n="nav_trust">Trust &amp; Setup</a>
-        <a href="#platforms" data-i18n="nav_platforms">Download</a>
-        <a href="https://github.com/kaz-okuhata/offgrid-plus/blob/main/SUPPORT.md" data-i18n="nav_support">Support</a>
+        <a href="#showcase" data-i18n="nav_showcase">Film &amp; Screens</a>
+        <a href="#complications" data-i18n="nav_comp">Complications</a>
+        <a href="#voice" data-i18n="nav_voice">Voice &amp; AI</a>
+        <a href="#trust" data-i18n="nav_trust">Peace of Mind</a>
+        <a href="#download" data-i18n="nav_download">Download</a>
       </nav>
       <div class="nav-right">
         <button type="button" class="pill-btn ghost" id="langToggle" onclick="toggleLang()">日本語</button>
-        <a class="pill-btn" href="https://github.com/kaz-okuhata/offgrid-plus" target="_blank" rel="noopener">GitHub</a>
+        <a class="pill-btn" href="https://apps.apple.com/app/id6850928474" target="_blank" rel="noopener" data-i18n="nav_appstore"> App Store</a>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- HERO -->
+    <!-- CHAPTER 0: HERO -->
     <section class="hero">
       <div class="container hero-grid">
         <div>
           <div class="eyebrow" data-i18n="hero_eyebrow"> Now Live on the App Store · v1.1.0</div>
           <h1 data-i18n-html="hero_h1">Your Timepiece, Extended Across <span>All of iPhone</span>.</h1>
           <p class="lead" data-i18n="hero_lead">
-            The free, zero-ad companion crafted for Swiss Calibre D10 watches. Launch 1-second timers into Dynamic Island &amp; Linear Power Reserve, glance at offline NOAA Solar Horizon &amp; Antique Moon Face widgets, and command by voice in 6 languages—100% offline, with Virtual Demo Mode built in.
+            A quiet, free companion crafted for Swiss Calibre D10 watches. Set one-second timers that flow into Dynamic Island, glance at offline astronomy &amp; an engraved Antique Moon Face on your widgets, and speak naturally in six languages—without accounts, ads, or cloud servers.
           </p>
           <div class="cta-row">
             <a class="cta-primary" href="https://apps.apple.com/app/id6850928474" target="_blank" rel="noopener" data-i18n="cta_ios"> Download on the App Store</a>
-            <a class="cta-secondary" href="#showcase" data-i18n="cta_demo">▶ Watch 24s Demo</a>
-            <a class="cta-secondary" href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest" target="_blank" rel="noopener" data-i18n="cta_apk">Android v1.1.0 APK</a>
+            <a class="cta-secondary" href="#showcase" data-i18n="cta_demo">▶ Watch 24s Film</a>
+            <a class="cta-secondary" href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest" target="_blank" rel="noopener" data-i18n="cta_apk">Android APK</a>
           </div>
           <div class="trust-strip">
-            <span data-i18n="trust_ios"> App Store Reviewed · v1.1.0</span>
-            <span data-i18n="trust_1">✓ 100% Free · Zero Ads</span>
-            <span data-i18n="trust_2">✓ Offline Astronomy &amp; Moon Face</span>
-            <span data-i18n="trust_3">✓ Zero Tracking · Demo Mode</span>
+            <span data-i18n="trust_1">100% Free · Zero Ads</span>
+            <span>·</span>
+            <span data-i18n="trust_2">Works Offline &amp; in Airplane Mode</span>
+            <span>·</span>
+            <span data-i18n="trust_3">Virtual Demo Mode Built In</span>
           </div>
         </div>
 
@@ -600,13 +561,10 @@
                   <stop offset="100%" stop-color="#f8fafc" stop-opacity="0"/>
                 </radialGradient>
               </defs>
-              <!-- Horizon baseline -->
               <line x1="12" y1="62" x2="244" y2="62" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-              <!-- NIGHT LAYER -->
               <g id="skyNightLayer">
                 <path d="M 22 62 Q 128 -10 234 62 Z" fill="url(#nightDome)"/>
                 <path d="M 22 62 Q 128 -10 234 62" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-dasharray="2.5 3.5"/>
-                <!-- True 7-star pinched hourglass Orion with upward-slanted 3-star belt -->
                 <g stroke="rgba(226,232,240,0.44)" stroke-width="0.9" fill="none" stroke-linecap="round">
                   <line x1="100" y1="19" x2="150" y2="21"/>
                   <line x1="100" y1="19" x2="116" y2="34"/>
@@ -624,11 +582,9 @@
                 </g>
                 <text x="230" y="16" text-anchor="end" fill="rgba(226,232,240,0.68)" font-size="8.5" font-weight="700" letter-spacing="1.6">ORION</text>
               </g>
-              <!-- DAY LAYER -->
               <g id="skyDayLayer" style="display:none">
                 <path d="M 22 62 Q 128 -10 234 62 Z" fill="url(#dayDome)"/>
                 <path d="M 22 62 Q 128 -10 234 62" fill="none" style="stroke: var(--accent)" stroke-width="1.8" stroke-opacity="0.85"/>
-                <!-- 12-ray Sun Orb (alternating cardinal & intermediate rays) -->
                 <g transform="translate(154,23)">
                   <circle cx="0" cy="0" r="14" style="fill: var(--accent)" fill-opacity="0.22"/>
                   <g style="stroke: var(--accent)" stroke-width="1.15" stroke-linecap="round">
@@ -643,11 +599,9 @@
                 </g>
                 <text x="230" y="16" text-anchor="end" style="fill: var(--accent)" font-size="8.5" font-weight="700" letter-spacing="1.2">SOLAR ARC</text>
               </g>
-              <!-- Antique Horological Moon Face (Right Anchor) -->
               <g transform="translate(282, 34)">
                 <circle cx="0" cy="0" r="24" fill="url(#moonGlow)"/>
                 <circle cx="0" cy="0" r="17" fill="#e2e8f0" stroke="rgba(255,255,255,0.8)" stroke-width="1.2"/>
-                <!-- Antique Engraved Face -->
                 <path d="M -9.5 -5.8 Q -6 -8.2 -2.8 -5.8" fill="none" stroke="rgba(15,23,42,0.55)" stroke-width="0.9" stroke-linecap="round"/>
                 <path d="M 2.8 -5.8 Q 6 -8.2 9.5 -5.8" fill="none" stroke="rgba(15,23,42,0.55)" stroke-width="0.9" stroke-linecap="round"/>
                 <path d="M -8.5 -2.4 Q -6.2 -4.2 -3.8 -2.4" fill="none" stroke="rgba(15,23,42,0.72)" stroke-width="1.0" stroke-linecap="round"/>
@@ -676,308 +630,281 @@
       </div>
     </section>
 
-    <!-- VISUAL SHOWCASE (MOVED DIRECTLY BELOW HERO FOR IMMEDIATE VISUAL PROOF) -->
+    <!-- CHAPTER 1: IN MOTION & GALLERY -->
     <section id="showcase">
       <div class="container">
-        <div class="sec-eyebrow" data-i18n="show_eyebrow">24-SECOND PRODUCT TOUR · v1.1.0</div>
-        <h2 class="sec-title" data-i18n="show_title">See Off-Grid+ v1.1.0 in Motion.</h2>
+        <span class="chapter-label" data-i18n="c1_label">01 · IN MOTION</span>
+        <h2 class="chapter-title" data-i18n="c1_title">Experience Off-Grid+ in Twenty-Four Seconds.</h2>
+
         <div class="video-stage">
           <div class="video-bezel">
             <video src="./demo.mp4" controls playsinline autoplay muted loop preload="metadata"></video>
           </div>
-          <div>
-            <span class="bento-tag" data-i18n="vid_tag">LIVE ON THE APP STORE · v1.1.0</span>
-            <h3 style="font-size: 24px; margin: 12px 0 12px;" data-i18n="vid_title">Astronomy, Dynamic Island, Voice-First &amp; Widgets in Motion.</h3>
-            <p style="color: var(--muted); font-size: 14.5px; line-height: 1.75; margin: 0 0 16px;" data-i18n="vid_desc">Watch the Solar Horizon transition into a starry Orion sky with the Antique Moon Face, set a +7m one-shot timer that launches Dynamic Island &amp; Linear Power Reserve, command your watch offline by voice, and see Home Widgets switch across all 3 Fumé themes.</p>
+          <div class="video-copy">
+            <h3 data-i18n="vid_title">From a starry Orion sky to a one-second timer on Dynamic Island.</h3>
+            <p data-i18n="vid_desc">See the engraved Antique Moon Face, set a single-shot timer with the tactile 36-tick gauge, speak a command offline, and watch your Home Screen widgets follow all three Fumé dials.</p>
             <div class="video-chapters">
-              <span class="vid-chip" data-i18n="vc_1">0:00 Solar &amp; Moon Face</span>
-              <span class="vid-chip" data-i18n="vc_2">0:04 Dynamic Island</span>
-              <span class="vid-chip" data-i18n="vc_3">0:09 Voice-First</span>
-              <span class="vid-chip" data-i18n="vc_4">0:14 Widgets &amp; Fumé</span>
+              <span data-i18n="vc_1">0:00 Astronomy &amp; Moon</span>
+              <span data-i18n="vc_2">0:04 Dynamic Island</span>
+              <span data-i18n="vc_3">0:09 Voice Control</span>
+              <span data-i18n="vc_4">0:14 Fumé Widgets</span>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 10px;">
               <a class="pill-btn" href="https://apps.apple.com/app/id6850928474" target="_blank" rel="noopener" data-i18n="p_ios_btn"> Download on App Store →</a>
-              <a class="pill-btn ghost" href="./demo.mp4" download="offgrid-plus-v1.1.0-demo.mp4" data-i18n="vid_dl">Download 24s MP4 →</a>
+              <a class="pill-btn ghost" href="./demo.mp4" download="offgrid-plus-v1.1.0-demo.mp4" data-i18n="vid_dl">Save 24s Film →</a>
             </div>
           </div>
         </div>
 
         <div class="gallery-header">
-          <div>
-            <div class="sec-eyebrow" style="margin-bottom: 4px;" data-i18n="gal_eyebrow">APP SCREENSHOTS (iOS · 6.9")</div>
-            <div class="gallery-hint" data-i18n="gal_hint">Click any screen to inspect in full-screen lightbox</div>
-          </div>
+          <span class="chapter-label" style="margin-bottom: 0;" data-i18n="gal_eyebrow">IOS GALLERY</span>
+          <span class="gallery-hint" data-i18n="gal_hint">Tap any screen to view full size</span>
         </div>
         <div class="gallery-grid" id="screenGallery">
           <button type="button" class="screen-card" onclick="openLightbox('screens', 0)">
-            <div class="screen-thumb">
-              <img src="./appstore-screenshots/01-dynamic-island.png" alt="Dynamic Island &amp; 1-Second Timer" loading="lazy" />
-              <span class="screen-zoom" aria-hidden="true">⤢</span>
-            </div>
-            <div class="screen-meta">
-              <span class="screen-num">01</span>
-              <span class="screen-label" data-i18n="sc_1">Dynamic Island</span>
-            </div>
+            <div class="screen-thumb"><img src="./appstore-screenshots/01-dynamic-island.png" alt="Dynamic Island &amp; 1-Second Timer" loading="lazy" /></div>
+            <div class="screen-meta"><span class="screen-num">01</span><span class="screen-label" data-i18n="sc_1">Dynamic Island</span></div>
           </button>
           <button type="button" class="screen-card" onclick="openLightbox('screens', 1)">
-            <div class="screen-thumb">
-              <img src="./appstore-screenshots/02-astronomy-moon.png" alt="Offline Astronomy &amp; Antique Moon Face" loading="lazy" />
-              <span class="screen-zoom" aria-hidden="true">⤢</span>
-            </div>
-            <div class="screen-meta">
-              <span class="screen-num">02</span>
-              <span class="screen-label" data-i18n="sc_2">Astronomy &amp; Moon</span>
-            </div>
+            <div class="screen-thumb"><img src="./appstore-screenshots/02-astronomy-moon.png" alt="Offline Astronomy &amp; Antique Moon Face" loading="lazy" /></div>
+            <div class="screen-meta"><span class="screen-num">02</span><span class="screen-label" data-i18n="sc_2">Astronomy &amp; Moon</span></div>
           </button>
           <button type="button" class="screen-card" onclick="openLightbox('screens', 2)">
-            <div class="screen-thumb">
-              <img src="./appstore-screenshots/03-widgets.png" alt="Home &amp; Lock Screen Widgets" loading="lazy" />
-              <span class="screen-zoom" aria-hidden="true">⤢</span>
-            </div>
-            <div class="screen-meta">
-              <span class="screen-num">03</span>
-              <span class="screen-label" data-i18n="sc_3">Home &amp; Lock Widgets</span>
-            </div>
+            <div class="screen-thumb"><img src="./appstore-screenshots/03-widgets.png" alt="Home &amp; Lock Screen Widgets" loading="lazy" /></div>
+            <div class="screen-meta"><span class="screen-num">03</span><span class="screen-label" data-i18n="sc_3">Widgets</span></div>
           </button>
           <button type="button" class="screen-card" onclick="openLightbox('screens', 3)">
-            <div class="screen-thumb">
-              <img src="./appstore-screenshots/04-voice-first.png" alt="Pure Voice-First 100% Offline" loading="lazy" />
-              <span class="screen-zoom" aria-hidden="true">⤢</span>
-            </div>
-            <div class="screen-meta">
-              <span class="screen-num">04</span>
-              <span class="screen-label" data-i18n="sc_4">Voice-First</span>
-            </div>
+            <div class="screen-thumb"><img src="./appstore-screenshots/04-voice-first.png" alt="Pure Voice-First Control" loading="lazy" /></div>
+            <div class="screen-meta"><span class="screen-num">04</span><span class="screen-label" data-i18n="sc_4">Voice Stage</span></div>
           </button>
           <button type="button" class="screen-card" onclick="openLightbox('screens', 4)">
-            <div class="screen-thumb">
-              <img src="./appstore-screenshots/05-gmt-rtc.png" alt="37 GMT Cities &amp; ±0s Precision Sync" loading="lazy" />
-              <span class="screen-zoom" aria-hidden="true">⤢</span>
-            </div>
-            <div class="screen-meta">
-              <span class="screen-num">05</span>
-              <span class="screen-label" data-i18n="sc_5">37 GMT &amp; RTC</span>
-            </div>
+            <div class="screen-thumb"><img src="./appstore-screenshots/05-gmt-rtc.png" alt="37 GMT Cities &amp; Precision Sync" loading="lazy" /></div>
+            <div class="screen-meta"><span class="screen-num">05</span><span class="screen-label" data-i18n="sc_5">37 GMT Cities</span></div>
           </button>
           <button type="button" class="screen-card" onclick="openLightbox('screens', 5)">
-            <div class="screen-thumb">
-              <img src="./appstore-screenshots/06-themes-privacy.png" alt="3 Fumé Themes &amp; Zero Tracking" loading="lazy" />
-              <span class="screen-zoom" aria-hidden="true">⤢</span>
-            </div>
-            <div class="screen-meta">
-              <span class="screen-num">06</span>
-              <span class="screen-label" data-i18n="sc_6">Themes &amp; Demo</span>
-            </div>
+            <div class="screen-thumb"><img src="./appstore-screenshots/06-themes-privacy.png" alt="3 Fumé Themes &amp; Demo Mode" loading="lazy" /></div>
+            <div class="screen-meta"><span class="screen-num">06</span><span class="screen-label" data-i18n="sc_6">Fumé Themes</span></div>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- WHAT'S NEW IN v1.1.0 -->
-    <section id="whats-new">
+    <!-- CHAPTER 2: THREE COMPLICATIONS -->
+    <section id="complications">
       <div class="container">
-        <div class="sec-eyebrow" data-i18n="v11_eyebrow">WHAT'S NEW IN v1.1.0 · BEYOND THE APP</div>
-        <h2 class="sec-title" data-i18n="v11_title">Dynamic Island, Widgets &amp; Offline Horological Astronomy.</h2>
-        <p class="sec-desc" data-i18n="v11_desc">Off-Grid+ v1.1.0 brings fine watchmaking complications natively to iOS—extending your Fumé dial onto the Dynamic Island, Lock Screen, Home Screen, and an offline celestial observatory.</p>
+        <span class="chapter-label" data-i18n="c2_label">02 · THREE COMPLICATIONS</span>
+        <h2 class="chapter-title" data-i18n="c2_title">Fine Watchmaking, Native to Every Glance.</h2>
+        <p class="chapter-lead" data-i18n="c2_lead">Designed with the restraint of a Swiss dial—extending your timepiece onto Dynamic Island, your Lock Screen, and an offline celestial observatory.</p>
 
-        <div class="v11-pillars">
-          <div class="v11-card">
-            <span class="v11-num">01 · LIVE ACTIVITY</span>
-            <h3 data-i18n="v11_c1_t">Dynamic Island &amp; Linear Power Reserve</h3>
-            <p data-i18n="v11_c1_d">Set any one-shot Quick Alarm and watch a rotating bezel ring appear in Dynamic Island alongside a 21-tick Linear Power Reserve bar on the Lock Screen—synced to the watch’s exact :00-second chime and RTC drift.</p>
+        <div class="editorial-3">
+          <div class="editorial-col">
+            <span class="ed-num">01</span>
+            <span class="ed-sub" data-i18n="comp1_sub">LIVE ACTIVITY</span>
+            <h3 data-i18n="comp1_t">Dynamic Island &amp; Linear Power Reserve</h3>
+            <p data-i18n="comp1_d">Slide the 36-tick horological gauge to set a single-shot timer. A rotating bezel ring appears in Dynamic Island alongside a 21-tick Linear Power Reserve bar on your Lock Screen—aligned to the watch's exact chime.</p>
           </div>
-          <div class="v11-card">
-            <span class="v11-num">02 · WIDGETKIT</span>
-            <h3 data-i18n="v11_c2_t">Home &amp; Lock Widgets + 1-Tap ↻ Sync</h3>
-            <p data-i18n="v11_c2_d">Small, Medium (Solar Horizon &amp; Moon Age), and Lock Screen widgets in instant App Group sync with your Fumé theme, city, 12H/24H &amp; DST—complete with 1-tap Voice launch and an instant ↻ refresh button.</p>
+          <div class="editorial-col">
+            <span class="ed-num">02</span>
+            <span class="ed-sub" data-i18n="comp2_sub">HOME &amp; LOCK WIDGETS</span>
+            <h3 data-i18n="comp2_t">Your Fumé Dial on Every Screen</h3>
+            <p data-i18n="comp2_d">Small, Medium, and Lock Screen widgets mirror your chosen Fumé dial color, world city, 12H/24H format, and Daylight Saving Time—with one-tap Voice launch and instant refresh.</p>
           </div>
-          <div class="v11-card">
-            <span class="v11-num">03 · EPHEMERIS &amp; MOON FACE</span>
-            <h3 data-i18n="v11_c3_t">NOAA Solar Arc, 6 Constellations &amp; Antique Moon Face</h3>
-            <p data-i18n="v11_c3_d">Zero GPS, zero network. Computes sunrise/sunset across 37 cities, renders 6 seasonal Northern/Southern constellations at night, and engraves a classical Moon Face whose expression shifts across 4 lunar phases.</p>
-          </div>
-        </div>
-
-        <div class="v11-diagrams">
-          <div class="diagram-card" onclick="openLightbox('v11', 0)">
-            <img src="./v1.1-widget-live-activity.svg" alt="Off-Grid+ v1.1.0 Dynamic Island, Linear Power Reserve, Home &amp; Lock Widgets" loading="lazy" />
-            <div class="diagram-cap">
-              <span data-i18n="v11_d1">Dynamic Island, Power Reserve &amp; WidgetKit</span>
-              <span data-i18n="click_zoom">Expand ⤢</span>
-            </div>
-          </div>
-          <div class="diagram-card" onclick="openLightbox('v11', 1)">
-            <img src="./v1.1-antique-moon-face.svg" alt="Off-Grid+ v1.1.0 Antique Horological Moon Face &amp; 4 Lunar Expressions" loading="lazy" />
-            <div class="diagram-cap">
-              <span data-i18n="v11_d2">Antique Moon Face · 4 Lunar-Phase Expressions</span>
-              <span data-i18n="click_zoom">Expand ⤢</span>
-            </div>
+          <div class="editorial-col">
+            <span class="ed-num">03</span>
+            <span class="ed-sub" data-i18n="comp3_sub">OFFLINE ASTRONOMY</span>
+            <h3 data-i18n="comp3_t">Solar Arc, Constellations &amp; Antique Moon Face</h3>
+            <p data-i18n="comp3_d">No GPS, no internet. Computes sunrise and sunset across all 37 cities, reveals six seasonal Northern and Southern constellations by night, and engraves an Antique Moon Face whose expression evolves across four lunar phases.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- WHY I BUILT OFF-GRID+ & CORE PRECISION (DEDUPLICATED) -->
-    <section id="features">
+    <!-- CHAPTER 3: VOICE CONTROL (OFFLINE VS AI CONCIERGE) -->
+    <section id="voice">
       <div class="container">
-        <div class="sec-eyebrow" data-i18n="story_eyebrow">THE STORY &amp; EVERYDAY PRECISION</div>
-        <h2 class="sec-title" data-i18n="story_title">Built by a Watch Owner, for Everyday Life.</h2>
-        <div class="story-card" style="margin-bottom: 24px;">
-          <div class="story-quote" data-i18n-html="story_quote">
-            “What I actually reach for on a smartwatch isn’t a repeating alarm clock—it’s a <span>7-minute pasta timer</span>, a <span>20-minute power nap</span>, or switching GMT cities the second my plane lands.”
-          </div>
-          <div class="story-points">
-            <div data-i18n-html="story_p1"><strong>1-Second Single-Shot Timers:</strong> Hardware-verified one-shot Alarm 2 (<code>mask=0x00</code>) flows straight to Dynamic Island and auto-disables on next reconnect.</div>
-            <div data-i18n-html="story_p2"><strong>Pure Voice-First, Anywhere:</strong> Tap and say <em>“Set Alarm 2 in 15 minutes”</em> or <em>“Set London as Home”</em>—0ms offline in 6 languages, with optional BYOK AI for multi-step prompts.</div>
-            <div data-i18n-html="story_p3"><strong>Truly Off-Grid Freedom:</strong> No accounts, no tracking servers, works in Airplane Mode over direct BLE, and computes sunrise, constellations &amp; lunar phases 100% locally.</div>
-          </div>
-        </div>
+        <span class="chapter-label" data-i18n="c3_label">03 · VOICE &amp; AI CONCIERGE</span>
+        <h2 class="chapter-title" data-i18n="c3_title">Effortless by Voice. Offline by Default, Even Smarter with AI.</h2>
+        <p class="chapter-lead" data-i18n="c3_lead">Start speaking the moment you install—zero setup and zero internet needed. Or connect your own AI key to unlock natural, multi-step watch commands.</p>
 
-        <div class="bento-4">
-          <div class="bento-card">
-            <span class="bento-tag" data-i18n="f1_tag">HOROLOGICAL GAUGE</span>
-            <h3 data-i18n="f1_title">36-Tick Tactile Timer &amp; True One-Shot</h3>
-            <p data-i18n="f1_desc">Slide smoothly from +1m to +120m (1m steps up to 15m, 5m up to 120m) with haptics, crown knob, Once / Every day / Weekdays, and auto-OFF after ringing.</p>
+        <div class="voice-split">
+          <!-- LEFT: 100% OFFLINE VOICE -->
+          <div class="voice-panel">
+            <div class="vp-head">
+              <span class="vp-kicker" data-i18n="vo_kicker">OFFLINE VOICE · ZERO SETUP · FREE</span>
+              <h3 data-i18n="vo_title">Instant in 6 Languages, Even in Airplane Mode</h3>
+              <p data-i18n="vo_desc">Handles almost every daily watch operation on-device at zero latency—no API key, no subscription, no network.</p>
+            </div>
+            <div class="phrase-list">
+              <div class="phrase-row">
+                <span class="phrase-quote" data-i18n="vo_q1">“In 7 minutes” / “1 hour 30 minutes”</span>
+                <span class="phrase-result" data-i18n="vo_r1">Sets a one-shot quick timer and starts Dynamic Island automatically.</span>
+              </div>
+              <div class="phrase-row">
+                <span class="phrase-quote" data-i18n="vo_q2">“Weekdays at 7:00 AM” / “7:30 PM once”</span>
+                <span class="phrase-result" data-i18n="vo_r2">Schedules repeating or single-shot alarms by exact time and day rule.</span>
+              </div>
+              <div class="phrase-row">
+                <span class="phrase-quote" data-i18n="vo_q3">“Turn off Alarm 2”</span>
+                <span class="phrase-result" data-i18n="vo_r3">Cancels an upcoming alarm and dismisses the live countdown instantly.</span>
+              </div>
+              <div class="phrase-row">
+                <span class="phrase-quote" data-i18n="vo_q4">“Set London as Home” / “Tokyo”</span>
+                <span class="phrase-result" data-i18n="vo_r4">Switches your Home time zone across all 37 world cities in one phrase.</span>
+              </div>
+              <div class="phrase-row">
+                <span class="phrase-quote" data-i18n="vo_q5">“24-hour format” · “Daylight saving off” · “Sync time”</span>
+                <span class="phrase-result" data-i18n="vo_r5">Updates watch display preferences and aligns the clock to ±0 seconds.</span>
+              </div>
+            </div>
+            <div class="vp-note" data-i18n="vo_note">Supported offline in English, Japanese, French, German, Italian, and Spanish.</div>
           </div>
-          <div class="bento-card">
-            <span class="bento-tag" data-i18n="f2_tag">VOICE-FIRST &amp; BYOK AI</span>
-            <h3 data-i18n="f2_title">Pure Tap-to-Speak Stage &amp; 5-Ring Ripple</h3>
-            <p data-i18n="f2_desc">Distraction-free Voice-First UI with 60fps 5-ring acoustic ripples and a 2×2 phrase guide. Runs 100% offline in 6 languages at 0ms, or upgrades to your own OpenAI / Gemini / Claude key.</p>
-          </div>
-          <div class="bento-card">
-            <span class="bento-tag" data-i18n="f3_tag">WORLD TIME &amp; RTC</span>
-            <h3 data-i18n="f3_title">37 GMT Cities, 12H/24H &amp; ±0s Sync</h3>
-            <p data-i18n="f3_desc">Manage Home + GMT 1–5 with full 12H/24H &amp; Auto DST sync across watch, app &amp; widgets, whole-second (−35ms) RTC sync, and optional Auto Time Sync (≥2s drift).</p>
-          </div>
-          <div class="bento-card">
-            <span class="bento-tag" data-i18n="f6_tag">ZERO FRICTION BLE</span>
-            <h3 data-i18n="f6_title">Guest Mode (0), Telemetry &amp; Demo Mode</h3>
-            <p data-i18n="f6_desc">Connect unbound watches instantly with ID 0, inspect BLE 0x180A FW/HW/SW telemetry, swipe across 5 tabs, or try every feature right now in Virtual Demo Mode.</p>
+
+          <!-- RIGHT: OPTIONAL AI CONCIERGE -->
+          <div class="voice-panel ai-panel">
+            <div class="vp-head">
+              <span class="vp-kicker" data-i18n="va_kicker">AI CONCIERGE · OPTIONAL · OPENAI / GEMINI / CLAUDE</span>
+              <h3 data-i18n="va_title">Combine Multiple Actions in One Natural Sentence</h3>
+              <p data-i18n="va_desc">Add your own API key in Settings whenever you want conversational nuance and multi-step commands in a single breath.</p>
+            </div>
+            <div class="phrase-list">
+              <div class="phrase-row">
+                <span class="phrase-quote" data-i18n="va_q1">“Flying to London tomorrow—make London Home, set Alarm 1 for 6:30 AM, and sync the time.”</span>
+                <span class="phrase-result" data-i18n="va_r1">Executes Home city switch, morning alarm, and exact time sync together in one tap.</span>
+              </div>
+              <div class="phrase-row">
+                <span class="phrase-quote" data-i18n="va_q2">“Boiling pasta al dente—remind me in 8 minutes.”</span>
+                <span class="phrase-result" data-i18n="va_r2">Understands everyday context and launches a quiet one-shot countdown.</span>
+              </div>
+              <div class="phrase-row">
+                <span class="phrase-quote" data-i18n="va_q3">“Wake me at 9 AM on weekends and switch to 12-hour display.”</span>
+                <span class="phrase-result" data-i18n="va_r3">Interprets compound intent and updates both alarm schedule and watch format.</span>
+              </div>
+            </div>
+            <div class="vp-note" data-i18n="va_note">Your key stays encrypted exclusively inside your phone's secure vault and speaks directly to your chosen AI provider—zero proxy servers, with automatic fallback to Offline Voice whenever you are offline.</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- OWNER'S PEACE OF MIND & 3-STEP QUICK CONNECT -->
+    <!-- CHAPTER 4: STORY & OWNER'S PEACE OF MIND -->
     <section id="trust">
       <div class="container">
-        <div class="sec-eyebrow" data-i18n="trust_sec_eyebrow">PEACE OF MIND FOR COLLECTORS</div>
-        <h2 class="sec-title" data-i18n="trust_sec_title">Safe for Your Timepiece. Ready in 30 Seconds.</h2>
-        <p class="sec-desc" data-i18n="trust_sec_desc">Connecting an independent app to a fine Swiss timepiece should feel effortless and completely risk-free.</p>
+        <span class="chapter-label" data-i18n="c4_label">04 · PEACE OF MIND</span>
+        <blockquote class="maison-quote" data-i18n-html="story_quote">
+          “What I actually reach for every day isn’t a repeating alarm—it’s a <span>7-minute pasta timer</span>, a <span>20-minute power nap</span>, or switching GMT cities the moment my flight lands.”
+        </blockquote>
 
-        <div class="peace-grid">
-          <div class="peace-card">
-            <span class="peace-badge" data-i18n="pm1_tag">ZERO FIRMWARE RISK</span>
-            <h3 data-i18n="pm1_t">Never Modifies Watch Firmware</h3>
-            <p data-i18n="pm1_d">Off-Grid+ only reads and writes standard user settings (alarms, GMT cities, RTC time, 12H/24H &amp; DST). It never flashes firmware or alters internal calibration.</p>
+        <div class="editorial-3">
+          <div class="editorial-col">
+            <span class="ed-sub" data-i18n="pm1_tag">ZERO RISK TO YOUR WATCH</span>
+            <h3 data-i18n="pm1_t">Never Alters Watch Firmware</h3>
+            <p data-i18n="pm1_d">Off-Grid+ only adjusts everyday settings—alarms, world cities, time sync, and display format. It never flashes firmware or touches internal calibration.</p>
           </div>
-          <div class="peace-card">
-            <span class="peace-badge" data-i18n="pm2_tag">100% REVERSIBLE</span>
+          <div class="editorial-col">
+            <span class="ed-sub" data-i18n="pm2_tag">COMPLETELY REVERSIBLE</span>
             <h3 data-i18n="pm2_t">Return to the Official App Anytime</h3>
-            <p data-i18n="pm2_d">No lock-in. Use Guest Mode (ID 0) for unbound watches, or enter your m1_user_id to coexist seamlessly—you can switch back to the official app at any moment.</p>
+            <p data-i18n="pm2_d">Zero lock-in. Unbound watches connect immediately in Guest Mode, and paired watches can coexist cleanly—you can switch back whenever you wish.</p>
           </div>
-          <div class="peace-card">
-            <span class="peace-badge" data-i18n="pm3_tag">APP STORE REVIEWED · OPEN SOURCE</span>
-            <h3 data-i18n="pm3_t">Zero Tracking. 100% Inspectable.</h3>
-            <p data-i18n="pm3_d">Reviewed by Apple on the App Store with a Privacy Manifest, zero analytics SDKs, zero accounts, and 100% open-source AGPL-3.0 code anyone can audit on GitHub.</p>
+          <div class="editorial-col">
+            <span class="ed-sub" data-i18n="pm3_tag">APP STORE REVIEWED · ZERO TRACKING</span>
+            <h3 data-i18n="pm3_t">Private by Design, Open to Audit</h3>
+            <p data-i18n="pm3_d">Reviewed by Apple on the App Store with zero analytics, zero accounts, and 100% open-source code anyone can inspect.</p>
           </div>
         </div>
 
-        <div class="steps-bar">
+        <div class="steps-ledger">
           <div class="steps-grid">
             <div class="step-item">
-              <span class="step-num">1</span>
+              <span class="step-num">I.</span>
               <div>
                 <strong data-i18n="st1_t">Close the Official Watch App</strong>
-                <span data-i18n="st1_d">BLE connects 1-to-1, so swipe away the official app in the background first.</span>
+                <span data-i18n="st1_d">Bluetooth connects one app at a time, so swipe away the official app first.</span>
               </div>
             </div>
             <div class="step-item">
-              <span class="step-num">2</span>
+              <span class="step-num">II.</span>
               <div>
-                <strong data-i18n="st2_t">Tap Connect (Guest ID 0 Ready)</strong>
-                <span data-i18n="st2_d">Unbound watches connect immediately with ID 0—or try Virtual Demo Mode with no watch.</span>
+                <strong data-i18n="st2_t">Tap Connect—or Try Demo Mode</strong>
+                <span data-i18n="st2_d">Unbound watches connect instantly with Guest Mode, or explore every feature right now without a watch.</span>
               </div>
             </div>
             <div class="step-item">
-              <span class="step-num">3</span>
+              <span class="step-num">III.</span>
               <div>
-                <strong data-i18n="st3_t">Add Widgets &amp; Enjoy Off-Grid</strong>
-                <span data-i18n="st3_d">Add the Fumé Solar Horizon widget to your Home or Lock Screen and set your first +7m timer.</span>
+                <strong data-i18n="st3_t">Add Your Fumé Widgets</strong>
+                <span data-i18n="st3_d">Place the Solar Horizon &amp; Moon Face widget on your Home Screen and set your first one-shot timer.</span>
               </div>
             </div>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
             <a class="cta-primary" href="https://apps.apple.com/app/id6850928474" target="_blank" rel="noopener" data-i18n="cta_ios"> Download on the App Store</a>
-            <a class="pill-btn ghost" href="https://github.com/kaz-okuhata/offgrid-plus/blob/main/SUPPORT.md" target="_blank" rel="noopener" data-i18n="st_faq">Read Quick Setup FAQ →</a>
+            <a class="pill-btn ghost" href="https://github.com/kaz-okuhata/offgrid-plus/blob/main/SUPPORT.md" target="_blank" rel="noopener" data-i18n="st_faq">Setup FAQ &amp; Support →</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- PLATFORMS (CLEAN COLLECTOR DOWNLOADS FOR v1.1.0) -->
-    <section id="platforms">
+    <!-- CHAPTER 5: DOWNLOAD & SUPPORT -->
+    <section id="download">
       <div class="container">
-        <div class="sec-eyebrow" data-i18n="plat_eyebrow">DOWNLOAD v1.1.0</div>
-        <h2 class="sec-title" data-i18n="plat_title">iOS App Store &amp; Android Release APK</h2>
-        <p class="sec-desc" data-i18n="plat_desc">Both iOS and Android are available now at v1.1.0—completely free, ad-free, and offline-first.</p>
-        <div class="plat-grid">
-          <div class="plat-card">
+        <span class="chapter-label" data-i18n="c5_label">05 · DOWNLOAD v1.1.0</span>
+        <h2 class="chapter-title" data-i18n="c5_title">Available Now for iOS &amp; Android.</h2>
+
+        <div class="download-grid">
+          <div class="dl-card">
             <div>
-              <h3>iOS Native (App Store · v1.1.0)</h3>
-              <p data-i18n="p_ios">100% Swift Package Manager (zero CocoaPods), Dynamic Island &amp; Linear Power Reserve Live Activity, Home/Lock Widgets with ↻ sync, Solar Horizon &amp; Antique Moon Face, Voice-First RMS ripple, Keychain write-only storage, and Privacy Manifest.</p>
+              <h3 data-i18n="p_ios_title">iPhone — App Store (v1.1.0)</h3>
+              <p data-i18n="p_ios">Full native experience including Dynamic Island, Linear Power Reserve Live Activity, Home &amp; Lock Screen widgets, offline astronomy &amp; Antique Moon Face, and six-language Voice Control.</p>
             </div>
-            <a class="pill-btn" href="https://apps.apple.com/app/id6850928474" target="_blank" rel="noopener" data-i18n="p_ios_btn"> Download on App Store →</a>
+            <a class="pill-btn" style="align-self: flex-start;" href="https://apps.apple.com/app/id6850928474" target="_blank" rel="noopener" data-i18n="p_ios_btn"> Download on App Store →</a>
           </div>
-          <div class="plat-card">
+          <div class="dl-card">
             <div>
-              <h3 data-i18n="p_and_title">Android Native (v1.1.0 APK)</h3>
-              <p data-i18n="p_and">Direct BluetoothGatt driver, Keystore-encrypted BYOK keys, 36-tick Horological Gauge, 37 GMT cities, offline Solar Horizon &amp; Antique Moon Face, and pre-built v1.1.0 Release APKs on GitHub Releases.</p>
+              <h3 data-i18n="p_and_title">Android — Release APK (v1.1.0)</h3>
+              <p data-i18n="p_and">Native Bluetooth companion with the 36-tick Horological Gauge, 37 GMT cities, offline Solar Horizon &amp; Antique Moon Face, and encrypted optional AI settings.</p>
             </div>
-            <a class="pill-btn ghost" href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest" target="_blank" rel="noopener" data-i18n="p_and_btn">Download v1.1.0 APK →</a>
+            <a class="pill-btn ghost" style="align-self: flex-start;" href="https://github.com/kaz-okuhata/offgrid-plus/releases/latest" target="_blank" rel="noopener" data-i18n="p_and_btn">Download v1.1.0 APK →</a>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section id="donate" style="padding: 36px 0 44px;">
-      <div class="container">
-        <div class="plat-card" style="flex-direction: column; align-items: flex-start; gap: 16px;">
-          <div>
-            <div class="eyebrow" data-i18n="don_eyebrow">100% FREE · DONATIONWARE</div>
-            <h3 style="font-size: 22px; margin: 6px 0 8px;" data-i18n="don_title">No Subscriptions. No Ads. Supported by Watch Owners.</h3>
-            <p data-i18n="don_desc">Every feature of Off-Grid+ is completely free forever. If it makes your timepiece more enjoyable every day, you can optionally support ongoing independent development via the in-app Tip Jar ($2.99 / $7.99 / $14.99 USD on iOS) or GitHub Sponsors.</p>
-          </div>
+        <div class="donate-strip">
+          <p data-i18n-html="don_line"><strong>100% Free Donationware.</strong> No subscriptions, no ads. Optional support is always welcome via the iOS in-app Tip Jar or GitHub Sponsors.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-            <a class="pill-btn" href="https://github.com/sponsors/kaz-okuhata" target="_blank" rel="noopener" data-i18n="don_sponsor">♥ Sponsor on GitHub</a>
-            <a class="pill-btn ghost" href="https://github.com/kaz-okuhata/offgrid-plus" target="_blank" rel="noopener" data-i18n="don_star">★ Star Repository</a>
+            <a class="pill-btn ghost" href="https://github.com/sponsors/kaz-okuhata" target="_blank" rel="noopener" data-i18n="don_sponsor">♥ Sponsor on GitHub</a>
+            <a class="pill-btn ghost" href="https://github.com/kaz-okuhata/offgrid-plus" target="_blank" rel="noopener" data-i18n="don_star">★ GitHub Repository</a>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- FOR DEVELOPERS & OPEN-SOURCE (CLEANLY SEPARATED COLLAPSIBLE DRAWER) -->
-    <section id="developers" style="padding: 12px 0 56px;">
-      <div class="container">
+        <!-- COLLAPSIBLE DEVELOPER & TECHNICAL ARCHIVE -->
         <details class="dev-details">
           <summary>
-            <span data-i18n="dev_summary">For Developers &amp; Open-Source: Self-Hosted Web Edition &amp; Technical Blueprints</span>
-            <span class="dev-toggle" data-i18n="dev_toggle">Expand ▾</span>
+            <span data-i18n="dev_summary">For Developers &amp; Technical Reviewers — Architecture Diagrams, Self-Hosted Web PWA &amp; Source</span>
+            <span style="color: var(--accent); font-size: 12px;" data-i18n="dev_toggle">Expand ▾</span>
           </summary>
           <div class="dev-body">
-            <div class="plat-card" style="background: rgba(10, 14, 24, 0.72);">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--hairline);">
               <div>
-                <h3 data-i18n="p_web_title">Web Bluetooth PWA (Self-Hosted · v1.1.0)</h3>
-                <p data-i18n="p_web">For developers who want to self-host on Railway or local Node.js (no public hosted URL is provided). Supports Chrome, Edge, and iOS Bluefy with Fail-Closed Basic Auth.</p>
+                <strong style="font-size: 14px;" data-i18n="p_web_title">Web Bluetooth PWA (Self-Hosted · v1.1.0)</strong>
+                <p style="font-size: 12.5px; color: var(--muted); margin-top: 4px;" data-i18n="p_web">Deploy on your own Railway or Node.js host with Fail-Closed Basic Auth (Chrome, Edge, iOS Bluefy). No public hosted URL is provided.</p>
               </div>
               <a id="selfHostLink" class="pill-btn ghost" href="https://github.com/kaz-okuhata/offgrid-plus/blob/main/README.en.md#railway-deployment-web-edition--security" target="_blank" rel="noopener" data-i18n="p_web_btn">Self-Host Guide →</a>
             </div>
-            <div>
-              <div class="sec-eyebrow" style="margin-bottom: 14px;" data-i18n="bp_eyebrow">TECHNICAL BLUEPRINTS (CLICK TO EXPAND)</div>
-              <div class="showcase-grid">
-                <div class="shot-frame" onclick="openLightbox('blueprints', 0)"><img src="./ui-overview.svg" alt="Off-Grid+ UI/UX Design System" loading="lazy" /></div>
-                <div class="shot-frame" onclick="openLightbox('blueprints', 1)"><img src="./onboarding-demo-flow.svg" alt="Off-Grid+ Onboarding and Demo Mode Flow" loading="lazy" /></div>
-                <div class="shot-frame" onclick="openLightbox('blueprints', 2)"><img src="./architecture.svg" alt="Off-Grid+ System Architecture" loading="lazy" /></div>
+            <div class="bp-grid">
+              <div class="shot-frame" onclick="openLightbox('blueprints', 0)">
+                <img src="./v1.1-widget-live-activity.svg" alt="Dynamic Island, Linear Power Reserve &amp; WidgetKit Architecture" loading="lazy" />
+                <div class="shot-cap" data-i18n="bp_1">Dynamic Island, Power Reserve &amp; WidgetKit</div>
+              </div>
+              <div class="shot-frame" onclick="openLightbox('blueprints', 1)">
+                <img src="./v1.1-antique-moon-face.svg" alt="Antique Moon Face 4 Lunar Expressions Spec" loading="lazy" />
+                <div class="shot-cap" data-i18n="bp_2">Antique Moon Face · 4 Lunar-Phase Expressions</div>
+              </div>
+              <div class="shot-frame" onclick="openLightbox('blueprints', 2)">
+                <img src="./ui-overview.svg" alt="Off-Grid+ UI/UX Design System" loading="lazy" />
+                <div class="shot-cap" data-i18n="bp_3">UI / UX Design System</div>
+              </div>
+              <div class="shot-frame" onclick="openLightbox('blueprints', 3)">
+                <img src="./architecture.svg" alt="Off-Grid+ System Architecture" loading="lazy" />
+                <div class="shot-cap" data-i18n="bp_4">BLE &amp; System Architecture</div>
               </div>
             </div>
           </div>
@@ -989,17 +916,14 @@
   <footer>
     <div class="container">
       <div class="foot-row">
-        <strong>Off-Grid+ · v1.1.0 (AGPL-3.0)</strong>
+        <strong style="color: var(--text); letter-spacing: 0.8px;">OFF-GRID+ · v1.1.0</strong>
         <div class="foot-links">
           <a href="https://github.com/kaz-okuhata/offgrid-plus">GitHub</a>
           <a href="https://github.com/kaz-okuhata/offgrid-plus/blob/main/SUPPORT.md" data-i18n="foot_support">Support / FAQ</a>
           <a href="https://github.com/kaz-okuhata/offgrid-plus/blob/main/PRIVACY.md" data-i18n="foot_privacy">Privacy Policy</a>
           <a href="https://github.com/kaz-okuhata/offgrid-plus/blob/main/LICENSE" data-i18n="foot_license">AGPL-3.0 License</a>
+          <a href="https://github.com/kaz-okuhata/offgrid-plus/issues/new?title=Commercial%20Licensing%20%2F%20Partnership%20Inquiry" target="_blank" rel="noopener" data-i18n="foot_partner_btn">Licensing Inquiry</a>
         </div>
-      </div>
-      <div style="margin-bottom: 14px; padding: 12px 16px; border-radius: 14px; background: rgba(16, 22, 35, 0.72); border: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
-        <span style="font-size: 12.5px; color: #cbd5e1;" data-i18n="foot_partner"><strong>Watchmakers &amp; Partners:</strong> Commercial licensing &amp; custom horological BLE companion inquiries welcome.</span>
-        <a href="https://github.com/kaz-okuhata/offgrid-plus/issues/new?title=Commercial%20Licensing%20%2F%20Partnership%20Inquiry" target="_blank" rel="noopener" style="font-size: 12px; font-weight: 700; color: var(--accent);" data-i18n="foot_partner_btn">Licensing Inquiry →</a>
       </div>
       <p class="disclaimer" data-i18n="foot_disclaimer">
         Disclaimer: Off-Grid+ is an independent, unofficial personal project and is not affiliated with, endorsed by, or sponsored by any watch manufacturer. Provided "AS IS" without warranty under the AGPL-3.0 License. Use at your own risk.
@@ -1040,7 +964,7 @@
       document.querySelectorAll(".sky-btn").forEach(b => b.classList.toggle("active", b.dataset.sky === mode));
       document.getElementById("moonFooter").textContent = isNight
         ? (lang === "ja" ? "満月 · アンティーク4表情" : "FULL MOON · 4 EXPRESSIONS")
-        : (lang === "ja" ? "太陽軌道 · オフラインNOAA計算" : "SOLAR ARC · OFFLINE NOAA");
+        : (lang === "ja" ? "太陽軌道 · オフライン天文計算" : "SOLAR ARC · OFFLINE ASTRONOMY");
     }
     function updateHeroClock() {
       const now = new Date();
@@ -1054,157 +978,153 @@
 
     const COPY = {
       en: {
-        nav_showcase: "Demo & Screens", nav_v11: "v1.1.0 New", nav_trust: "Trust & Setup", nav_platforms: "Download", nav_support: "Support",
+        nav_showcase: "Film & Screens", nav_comp: "Complications", nav_voice: "Voice & AI", nav_trust: "Peace of Mind", nav_download: "Download", nav_appstore: " App Store",
         hero_eyebrow: " Now Live on the App Store · v1.1.0",
         sky_title: "OFFLINE EPHEMERIS · SINGAPORE",
         hero_h1: "Your Timepiece, Extended Across <span>All of iPhone</span>.",
-        hero_lead: "The free, zero-ad companion crafted for Swiss Calibre D10 watches. Launch 1-second timers into Dynamic Island & Linear Power Reserve, glance at offline NOAA Solar Horizon & Antique Moon Face widgets, and command by voice in 6 languages—100% offline, with Virtual Demo Mode built in.",
-        cta_ios: " Download on the App Store", cta_demo: "▶ Watch 24s Demo", cta_apk: "Android v1.1.0 APK",
-        trust_ios: " App Store Reviewed · v1.1.0", trust_1: "✓ 100% Free · Zero Ads", trust_2: "✓ Offline Astronomy & Moon Face", trust_3: "✓ Zero Tracking · Demo Mode",
+        hero_lead: "A quiet, free companion crafted for Swiss Calibre D10 watches. Set one-second timers that flow into Dynamic Island, glance at offline astronomy & an engraved Antique Moon Face on your widgets, and speak naturally in six languages—without accounts, ads, or cloud servers.",
+        cta_ios: " Download on the App Store", cta_demo: "▶ Watch 24s Film", cta_apk: "Android APK",
+        trust_1: "100% Free · Zero Ads", trust_2: "Works Offline & in Airplane Mode", trust_3: "Virtual Demo Mode Built In",
         island_label: "LIVE ACTIVITY · ONCE",
         dial_caption: "Interactive v1.1.0 preview — switch Day/Night sky or Fumé themes",
-        v11_eyebrow: "WHAT'S NEW IN v1.1.0 · BEYOND THE APP",
-        v11_title: "Dynamic Island, Widgets & Offline Horological Astronomy.",
-        v11_desc: "Off-Grid+ v1.1.0 brings fine watchmaking complications natively to iOS—extending your Fumé dial onto the Dynamic Island, Lock Screen, Home Screen, and an offline celestial observatory.",
-        v11_c1_t: "Dynamic Island & Linear Power Reserve",
-        v11_c1_d: "Set any one-shot Quick Alarm and watch a rotating bezel ring appear in Dynamic Island alongside a 21-tick Linear Power Reserve bar on the Lock Screen—synced to the watch’s exact :00-second chime and RTC drift.",
-        v11_c2_t: "Home & Lock Widgets + 1-Tap ↻ Sync",
-        v11_c2_d: "Small, Medium (Solar Horizon & Moon Age), and Lock Screen widgets in instant App Group sync with your Fumé theme, city, 12H/24H & DST—complete with 1-tap Voice launch and an instant ↻ refresh button.",
-        v11_c3_t: "NOAA Solar Arc, 6 Constellations & Antique Moon Face",
-        v11_c3_d: "Zero GPS, zero network. Computes sunrise/sunset across 37 cities, renders 6 seasonal Northern/Southern constellations at night, and engraves a classical Moon Face whose expression shifts across 4 lunar phases.",
-        v11_d1: "Dynamic Island, Power Reserve & WidgetKit",
-        v11_d2: "Antique Moon Face · 4 Lunar-Phase Expressions",
-        click_zoom: "Expand ⤢",
-        story_eyebrow: "THE STORY & EVERYDAY PRECISION", story_title: "Built by a Watch Owner, for Everyday Life.",
-        story_quote: "“What I actually reach for on a smartwatch isn’t a repeating alarm clock—it’s a <span>7-minute pasta timer</span>, a <span>20-minute power nap</span>, or switching GMT cities the second my plane lands.”",
-        story_p1: "<strong>1-Second Single-Shot Timers:</strong> Hardware-verified one-shot Alarm 2 (<code>mask=0x00</code>) flows straight to Dynamic Island and auto-disables on next reconnect.",
-        story_p2: "<strong>Pure Voice-First, Anywhere:</strong> Tap and say <em>“Set Alarm 2 in 15 minutes”</em> or <em>“Set London as Home”</em>—0ms offline in 6 languages, with optional BYOK AI for multi-step prompts.",
-        story_p3: "<strong>Truly Off-Grid Freedom:</strong> No accounts, no tracking servers, works in Airplane Mode over direct BLE, and computes sunrise, constellations &amp; lunar phases 100% locally.",
-        f1_tag: "HOROLOGICAL GAUGE", f1_title: "36-Tick Tactile Timer & True One-Shot",
-        f1_desc: "Slide smoothly from +1m to +120m (1m steps up to 15m, 5m up to 120m) with haptics, crown knob, Once / Every day / Weekdays, and auto-OFF after ringing.",
-        f2_tag: "VOICE-FIRST & BYOK AI", f2_title: "Pure Tap-to-Speak Stage & 5-Ring Ripple",
-        f2_desc: "Distraction-free Voice-First UI with 60fps 5-ring acoustic ripples and a 2×2 phrase guide. Runs 100% offline in 6 languages at 0ms, or upgrades to your own OpenAI / Gemini / Claude key.",
-        f3_tag: "WORLD TIME & RTC", f3_title: "37 GMT Cities, 12H/24H & ±0s Sync",
-        f3_desc: "Manage Home + GMT 1–5 with full 12H/24H & Auto DST sync across watch, app & widgets, whole-second (−35ms) RTC sync, and optional Auto Time Sync (≥2s drift).",
-        f6_tag: "ZERO FRICTION BLE", f6_title: "Guest Mode (0), Telemetry & Demo Mode",
-        f6_desc: "Connect unbound watches instantly with ID 0, inspect BLE 0x180A FW/HW/SW telemetry, swipe across 5 tabs, or try every feature right now in Virtual Demo Mode.",
-        trust_sec_eyebrow: "PEACE OF MIND FOR COLLECTORS",
-        trust_sec_title: "Safe for Your Timepiece. Ready in 30 Seconds.",
-        trust_sec_desc: "Connecting an independent app to a fine Swiss timepiece should feel effortless and completely risk-free.",
-        pm1_tag: "ZERO FIRMWARE RISK", pm1_t: "Never Modifies Watch Firmware",
-        pm1_d: "Off-Grid+ only reads and writes standard user settings (alarms, GMT cities, RTC time, 12H/24H & DST). It never flashes firmware or alters internal calibration.",
-        pm2_tag: "100% REVERSIBLE", pm2_t: "Return to the Official App Anytime",
-        pm2_d: "No lock-in. Use Guest Mode (ID 0) for unbound watches, or enter your m1_user_id to coexist seamlessly—you can switch back to the official app at any moment.",
-        pm3_tag: "APP STORE REVIEWED · OPEN SOURCE", pm3_t: "Zero Tracking. 100% Inspectable.",
-        pm3_d: "Reviewed by Apple on the App Store with a Privacy Manifest, zero analytics SDKs, zero accounts, and 100% open-source AGPL-3.0 code anyone can audit on GitHub.",
-        st1_t: "Close the Official Watch App", st1_d: "BLE connects 1-to-1, so swipe away the official app in the background first.",
-        st2_t: "Tap Connect (Guest ID 0 Ready)", st2_d: "Unbound watches connect immediately with ID 0—or try Virtual Demo Mode with no watch.",
-        st3_t: "Add Widgets & Enjoy Off-Grid", st3_d: "Add the Fumé Solar Horizon widget to your Home or Lock Screen and set your first +7m timer.",
-        st_faq: "Read Quick Setup FAQ →",
-        show_eyebrow: "24-SECOND PRODUCT TOUR · v1.1.0", show_title: "See Off-Grid+ v1.1.0 in Motion.",
-        vid_tag: "LIVE ON THE APP STORE · v1.1.0", vid_title: "Astronomy, Dynamic Island, Voice-First & Widgets in Motion.",
-        vid_desc: "Watch the Solar Horizon transition into a starry Orion sky with the Antique Moon Face, set a +7m one-shot timer that launches Dynamic Island & Linear Power Reserve, command your watch offline by voice, and see Home Widgets switch across all 3 Fumé themes.",
-        vc_1: "0:00 Solar & Moon Face", vc_2: "0:04 Dynamic Island", vc_3: "0:09 Voice-First", vc_4: "0:14 Widgets & Fumé",
-        vid_dl: "Download 24s MP4 →",
-        gal_eyebrow: "APP SCREENSHOTS (iOS · 6.9\")",
-        gal_hint: "Click any screen to inspect in full-screen lightbox",
-        sc_1: "Dynamic Island", sc_2: "Astronomy & Moon", sc_3: "Home & Lock Widgets", sc_4: "Voice-First", sc_5: "37 GMT & RTC", sc_6: "Themes & Demo",
-        bp_eyebrow: "TECHNICAL BLUEPRINTS (CLICK TO EXPAND)",
-        plat_eyebrow: "DOWNLOAD v1.1.0", plat_title: "iOS App Store & Android Release APK",
-        plat_desc: "Both iOS and Android are available now at v1.1.0—completely free, ad-free, and offline-first.",
-        p_ios: "100% Swift Package Manager (zero CocoaPods), Dynamic Island & Linear Power Reserve Live Activity, Home/Lock Widgets with ↻ sync, Solar Horizon & Antique Moon Face, Voice-First RMS ripple, Keychain write-only storage, and Privacy Manifest.",
+        c1_label: "01 · IN MOTION", c1_title: "Experience Off-Grid+ in Twenty-Four Seconds.",
+        vid_title: "From a starry Orion sky to a one-second timer on Dynamic Island.",
+        vid_desc: "See the engraved Antique Moon Face, set a single-shot timer with the tactile 36-tick gauge, speak a command offline, and watch your Home Screen widgets follow all three Fumé dials.",
+        vc_1: "0:00 Astronomy & Moon", vc_2: "0:04 Dynamic Island", vc_3: "0:09 Voice Control", vc_4: "0:14 Fumé Widgets",
+        vid_dl: "Save 24s Film →",
+        gal_eyebrow: "IOS GALLERY", gal_hint: "Tap any screen to view full size",
+        sc_1: "Dynamic Island", sc_2: "Astronomy & Moon", sc_3: "Widgets", sc_4: "Voice Stage", sc_5: "37 GMT Cities", sc_6: "Fumé Themes",
+        c2_label: "02 · THREE COMPLICATIONS", c2_title: "Fine Watchmaking, Native to Every Glance.",
+        c2_lead: "Designed with the restraint of a Swiss dial—extending your timepiece onto Dynamic Island, your Lock Screen, and an offline celestial observatory.",
+        comp1_sub: "LIVE ACTIVITY", comp1_t: "Dynamic Island & Linear Power Reserve",
+        comp1_d: "Slide the 36-tick horological gauge to set a single-shot timer. A rotating bezel ring appears in Dynamic Island alongside a 21-tick Linear Power Reserve bar on your Lock Screen—aligned to the watch's exact chime.",
+        comp2_sub: "HOME & LOCK WIDGETS", comp2_t: "Your Fumé Dial on Every Screen",
+        comp2_d: "Small, Medium, and Lock Screen widgets mirror your chosen Fumé dial color, world city, 12H/24H format, and Daylight Saving Time—with one-tap Voice launch and instant refresh.",
+        comp3_sub: "OFFLINE ASTRONOMY", comp3_t: "Solar Arc, Constellations & Antique Moon Face",
+        comp3_d: "No GPS, no internet. Computes sunrise and sunset across all 37 cities, reveals six seasonal Northern and Southern constellations by night, and engraves an Antique Moon Face whose expression evolves across four lunar phases.",
+        c3_label: "03 · VOICE & AI CONCIERGE", c3_title: "Effortless by Voice. Offline by Default, Even Smarter with AI.",
+        c3_lead: "Start speaking the moment you install—zero setup and zero internet needed. Or connect your own AI key to unlock natural, multi-step watch commands.",
+        vo_kicker: "OFFLINE VOICE · ZERO SETUP · FREE", vo_title: "Instant in 6 Languages, Even in Airplane Mode",
+        vo_desc: "Handles almost every daily watch operation on-device at zero latency—no API key, no subscription, no network.",
+        vo_q1: "“In 7 minutes” / “1 hour 30 minutes”", vo_r1: "Sets a one-shot quick timer and starts Dynamic Island automatically.",
+        vo_q2: "“Weekdays at 7:00 AM” / “7:30 PM once”", vo_r2: "Schedules repeating or single-shot alarms by exact time and day rule.",
+        vo_q3: "“Turn off Alarm 2”", vo_r3: "Cancels an upcoming alarm and dismisses the live countdown instantly.",
+        vo_q4: "“Set London as Home” / “Tokyo”", vo_r4: "Switches your Home time zone across all 37 world cities in one phrase.",
+        vo_q5: "“24-hour format” · “Daylight saving off” · “Sync time”", vo_r5: "Updates watch display preferences and aligns the clock to ±0 seconds.",
+        vo_note: "Supported offline in English, Japanese, French, German, Italian, and Spanish.",
+        va_kicker: "AI CONCIERGE · OPTIONAL · OPENAI / GEMINI / CLAUDE", va_title: "Combine Multiple Actions in One Natural Sentence",
+        va_desc: "Add your own API key in Settings whenever you want conversational nuance and multi-step commands in a single breath.",
+        va_q1: "“Flying to London tomorrow—make London Home, set Alarm 1 for 6:30 AM, and sync the time.”",
+        va_r1: "Executes Home city switch, morning alarm, and exact time sync together in one tap.",
+        va_q2: "“Boiling pasta al dente—remind me in 8 minutes.”",
+        va_r2: "Understands everyday context and launches a quiet one-shot countdown.",
+        va_q3: "“Wake me at 9 AM on weekends and switch to 12-hour display.”",
+        va_r3: "Interprets compound intent and updates both alarm schedule and watch format.",
+        va_note: "Your key stays encrypted exclusively inside your phone's secure vault and speaks directly to your chosen AI provider—zero proxy servers, with automatic fallback to Offline Voice whenever you are offline.",
+        c4_label: "04 · PEACE OF MIND",
+        story_quote: "“What I actually reach for every day isn’t a repeating alarm—it’s a <span>7-minute pasta timer</span>, a <span>20-minute power nap</span>, or switching GMT cities the moment my flight lands.”",
+        pm1_tag: "ZERO RISK TO YOUR WATCH", pm1_t: "Never Alters Watch Firmware",
+        pm1_d: "Off-Grid+ only adjusts everyday settings—alarms, world cities, time sync, and display format. It never flashes firmware or touches internal calibration.",
+        pm2_tag: "COMPLETELY REVERSIBLE", pm2_t: "Return to the Official App Anytime",
+        pm2_d: "Zero lock-in. Unbound watches connect immediately in Guest Mode, and paired watches can coexist cleanly—you can switch back whenever you wish.",
+        pm3_tag: "APP STORE REVIEWED · ZERO TRACKING", pm3_t: "Private by Design, Open to Audit",
+        pm3_d: "Reviewed by Apple on the App Store with zero analytics, zero accounts, and 100% open-source code anyone can inspect.",
+        st1_t: "Close the Official Watch App", st1_d: "Bluetooth connects one app at a time, so swipe away the official app first.",
+        st2_t: "Tap Connect—or Try Demo Mode", st2_d: "Unbound watches connect instantly with Guest Mode, or explore every feature right now without a watch.",
+        st3_t: "Add Your Fumé Widgets", st3_d: "Place the Solar Horizon & Moon Face widget on your Home Screen and set your first one-shot timer.",
+        st_faq: "Setup FAQ & Support →",
+        c5_label: "05 · DOWNLOAD v1.1.0", c5_title: "Available Now for iOS & Android.",
+        p_ios_title: "iPhone — App Store (v1.1.0)",
+        p_ios: "Full native experience including Dynamic Island, Linear Power Reserve Live Activity, Home & Lock Screen widgets, offline astronomy & Antique Moon Face, and six-language Voice Control.",
         p_ios_btn: " Download on App Store →",
-        p_and_title: "Android Native (v1.1.0 APK)",
-        p_and: "Direct BluetoothGatt driver, Keystore-encrypted BYOK keys, 36-tick Horological Gauge, 37 GMT cities, offline Solar Horizon & Antique Moon Face, and pre-built v1.1.0 Release APKs on GitHub Releases.",
+        p_and_title: "Android — Release APK (v1.1.0)",
+        p_and: "Native Bluetooth companion with the 36-tick Horological Gauge, 37 GMT cities, offline Solar Horizon & Antique Moon Face, and encrypted optional AI settings.",
         p_and_btn: "Download v1.1.0 APK →",
-        dev_summary: "For Developers & Open-Source: Self-Hosted Web Edition & Technical Blueprints",
+        don_line: "<strong>100% Free Donationware.</strong> No subscriptions, no ads. Optional support is always welcome via the iOS in-app Tip Jar or GitHub Sponsors.",
+        don_sponsor: "♥ Sponsor on GitHub", don_star: "★ GitHub Repository",
+        dev_summary: "For Developers & Technical Reviewers — Architecture Diagrams, Self-Hosted Web PWA & Source",
         dev_toggle: "Expand ▾",
         p_web_title: "Web Bluetooth PWA (Self-Hosted · v1.1.0)",
-        p_web: "For developers who want to self-host on Railway or local Node.js (no public hosted URL is provided). Supports Chrome, Edge, and iOS Bluefy with Fail-Closed Basic Auth.",
+        p_web: "Deploy on your own Railway or Node.js host with Fail-Closed Basic Auth (Chrome, Edge, iOS Bluefy). No public hosted URL is provided.",
         p_web_btn: "Self-Host Guide →",
-        don_eyebrow: "100% FREE · DONATIONWARE", don_title: "No Subscriptions. No Ads. Supported by Watch Owners.",
-        don_desc: "Every feature of Off-Grid+ is completely free forever. If it makes your timepiece more enjoyable every day, you can optionally support ongoing independent development via the in-app Tip Jar ($2.99 / $7.99 / $14.99 USD on iOS) or GitHub Sponsors.",
-        don_sponsor: "♥ Sponsor on GitHub", don_star: "★ Star Repository",
-        foot_support: "Support / FAQ", foot_privacy: "Privacy Policy", foot_license: "AGPL-3.0 License",
-        foot_partner: "Watchmakers & Partners: Commercial licensing & custom horological BLE companion inquiries welcome.",
-        foot_partner_btn: "Licensing Inquiry →",
+        bp_1: "Dynamic Island, Power Reserve & WidgetKit", bp_2: "Antique Moon Face · 4 Lunar-Phase Expressions",
+        bp_3: "UI / UX Design System", bp_4: "BLE & System Architecture",
+        foot_support: "Support / FAQ", foot_privacy: "Privacy Policy", foot_license: "AGPL-3.0 License", foot_partner_btn: "Licensing Inquiry",
         foot_disclaimer: "Disclaimer: Off-Grid+ is an independent, unofficial personal project and is not affiliated with, endorsed by, or sponsored by any watch manufacturer. Provided \"AS IS\" without warranty under the AGPL-3.0 License. Use at your own risk."
       },
       ja: {
-        nav_showcase: "動画・画面", nav_v11: "v1.1.0 新機能", nav_trust: "安心と接続", nav_platforms: "入手", nav_support: "サポート",
+        nav_showcase: "動画・画面", nav_comp: "3大コンプリケーション", nav_voice: "音声 & AI", nav_trust: "安心と接続", nav_download: "ダウンロード", nav_appstore: " App Store",
         hero_eyebrow: " App Store 正式公開 · v1.1.0",
         sky_title: "オフライン天文計算 · SINGAPORE",
         hero_h1: "腕元の高級時計を、<span>iPhone 全体</span>へ拡張する。",
-        hero_lead: "Calibre D10 互換時計のための完全無料・広告ゼロの非公式コンパニオン。1秒単発タイマーが Dynamic Island と Linear Power Reserve 計へ連動し、オフライン NOAA 天文・アンティーク・ムーンフェイス搭載ウィジェットと6言語音声操作まで完全オフラインで完結。実機なしでもデモモードで今すぐ試せます。",
-        cta_ios: " App Store からダウンロード", cta_demo: "▶ 24秒デモ動画を見る", cta_apk: "Android v1.1.0 APK",
-        trust_ios: " App Store 審査通過・公開中", trust_1: "✓ 完全無料・広告なし", trust_2: "✓ オフライン天文 & ムーンフェイス", trust_3: "✓ 追跡ゼロ・デモモード内蔵",
+        hero_lead: "スイスの Calibre D10 互換時計のために仕立てた、完全無料・広告ゼロの非公式コンパニオン。1秒でセットできる単発タイマーが Dynamic Island へ連動し、オフライン天文とアンティーク・ムーンフェイスがウィジェットに佇み、6言語の音声で静かに時計を操れます。",
+        cta_ios: " App Store からダウンロード", cta_demo: "▶ 24秒ムービーを見る", cta_apk: "Android 版 APK",
+        trust_1: "完全無料・広告ゼロ", trust_2: "機内モード・完全オフライン対応", trust_3: "実機なしデモモード内蔵",
         island_label: "ライブアクティビティ · 1回だけ",
         dial_caption: "インタラクティブ v1.1.0 プレビュー — 昼/夜空とフュメテーマを切替",
-        v11_eyebrow: "WHAT'S NEW IN v1.1.0 · アプリの外へ広がる時計体験",
-        v11_title: "Dynamic Island・ウィジェット・オフライン天文コンプリケーション。",
-        v11_desc: "v1.1.0 では機械式高級時計の美意識を iOS ネイティブ体験へ昇華。フュメ文字盤が Dynamic Island、ロック画面、ホーム画面、そしてオフライン天文台へと広がります。",
-        v11_c1_t: "Dynamic Island & Linear Power Reserve",
-        v11_c1_d: "単発クイックアラームをセットした瞬間、Dynamic Island の回転ベゼルとロック画面の21目盛り Linear Power Reserve 計が起動。時計の :00 秒鳴動＆RTCズレに1秒単位で完全同期します。",
-        v11_c2_t: "Home & Lock ウィジェット＋↻ 即時同期",
-        v11_c2_d: "Small / Medium（太陽軌道＆月齢）/ ロック画面 3種に対応。フュメテーマ・都市・12H/24H・DST が App Group で即時連動し、ワンタップ音声起動と ↻ 再同期ボタンを備えます。",
-        v11_c3_t: "NOAA 太陽軌道・季節の6星座 & アンティーク・ムーンフェイス",
-        v11_c3_d: "GPS も通信もゼロ。全37都市の日の出/日の入り、漆黒夜空に浮かぶ季節×南北半球の6星座、そして月齢に応じて4表情へ移ろう 34px アンティーク・ムーンフェイスを彫刻しました。",
-        v11_d1: "Dynamic Island・Linear Power Reserve & ウィジェット全体像",
-        v11_d2: "アンティーク・ムーンフェイス（月齢連動 4 表情）",
-        click_zoom: "拡大表示 ⤢",
-        story_eyebrow: "THE STORY & EVERYDAY PRECISION", story_title: "「自分が毎日本当に使いたかった」時計アプリ。",
-        story_quote: "「スマートウォッチで一番よく使うのは目覚ましではなく、<span>パスタを茹でる7分タイマー</span>や<span>20分のパワーナップ</span>、そして飛行機を降りた瞬間の GMT 切替でした。」",
-        story_p1: "<strong>1秒でセットできる単発タイマー：</strong>実機検証済みの 1回だけアラーム（<code>mask=0x00</code>）がそのまま Dynamic Island へ連動し、鳴動後は次回接続時に自動 OFF。",
-        story_p2: "<strong>完全ボイス主役ステージ：</strong>タップして「15分後にアラーム2」「ロンドンをホームにして」と話すだけ。API キー不要・6言語 0ms オフライン対応、任意 BYOK AI も選択可能。",
-        story_p3: "<strong>本当の意味での Off-Grid：</strong>アカウントもクラウドも不要。機内モードの BLE 直接通信で動き、日の出・星座・月齢まですべて端末内で完結します。",
-        f1_tag: "ホロジカル・ゲージ", f1_title: "36目盛り精密タイマー & 1回だけ鳴動",
-        f1_desc: "1〜15分は1分刻み、20〜120分は5分刻み。金属調リュウズノブとハプティクス、「1回だけ / 毎日 / 平日」切替、鳴動後の自動 OFF を完備。",
-        f2_tag: "ボイス主役 & BYOK AI", f2_title: "タップ即発話ステージ & 5重音波リップル",
-        f2_desc: "テキスト欄を排した静かなボイス主役 UI。60fps の高感度5重リップルと2×2ガイドを備え、APIキー不要の6言語0ms実行から OpenAI / Gemini / Claude 連携まで自在。",
-        f3_tag: "ワールドタイム & RTC", f3_title: "全37都市 GMT・12H/24H & ±0秒同期",
-        f3_desc: "Home + GMT 1〜5 を管理。時計の 12H/24H と Auto DST をアプリ・ウィジェットへ完全連動し、正秒境界（−35ms）RTC 同期と自動時刻補正（±2秒以上）を搭載。",
-        f6_tag: "ゼロ摩擦 BLE", f6_title: "ゲストモード (0)・端末情報 & デモモード",
-        f6_desc: "未紐付け時計は ID 0 で即接続。BLE 0x180A の FW/HW/SW 情報読み取り、5タブ左右スワイプ、実機なしで全機能を試せる仮想時計デモモードを内蔵。",
-        trust_sec_eyebrow: "オーナーのための 3 つの安心",
-        trust_sec_title: "大切な時計を傷つけない設計。30 秒で接続完了。",
-        trust_sec_desc: "非公式アプリを安心して使い始めていただくための透明性と、3 ステップの導入フローです。",
-        pm1_tag: "ファームウェア改変ゼロ", pm1_t: "時計内部のプログラムは一切書き換えません",
-        pm1_d: "行うのはアラーム・GMT 都市・RTC 時刻・12H/24H・DST の標準 BLE 設定操作のみ。ファームウェア更新や内部較正には一切触れないため安全です。",
-        pm2_tag: "いつでも復帰可能", pm2_t: "公式アプリへいつでもそのまま戻せます",
-        pm2_d: "ロックインは一切ありません。未紐付け時計はゲストモード（ID 0）で即接続でき、m1_user_id を入力すれば公式アプリとの併用・復帰も自由です。",
-        pm3_tag: "App Store 審査通過・オープンソース", pm3_t: "完全オフライン・追跡ゼロ・コード全公開",
-        pm3_d: "Apple の App Store 審査を通過済み（Privacy Manifest 同梱）。解析 SDK もアカウントも一切なく、AGPL-3.0 でソースコードを全公開しています。",
-        st1_t: "公式ウォッチアプリを終了", st1_d: "BLE は 1 対 1 接続のため、まずバックグラウンドの公式アプリを閉じます。",
-        st2_t: "「BLE接続」をタップ（ID 0 対応）", st2_d: "未紐付け時計は ID 0 のまま即接続。実機がなくても仮想デモモードで全機能をお試しいただけます。",
-        st3_t: "ウィジェット追加＆タイマー開始", st3_d: "ホーム／ロック画面へフュメ太陽軌道ウィジェットを追加し、最初の +7 分タイマーを体感してください。",
-        st_faq: "接続 FAQ・トラブル対処を見る →",
-        show_eyebrow: "24秒プロダクトムービー · v1.1.0", show_title: "Off-Grid+ v1.1.0 を 24 秒で体感。",
-        vid_tag: "APP STORE 公開中 · v1.1.0", vid_title: "天文・Dynamic Island・音声操作・ウィジェットを24秒で体感。",
-        vid_desc: "太陽軌道からオリオン座＆アンティーク満月への遷移、+7分単発タイマーからの Dynamic Island＆Linear Power Reserve 発動、完全オフライン音声操作、そして3種フュメテーマに連動するウィジェットまでを24秒に凝縮しました。",
-        vc_1: "0:00 太陽軌道 & 月齢", vc_2: "0:04 Dynamic Island", vc_3: "0:09 音声ステージ", vc_4: "0:14 ウィジェット連動",
-        vid_dl: "24秒 MP4 を保存 →",
-        gal_eyebrow: "アプリ画面ギャラリー（iOS · 6.9インチ）",
-        gal_hint: "各画面をクリックすると拡大表示されます（← / → キー・スワイプ対応）",
-        sc_1: "Dynamic Island", sc_2: "天文 & ムーンフェイス", sc_3: "ウィジェット", sc_4: "音声ステージ", sc_5: "37都市 GMT", sc_6: "3テーマ & デモ",
-        bp_eyebrow: "設計図・アーキテクチャ（クリックで拡大）",
-        plat_eyebrow: "DOWNLOAD v1.1.0", plat_title: "iOS App Store & Android Release APK",
-        plat_desc: "iOS・Android ともに v1.1.0 を今すぐ無料で入手できます（広告なし・完全オフライン）。",
-        p_ios: "100% Swift Package Manager（CocoaPods不要）、Dynamic Island & Linear Power Reserve、↻同期付きホーム／ロックウィジェット、太陽軌道＆アンティーク・ムーンフェイス、ボイス主役リップル波形、Keychain Write-Only保存、Privacy Manifest同梱。",
+        c1_label: "01 · IN MOTION", c1_title: "Off-Grid+ の世界観を、24 秒で。",
+        vid_title: "オリオン座の夜空から、Dynamic Island へ繋がる 1 秒タイマーまで。",
+        vid_desc: "彫刻のようなアンティーク・ムーンフェイス、36目盛りの精密タイマー、オフライン音声操作、そして 3 種のフュメカラーに連動するウィジェットの美しさを 24 秒に収めました。",
+        vc_1: "0:00 天文 & 月齢", vc_2: "0:04 Dynamic Island", vc_3: "0:09 音声操作", vc_4: "0:14 フュメ連動",
+        vid_dl: "24秒ムービーを保存 →",
+        gal_eyebrow: "実機スクリーンショット（iOS）", gal_hint: "各画面をタップすると拡大表示されます",
+        sc_1: "Dynamic Island", sc_2: "天文 & ムーンフェイス", sc_3: "ウィジェット", sc_4: "音声ステージ", sc_5: "37都市 GMT", sc_6: "フュメテーマ",
+        c2_label: "02 · THREE COMPLICATIONS", c2_title: "高級時計の美意識を、手元のあらゆる画面へ。",
+        c2_lead: "余計な装飾を削ぎ落とし、腕元のフュメ文字盤と地続きの静けさで iPhone 全体を包み込みます。",
+        comp1_sub: "LIVE ACTIVITY", comp1_t: "Dynamic Island & Linear Power Reserve",
+        comp1_d: "36目盛りのゲージで単発タイマーをセットした瞬間、Dynamic Island の回転ベゼルとロック画面の 21 目盛りパワーリザーブ計が起動。時計本体の実鳴動に 1 秒単位で寄り添います。",
+        comp2_sub: "HOME & LOCK WIDGETS", comp2_t: "3種のフュメ文字盤をホーム＆ロック画面へ",
+        comp2_d: "Small・Medium・ロック画面の 3 種に対応。選んだフュメカラー・都市・12/24時間表示・サマータイムが連動し、ワンタップの音声起動と即時再同期ボタンを備えます。",
+        comp3_sub: "OFFLINE ASTRONOMY", comp3_t: "太陽軌道・季節の6星座 & アンティーク・ムーンフェイス",
+        comp3_d: "GPS も通信も不要。全 37 都市の日の出・日の入り、夜空に浮かぶ季節の 6 星座、そして月の満ち欠けに応じて 4 つの表情へ移ろうアンティーク・ムーンフェイスを刻みました。",
+        c3_label: "03 · VOICE & AI CONCIERGE", c3_title: "声だけで、ここまで。通信ゼロの即応と、AI コンシェルジュ。",
+        c3_lead: "インストール直後から設定ゼロ・完全オフラインで日常のほぼすべてを声で操作。さらに AI を繋げば、専属コンシェルジュのように自然な会話で複数操作をまとめて任せられます。",
+        vo_kicker: "標準オフライン音声 · 設定ゼロ・完全無料・0ms", vo_title: "機内モードでも即座に応える、6言語オンデバイス音声",
+        vo_desc: "API キーも通信も一切不要。話しかけた瞬間に時計が反応する軽快さです。",
+        vo_q1: "「7分後に鳴らして」「1時間半後」", vo_r1: "1回だけのクイックタイマーをセットし、Dynamic Island を自動起動します。",
+        vo_q2: "「平日 7時にアラーム1」「午後7時半に1回だけ」", vo_r2: "曜日ルール付きのアラームや単発アラームを正確な時刻で設定します。",
+        vo_q3: "「アラーム2を止めて」", vo_r3: "鳴る前のアラームを解除し、ロック画面のカウントダウンも同時に終了します。",
+        vo_q4: "「ロンドンをホームにして」「東京」", vo_r4: "全 37 都市からホーム都市をひと言で切り替えられます。",
+        vo_q5: "「24時間表示にして」「サマータイムオフ」「時刻を合わせて」", vo_r5: "時計の表示設定の変更や、正秒ジャスト（±0秒）の時刻合わせまで完了します。",
+        vo_note: "日本語・英語・フランス語・ドイツ語・イタリア語・スペイン語の 6 言語に完全オフライン対応。",
+        va_kicker: "AI コンシェルジュ · 任意設定 · OpenAI / Gemini / Claude", va_title: "自然な会話のひと息で、複数の操作をまとめて実行",
+        va_desc: "設定からご自身の API キーを 1 つ登録するだけで、文脈やニュアンスを汲み取る専属アシスタントへ進化します。",
+        va_q1: "「明日ロンドンに出張だから、ホームをロンドンにして、朝6時半にアラーム1、時刻も合わせて」",
+        va_r1: "ホーム都市の切替・翌朝のアラーム・正秒時刻同期の 3 つを一括で完了します。",
+        va_q2: "「パスタをアルデンテで茹でたいから 8 分後」",
+        va_r2: "日常の自然な言い回しをそのまま理解し、単発タイマーを静かに開始します。",
+        va_q3: "「週末は朝9時に起きたいからセットして、12時間表示に変えておいて」",
+        va_r3: "複合的な依頼を整理し、アラーム設定と表示形式を同時に整えます。",
+        va_note: "API キーは端末内の暗号化金庫のみに厳重保管され、仲介サーバーを介さず各 AI へ直接通信します。圏外や機内モード時は自動で標準オフライン音声へ切り替わります。",
+        c4_label: "04 · PEACE OF MIND",
+        story_quote: "「毎日本当に使いたかったのは毎朝の目覚ましではなく、<span>パスタを茹でる 7 分タイマー</span>や<span>20 分のパワーナップ</span>、そして着陸した瞬間の GMT 切替でした。」",
+        pm1_tag: "時計を傷つけない設計", pm1_t: "時計内部のプログラムは一切書き換えません",
+        pm1_d: "行うのはアラーム・都市・時刻合わせ・表示形式といった通常のユーザー設定のみ。時計のファームウェアや内部較正には一切触れません。",
+        pm2_tag: "いつでも元に戻せる", pm2_t: "公式アプリへいつでもそのまま復帰可能",
+        pm2_d: "ロックインは一切ありません。未紐付け時計はゲストモードで即接続でき、公式アプリと使い分けたり元の環境へ戻すことも自由です。",
+        pm3_tag: "App Store 審査通過・追跡ゼロ", pm3_t: "完全オフライン。透明なオープンソース",
+        pm3_d: "Apple の App Store 審査を通過済み。アカウント登録もアクセス解析も一切なく、ソースコードはすべて公開されています。",
+        st1_t: "公式ウォッチアプリを終了", st1_d: "Bluetooth は 1 対 1 接続のため、まずバックグラウンドの公式アプリを閉じます。",
+        st2_t: "接続をタップ（デモモードも可）", st2_d: "未紐付け時計はそのまま即接続。実機が手元になくても、仮想デモモードで全機能をお試しいただけます。",
+        st3_t: "フュメ・ウィジェットを追加", st3_d: "ホーム／ロック画面へ太陽軌道＆ムーンフェイスを添えて、最初の単発タイマーを体感してください。",
+        st_faq: "接続 FAQ・サポートを見る →",
+        c5_label: "05 · DOWNLOAD v1.1.0", c5_title: "iOS・Android ともに、今すぐ無料で。",
+        p_ios_title: "iPhone — App Store (v1.1.0)",
+        p_ios: "Dynamic Island・Linear Power Reserve ライブアクティビティ・ホーム＆ロック画面ウィジェット・オフライン天文＆アンティーク・ムーンフェイス・6言語音声操作をすべて備えたネイティブ版。",
         p_ios_btn: " App Store で入手 →",
-        p_and_title: "Android ネイティブ版（v1.1.0 APK）",
-        p_and: "BluetoothGatt 直接通信・Keystore 暗号化 BYOK・36目盛りホロジカルゲージ・37都市 GMT・オフライン太陽軌道＆アンティーク・ムーンフェイス対応（GitHub Releases にて v1.1.0 APK 配布中）。",
+        p_and_title: "Android — Release APK (v1.1.0)",
+        p_and: "36目盛りホロジカルゲージ・全37都市 GMT・オフライン太陽軌道＆アンティーク・ムーンフェイス・任意の AI コンシェルジュを備えた Android ネイティブ版。",
         p_and_btn: "v1.1.0 APK をダウンロード →",
-        dev_summary: "開発者・オープンソース向け：セルフホスト Web 版 ＆ 技術設計図",
+        don_line: "<strong>完全無料・ドネーションウェア。</strong>サブスクリプションも広告もありません。気に入っていただけたら iOS アプリ内の任意 Tip Jar や GitHub Sponsors で開発を応援していただけます。",
+        don_sponsor: "♥ GitHub Sponsors で応援", don_star: "★ GitHub リポジトリ",
+        dev_summary: "開発者・技術レビュー向け：アーキテクチャ図解・セルフホスト Web 版・ソースコード",
         dev_toggle: "開く ▾",
         p_web_title: "Web Bluetooth PWA（セルフホスト・v1.1.0）",
-        p_web: "Railway やローカル Node.js でご自身でデプロイ・起動して利用するセルフホスト版です（一般向けの公開 URL は提供していません）。Chrome / Edge / iOS Bluefy 対応、Fail-Closed Basic 認証内蔵。",
+        p_web: "Railway やローカル Node.js でご自身でデプロイして使う開発者向けエディション（公開 URL なし・Chrome / Edge / iOS Bluefy 対応・Fail-Closed Basic 認証内蔵）。",
         p_web_btn: "セルフホスト手順 →",
-        don_eyebrow: "完全無料 · ドネーションウェア", don_title: "サブスクなし・広告なし。任意の応援で支える個人開発。",
-        don_desc: "Off-Grid+ の全機能は永続的に無料です。日々の時計体験が少しでも楽しくなったら、iOS アプリ内の任意 Tip Jar（$2.99 / $7.99 / $14.99 USD）または GitHub Sponsors で継続開発を応援していただけます。",
-        don_sponsor: "♥ GitHub Sponsors で応援", don_star: "★ GitHub でスターを付ける",
-        foot_support: "サポート / FAQ", foot_privacy: "プライバシーポリシー", foot_license: "AGPL-3.0 ライセンス",
-        foot_partner: "時計ブランド・パートナー様へ：商用デュアルライセンスや専用 BLE コンパニオン開発のご相談を受け付けています。",
-        foot_partner_btn: "商用ライセンス相談 →",
+        bp_1: "Dynamic Island・パワーリザーブ & ウィジェット構成", bp_2: "アンティーク・ムーンフェイス（月齢連動 4 表情仕様）",
+        bp_3: "UI / UX デザインシステム", bp_4: "BLE & システム全体アーキテクチャ",
+        foot_support: "サポート / FAQ", foot_privacy: "プライバシーポリシー", foot_license: "AGPL-3.0 ライセンス", foot_partner_btn: "商用ライセンス相談",
         foot_disclaimer: "免責事項：Off-Grid+ は個人開発の非公式オープンソースプロジェクトであり、いかなる時計メーカーとも一切関係ありません。AGPL-3.0 ライセンスに基づき無保証（AS IS）・自己責任でご利用ください。"
       }
     };
@@ -1236,21 +1156,18 @@
     applyLang();
 
     const LIGHTBOX_SETS = {
-      v11: [
-        { src: "./v1.1-widget-live-activity.svg", en: "v1.1.0 · Dynamic Island, Linear Power Reserve Live Activity & Home/Lock Widgets", ja: "v1.1.0 · Dynamic Island・Linear Power Reserve ライブアクティビティ＆ウィジェット全体像" },
-        { src: "./v1.1-antique-moon-face.svg", en: "v1.1.0 · Antique Horological Moon Face (4 Lunar-Phase Expressions & NOAA Ephemeris)", ja: "v1.1.0 · アンティーク・ムーンフェイス（月齢連動 4 表情＆オフライン NOAA 天文計算）" }
-      ],
       screens: [
         { src: "./appstore-screenshots/01-dynamic-island.png", en: "Dynamic Island & 1-Second One-Shot Timer · 21-Tick Linear Power Reserve", ja: "1秒タイマーが Dynamic Island へ · 21目盛り Linear Power Reserve" },
-        { src: "./appstore-screenshots/02-astronomy-moon.png", en: "Offline NOAA Astronomy · 6 Seasonal Constellations & 4-Expression Antique Moon Face", ja: "オフライン NOAA 天文 · 季節の6星座＆4表情アンティーク・ムーンフェイス" },
-        { src: "./appstore-screenshots/03-widgets.png", en: "Home & Lock Screen Widgets · Solar Horizon, 1-Tap Voice & ↻ Instant Sync", ja: "ホーム＆ロック画面ウィジェット · 太陽軌道・音声起動・↻即時同期" },
-        { src: "./appstore-screenshots/04-voice-first.png", en: "Pure Voice-First Stage · 5-Ring Acoustic Ripple · 6 Languages 0ms Offline", ja: "完全ボイス主役ステージ · 5重音波リップル · 6言語 0ms オフライン" },
-        { src: "./appstore-screenshots/05-gmt-rtc.png", en: "37 GMT Cities · 12H/24H + Auto DST & ±0s Whole-Second RTC Sync", ja: "全37都市 GMT · 12H/24H・Auto DST 連動 & ±0秒正秒境界 RTC 同期" },
+        { src: "./appstore-screenshots/02-astronomy-moon.png", en: "Offline Astronomy · 6 Seasonal Constellations & 4-Expression Antique Moon Face", ja: "オフライン天文 · 季節の6星座＆4表情アンティーク・ムーンフェイス" },
+        { src: "./appstore-screenshots/03-widgets.png", en: "Home & Lock Screen Widgets · Solar Horizon, 1-Tap Voice & Instant Sync", ja: "ホーム＆ロック画面ウィジェット · 太陽軌道・音声起動・即時同期" },
+        { src: "./appstore-screenshots/04-voice-first.png", en: "Pure Voice-First Stage · 5-Ring Acoustic Ripple · 6 Languages Offline", ja: "完全ボイス主役ステージ · 5重音波リップル · 6言語オフライン" },
+        { src: "./appstore-screenshots/05-gmt-rtc.png", en: "37 GMT Cities · 12H/24H + Auto DST & ±0s Precision Sync", ja: "全37都市 GMT · 12H/24H・Auto DST 連動 & ±0秒時刻同期" },
         { src: "./appstore-screenshots/06-themes-privacy.png", en: "3 Fumé Themes (Funky Blue / Fiery Red / Cosmic Green) · Zero Tracking & Demo Mode", ja: "3種フュメテーマ（Blue / Red / Green）· 広告ゼロ & 仮想デモモード内蔵" }
       ],
       blueprints: [
+        { src: "./v1.1-widget-live-activity.svg", en: "v1.1.0 · Dynamic Island, Linear Power Reserve Live Activity & Home/Lock Widgets", ja: "v1.1.0 · Dynamic Island・Linear Power Reserve ライブアクティビティ＆ウィジェット全体像" },
+        { src: "./v1.1-antique-moon-face.svg", en: "v1.1.0 · Antique Horological Moon Face (4 Lunar-Phase Expressions & Offline Ephemeris)", ja: "v1.1.0 · アンティーク・ムーンフェイス（月齢連動 4 表情＆オフライン天文計算）" },
         { src: "./ui-overview.svg", en: "Off-Grid+ UI / UX Design System (v1.1.0)", ja: "Off-Grid+ UI / UX デザインシステム (v1.1.0)" },
-        { src: "./onboarding-demo-flow.svg", en: "BLE Onboarding, Recovery & Demo Mode Flow (v1.1.0)", ja: "初回 BLE オンボーディング＆デモモード遷移図 (v1.1.0)" },
         { src: "./architecture.svg", en: "Off-Grid+ System Architecture (v1.1.0)", ja: "Off-Grid+ システム全体構成図 (v1.1.0)" }
       ]
     };
@@ -1292,24 +1209,23 @@
       lbIndex = (lbIndex + delta + len) % len;
       renderLightbox();
     }
-    function goLightbox(i) {
-      lbIndex = i;
+    function goLightbox(idx) {
+      lbIndex = idx;
       renderLightbox();
     }
-    document.addEventListener("keydown", (e) => {
-      const lb = document.getElementById("lightbox");
-      if (!lb.classList.contains("open")) return;
-      if (e.key === "Escape") closeLightbox();
-      else if (e.key === "ArrowLeft") stepLightbox(-1);
-      else if (e.key === "ArrowRight") stepLightbox(1);
-    });
     const lbEl = document.getElementById("lightbox");
-    lbEl.addEventListener("click", (e) => { if (e.target === lbEl) closeLightbox(); });
-    lbEl.addEventListener("touchstart", (e) => { lbTouchStartX = e.touches[0].clientX; }, { passive: true });
-    lbEl.addEventListener("touchend", (e) => {
+    lbEl.addEventListener("click", e => { if (e.target === lbEl) closeLightbox(); });
+    lbEl.addEventListener("touchstart", e => { lbTouchStartX = e.touches[0].clientX; }, { passive: true });
+    lbEl.addEventListener("touchend", e => {
       const dx = e.changedTouches[0].clientX - lbTouchStartX;
       if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
     }, { passive: true });
+    document.addEventListener("keydown", e => {
+      if (!lbEl.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowRight") stepLightbox(1);
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+    });
   </script>
 </body>
 </html>
