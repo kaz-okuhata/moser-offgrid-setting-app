@@ -85,15 +85,14 @@ struct OffGridLiveActivity: Widget {
                   .font(.system(size: 14, weight: .bold, design: .rounded))
                   .foregroundColor(OffGridFumePalette.text)
                   .lineLimit(1)
-                  .minimumScaleFactor(0.72)
+                  .minimumScaleFactor(0.70)
                 Text("· \(bottomLabel)")
                   .font(.system(size: 9.5, weight: .semibold, design: .rounded))
-                  .tracking(0.8)
+                  .tracking(0.6)
                   .foregroundColor(OffGridFumePalette.muted)
                   .lineLimit(1)
-                  .fixedSize(horizontal: true, vertical: false)
+                  .minimumScaleFactor(0.8)
               }
-              .layoutPriority(1)
 
               Spacer(minLength: 6)
 
@@ -109,7 +108,7 @@ struct OffGridLiveActivity: Widget {
                   .foregroundColor(palette.accent)
                   .shadow(color: palette.accent.opacity(0.42), radius: 8, x: 0, y: 0)
                   .multilineTextAlignment(.trailing)
-                  .fixedSize(horizontal: true, vertical: false)
+                  .frame(maxWidth: 94, alignment: .trailing)
               }
             }
 
