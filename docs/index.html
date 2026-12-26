@@ -271,7 +271,90 @@
     .screen-num { font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
     .screen-label { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Chapter 2: Editorial 3-Column Hairline Complications */
+    /* Chapter 2: Celestial Poetics (Antique Moon Face & 6 Seasonal Constellations) */
+    .celestial-showcase {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: stretch;
+    }
+    .celestial-card {
+      background: linear-gradient(160deg, rgba(13, 19, 32, 0.84), rgba(4, 6, 12, 0.97));
+      border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 26px; padding: 30px;
+      display: flex; flex-direction: column; gap: 20px; position: relative; overflow: hidden;
+    }
+    .celestial-card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 80% 10%, var(--accent-soft), transparent 55%);
+      opacity: 0.65;
+    }
+    .celestial-card > * { position: relative; z-index: 1; }
+    .cel-head { display: flex; flex-direction: column; gap: 6px; }
+    .cel-kicker {
+      font-size: 10.5px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--accent);
+    }
+    .cel-head h3 { font-family: var(--serif); font-size: 26px; font-weight: 500; line-height: 1.25; }
+    .cel-head p { font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+
+    .moon-quad {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    }
+    .moon-tile {
+      background: rgba(5, 8, 15, 0.85); border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px; padding: 14px 8px 12px; text-align: center; cursor: pointer;
+      color: var(--text); font: inherit; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .moon-tile:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.26); }
+    .moon-tile.active {
+      border-color: var(--accent);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 22px var(--accent-soft);
+      background: rgba(11, 17, 30, 0.95);
+    }
+    .moon-tile svg { width: 58px; height: 58px; display: block; }
+    .moon-tile-phase { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+    .moon-tile-mood { font-size: 10.5px; color: var(--muted); }
+    .moon-detail-box {
+      margin-top: auto; padding: 16px 18px; border-radius: 16px;
+      background: rgba(3, 5, 10, 0.82); border: 1px solid var(--hairline);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .moon-detail-meta { font-size: 10.5px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent); }
+    .moon-detail-title { font-family: var(--serif); font-size: 20px; font-weight: 500; color: var(--text); }
+    .moon-detail-desc { font-size: 13px; color: var(--muted); line-height: 1.68; }
+
+    .star-stage {
+      background: radial-gradient(ellipse at 50% 20%, rgba(22, 34, 58, 0.72), #02040a 78%);
+      border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 18px;
+      padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .star-stage-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted);
+    }
+    .star-stage-top strong { color: var(--accent); }
+    .star-canvas { width: 100%; height: 158px; display: block; }
+    .star-stage-foot {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      font-size: 11.5px; color: var(--muted); padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .star-stage-foot strong { color: var(--text); font-weight: 600; }
+    .constellation-pills {
+      display: flex; flex-wrap: wrap; gap: 7px;
+    }
+    .con-pill {
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+      color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      padding: 6px 11px; border-radius: 999px; cursor: pointer; transition: all 0.16s;
+    }
+    .con-pill:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.25); }
+    .con-pill.active {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+    }
+    .cel-footnote {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid var(--hairline);
+      font-size: 12px; color: var(--subtle); line-height: 1.65;
+    }
+
+    /* Chapter 3: Editorial 3-Column Hairline Complications */
     .editorial-3 {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
       border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
@@ -431,7 +514,8 @@
     @media (max-width: 860px) {
       section { padding: 56px 0; }
       .hero { padding: 40px 0 40px; }
-      .hero-grid, .video-stage, .editorial-3, .voice-split, .steps-grid, .download-grid, .bp-grid { grid-template-columns: 1fr; }
+      .hero-grid, .video-stage, .celestial-showcase, .editorial-3, .voice-split, .steps-grid, .download-grid, .bp-grid { grid-template-columns: 1fr; }
+      .moon-quad { grid-template-columns: repeat(2, 1fr); }
       .editorial-col { border-right: none; border-bottom: 1px solid var(--hairline); padding: 24px 0; }
       .editorial-col:last-child { border-bottom: none; }
       .video-bezel { max-width: 250px; margin: 0 auto; }
@@ -455,6 +539,7 @@
       </a>
       <nav class="nav-links">
         <a href="#showcase" data-i18n="nav_showcase">Film &amp; Screens</a>
+        <a href="#celestial" data-i18n="nav_celestial">Moon &amp; Stars</a>
         <a href="#complications" data-i18n="nav_comp">Complications</a>
         <a href="#voice" data-i18n="nav_voice">Voice &amp; AI</a>
         <a href="#trust" data-i18n="nav_trust">Peace of Mind</a>
@@ -689,12 +774,157 @@
       </div>
     </section>
 
-    <!-- CHAPTER 2: THREE COMPLICATIONS -->
+    <!-- CHAPTER 2: CELESTIAL POETICS (ANTIQUE MOON FACE & 6 SEASONAL CONSTELLATIONS) -->
+    <section id="celestial">
+      <div class="container">
+        <span class="chapter-label" data-i18n="cel_label">02 · CELESTIAL POETICS</span>
+        <h2 class="chapter-title" data-i18n="cel_title">An Engraved Moon Face &amp; Six Seasonal Constellations.</h2>
+        <p class="chapter-lead" data-i18n="cel_lead">Inspired by classic Geneva moonphase pocket watches, Off-Grid+ calculates the sky above all 37 cities completely offline—revealing a living Antique Moon Face and the true constellations of each season and hemisphere.</p>
+
+        <div class="celestial-showcase">
+          <!-- LEFT: 4-EXPRESSION ANTIQUE MOON FACE GALLERY -->
+          <div class="celestial-card">
+            <div class="cel-head">
+              <span class="cel-kicker" data-i18n="moon_kicker">ANTIQUE MOON FACE · 29.53-DAY LUNAR CYCLE</span>
+              <h3 data-i18n="moon_title">Four Subtle Expressions Carved Into Moonlight</h3>
+              <p data-i18n="moon_desc">Just like a Breguet or Blancpain moonphase disc, every engraving line is clipped exclusively to the illuminated hemisphere—so the face awakens, radiates at Full Moon, and returns softly to slumber.</p>
+            </div>
+
+            <div class="moon-quad" role="tablist" aria-label="Lunar Phase Expressions">
+              <!-- 1. New Moon · Slumber -->
+              <button type="button" class="moon-tile" data-moon="new" onclick="selectMoon('new')">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <defs>
+                    <clipPath id="clipNew"><path d="M 32 8 A 24 24 0 0 1 32 56 A 20 24 0 0 0 32 8 Z"/></clipPath>
+                  </defs>
+                  <circle cx="32" cy="32" r="24" fill="#03050a" stroke="rgba(255,255,255,0.42)" stroke-width="1.2"/>
+                  <circle cx="32" cy="32" r="24" fill="#e2e8f0" clip-path="url(#clipNew)"/>
+                  <g stroke="rgba(226,232,240,0.22)" fill="none" stroke-linecap="round">
+                    <path d="M 20 28 Q 24 31 28 28" stroke-width="1.15"/>
+                    <path d="M 36 28 Q 40 31 44 28" stroke-width="1.15"/>
+                    <path d="M 27 40 Q 32 43 37 40" stroke-width="1.1"/>
+                  </g>
+                </svg>
+                <span class="moon-tile-phase" data-i18n="mp_new_l">New Moon</span>
+                <span class="moon-tile-mood" data-i18n="mp_new_m">Slumber</span>
+              </button>
+
+              <!-- 2. Waxing · Awakening -->
+              <button type="button" class="moon-tile" data-moon="waxing" onclick="selectMoon('waxing')">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <defs>
+                    <clipPath id="clipWax"><path d="M 32 8 A 24 24 0 0 1 32 56 L 32 8 Z"/></clipPath>
+                  </defs>
+                  <circle cx="32" cy="32" r="24" fill="#03050a" stroke="rgba(255,255,255,0.52)" stroke-width="1.2"/>
+                  <g clip-path="url(#clipWax)">
+                    <circle cx="32" cy="32" r="24" fill="#e2e8f0"/>
+                    <path d="M 35 23 Q 40 20 45 23" fill="none" stroke="rgba(15,23,42,0.55)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 36 29 Q 40 27 44 29" fill="none" stroke="rgba(15,23,42,0.75)" stroke-width="1.2" stroke-linecap="round"/>
+                    <circle cx="40" cy="29.6" r="1.4" fill="rgba(15,23,42,0.78)"/>
+                    <path d="M 32 27 L 31 33.5 Q 32 34.8 33.4 33.8" fill="none" stroke="rgba(30,41,59,0.5)" stroke-width="1.0" stroke-linecap="round"/>
+                    <circle cx="43.5" cy="35" r="3" fill="rgba(15,23,42,0.09)"/>
+                    <path d="M 25 40 Q 32 44 39 40" fill="none" stroke="rgba(15,23,42,0.75)" stroke-width="1.25" stroke-linecap="round"/>
+                  </g>
+                </svg>
+                <span class="moon-tile-phase" data-i18n="mp_wax_l">Waxing</span>
+                <span class="moon-tile-mood" data-i18n="mp_wax_m">Awakening</span>
+              </button>
+
+              <!-- 3. Full Moon · Radiant -->
+              <button type="button" class="moon-tile active" data-moon="full" onclick="selectMoon('full')">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="fullHalo" cx="50%" cy="50%" r="50%">
+                      <stop offset="65%" stop-color="#f8fafc" stop-opacity="0.28"/>
+                      <stop offset="100%" stop-color="#f8fafc" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="32" cy="32" r="31" fill="url(#fullHalo)"/>
+                  <circle cx="32" cy="32" r="24" fill="#e2e8f0" stroke="rgba(255,255,255,0.85)" stroke-width="1.3"/>
+                  <path d="M 19 23 Q 24 20 29 23" fill="none" stroke="rgba(15,23,42,0.55)" stroke-width="1.1" stroke-linecap="round"/>
+                  <path d="M 35 23 Q 40 20 45 23" fill="none" stroke="rgba(15,23,42,0.55)" stroke-width="1.1" stroke-linecap="round"/>
+                  <path d="M 20 28.5 Q 24 26 28 28.5" fill="none" stroke="rgba(15,23,42,0.78)" stroke-width="1.25" stroke-linecap="round"/>
+                  <path d="M 36 28.5 Q 40 26 44 28.5" fill="none" stroke="rgba(15,23,42,0.78)" stroke-width="1.25" stroke-linecap="round"/>
+                  <circle cx="24" cy="29.4" r="1.5" fill="rgba(15,23,42,0.82)"/>
+                  <circle cx="40" cy="29.4" r="1.5" fill="rgba(15,23,42,0.82)"/>
+                  <path d="M 32 27 L 30.8 33.6 Q 32 34.8 33.4 33.8" fill="none" stroke="rgba(30,41,59,0.5)" stroke-width="1.0" stroke-linecap="round"/>
+                  <circle cx="20.5" cy="35" r="3" fill="rgba(15,23,42,0.09)"/>
+                  <circle cx="43.5" cy="35" r="3" fill="rgba(15,23,42,0.09)"/>
+                  <path d="M 24.5 40 Q 32 44.5 39.5 40" fill="none" stroke="rgba(15,23,42,0.78)" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                <span class="moon-tile-phase" data-i18n="mp_full_l">Full Moon</span>
+                <span class="moon-tile-mood" data-i18n="mp_full_m">Radiant</span>
+              </button>
+
+              <!-- 4. Waning · Repose -->
+              <button type="button" class="moon-tile" data-moon="waning" onclick="selectMoon('waning')">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <defs>
+                    <clipPath id="clipWan"><path d="M 32 8 A 24 24 0 0 0 32 56 L 32 8 Z"/></clipPath>
+                  </defs>
+                  <circle cx="32" cy="32" r="24" fill="#03050a" stroke="rgba(255,255,255,0.52)" stroke-width="1.2"/>
+                  <g clip-path="url(#clipWan)">
+                    <circle cx="32" cy="32" r="24" fill="#e2e8f0"/>
+                    <path d="M 19 23 Q 24 20 29 23" fill="none" stroke="rgba(15,23,42,0.55)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 20 28.5 Q 24 31.5 28 28.5" fill="none" stroke="rgba(15,23,42,0.75)" stroke-width="1.25" stroke-linecap="round"/>
+                    <path d="M 32 27 L 30.8 33.6 Q 32 34.8 33.4 33.8" fill="none" stroke="rgba(30,41,59,0.5)" stroke-width="1.0" stroke-linecap="round"/>
+                    <circle cx="20.5" cy="35" r="3" fill="rgba(15,23,42,0.09)"/>
+                    <path d="M 25 40 Q 32 43.8 39 40" fill="none" stroke="rgba(15,23,42,0.72)" stroke-width="1.2" stroke-linecap="round"/>
+                  </g>
+                </svg>
+                <span class="moon-tile-phase" data-i18n="mp_wan_l">Waning</span>
+                <span class="moon-tile-mood" data-i18n="mp_wan_m">Repose</span>
+              </button>
+            </div>
+
+            <div class="moon-detail-box" aria-live="polite">
+              <span class="moon-detail-meta" id="moonDetailMeta">FULL MOON · DAY 14.8 / 29.53</span>
+              <span class="moon-detail-title" id="moonDetailTitle">Radiant — Poised Open Eyes &amp; Warm Smile</span>
+              <p class="moon-detail-desc" id="moonDetailDesc">At Full Moon, the entire silver-white disc illuminates—revealing all seven engraved strokes from brows to chin in 1:1 parity across both the app and Home Screen widgets.</p>
+            </div>
+          </div>
+
+          <!-- RIGHT: 6 SEASONAL CONSTELLATIONS INTERACTIVE OBSERVATORY -->
+          <div class="celestial-card">
+            <div class="cel-head">
+              <span class="cel-kicker" data-i18n="star_kicker">HEMISPHERE-AWARE NIGHT SKY · 100% OFFLINE</span>
+              <h3 data-i18n="star_title">Six Constellations That Follow Your Season &amp; City</h3>
+              <p data-i18n="star_desc">When sunset passes the horizon, the solar arc fades into a quiet obsidian sky—drawing the exact seasonal constellation visible above your chosen city, north or south of the equator.</p>
+            </div>
+
+            <div class="star-stage">
+              <div class="star-stage-top">
+                <span id="conRegion">NORTHERN SKY · WINTER</span>
+                <strong id="conLabel">ORION</strong>
+              </div>
+              <svg id="constellationSvg" class="star-canvas" viewBox="0 0 360 158" aria-label="Interactive Seasonal Constellation Preview"></svg>
+              <div class="star-stage-foot">
+                <strong id="conName">Orion</strong>
+                <span id="conCities">Tokyo · Geneva · New York · London</span>
+              </div>
+            </div>
+
+            <div class="constellation-pills" role="tablist" aria-label="Choose Constellation">
+              <button type="button" class="con-pill active" data-con="orion" onclick="selectConstellation('orion')">Orion</button>
+              <button type="button" class="con-pill" data-con="ursaMajor" onclick="selectConstellation('ursaMajor')">Ursa Major</button>
+              <button type="button" class="con-pill" data-con="cygnus" onclick="selectConstellation('cygnus')">Cygnus</button>
+              <button type="button" class="con-pill" data-con="cassiopeia" onclick="selectConstellation('cassiopeia')">Cassiopeia</button>
+              <button type="button" class="con-pill" data-con="crux" onclick="selectConstellation('crux')">Crux</button>
+              <button type="button" class="con-pill" data-con="scorpius" onclick="selectConstellation('scorpius')">Scorpius</button>
+            </div>
+
+            <div class="cel-footnote" data-i18n="star_note">Computed purely on-device via NOAA solar equations &amp; synodic lunar math—zero GPS permission, zero network calls, and synchronized 1:1 with your iOS widgets.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: THREE COMPLICATIONS -->
     <section id="complications">
       <div class="container">
-        <span class="chapter-label" data-i18n="c2_label">02 · THREE COMPLICATIONS</span>
+        <span class="chapter-label" data-i18n="c2_label">03 · THREE COMPLICATIONS</span>
         <h2 class="chapter-title" data-i18n="c2_title">Fine Watchmaking, Native to Every Glance.</h2>
-        <p class="chapter-lead" data-i18n="c2_lead">Designed with the restraint of a Swiss dial—extending your timepiece onto Dynamic Island, your Lock Screen, and an offline celestial observatory.</p>
+        <p class="chapter-lead" data-i18n="c2_lead">Designed with the restraint of a Swiss dial—extending your timepiece onto Dynamic Island, your Lock Screen, and 37 world cities.</p>
 
         <div class="editorial-3">
           <div class="editorial-col">
@@ -711,18 +941,18 @@
           </div>
           <div class="editorial-col">
             <span class="ed-num">03</span>
-            <span class="ed-sub" data-i18n="comp3_sub">OFFLINE ASTRONOMY</span>
-            <h3 data-i18n="comp3_t">Solar Arc, Constellations &amp; Antique Moon Face</h3>
-            <p data-i18n="comp3_d">No GPS, no internet. Computes sunrise and sunset across all 37 cities, reveals six seasonal Northern and Southern constellations by night, and engraves an Antique Moon Face whose expression evolves across four lunar phases.</p>
+            <span class="ed-sub" data-i18n="comp3_sub">37 GMT CITIES &amp; ±0s SYNC</span>
+            <h3 data-i18n="comp3_t">Effortless World Time &amp; Exact Seconds</h3>
+            <p data-i18n="comp3_d">Switch Home or GMT across all 37 world cities with Automatic Daylight Saving Time and instant 12H/24H parity—then align your mechanical-grade movement to ±0 seconds in a single tap.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER 3: VOICE CONTROL (OFFLINE VS AI CONCIERGE) -->
+    <!-- CHAPTER 4: VOICE CONTROL (OFFLINE VS AI CONCIERGE) -->
     <section id="voice">
       <div class="container">
-        <span class="chapter-label" data-i18n="c3_label">03 · VOICE &amp; AI CONCIERGE</span>
+        <span class="chapter-label" data-i18n="c3_label">04 · VOICE &amp; AI CONCIERGE</span>
         <h2 class="chapter-title" data-i18n="c3_title">Effortless by Voice. Offline by Default, Even Smarter with AI.</h2>
         <p class="chapter-lead" data-i18n="c3_lead">Start speaking the moment you install—zero setup and zero internet needed. Or connect your own AI key to unlock natural, multi-step watch commands.</p>
 
@@ -786,10 +1016,10 @@
       </div>
     </section>
 
-    <!-- CHAPTER 4: STORY & OWNER'S PEACE OF MIND -->
+    <!-- CHAPTER 5: STORY & OWNER'S PEACE OF MIND -->
     <section id="trust">
       <div class="container">
-        <span class="chapter-label" data-i18n="c4_label">04 · PEACE OF MIND</span>
+        <span class="chapter-label" data-i18n="c4_label">05 · PEACE OF MIND</span>
         <blockquote class="maison-quote" data-i18n-html="story_quote">
           “What I actually reach for every day isn’t a repeating alarm—it’s a <span>7-minute pasta timer</span>, a <span>20-minute power nap</span>, or switching GMT cities the moment my flight lands.”
         </blockquote>
@@ -844,10 +1074,10 @@
       </div>
     </section>
 
-    <!-- CHAPTER 5: DOWNLOAD & SUPPORT -->
+    <!-- CHAPTER 6: DOWNLOAD & SUPPORT -->
     <section id="download">
       <div class="container">
-        <span class="chapter-label" data-i18n="c5_label">05 · DOWNLOAD v1.1.0</span>
+        <span class="chapter-label" data-i18n="c5_label">06 · DOWNLOAD v1.1.0</span>
         <h2 class="chapter-title" data-i18n="c5_title">Available Now for iOS &amp; Android.</h2>
 
         <div class="download-grid">
@@ -978,7 +1208,7 @@
 
     const COPY = {
       en: {
-        nav_showcase: "Film & Screens", nav_comp: "Complications", nav_voice: "Voice & AI", nav_trust: "Peace of Mind", nav_download: "Download", nav_appstore: " App Store",
+        nav_showcase: "Film & Screens", nav_celestial: "Moon & Stars", nav_comp: "Complications", nav_voice: "Voice & AI", nav_trust: "Peace of Mind", nav_download: "Download", nav_appstore: " App Store",
         hero_eyebrow: " Now Live on the App Store · v1.1.0",
         sky_title: "OFFLINE EPHEMERIS · SINGAPORE",
         hero_h1: "Your Timepiece, Extended Across <span>All of iPhone</span>.",
@@ -994,15 +1224,24 @@
         vid_dl: "Save 24s Film →",
         gal_eyebrow: "IOS GALLERY", gal_hint: "Tap any screen to view full size",
         sc_1: "Dynamic Island", sc_2: "Astronomy & Moon", sc_3: "Widgets", sc_4: "Voice Stage", sc_5: "37 GMT Cities", sc_6: "Fumé Themes",
-        c2_label: "02 · THREE COMPLICATIONS", c2_title: "Fine Watchmaking, Native to Every Glance.",
-        c2_lead: "Designed with the restraint of a Swiss dial—extending your timepiece onto Dynamic Island, your Lock Screen, and an offline celestial observatory.",
+        cel_label: "02 · CELESTIAL POETICS", cel_title: "An Engraved Moon Face & Six Seasonal Constellations.",
+        cel_lead: "Inspired by classic Geneva moonphase pocket watches, Off-Grid+ calculates the sky above all 37 cities completely offline—revealing a living Antique Moon Face and the true constellations of each season and hemisphere.",
+        moon_kicker: "ANTIQUE MOON FACE · 29.53-DAY LUNAR CYCLE", moon_title: "Four Subtle Expressions Carved Into Moonlight",
+        moon_desc: "Just like a Breguet or Blancpain moonphase disc, every engraving line is clipped exclusively to the illuminated hemisphere—so the face awakens, radiates at Full Moon, and returns softly to slumber.",
+        mp_new_l: "New Moon", mp_new_m: "Slumber", mp_wax_l: "Waxing", mp_wax_m: "Awakening",
+        mp_full_l: "Full Moon", mp_full_m: "Radiant", mp_wan_l: "Waning", mp_wan_m: "Repose",
+        star_kicker: "HEMISPHERE-AWARE NIGHT SKY · 100% OFFLINE", star_title: "Six Constellations That Follow Your Season & City",
+        star_desc: "When sunset passes the horizon, the solar arc fades into a quiet obsidian sky—drawing the exact seasonal constellation visible above your chosen city, north or south of the equator.",
+        star_note: "Computed purely on-device via NOAA solar equations & synodic lunar math—zero GPS permission, zero network calls, and synchronized 1:1 with your iOS widgets.",
+        c2_label: "03 · THREE COMPLICATIONS", c2_title: "Fine Watchmaking, Native to Every Glance.",
+        c2_lead: "Designed with the restraint of a Swiss dial—extending your timepiece onto Dynamic Island, your Lock Screen, and 37 world cities.",
         comp1_sub: "LIVE ACTIVITY", comp1_t: "Dynamic Island & Linear Power Reserve",
         comp1_d: "Slide the 36-tick horological gauge to set a single-shot timer. A rotating bezel ring appears in Dynamic Island alongside a 21-tick Linear Power Reserve bar on your Lock Screen—aligned to the watch's exact chime.",
         comp2_sub: "HOME & LOCK WIDGETS", comp2_t: "Your Fumé Dial on Every Screen",
         comp2_d: "Small, Medium, and Lock Screen widgets mirror your chosen Fumé dial color, world city, 12H/24H format, and Daylight Saving Time—with one-tap Voice launch and instant refresh.",
-        comp3_sub: "OFFLINE ASTRONOMY", comp3_t: "Solar Arc, Constellations & Antique Moon Face",
-        comp3_d: "No GPS, no internet. Computes sunrise and sunset across all 37 cities, reveals six seasonal Northern and Southern constellations by night, and engraves an Antique Moon Face whose expression evolves across four lunar phases.",
-        c3_label: "03 · VOICE & AI CONCIERGE", c3_title: "Effortless by Voice. Offline by Default, Even Smarter with AI.",
+        comp3_sub: "37 GMT CITIES & ±0s SYNC", comp3_t: "Effortless World Time & Exact Seconds",
+        comp3_d: "Switch Home or GMT across all 37 world cities with Automatic Daylight Saving Time and instant 12H/24H parity—then align your watch to ±0 seconds in a single tap.",
+        c3_label: "04 · VOICE & AI CONCIERGE", c3_title: "Effortless by Voice. Offline by Default, Even Smarter with AI.",
         c3_lead: "Start speaking the moment you install—zero setup and zero internet needed. Or connect your own AI key to unlock natural, multi-step watch commands.",
         vo_kicker: "OFFLINE VOICE · ZERO SETUP · FREE", vo_title: "Instant in 6 Languages, Even in Airplane Mode",
         vo_desc: "Handles almost every daily watch operation on-device at zero latency—no API key, no subscription, no network.",
@@ -1021,7 +1260,7 @@
         va_q3: "“Wake me at 9 AM on weekends and switch to 12-hour display.”",
         va_r3: "Interprets compound intent and updates both alarm schedule and watch format.",
         va_note: "Your key stays encrypted exclusively inside your phone's secure vault and speaks directly to your chosen AI provider—zero proxy servers, with automatic fallback to Offline Voice whenever you are offline.",
-        c4_label: "04 · PEACE OF MIND",
+        c4_label: "05 · PEACE OF MIND",
         story_quote: "“What I actually reach for every day isn’t a repeating alarm—it’s a <span>7-minute pasta timer</span>, a <span>20-minute power nap</span>, or switching GMT cities the moment my flight lands.”",
         pm1_tag: "ZERO RISK TO YOUR WATCH", pm1_t: "Never Alters Watch Firmware",
         pm1_d: "Off-Grid+ only adjusts everyday settings—alarms, world cities, time sync, and display format. It never flashes firmware or touches internal calibration.",
@@ -1033,7 +1272,7 @@
         st2_t: "Tap Connect—or Try Demo Mode", st2_d: "Unbound watches connect instantly with Guest Mode, or explore every feature right now without a watch.",
         st3_t: "Add Your Fumé Widgets", st3_d: "Place the Solar Horizon & Moon Face widget on your Home Screen and set your first one-shot timer.",
         st_faq: "Setup FAQ & Support →",
-        c5_label: "05 · DOWNLOAD v1.1.0", c5_title: "Available Now for iOS & Android.",
+        c5_label: "06 · DOWNLOAD v1.1.0", c5_title: "Available Now for iOS & Android.",
         p_ios_title: "iPhone — App Store (v1.1.0)",
         p_ios: "Full native experience including Dynamic Island, Linear Power Reserve Live Activity, Home & Lock Screen widgets, offline astronomy & Antique Moon Face, and six-language Voice Control.",
         p_ios_btn: " Download on App Store →",
@@ -1053,7 +1292,7 @@
         foot_disclaimer: "Disclaimer: Off-Grid+ is an independent, unofficial personal project and is not affiliated with, endorsed by, or sponsored by any watch manufacturer. Provided \"AS IS\" without warranty under the AGPL-3.0 License. Use at your own risk."
       },
       ja: {
-        nav_showcase: "動画・画面", nav_comp: "3大コンプリケーション", nav_voice: "音声 & AI", nav_trust: "安心と接続", nav_download: "ダウンロード", nav_appstore: " App Store",
+        nav_showcase: "動画・画面", nav_celestial: "月と星", nav_comp: "3大コンプリケーション", nav_voice: "音声 & AI", nav_trust: "安心と接続", nav_download: "ダウンロード", nav_appstore: " App Store",
         hero_eyebrow: " App Store 正式公開 · v1.1.0",
         sky_title: "オフライン天文計算 · SINGAPORE",
         hero_h1: "腕元の高級時計を、<span>iPhone 全体</span>へ拡張する。",
@@ -1069,15 +1308,24 @@
         vid_dl: "24秒ムービーを保存 →",
         gal_eyebrow: "実機スクリーンショット（iOS）", gal_hint: "各画面をタップすると拡大表示されます",
         sc_1: "Dynamic Island", sc_2: "天文 & ムーンフェイス", sc_3: "ウィジェット", sc_4: "音声ステージ", sc_5: "37都市 GMT", sc_6: "フュメテーマ",
-        c2_label: "02 · THREE COMPLICATIONS", c2_title: "高級時計の美意識を、手元のあらゆる画面へ。",
+        cel_label: "02 · CELESTIAL POETICS", cel_title: "月齢で表情を変える月と、季節の 6 星座。",
+        cel_lead: "ジュネーブの古典的なムーンフェイズ懐中時計に倣い、GPS も通信も使わずに全 37 都市の空を算出。静かに表情を変えるアンティーク・ムーンフェイスと、その都市・その季節に実際に昇る星座を漆黒の夜空に刻みます。",
+        moon_kicker: "アンティーク・ムーンフェイス · 29.53日の朔望周期", moon_title: "月光に彫り出される、4 つの繊細な表情",
+        moon_desc: "ブレゲやブランパンの月齢盤のように、眉・瞳・鼻筋・微笑みの彫金は「光が当たる半球」だけに浮かび上がります。新月の眠りから満月の微笑みへ、日々わずかに移ろう月の表情をアプリとウィジェットで楽しめます。",
+        mp_new_l: "新月", mp_new_m: "眠り", mp_wax_l: "上弦", mp_wax_m: "目覚め",
+        mp_full_l: "満月", mp_full_m: "輝き", mp_wan_l: "下弦", mp_wan_m: "やすらぎ",
+        star_kicker: "南北両半球・季節連動の夜空 · 完全オフライン", star_title: "旅先の都市と季節に寄り添う、6 つの星座",
+        star_desc: "太陽が地平線の向こうへ沈むと、昼の太陽軌道は漆黒の星空へと溶け込みます。選んだ都市の緯度と季節に合わせ、北半球の四季を彩る 4 星座と南半球の 2 星座が静かに姿を現します。",
+        star_note: "NOAA 太陽軌道アルゴリズムと朔望月齢計算を端末内で完結。位置情報の許可も通信も一切不要で、iPhone のウィジェットと 1:1 で美しく同期します。",
+        c2_label: "03 · THREE COMPLICATIONS", c2_title: "高級時計の美意識を、手元のあらゆる画面へ。",
         c2_lead: "余計な装飾を削ぎ落とし、腕元のフュメ文字盤と地続きの静けさで iPhone 全体を包み込みます。",
         comp1_sub: "LIVE ACTIVITY", comp1_t: "Dynamic Island & Linear Power Reserve",
         comp1_d: "36目盛りのゲージで単発タイマーをセットした瞬間、Dynamic Island の回転ベゼルとロック画面の 21 目盛りパワーリザーブ計が起動。時計本体の実鳴動に 1 秒単位で寄り添います。",
         comp2_sub: "HOME & LOCK WIDGETS", comp2_t: "3種のフュメ文字盤をホーム＆ロック画面へ",
         comp2_d: "Small・Medium・ロック画面の 3 種に対応。選んだフュメカラー・都市・12/24時間表示・サマータイムが連動し、ワンタップの音声起動と即時再同期ボタンを備えます。",
-        comp3_sub: "OFFLINE ASTRONOMY", comp3_t: "太陽軌道・季節の6星座 & アンティーク・ムーンフェイス",
-        comp3_d: "GPS も通信も不要。全 37 都市の日の出・日の入り、夜空に浮かぶ季節の 6 星座、そして月の満ち欠けに応じて 4 つの表情へ移ろうアンティーク・ムーンフェイスを刻みました。",
-        c3_label: "03 · VOICE & AI CONCIERGE", c3_title: "声だけで、ここまで。通信ゼロの即応と、AI コンシェルジュ。",
+        comp3_sub: "37 GMT CITIES & ±0s SYNC", comp3_t: "全 37 都市のワールドタイム & 正秒同期",
+        comp3_d: "サマータイム自動判定と 12/24 時間表示の完全連動を備えた全 37 都市のホーム／GMT 切替。ワンタップで腕元の時計を ±0 秒ジャストへ調律します。",
+        c3_label: "04 · VOICE & AI CONCIERGE", c3_title: "声だけで、ここまで。通信ゼロの即応と、AI コンシェルジュ。",
         c3_lead: "インストール直後から設定ゼロ・完全オフラインで日常のほぼすべてを声で操作。さらに AI を繋げば、専属コンシェルジュのように自然な会話で複数操作をまとめて任せられます。",
         vo_kicker: "標準オフライン音声 · 設定ゼロ・完全無料・0ms", vo_title: "機内モードでも即座に応える、6言語オンデバイス音声",
         vo_desc: "API キーも通信も一切不要。話しかけた瞬間に時計が反応する軽快さです。",
@@ -1096,7 +1344,7 @@
         va_q3: "「週末は朝9時に起きたいからセットして、12時間表示に変えておいて」",
         va_r3: "複合的な依頼を整理し、アラーム設定と表示形式を同時に整えます。",
         va_note: "API キーは端末内の暗号化金庫のみに厳重保管され、仲介サーバーを介さず各 AI へ直接通信します。圏外や機内モード時は自動で標準オフライン音声へ切り替わります。",
-        c4_label: "04 · PEACE OF MIND",
+        c4_label: "05 · PEACE OF MIND",
         story_quote: "「毎日本当に使いたかったのは毎朝の目覚ましではなく、<span>パスタを茹でる 7 分タイマー</span>や<span>20 分のパワーナップ</span>、そして着陸した瞬間の GMT 切替でした。」",
         pm1_tag: "時計を傷つけない設計", pm1_t: "時計内部のプログラムは一切書き換えません",
         pm1_d: "行うのはアラーム・都市・時刻合わせ・表示形式といった通常のユーザー設定のみ。時計のファームウェアや内部較正には一切触れません。",
@@ -1108,7 +1356,7 @@
         st2_t: "接続をタップ（デモモードも可）", st2_d: "未紐付け時計はそのまま即接続。実機が手元になくても、仮想デモモードで全機能をお試しいただけます。",
         st3_t: "フュメ・ウィジェットを追加", st3_d: "ホーム／ロック画面へ太陽軌道＆ムーンフェイスを添えて、最初の単発タイマーを体感してください。",
         st_faq: "接続 FAQ・サポートを見る →",
-        c5_label: "05 · DOWNLOAD v1.1.0", c5_title: "iOS・Android ともに、今すぐ無料で。",
+        c5_label: "06 · DOWNLOAD v1.1.0", c5_title: "iOS・Android ともに、今すぐ無料で。",
         p_ios_title: "iPhone — App Store (v1.1.0)",
         p_ios: "Dynamic Island・Linear Power Reserve ライブアクティビティ・ホーム＆ロック画面ウィジェット・オフライン天文＆アンティーク・ムーンフェイス・6言語音声操作をすべて備えたネイティブ版。",
         p_ios_btn: " App Store で入手 →",
@@ -1129,6 +1377,118 @@
       }
     };
 
+    const MOON_PHASES = {
+      new: {
+        en: { meta: "NEW MOON · DAY 0.0 / 29.53", title: "Slumber — Closed Lids in Obsidian Shadow", desc: "Veiled in deep pitch-obsidian, only a silver hairline rim traces the sleeping moon—marking the quiet beginning of a new 29.53-day lunar cycle." },
+        ja: { meta: "新月 · 月齢 0.0 / 29.53日", title: "眠り — 漆黒の影の中で閉じる瞼", desc: "漆黒の影に包まれ、わずかな銀の輪郭だけが静かに浮かぶ新月。瞼を閉じて穏やかに微笑む表情が、新しい月の周期の始まりを告げます。" }
+      },
+      waxing: {
+        en: { meta: "WAXING · DAY 1.8 – 12.4", title: "Awakening — Half-Open Almond Eyes", desc: "As moonlight expands across the right hemisphere, the engraving emerges stroke by stroke—revealing a gently awakening gaze and soft smile." },
+        ja: { meta: "上弦へ · 月齢 1.8 – 12.4日", title: "目覚め — 右から差し込む光に開く瞳", desc: "右側の半球から銀白色の光が満ちるにつれ、光の当たる面だけに眉と半眼の瞳、柔らかな微笑みが一筆ずつ浮かび上がります。" }
+      },
+      full: {
+        en: { meta: "FULL MOON · DAY 14.8 / 29.53", title: "Radiant — Poised Open Eyes & Warm Smile", desc: "At Full Moon, the entire silver-white disc illuminates—revealing all seven engraved strokes from brows to chin in 1:1 parity across both the app and Home Screen widgets." },
+        ja: { meta: "満月 · 月齢 14.8 / 29.53日", title: "輝き — 穏やかに見開く瞳と端正な微笑み", desc: "月面全体が銀白色に輝く満月の夜。眉・見開いた瞳・鼻筋・頬の陰影・微笑みの 7 要素すべてが姿を現し、アプリとウィジェットの両方で 1:1 で佇みます。" }
+      },
+      waning: {
+        en: { meta: "WANING · DAY 17.1 – 27.8", title: "Repose — Downward Lids & Calm Smile", desc: "Shadow gently returns from the right, leaving the left illuminated crescent with downward resting lids—a serene farewell before the next New Moon." },
+        ja: { meta: "下弦へ · 月齢 17.1 – 27.8日", title: "やすらぎ — 伏し目で影へと還る静けさ", desc: "右側から再び漆黒の影が包み込み、左の月光の中に伏し目の穏やかな微笑みが残ります。次の新月へと向かう静かな余韻を描きます。" }
+      }
+    };
+
+    const CONSTELLATIONS = {
+      orion: {
+        label: "ORION",
+        en: { region: "NORTHERN SKY · WINTER (DEC – FEB)", name: "Orion — The Hunter", cities: "Tokyo · Geneva · New York · London" },
+        ja: { region: "北半球の冬空（12月 – 2月）", name: "オリオン座（Orion）", cities: "東京 · ジュネーブ · ニューヨーク · ロンドン" },
+        stars: [[138, 34, 2.7], [220, 40, 2.1], [164, 72, 1.9], [180, 69, 2.3], [196, 66, 1.9], [148, 114, 2.0], [226, 108, 2.8]],
+        lines: [[0,1], [0,2], [1,4], [2,3], [3,4], [2,5], [4,6], [5,6]]
+      },
+      ursaMajor: {
+        label: "URSA MAJOR",
+        en: { region: "NORTHERN SKY · SPRING (MAR – MAY)", name: "Ursa Major — The Great Dipper", cities: "Tokyo · Paris · Zurich · San Francisco" },
+        ja: { region: "北半球の春空（3月 – 5月）", name: "おおぐま座（北斗七星）", cities: "東京 · パリ · チューリッヒ · サンフランシスコ" },
+        stars: [[92, 62, 2.2], [134, 52, 2.1], [168, 66, 2.2], [198, 78, 2.0], [202, 110, 2.1], [250, 108, 2.3], [254, 72, 2.6]],
+        lines: [[0,1], [1,2], [2,3], [3,4], [4,5], [5,6], [6,3]]
+      },
+      cygnus: {
+        label: "CYGNUS",
+        en: { region: "NORTHERN SKY · SUMMER (JUN – AUG)", name: "Cygnus — The Northern Cross", cities: "Singapore · Hong Kong · Dubai · Milan" },
+        ja: { region: "北半球の夏空（6月 – 8月）", name: "はくちょう座（北十字）", cities: "シンガポール · 香港 · ドバイ · ミラノ" },
+        stars: [[180, 28, 2.8], [180, 72, 2.3], [180, 118, 2.2], [120, 62, 2.0], [240, 82, 2.1]],
+        lines: [[0,1], [1,2], [3,1], [1,4]]
+      },
+      cassiopeia: {
+        label: "CASSIOPEIA",
+        en: { region: "NORTHERN SKY · AUTUMN (SEP – NOV)", name: "Cassiopeia — The Royal W", cities: "Geneva · London · Tokyo · Seoul" },
+        ja: { region: "北半球の秋空（9月 – 11月）", name: "カシオペヤ座（Cassiopeia）", cities: "ジュネーブ · ロンドン · 東京 · ソウル" },
+        stars: [[102, 54, 2.2], [142, 98, 2.4], [180, 66, 2.6], [218, 102, 2.3], [258, 56, 2.1]],
+        lines: [[0,1], [1,2], [2,3], [3,4]]
+      },
+      crux: {
+        label: "CRUX",
+        en: { region: "SOUTHERN SKY · DEC – MAY", name: "Crux — The Southern Cross", cities: "Sydney · Auckland · Melbourne · Buenos Aires" },
+        ja: { region: "南半球の夜空（12月 – 5月）", name: "みなみじゅうじ座（Crux）", cities: "シドニー · オークランド · メルボルン · ブエノスアイレス" },
+        stars: [[182, 32, 2.5], [176, 114, 2.8], [134, 68, 2.3], [226, 62, 2.1], [202, 86, 1.5]],
+        lines: [[0,1], [2,3]]
+      },
+      scorpius: {
+        label: "SCORPIUS",
+        en: { region: "SOUTHERN SKY · JUN – NOV", name: "Scorpius — Antares & The Tail", cities: "Sydney · São Paulo · Johannesburg · Auckland" },
+        ja: { region: "南半球の夜空（6月 – 11月）", name: "さそり座（Scorpius）", cities: "シドニー · サンパウロ · ヨハネスブルグ · オークランド" },
+        stars: [[106, 44, 2.0], [116, 66, 2.0], [136, 56, 2.1], [164, 68, 2.9], [188, 92, 2.0], [214, 114, 2.1], [244, 108, 2.2], [254, 86, 2.3]],
+        lines: [[0,2], [1,2], [2,3], [3,4], [4,5], [5,6], [6,7]]
+      }
+    };
+
+    const BG_STARS = [
+      [26,28,0.8],[58,92,0.7],[76,22,1.0],[112,126,0.7],[146,18,0.8],[212,24,0.9],
+      [268,30,0.8],[296,84,0.9],[326,40,0.7],[334,116,0.8],[44,122,0.6],[286,126,0.7],
+      [162,130,0.6],[238,128,0.6],[86,84,0.6],[312,64,0.8]
+    ];
+
+    let curMoon = "full";
+    let curCon = "orion";
+
+    function selectMoon(key) {
+      curMoon = key;
+      document.querySelectorAll(".moon-tile").forEach(b => b.classList.toggle("active", b.dataset.moon === key));
+      const d = MOON_PHASES[key][lang];
+      document.getElementById("moonDetailMeta").textContent = d.meta;
+      document.getElementById("moonDetailTitle").textContent = d.title;
+      document.getElementById("moonDetailDesc").textContent = d.desc;
+    }
+
+    function selectConstellation(key) {
+      curCon = key;
+      document.querySelectorAll(".con-pill").forEach(b => b.classList.toggle("active", b.dataset.con === key));
+      const c = CONSTELLATIONS[key];
+      const t = c[lang];
+      document.getElementById("conRegion").textContent = t.region;
+      document.getElementById("conLabel").textContent = c.label;
+      document.getElementById("conName").textContent = t.name;
+      document.getElementById("conCities").textContent = t.cities;
+
+      const bgDots = BG_STARS.map(([x,y,r]) =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(226,232,240,0.34)"/>`
+      ).join("");
+      const lines = c.lines.map(([a,b]) => {
+        const [x1,y1] = c.stars[a], [x2,y2] = c.stars[b];
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(226,232,240,0.44)" stroke-width="1.05" stroke-linecap="round"/>`;
+      }).join("");
+      const stars = c.stars.map(([x,y,r]) =>
+        `<circle cx="${x}" cy="${y}" r="${(r * 2.5).toFixed(1)}" style="fill: var(--accent)" fill-opacity="0.22"/><circle cx="${x}" cy="${y}" r="${r}" fill="#f8fafc"/>`
+      ).join("");
+
+      document.getElementById("constellationSvg").innerHTML = `
+        <path d="M 18 142 Q 180 -6 342 142" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="2.5 4"/>
+        <line x1="12" y1="142" x2="348" y2="142" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+        ${bgDots}
+        ${lines}
+        ${stars}
+      `;
+    }
+
     let lang = (navigator.language || "en").startsWith("ja") ? "ja" : "en";
     function applyLang() {
       const c = COPY[lang];
@@ -1142,6 +1502,8 @@
       });
       const activeSky = document.querySelector(".sky-btn.active")?.dataset.sky || "night";
       setSky(activeSky);
+      selectMoon(curMoon);
+      selectConstellation(curCon);
       const sh = document.getElementById("selfHostLink");
       if (sh) {
         sh.href = lang === "ja"
