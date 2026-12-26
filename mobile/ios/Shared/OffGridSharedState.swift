@@ -376,51 +376,60 @@ public struct OffGridMiniDialView: View {
         )
       }
 
-      // Luminous rim ring
-      let rimPath = Path(ellipseIn: dialRect.insetBy(dx: max(0.7, r * 0.04), dy: max(0.7, r * 0.04)))
+      // Crisp white bezel rim matching the app's FumeDial tone & manner
+      let rimPath = Path(ellipseIn: dialRect.insetBy(dx: max(0.7, r * 0.032), dy: max(0.7, r * 0.032)))
       context.stroke(
         rimPath,
-        with: .color(monochrome ? .white.opacity(0.65) : palette.accent.opacity(0.55)),
-        lineWidth: max(0.9, r * 0.055)
+        with: .color(Color.white.opacity(monochrome ? 0.78 : 0.90)),
+        lineWidth: max(0.9, r * 0.042)
       )
 
-      // 12 hour batons (double vertical baton at 12 o'clock)
-      let batonColor = Color.white.opacity(monochrome ? 0.92 : 0.9)
-      for i in 0..<12 {
+      // 12 hour batons matching FumeDial (double vertical baton at 12 o'clock + bold uniform rounded batons)
+      let batonColor = Color.white.opacity(monochrome ? 0.94 : 0.95)
+      let twelveGap = max(1.1, r * 0.088)
+      let twelveW = max(0.9, r * 0.072)
+      for offset in [-twelveGap, twelveGap] {
+        var p = Path()
+        p.move(to: CGPoint(x: center.x + offset, y: center.y - r * 0.62))
+        p.addLine(to: CGPoint(x: center.x + offset, y: center.y - r * 0.84))
+        context.stroke(
+          p,
+          with: .color(batonColor),
+          style: StrokeStyle(lineWidth: twelveW, lineCap: .round)
+        )
+      }
+      let batonW = max(0.9, r * 0.078)
+      for i in 1..<12 {
         let angle = (Double(i) / 12.0) * 2.0 * .pi - .pi / 2.0
-        let outerBatonR = r * 0.85
-        let innerBatonR = i == 0 ? r * 0.63 : (i % 3 == 0 ? r * 0.68 : r * 0.72)
-        if i == 0 {
-          let sep = max(1.0, r * 0.085)
-          for offset in [-sep, sep] {
-            var p = Path()
-            p.move(to: CGPoint(x: center.x + offset, y: center.y - innerBatonR))
-            p.addLine(to: CGPoint(x: center.x + offset, y: center.y - outerBatonR))
-            context.stroke(
-              p,
-              with: .color(batonColor),
-              style: StrokeStyle(lineWidth: max(0.9, r * 0.065), lineCap: .round)
-            )
-          }
-        } else {
-          var p = Path()
-          p.move(to: CGPoint(
-            x: center.x + cos(angle) * innerBatonR,
-            y: center.y + sin(angle) * innerBatonR
-          ))
-          p.addLine(to: CGPoint(
-            x: center.x + cos(angle) * outerBatonR,
-            y: center.y + sin(angle) * outerBatonR
-          ))
-          context.stroke(
-            p,
-            with: .color(batonColor.opacity(i % 3 == 0 ? 0.92 : 0.65)),
-            style: StrokeStyle(lineWidth: max(0.8, r * (i % 3 == 0 ? 0.065 : 0.048)), lineCap: .round)
-          )
-        }
+        var p = Path()
+        p.move(to: CGPoint(
+          x: center.x + cos(angle) * (r * 0.66),
+          y: center.y + sin(angle) * (r * 0.66)
+        ))
+        p.addLine(to: CGPoint(
+          x: center.x + cos(angle) * (r * 0.83),
+          y: center.y + sin(angle) * (r * 0.83)
+        ))
+        context.stroke(
+          p,
+          with: .color(batonColor),
+          style: StrokeStyle(lineWidth: batonW, lineCap: .round)
+        )
       }
 
-      // Hands in active city timezone
+      // Calligraphic "Off-Grid+" script signature on larger widget dials (matching Hero FumeDial)
+      if r >= 24 && !monochrome {
+        let sigText = Text("Off-Grid+")
+          .font(.custom("Snell Roundhand", size: r * 0.24))
+          .foregroundColor(Color.white.opacity(0.90))
+        context.draw(
+          sigText,
+          at: CGPoint(x: center.x, y: center.y - r * 0.30),
+          anchor: .center
+        )
+      }
+
+      // Iconic Off-Grid stepped syringe white hands (1:1 parity with Flutter FumeDial)
       var cal = Calendar(identifier: .gregorian)
       cal.timeZone = timeZone
       let comps = cal.dateComponents([.hour, .minute], from: date)
@@ -430,40 +439,67 @@ public struct OffGridMiniDialView: View {
       let hourAngle = (hourVal / 12.0) * 2.0 * .pi - .pi / 2.0
       let minAngle = (minVal / 60.0) * 2.0 * .pi - .pi / 2.0
 
-      var hourPath = Path()
-      hourPath.move(to: center)
-      hourPath.addLine(to: CGPoint(
-        x: center.x + cos(hourAngle) * (r * 0.48),
-        y: center.y + sin(hourAngle) * (r * 0.48)
-      ))
-      context.stroke(
-        hourPath,
-        with: .color(.white),
-        style: StrokeStyle(lineWidth: max(1.3, r * 0.095), lineCap: .round)
+      func drawSteppedHand(
+        angle: Double,
+        bodyLen: CGFloat,
+        totalLen: CGFloat,
+        bodyWidth: CGFloat,
+        tipWidth: CGFloat
+      ) {
+        let dx = cos(angle)
+        let dy = sin(angle)
+        var bodyPath = Path()
+        bodyPath.move(to: center)
+        bodyPath.addLine(to: CGPoint(x: center.x + dx * bodyLen, y: center.y + dy * bodyLen))
+        context.stroke(
+          bodyPath,
+          with: .color(.white),
+          style: StrokeStyle(lineWidth: bodyWidth, lineCap: .round)
+        )
+        let tipStart = max(0, bodyLen - bodyWidth * 0.25)
+        var tipPath = Path()
+        tipPath.move(to: CGPoint(x: center.x + dx * tipStart, y: center.y + dy * tipStart))
+        tipPath.addLine(to: CGPoint(x: center.x + dx * totalLen, y: center.y + dy * totalLen))
+        context.stroke(
+          tipPath,
+          with: .color(.white),
+          style: StrokeStyle(lineWidth: tipWidth, lineCap: .round)
+        )
+      }
+
+      drawSteppedHand(
+        angle: hourAngle,
+        bodyLen: r * 0.36,
+        totalLen: r * 0.54,
+        bodyWidth: max(1.4, r * 0.115),
+        tipWidth: max(0.9, r * 0.062)
+      )
+      drawSteppedHand(
+        angle: minAngle,
+        bodyLen: r * 0.54,
+        totalLen: r * 0.77,
+        bodyWidth: max(1.3, r * 0.105),
+        tipWidth: max(0.85, r * 0.056)
       )
 
-      var minPath = Path()
-      minPath.move(to: center)
-      minPath.addLine(to: CGPoint(
-        x: center.x + cos(minAngle) * (r * 0.68),
-        y: center.y + sin(minAngle) * (r * 0.68)
-      ))
-      context.stroke(
-        minPath,
-        with: .color(.white.opacity(0.95)),
-        style: StrokeStyle(lineWidth: max(1.0, r * 0.072), lineCap: .round)
-      )
-
-      let hubR = max(1.4, r * 0.11)
+      // Concentric 3-layer center pinion hub (white collar -> dark ring -> white center dot)
+      let outerHubR = max(1.6, r * 0.135)
       context.fill(
-        Path(ellipseIn: CGRect(x: center.x - hubR, y: center.y - hubR, width: hubR * 2, height: hubR * 2)),
-        with: .color(monochrome ? .white : palette.accent)
+        Path(ellipseIn: CGRect(x: center.x - outerHubR, y: center.y - outerHubR, width: outerHubR * 2, height: outerHubR * 2)),
+        with: .color(.white)
       )
-      let innerHubR = hubR * 0.45
+      let midHubR = max(0.8, r * 0.072)
       context.fill(
-        Path(ellipseIn: CGRect(x: center.x - innerHubR, y: center.y - innerHubR, width: innerHubR * 2, height: innerHubR * 2)),
-        with: .color(OffGridFumePalette.bg)
+        Path(ellipseIn: CGRect(x: center.x - midHubR, y: center.y - midHubR, width: midHubR * 2, height: midHubR * 2)),
+        with: .color(Color(hex: 0x070A0F))
       )
+      if r >= 16 {
+        let dotR = max(0.6, r * 0.036)
+        context.fill(
+          Path(ellipseIn: CGRect(x: center.x - dotR, y: center.y - dotR, width: dotR * 2, height: dotR * 2)),
+          with: .color(.white)
+        )
+      }
     }
     .frame(width: size, height: size)
   }
@@ -514,6 +550,41 @@ public struct OffGridAstronomyInfo {
   public var solarProgress: Double {
     guard let rise = sunriseMinutes, let set = sunsetMinutes, set > rise else { return 0.5 }
     return max(0.0, min(1.0, (currentMinutes - rise) / (set - rise)))
+  }
+
+  public static let goldenHourMinutes: Double = 45.0
+  public static let blueHourMinutes: Double = 25.0
+
+  public var isGoldenHour: Bool {
+    guard let rise = sunriseMinutes, let set = sunsetMinutes, set > rise else { return false }
+    return (currentMinutes >= rise && currentMinutes <= rise + Self.goldenHourMinutes)
+      || (currentMinutes >= set - Self.goldenHourMinutes && currentMinutes <= set)
+  }
+
+  public var isBlueHour: Bool {
+    guard let rise = sunriseMinutes, let set = sunsetMinutes, set > rise else { return false }
+    return (currentMinutes >= rise - Self.blueHourMinutes && currentMinutes < rise)
+      || (currentMinutes > set && currentMinutes <= set + Self.blueHourMinutes)
+  }
+
+  public var goldenMorningProgressEnd: Double {
+    guard let rise = sunriseMinutes, let set = sunsetMinutes, set > rise else { return 0.12 }
+    return max(0.06, min(0.22, Self.goldenHourMinutes / (set - rise)))
+  }
+
+  public var goldenEveningProgressStart: Double {
+    guard let rise = sunriseMinutes, let set = sunsetMinutes, set > rise else { return 0.88 }
+    return max(0.78, min(0.94, 1.0 - Self.goldenHourMinutes / (set - rise)))
+  }
+
+  public var goldenEveningRangeText: String? {
+    guard let set = sunsetMinutes else { return nil }
+    return "\(Self.formatMinutes(set - Self.goldenHourMinutes))–\(Self.formatMinutes(set))"
+  }
+
+  public var blueEveningRangeText: String? {
+    guard let set = sunsetMinutes else { return nil }
+    return "\(Self.formatMinutes(set))–\(Self.formatMinutes(set + Self.blueHourMinutes))"
   }
 
   /// 0.0 at sunset, 0.5 at solar midnight, 1.0 at next sunrise.
@@ -807,18 +878,54 @@ public struct OffGridSolarHorizonView: View {
             style: StrokeStyle(lineWidth: 0.8, dash: [2.5, 2.5])
           )
 
-          // Full trajectory track
+          // Full trajectory track (seamless color-temperature gradient during daytime, matching Flutter app)
           var fullArc = Path()
           let steps = 48
           for i in 0...steps {
             let pt = arcPoint(Double(i) / Double(steps))
             if i == 0 { fullArc.move(to: pt) } else { fullArc.addLine(to: pt) }
           }
-          context.stroke(
-            fullArc,
-            with: .color(Color.white.opacity(0.14)),
-            style: StrokeStyle(lineWidth: 1.8, lineCap: .round)
-          )
+
+          let activeColor = isActive ? palette.accent : OffGridFumePalette.muted
+          let gEnd = astro.goldenMorningProgressEnd
+          let gStart = astro.goldenEveningProgressStart
+          func tempGradient(opacity: Double) -> Gradient {
+            Gradient(stops: [
+              .init(color: Color(hex: 0xEA580C).opacity(opacity), location: 0.0),
+              .init(color: Color(hex: 0xF59E0B).opacity(opacity), location: gEnd * 0.65),
+              .init(color: Color(hex: 0xFDE68A).opacity(opacity), location: min(0.42, gEnd + 0.06)),
+              .init(color: activeColor.opacity(opacity), location: 0.5),
+              .init(color: Color(hex: 0xFDE68A).opacity(opacity), location: max(0.58, gStart - 0.06)),
+              .init(color: Color(hex: 0xF59E0B).opacity(opacity), location: 1.0 - (1.0 - gStart) * 0.65),
+              .init(color: Color(hex: 0xEA580C).opacity(opacity), location: 1.0),
+            ])
+          }
+          let gradStart = CGPoint(x: padX, y: horizonY)
+          let gradEnd = CGPoint(x: w - padX, y: horizonY)
+
+          if astro.isDaytime {
+            // Subtle Blue Hour royal twilight edges outside sunrise/sunset
+            var leftBlue = Path()
+            leftBlue.move(to: CGPoint(x: max(1.5, padX - 7), y: horizonY + 1.5))
+            leftBlue.addLine(to: CGPoint(x: padX, y: horizonY))
+            context.stroke(leftBlue, with: .color(Color(hex: 0x3B82F6).opacity(0.60)), style: StrokeStyle(lineWidth: 2.0, lineCap: .round))
+            var rightBlue = Path()
+            rightBlue.move(to: CGPoint(x: w - padX, y: horizonY))
+            rightBlue.addLine(to: CGPoint(x: min(w - 1.5, w - padX + 7), y: horizonY + 1.5))
+            context.stroke(rightBlue, with: .color(Color(hex: 0x3B82F6).opacity(0.60)), style: StrokeStyle(lineWidth: 2.0, lineCap: .round))
+
+            context.stroke(
+              fullArc,
+              with: .linearGradient(tempGradient(opacity: 0.52), startPoint: gradStart, endPoint: gradEnd),
+              style: StrokeStyle(lineWidth: 2.0, lineCap: .round)
+            )
+          } else {
+            context.stroke(
+              fullArc,
+              with: .color((astro.isBlueHour ? Color(hex: 0x60A5FA) : Color.white).opacity(astro.isBlueHour ? 0.36 : 0.14)),
+              style: StrokeStyle(lineWidth: astro.isBlueHour ? 2.1 : 1.8, lineCap: .round)
+            )
+          }
 
           // Sunrise & sunset horizon anchor dots
           for endT in [0.0, 1.0] {
@@ -826,15 +933,13 @@ public struct OffGridSolarHorizonView: View {
             let dotR: CGFloat = 2.2
             context.fill(
               Path(ellipseIn: CGRect(x: pt.x - dotR, y: pt.y - dotR, width: dotR * 2, height: dotR * 2)),
-              with: .color(Color.white.opacity(0.45))
+              with: .color(Color.white.opacity(0.55))
             )
           }
 
-          let activeColor = isActive ? palette.accent : OffGridFumePalette.muted
-
           if astro.isDaytime {
             let prog = astro.solarProgress
-            // Luminous traveled solar path
+            // Vivid traveled color-temperature solar path
             var traveled = Path()
             let progSteps = max(2, Int(Double(steps) * prog))
             for i in 0...progSteps {
@@ -844,14 +949,15 @@ public struct OffGridSolarHorizonView: View {
             }
             context.stroke(
               traveled,
-              with: .color(activeColor),
-              style: StrokeStyle(lineWidth: 2.3, lineCap: .round)
+              with: .linearGradient(tempGradient(opacity: 1.0), startPoint: gradStart, endPoint: gradEnd),
+              style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
             )
 
-            // Moving luminous Sun orb with subtle watchmaker rays
+            // Moving luminous Sun orb with subtle watchmaker rays (warms to amber during Golden Hour)
+            let orbColor = astro.isGoldenHour ? Color(hex: 0xF59E0B) : activeColor
             let sunPt = arcPoint(prog)
             let haloR: CGFloat = 11.5
-            let haloGrad = Gradient(colors: [activeColor.opacity(0.55), activeColor.opacity(0.0)])
+            let haloGrad = Gradient(colors: [orbColor.opacity(0.58), orbColor.opacity(0.0)])
             context.fill(
               Path(ellipseIn: CGRect(x: sunPt.x - haloR, y: sunPt.y - haloR, width: haloR * 2, height: haloR * 2)),
               with: .radialGradient(haloGrad, center: sunPt, startRadius: 1, endRadius: haloR)
@@ -864,7 +970,7 @@ public struct OffGridSolarHorizonView: View {
               rayPath.addLine(to: CGPoint(x: sunPt.x + cos(angle) * 8.0, y: sunPt.y + sin(angle) * 8.0))
               context.stroke(
                 rayPath,
-                with: .color(activeColor.opacity(0.9)),
+                with: .color(orbColor.opacity(0.92)),
                 style: StrokeStyle(lineWidth: 1.1, lineCap: .round)
               )
             }
@@ -999,6 +1105,25 @@ public struct OffGridSolarHorizonView: View {
           .foregroundColor(OffGridFumePalette.text.opacity(astro.isDaytime ? 0.88 : 0.65))
       }
       .padding(.horizontal, 2)
+
+      // Subtle 1-line Golden / Blue Hour strip matching app Hero card
+      if let gh = astro.goldenEveningRangeText {
+        HStack(spacing: 4) {
+          if astro.isGoldenHour {
+            Text("✦ GOLDEN NOW · \(gh)")
+              .foregroundColor(Color(hex: 0xFDE68A))
+          } else if astro.isBlueHour, let bh = astro.blueEveningRangeText {
+            Text("✦ BLUE HOUR · \(bh)")
+              .foregroundColor(Color(hex: 0x93C5FD))
+          } else {
+            Text("✦ GOLDEN \(gh)")
+              .foregroundColor(Color(hex: 0xFCD34D).opacity(0.86))
+          }
+        }
+        .font(.system(size: 8.5, weight: .bold, design: .monospaced))
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+      }
     }
   }
 
