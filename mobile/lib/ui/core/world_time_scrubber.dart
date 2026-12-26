@@ -15,6 +15,9 @@ class WorldTimeScrubber extends StatelessWidget {
     required this.palette,
     required this.title,
     required this.nowLabel,
+    required this.businessLabel,
+    required this.bestLabel,
+    required this.overlapLegendLabel,
     required this.sweetSpotLabel,
     required this.onChanged,
     required this.onResetNow,
@@ -25,6 +28,9 @@ class WorldTimeScrubber extends StatelessWidget {
   final MoserPalette palette;
   final String title;
   final String nowLabel;
+  final String businessLabel;
+  final String bestLabel;
+  final String overlapLegendLabel;
   final String? sweetSpotLabel;
   final ValueChanged<int> onChanged;
   final VoidCallback onResetNow;
@@ -56,6 +62,14 @@ class WorldTimeScrubber extends StatelessWidget {
     final isPreview = offsetMinutes > 0;
     final accent = palette.accent;
     final bestStart = sweetSpot.bestStartOffsetMin;
+    final slotIdx = (offsetMinutes ~/ _stepMinutes).clamp(0, WorldTimeSweetSpot.totalSlots - 1);
+    final activeMatches = sweetSpot.slotMatches.isNotEmpty ? sweetSpot.slotMatches[slotIdx] : 0;
+    final isAtAllMatch = sweetSpot.totalCities >= 2 && activeMatches == sweetSpot.totalCities;
+    final isAtPeak = sweetSpot.maxMatches >= 2 && activeMatches == sweetSpot.maxMatches;
+    final peakColor = sweetSpot.isAllCitiesOverlap ? MoserPalette.emerald : accent;
+    final counterColor = isAtAllMatch
+        ? MoserPalette.emerald
+        : (isAtPeak ? accent : MoserPalette.muted);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -201,6 +215,78 @@ class WorldTimeScrubber extends StatelessWidget {
               Text('+24h', style: TextStyle(fontSize: 9.5, color: MoserPalette.muted, fontFeatures: [FontFeature.tabularFigures()])),
             ],
           ),
+          if (sweetSpot.totalCities >= 2) ...[
+            const SizedBox(height: 7),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // Live counter of cities in business hours at the scrubbed time
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: counterColor,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      '$activeMatches/${sweetSpot.totalCities} $businessLabel',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: counterColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+                // Minimal 2-item hairline legend for bar color bands
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(2),
+                        border: Border.all(color: accent.withValues(alpha: 0.35), width: 0.6),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      overlapLegendLabel,
+                      style: const TextStyle(fontSize: 9.5, color: MoserPalette.muted),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      width: 10,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: peakColor.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(2),
+                        border: Border.all(color: peakColor, width: 0.9),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '$bestLabel (${sweetSpot.maxMatches}/${sweetSpot.totalCities})',
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: peakColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -241,7 +327,8 @@ class _WorldTimeScrubberPainter extends CustomPainter {
         ..strokeWidth = 1.0,
     );
 
-    // Soft Fumé Sweet Spot bands across the 96 slots
+    // Clear 3-tier contrast bands across the 96 slots:
+    // 0-1 cities = obsidian | 2+ cities = soft tint | Peak Sweet Spot = vivid fill + crisp top/bottom hairline
     if (sweetSpot.slotMatches.isNotEmpty && sweetSpot.maxMatches >= 2) {
       final slotW = w / WorldTimeSweetSpot.totalSlots;
       canvas.save();
@@ -250,16 +337,27 @@ class _WorldTimeScrubberPainter extends CustomPainter {
         final m = sweetSpot.slotMatches[i];
         if (m < 2) continue;
         final isPeak = m == sweetSpot.maxMatches;
-        final alpha = isPeak
-            ? (sweetSpot.isAllCitiesOverlap ? 0.30 : 0.22)
-            : 0.08;
-        final color = isPeak && sweetSpot.isAllCitiesOverlap
-            ? MoserPalette.emerald
-            : accent;
-        canvas.drawRect(
-          Rect.fromLTWH(i * slotW, trackY - 12, slotW + 0.6, 24),
-          Paint()..color = color.withValues(alpha: alpha),
-        );
+        final x0 = i * slotW;
+        if (isPeak) {
+          final color = sweetSpot.isAllCitiesOverlap ? MoserPalette.emerald : accent;
+          canvas.drawRect(
+            Rect.fromLTWH(x0, trackY - 12, slotW + 0.6, 24),
+            Paint()..color = color.withValues(alpha: sweetSpot.isAllCitiesOverlap ? 0.50 : 0.44),
+          );
+          canvas.drawRect(
+            Rect.fromLTWH(x0, trackY - 12, slotW + 0.6, 2.0),
+            Paint()..color = color.withValues(alpha: 0.92),
+          );
+          canvas.drawRect(
+            Rect.fromLTWH(x0, trackY + 10, slotW + 0.6, 2.0),
+            Paint()..color = color.withValues(alpha: 0.92),
+          );
+        } else {
+          canvas.drawRect(
+            Rect.fromLTWH(x0, trackY - 12, slotW + 0.6, 24),
+            Paint()..color = accent.withValues(alpha: 0.16),
+          );
+        }
       }
       canvas.restore();
     }

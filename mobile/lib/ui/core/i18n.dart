@@ -92,6 +92,7 @@ class AppStrings {
     required this.worldScrubberTitle,
     required this.worldScrubberNow,
     required this.worldSweetSpotBest,
+    required this.worldLegendOverlap,
     required this.goldenHourLbl,
     required this.goldenHourNowLbl,
     required this.goldenHourInLbl,
@@ -271,6 +272,7 @@ class AppStrings {
   final String worldScrubberTitle;
   final String worldScrubberNow;
   final String worldSweetSpotBest;
+  final String worldLegendOverlap;
   final String goldenHourLbl;
   final String goldenHourNowLbl;
   final String goldenHourInLbl;
@@ -671,6 +673,7 @@ class AppStrings {
       worldScrubberTitle: '時差スクラバー',
       worldScrubberNow: 'NOW',
       worldSweetSpotBest: '最適',
+      worldLegendOverlap: '2都市以上',
       goldenHourLbl: 'ゴールデンアワー',
       goldenHourNowLbl: 'ゴールデンアワー開催中',
       goldenHourInLbl: '次のゴールデンアワーまで',
@@ -866,6 +869,7 @@ class AppStrings {
       worldScrubberTitle: 'TIME SCRUBBER',
       worldScrubberNow: 'NOW',
       worldSweetSpotBest: 'Best',
+      worldLegendOverlap: '2+ cities',
       goldenHourLbl: 'GOLDEN HOUR',
       goldenHourNowLbl: 'GOLDEN HOUR NOW',
       goldenHourInLbl: 'GOLDEN HOUR IN',
@@ -1061,6 +1065,7 @@ class AppStrings {
       worldScrubberTitle: 'CURSEUR HORAIRE',
       worldScrubberNow: 'MAINT.',
       worldSweetSpotBest: 'Idéal',
+      worldLegendOverlap: '2+ villes',
       goldenHourLbl: 'HEURE DORÉE',
       goldenHourNowLbl: 'HEURE DORÉE EN COURS',
       goldenHourInLbl: 'HEURE DORÉE DANS',
@@ -1256,6 +1261,7 @@ class AppStrings {
       worldScrubberTitle: 'ZEITREGLER',
       worldScrubberNow: 'JETZT',
       worldSweetSpotBest: 'Optimal',
+      worldLegendOverlap: '2+ Städte',
       goldenHourLbl: 'GOLDENE STUNDE',
       goldenHourNowLbl: 'GOLDENE STUNDE JETZT',
       goldenHourInLbl: 'GOLDENE STUNDE IN',
@@ -1451,6 +1457,7 @@ class AppStrings {
       worldScrubberTitle: 'CURSORE ORARIO',
       worldScrubberNow: 'ORA',
       worldSweetSpotBest: 'Ideale',
+      worldLegendOverlap: '2+ città',
       goldenHourLbl: 'ORA D’ORO',
       goldenHourNowLbl: 'ORA D’ORO ORA',
       goldenHourInLbl: 'ORA D’ORO TRA',
@@ -1646,6 +1653,7 @@ class AppStrings {
       worldScrubberTitle: 'SELECTOR HORARIO',
       worldScrubberNow: 'AHORA',
       worldSweetSpotBest: 'Óptimo',
+      worldLegendOverlap: '2+ ciudades',
       goldenHourLbl: 'HORA DORADA',
       goldenHourNowLbl: 'HORA DORADA AHORA',
       goldenHourInLbl: 'HORA DORADA EN',
