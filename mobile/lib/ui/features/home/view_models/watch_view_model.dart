@@ -1264,6 +1264,21 @@ class WatchViewModel extends ChangeNotifier {
     return targetMinuteUtc.subtract(Duration(seconds: rtcDriftSec));
   }
 
+  Future<void> setGoldenHourAlarm({WatchPicker? picker}) async {
+    final astro = AstronomyInfo.compute(
+      cityName: activeCity.name,
+      cityLocalTime: currentWatchTime,
+    );
+    final leadMins = astro.nextGoldenHourLeadMinutes;
+    if (leadMins == null || leadMins < 1) return;
+    _quickRepeatMode = QuickRepeatMode.once;
+    await setAlarm2InMinutes(
+      leadMins,
+      picker: picker,
+      presetLabel: 'Golden Hour',
+    );
+  }
+
   Future<void> setAlarm2InMinutes(
     int minutes, {
     WatchPicker? picker,

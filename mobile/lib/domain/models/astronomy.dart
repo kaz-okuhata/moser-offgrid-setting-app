@@ -33,6 +33,8 @@ class AstronomyInfo {
     required this.moonAgeDays,
     required this.moonPhase,
     required this.constellation,
+    required this.solarElevationDeg,
+    required this.solarAzimuthDeg,
   });
 
   final String sunriseText;
@@ -43,6 +45,32 @@ class AstronomyInfo {
   final double moonAgeDays;
   final double moonPhase; // 0.0 = New, 0.5 = Full, 1.0 = New
   final SeasonalConstellation constellation;
+  final double solarElevationDeg; // -90..+90 deg above horizon
+  final double solarAzimuthDeg; // 0..360 deg (0=N, 90=E, 180=S, 270=W)
+
+  String get solarCompassText {
+    const dirs = [
+      'N', 'NNE', 'NE', 'ENE',
+      'E', 'ESE', 'SE', 'SSE',
+      'S', 'SSW', 'SW', 'WSW',
+      'W', 'WNW', 'NW', 'NNW',
+    ];
+    final norm = ((solarAzimuthDeg % 360.0) + 360.0) % 360.0;
+    final idx = ((norm + 11.25) ~/ 22.5) % 16;
+    return dirs[idx];
+  }
+
+  /// Concise Leica-style solar light coordinate string, e.g. `18° · 246° WSW`.
+  String get solarPositionText =>
+      '${solarElevationDeg.round()}° · ${solarAzimuthDeg.round()}° $solarCompassText';
+
+  /// Lead minutes for a 15-minute pre-Golden-Hour watch alert (null if already in Golden Hour).
+  int? get nextGoldenHourLeadMinutes {
+    final wait = minutesUntilNextGoldenHour;
+    if (wait == null || wait <= 0) return null;
+    if (wait > 15) return wait - 15;
+    return wait;
+  }
 
   static const double _synodicMonth = 29.53058867;
   static const double _knownNewMoonEpochSec = 947182440.0; // 2000-01-06 18:14:00 UTC
@@ -271,6 +299,25 @@ class AstronomyInfo {
       month: cityLocalTime.month,
     );
 
+    // NOAA solar elevation & azimuth (0=N, 90=E, 180=S, 270=W) — 100% offline, zero GPS.
+    var tstMin = (curMin + eqtime + 4.0 * coords.lon - tzOffsetMin) % 1440.0;
+    if (tstMin < 0) tstMin += 1440.0;
+    final haDegNow = (tstMin / 4.0) - 180.0;
+    final haRadNow = haDegNow * math.pi / 180.0;
+    final sinElev = (math.sin(latRad) * math.sin(decl) +
+            math.cos(latRad) * math.cos(decl) * math.cos(haRadNow))
+        .clamp(-1.0, 1.0);
+    final elevRad = math.asin(sinElev);
+    final elevDeg = elevRad * 180.0 / math.pi;
+
+    double azDeg = 180.0;
+    final cosDenom = math.cos(latRad) * math.cos(elevRad);
+    if (cosDenom.abs() > 1e-6) {
+      final cosAz = ((math.sin(decl) - math.sin(latRad) * sinElev) / cosDenom).clamp(-1.0, 1.0);
+      final rawAz = math.acos(cosAz) * 180.0 / math.pi;
+      azDeg = haDegNow > 0 ? (360.0 - rawAz) % 360.0 : rawAz % 360.0;
+    }
+
     return AstronomyInfo(
       sunriseText: sunriseStr,
       sunsetText: sunsetStr,
@@ -280,6 +327,8 @@ class AstronomyInfo {
       moonAgeDays: age,
       moonPhase: phase,
       constellation: constellation,
+      solarElevationDeg: elevDeg,
+      solarAzimuthDeg: azDeg,
     );
   }
 

@@ -1090,6 +1090,11 @@ void main() {
     );
     expect(night.solarPhase, SolarPhaseKind.night);
     expect(base.minutesUntilNextGoldenHour, greaterThan(0));
+    expect(base.nextGoldenHourLeadMinutes, greaterThan(0));
+    expect(base.solarElevationDeg, greaterThan(10.0));
+    expect(base.solarAzimuthDeg, inInclusiveRange(0.0, 360.0));
+    expect(base.solarPositionText, contains('°'));
+    expect(night.solarElevationDeg, lessThan(0.0));
   });
 
   test('WorldTimeSweetSpot finds optimal business-hours overlap across multiple cities', () {

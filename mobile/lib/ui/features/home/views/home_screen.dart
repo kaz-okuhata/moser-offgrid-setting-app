@@ -1396,7 +1396,17 @@ class _HomeScreenState extends State<HomeScreen>
             showGoldenHour: true,
           ),
           const SizedBox(height: 10),
-          _buildSkyHighlightBanner(astro, s, p),
+          _buildSkyHighlightBanner(
+            astro,
+            s,
+            p,
+            onSetGoldenAlarm: (vm.isConnected && astro.nextGoldenHourLeadMinutes != null)
+                ? () {
+                    HapticFeedback.lightImpact();
+                    vm.setGoldenHourAlarm(picker: _pickWatchDialog);
+                  }
+                : null,
+          ),
         ],
       ),
             ),
@@ -2564,7 +2574,13 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  Widget _buildSkyHighlightBanner(AstronomyInfo astro, AppStrings s, MoserPalette p) {
+  Widget _buildSkyHighlightBanner(
+    AstronomyInfo astro,
+    AppStrings s,
+    MoserPalette p, {
+    VoidCallback? onSetGoldenAlarm,
+    bool showPhotoMetrics = false,
+  }) {
     final phase = astro.solarPhase;
     String fmtWait(int mins) {
       final h = mins ~/ 60;
@@ -2623,32 +2639,108 @@ class _HomeScreenState extends State<HomeScreen>
         label = '${s.skyTonightLbl} · ${astro.constellation.label} · ${astro.moonLabel}';
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-      decoration: BoxDecoration(
-        color: MoserPalette.bg.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: borderColor),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 14, color: iconColor),
-          const SizedBox(width: 7),
-          Expanded(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.3,
-                color: textColor,
-                fontFeatures: const [FontFeature.tabularFigures()],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          decoration: BoxDecoration(
+            color: MoserPalette.bg.withValues(alpha: 0.72),
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: borderColor),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 14, color: iconColor),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                    color: textColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
               ),
+              if (onSetGoldenAlarm != null) ...[
+                const SizedBox(width: 8),
+                InkWell(
+                  key: const Key('golden-hour-alarm-btn'),
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: onSetGoldenAlarm,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.48)),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.notifications_active_outlined, size: 11, color: Color(0xFFFCD34D)),
+                        SizedBox(width: 3),
+                        Text(
+                          '-15m',
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFFCD34D),
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (showPhotoMetrics) ...[
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Text(
+                    '${s.solarLightLbl} ${astro.solarPositionText}',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.3,
+                      color: MoserPalette.muted.withValues(alpha: 0.9),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    '${s.blueHourLbl} ${astro.blueEveningRangeText ?? "--"}',
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.3,
+                      color: const Color(0xFF93C5FD).withValues(alpha: 0.9),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
-      ),
+      ],
     );
   }
 
@@ -3000,7 +3092,12 @@ class _HomeScreenState extends State<HomeScreen>
                                     showGoldenHour: true,
                                   ),
                                   const SizedBox(height: 10),
-                                  _buildSkyHighlightBanner(astro, s, p),
+                                  _buildSkyHighlightBanner(
+                                    astro,
+                                    s,
+                                    p,
+                                    showPhotoMetrics: true,
+                                  ),
                                 ],
                               ),
                             )

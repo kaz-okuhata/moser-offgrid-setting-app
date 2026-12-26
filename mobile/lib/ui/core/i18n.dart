@@ -96,6 +96,8 @@ class AppStrings {
     required this.goldenHourNowLbl,
     required this.goldenHourInLbl,
     required this.blueHourNowLbl,
+    required this.blueHourLbl,
+    required this.solarLightLbl,
     required this.skyTonightLbl,
     required this.prefRtc,
     required this.prefRtcSub,
@@ -273,6 +275,8 @@ class AppStrings {
   final String goldenHourNowLbl;
   final String goldenHourInLbl;
   final String blueHourNowLbl;
+  final String blueHourLbl;
+  final String solarLightLbl;
   final String skyTonightLbl;
   final String prefRtc;
   final String prefRtcSub;
@@ -671,6 +675,8 @@ class AppStrings {
       goldenHourNowLbl: 'ゴールデンアワー開催中',
       goldenHourInLbl: '次のゴールデンアワーまで',
       blueHourNowLbl: 'ブルーアワー（夜景の黄金時間）',
+      blueHourLbl: 'ブルーアワー',
+      solarLightLbl: '太陽',
       skyTonightLbl: '今夜の星座',
       prefRtc: '内部時刻 (RTC) 同期',
       prefRtcSub: 'UTC時刻をこの端末に合わせる',
@@ -864,6 +870,8 @@ class AppStrings {
       goldenHourNowLbl: 'GOLDEN HOUR NOW',
       goldenHourInLbl: 'GOLDEN HOUR IN',
       blueHourNowLbl: 'BLUE HOUR NOW',
+      blueHourLbl: 'BLUE HOUR',
+      solarLightLbl: 'SUN',
       skyTonightLbl: "TONIGHT'S SKY",
       prefRtc: 'Sync Internal Clock (RTC)',
       prefRtcSub: 'Match watch UTC time to this device',
@@ -1057,6 +1065,8 @@ class AppStrings {
       goldenHourNowLbl: 'HEURE DORÉE EN COURS',
       goldenHourInLbl: 'HEURE DORÉE DANS',
       blueHourNowLbl: 'HEURE BLEUE EN COURS',
+      blueHourLbl: 'HEURE BLEUE',
+      solarLightLbl: 'SOLEIL',
       skyTonightLbl: 'CIEL DU SOIR',
       prefRtc: 'Synchroniser l\'heure (RTC)',
       prefRtcSub: 'Aligner l\'heure UTC sur cet appareil',
@@ -1250,6 +1260,8 @@ class AppStrings {
       goldenHourNowLbl: 'GOLDENE STUNDE JETZT',
       goldenHourInLbl: 'GOLDENE STUNDE IN',
       blueHourNowLbl: 'BLAUE STUNDE JETZT',
+      blueHourLbl: 'BLAUE STUNDE',
+      solarLightLbl: 'SONNE',
       skyTonightLbl: 'NACHTHIMMEL',
       prefRtc: 'Uhrzeit synchronisieren (RTC)',
       prefRtcSub: 'UTC-Zeit mit diesem Gerät abgleichen',
@@ -1443,6 +1455,8 @@ class AppStrings {
       goldenHourNowLbl: 'ORA D’ORO ORA',
       goldenHourInLbl: 'ORA D’ORO TRA',
       blueHourNowLbl: 'ORA BLU ORA',
+      blueHourLbl: 'ORA BLU',
+      solarLightLbl: 'SOLE',
       skyTonightLbl: 'CIELO NOTTURNO',
       prefRtc: 'Sincronizza ora (RTC)',
       prefRtcSub: 'Allinea l\'ora UTC a questo dispositivo',
@@ -1636,6 +1650,8 @@ class AppStrings {
       goldenHourNowLbl: 'HORA DORADA AHORA',
       goldenHourInLbl: 'HORA DORADA EN',
       blueHourNowLbl: 'HORA AZUL AHORA',
+      blueHourLbl: 'HORA AZUL',
+      solarLightLbl: 'SOL',
       skyTonightLbl: 'CIELO NOCTURNO',
       prefRtc: 'Sincronizar reloj (RTC)',
       prefRtcSub: 'Igualar hora UTC con este dispositivo',
