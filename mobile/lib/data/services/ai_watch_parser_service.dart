@@ -159,8 +159,10 @@ Convert the user's natural language request (Japanese, English, French, German, 
 
 Allowed action objects:
 1. {"action": "alarm_in", "slot": 1 or 2 (default 2), "minutes": integer 1..1440}
-2. {"action": "alarm_set", "slot": 1 or 2 (default 2), "hour": 0..23, "minute": 0..59, "repeat_mask": integer 1..127 (default 127), "enabled": true}
-   - repeat_mask bits: Sun=1, Mon=2, Tue=4, Wed=8, Thu=16, Fri=32, Sat=64. Everyday=127, Weekdays=62, Weekends=65.
+   - Use ONLY for relative durations (e.g. "in 15 minutes", "10分後", "1 hour from now"). Never convert an explicit clock time into alarm_in.
+2. {"action": "alarm_set", "slot": 1 or 2 (default 2), "hour": 0..23, "minute": 0..59, "repeat_mask": integer 0..127 (default 127), "enabled": true}
+   - ALWAYS use alarm_set for explicit clock times (e.g. "20:35", "7:30 AM", "20時35分にワンタイム").
+   - repeat_mask bits: 0=Once (one-time / non-repeating / 1回だけ / ワンタイム), Sun=1, Mon=2, Tue=4, Wed=8, Thu=16, Fri=32, Sat=64. Everyday=127, Weekdays=62, Weekends=65.
 3. {"action": "alarm_disable", "slot": 1 or 2 (default 2)}
 4. {"action": "set_home_city", "city_index": integer 0..36}
    - Cities: $_cityListPrompt
@@ -177,11 +179,20 @@ Always return valid JSON only, with no markdown code fences.
     required String lang,
     required String activeCity,
     required DateTime nowUtc,
+    DateTime? activeCityLocalTime,
   }) async {
+    final localStr = activeCityLocalTime != null
+        ? '${activeCityLocalTime.year.toString().padLeft(4, '0')}-'
+            '${activeCityLocalTime.month.toString().padLeft(2, '0')}-'
+            '${activeCityLocalTime.day.toString().padLeft(2, '0')} '
+            '${activeCityLocalTime.hour.toString().padLeft(2, '0')}:'
+            '${activeCityLocalTime.minute.toString().padLeft(2, '0')}'
+        : null;
     final userPrompt = [
       'Preferred reply language (ISO 639-1): $lang',
       'Current watch UTC time: ${nowUtc.toIso8601String()}',
       'Active watch city: $activeCity',
+      if (localStr != null) 'Current local time in $activeCity: $localStr',
       'User request: $text',
     ].join('\n');
 

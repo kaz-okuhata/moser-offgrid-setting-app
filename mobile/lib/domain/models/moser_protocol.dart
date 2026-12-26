@@ -330,20 +330,8 @@ class MoserProtocol {
       );
     }
 
-    // 9. Relative: "X分後" / "+Xm" / "in X min"
-    final mn = RegExp(
-      r'\+?(\d+)\s*(?:分後|分|m|min|mins|minutes?|minuten?|minuti|minutos?)',
-      caseSensitive: false,
-    ).firstMatch(s);
-    if (mn != null) {
-      return NaturalCommand(
-        type: NaturalCommandType.alarmIn,
-        slot: slot,
-        minutes: int.parse(mn.group(1)!).clamp(1, 1440),
-      );
-    }
-
-    // 10. Absolute time: "7:30", "7時半", "午後7時", "7pm", "18h15"
+    // 9. Absolute time: "7:30", "7時半", "20時35分", "午後7時", "7pm", "18h15"
+    // Checked before bare "X分" so "20時35分" is never misread as "+35 minutes".
     final tm = RegExp(
       r'(\d{1,2})\s*(?:[:：時hH]\s*(\d{1,2}|半)?|\s*(am|pm)\b)',
       caseSensitive: false,
@@ -365,7 +353,8 @@ class MoserProtocol {
         h = 0;
       }
       int mask = everydayMask;
-      if (RegExp(r'(1回だけ|一回だけ|1回のみ|\bonce\b)', caseSensitive: false).hasMatch(s)) {
+      if (RegExp(r'(1回だけ|一回だけ|1回のみ|ワンタイム|ワンターム|one[\s-]?time|\bonce\b)', caseSensitive: false)
+          .hasMatch(s)) {
         mask = 0x00;
       } else if (RegExp(r'(平日|weekdays?|月[〜~\-]金)', caseSensitive: false).hasMatch(s)) {
         mask = weekdaysMask;
@@ -378,6 +367,19 @@ class MoserProtocol {
         hour: h.clamp(0, 23),
         minute: m,
         repeatMask: mask,
+      );
+    }
+
+    // 10. Relative: "X分後" / "+Xm" / "in X min"
+    final mn = RegExp(
+      r'\+?(\d+)\s*(?:分後|分|m|min|mins|minutes?|minuten?|minuti|minutos?)',
+      caseSensitive: false,
+    ).firstMatch(s);
+    if (mn != null) {
+      return NaturalCommand(
+        type: NaturalCommandType.alarmIn,
+        slot: slot,
+        minutes: int.parse(mn.group(1)!).clamp(1, 1440),
       );
     }
 

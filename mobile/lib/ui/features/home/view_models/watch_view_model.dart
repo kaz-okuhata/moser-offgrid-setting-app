@@ -489,10 +489,13 @@ class WatchViewModel extends ChangeNotifier {
     return kCityByIndex[_cityIndices.first] ?? _watchStatus?.effectiveCity ?? kGmtCities[31];
   }
 
+  DateTime get _liveWatchUtc =>
+      DateTime.now().toUtc().add(Duration(seconds: _watchStatus?.rtcDriftSec ?? 0));
+
   DateTime get currentWatchTime => activeCity.nowInCity(baseUtc: _now.toUtc(), dstEnabled: _isDst);
 
   DateTime get sliderTargetTime => activeCity.quickTargetInCity(
-        baseUtc: (_watchStatus?.watchUtc ?? _now.toUtc()),
+        baseUtc: _liveWatchUtc,
         addMinutes: sliderMinutes,
         dstEnabled: _isDst,
       );
@@ -1671,12 +1674,14 @@ class WatchViewModel extends ChangeNotifier {
         StatusKind.busy,
       );
       try {
+        final liveUtc = _liveWatchUtc;
         final result = await _ai.parse(
           config: _aiConfig,
           text: trimmed,
           lang: _langCode,
           activeCity: activeCity.name,
-          nowUtc: _watchStatus?.watchUtc ?? DateTime.now().toUtc(),
+          nowUtc: liveUtc,
+          activeCityLocalTime: activeCity.nowInCity(baseUtc: liveUtc, dstEnabled: _isDst),
         );
         if (result.actions.isEmpty) {
           final msg = result.summary.isNotEmpty ? result.summary : strings.errAiNoAction;
@@ -1758,7 +1763,7 @@ class WatchViewModel extends ChangeNotifier {
         _selectedAlarmSlot = act.slot == 1 ? 1 : 2;
         _editHour = (act.hour ?? 7).clamp(0, 23);
         _editMinute = (act.minute ?? 0).clamp(0, 59);
-        _editMask = (act.repeatMask != null && act.repeatMask! > 0)
+        _editMask = (act.repeatMask != null && act.repeatMask! >= 0)
             ? (act.repeatMask! & 0x7F)
             : MoserProtocol.everydayMask;
         _editEnabled = act.enabled ?? true;

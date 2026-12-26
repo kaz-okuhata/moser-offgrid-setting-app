@@ -196,6 +196,12 @@ void main() {
       expect(oncePm?.minute, 0);
       expect(oncePm?.repeatMask, 0x00);
 
+      final onceJaExact = MoserProtocol.parseNaturalLanguage('20時35分にワンタイムのアラーム設定');
+      expect(onceJaExact?.type, NaturalCommandType.alarmSet);
+      expect(onceJaExact?.hour, 20);
+      expect(onceJaExact?.minute, 35);
+      expect(onceJaExact?.repeatMask, 0x00);
+
       final cityJa = MoserProtocol.parseNaturalLanguage('ロンドンをホームにして');
       expect(cityJa?.type, NaturalCommandType.setHomeCity);
       expect(cityJa?.cityIndex, 13);
@@ -249,6 +255,16 @@ void main() {
       expect(res.actions[1].minutes, 8);
       expect(res.actions[2].timeFormat24h, isTrue);
       expect(res.actions[2].dstEnabled, isFalse);
+
+      const onceJson = '''
+{"summary":"20:35にワンタイムのアラームを設定しました","actions":[{"action":"alarm_set","slot":2,"hour":20,"minute":35,"repeat_mask":0,"enabled":true}]}
+''';
+      final onceRes = AiWatchParserService.decodeJsonResponse(onceJson);
+      expect(onceRes.actions.length, 1);
+      expect(onceRes.actions.first.action, 'alarm_set');
+      expect(onceRes.actions.first.hour, 20);
+      expect(onceRes.actions.first.minute, 35);
+      expect(onceRes.actions.first.repeatMask, 0);
     });
 
     test('AiConfig validates provider, key, model, and custom base URL', () {
