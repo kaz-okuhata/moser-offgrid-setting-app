@@ -1073,7 +1073,7 @@ public struct OffGridSolarHorizonView: View {
             }
           }
       }
-      .frame(height: 30)
+      .frame(height: 40)
 
       // Bottom horizon baseline: Sunrise | Moon Phase + Label | Sunset
       HStack(alignment: .center, spacing: 4) {

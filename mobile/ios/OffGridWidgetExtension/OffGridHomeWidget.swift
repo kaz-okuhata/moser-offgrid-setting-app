@@ -297,13 +297,13 @@ private struct OffGridMediumWidgetView: View {
     let home = OffGridCityItem(name: s.activeCityName, tzName: s.activeCityTz, offsetLabel: s.activeCityOffset)
     let astro = OffGridAstronomyInfo.compute(cityName: home.name, timeZone: s.timeZone, date: entry.date)
 
-    HStack(alignment: .center, spacing: 16) {
-      // Left: Single Unmistakable Hero — 86pt Fumé Dial
+    HStack(alignment: .center, spacing: 15) {
+      // Left: Single Unmistakable Hero — 90pt Fumé Dial
       OffGridMiniDialView(
         palette: p,
         date: entry.date,
         timeZone: s.timeZone,
-        size: 86
+        size: 90
       )
       .shadow(color: p.accent.opacity(0.42), radius: 12, x: 0, y: 0)
 
@@ -338,21 +338,21 @@ private struct OffGridMediumWidgetView: View {
           isActive: true
         )
 
-        Spacer(minLength: 6)
+        Spacer(minLength: 4)
 
-        // Row 3: Full-Width Concentric Voice Pill (unified with Small widget)
+        // Row 3: Slim Concentric Voice Pill (gives generous breathing room to the solar/night arc)
         if isActive {
           Link(destination: URL(string: "offgridplus://voice")!) {
-            HStack(spacing: 6) {
+            HStack(spacing: 5) {
               Image(systemName: "waveform")
-                .font(.system(size: 12.5, weight: .bold))
+                .font(.system(size: 11, weight: .bold))
                 .foregroundColor(p.accent)
               Text(s.aiConfigured ? "Voice AI" : "Voice")
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(.system(size: 11, weight: .bold, design: .rounded))
                 .foregroundColor(OffGridFumePalette.text)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 32)
+            .frame(height: 24)
             .background(
               LinearGradient(
                 colors: [p.accent.opacity(0.28), p.accent2.opacity(0.15)],
@@ -361,32 +361,33 @@ private struct OffGridMediumWidgetView: View {
               )
             )
             .overlay(
-              RoundedRectangle(cornerRadius: 11)
+              RoundedRectangle(cornerRadius: 9)
                 .stroke(p.accent.opacity(0.52), lineWidth: 1)
             )
-            .clipShape(RoundedRectangle(cornerRadius: 11))
+            .clipShape(RoundedRectangle(cornerRadius: 9))
           }
         } else {
-          HStack(spacing: 6) {
+          HStack(spacing: 5) {
             Image(systemName: "antenna.radiowaves.left.and.right.slash")
-              .font(.system(size: 11, weight: .bold))
+              .font(.system(size: 10, weight: .bold))
             Text("Watch Disconnected")
-              .font(.system(size: 11, weight: .bold, design: .rounded))
+              .font(.system(size: 10.5, weight: .bold, design: .rounded))
           }
           .foregroundColor(Color(hex: 0xF87171).opacity(0.9))
           .frame(maxWidth: .infinity)
-          .frame(height: 32)
+          .frame(height: 24)
           .background(Color(hex: 0xF87171).opacity(0.12))
           .overlay(
-            RoundedRectangle(cornerRadius: 11)
+            RoundedRectangle(cornerRadius: 9)
               .stroke(Color(hex: 0xF87171).opacity(0.42), lineWidth: 1)
           )
-          .clipShape(RoundedRectangle(cornerRadius: 11))
+          .clipShape(RoundedRectangle(cornerRadius: 9))
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .padding(16)
+    .padding(.horizontal, 16)
+    .padding(.vertical, 13)
     .widgetURL(URL(string: isActive ? "offgridplus://quick" : "offgridplus://connect"))
   }
 }
