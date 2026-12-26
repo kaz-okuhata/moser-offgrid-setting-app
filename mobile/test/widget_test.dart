@@ -1154,4 +1154,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('gmt-city-sky-0')), findsNothing);
   });
+
+  test('TideInfo computes coastal high/low tides, spring/neap cycles, and inland fallback', () {
+    final fullMoonCoastal = TideInfo.compute(
+      cityName: 'SINGAPORE',
+      cityLocalTime: DateTime(2026, 12, 26, 14, 0),
+      moonPhase: 0.50,
+    );
+    expect(fullMoonCoastal.isCoastal, isTrue);
+    expect(fullMoonCoastal.cycleKind, TideCycleKind.spring);
+    expect(fullMoonCoastal.tidalForcePercent, greaterThanOrEqualTo(95));
+    expect(fullMoonCoastal.curve24h.length, 49);
+    expect(fullMoonCoastal.nextHighText, matches(RegExp(r'^\d{2}:\d{2}$')));
+    expect(fullMoonCoastal.nextLowText, matches(RegExp(r'^\d{2}:\d{2}$')));
+
+    final quarterInland = TideInfo.compute(
+      cityName: 'SCHAFFHAUSEN',
+      cityLocalTime: DateTime(2026, 12, 26, 14, 0),
+      moonPhase: 0.25,
+    );
+    expect(quarterInland.isCoastal, isFalse);
+    expect(quarterInland.cycleKind, TideCycleKind.neap);
+    expect(quarterInland.nextHighText, '--:--');
+    expect(quarterInland.nextLowText, '--:--');
+  });
+
+  testWidgets('Quick Hero card flips between Solar and Lunar Tide faces', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MoserOffGridApp());
+    await tester.pumpAndSettle();
+
+    final demoEn = find.text('Try Demo Mode');
+    final demoJa = find.text('デモモードで試す');
+    if (demoEn.evaluate().isNotEmpty) {
+      await tester.tap(demoEn);
+      await tester.pumpAndSettle();
+    } else if (demoJa.evaluate().isNotEmpty) {
+      await tester.tap(demoJa);
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.byKey(const ValueKey('hero-solar-face')), findsOneWidget);
+    expect(find.byKey(const ValueKey('hero-tide-face')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('hero-solar-tide-flip-btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('hero-tide-face')), findsOneWidget);
+    expect(find.byKey(const ValueKey('hero-solar-face')), findsNothing);
+  });
 }

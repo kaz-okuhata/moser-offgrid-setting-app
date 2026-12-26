@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,7 @@ import '../../../core/i18n.dart';
 import '../../../core/moser_icons.dart';
 import '../../../core/solar_horizon.dart';
 import '../../../core/theme.dart';
+import '../../../core/tide_horizon.dart';
 import '../../../core/voice_wave.dart';
 import '../../../core/world_time_scrubber.dart';
 import '../view_models/watch_view_model.dart';
@@ -40,6 +42,7 @@ class _HomeScreenState extends State<HomeScreen>
   bool _gmtEditMode = false;
   int _worldScrubOffsetMin = 0;
   int? _expandedSkySlot;
+  bool _heroShowTide = false;
   bool _editingUid = false;
   bool _editingApiKey = false;
   AiProvider _draftAiProvider = AiProvider.none;
@@ -1266,6 +1269,16 @@ class _HomeScreenState extends State<HomeScreen>
     final a1 = vm.alarms[0];
     final a2 = vm.alarms[1];
     final astro = AstronomyInfo.compute(cityName: vm.activeCity.name, cityLocalTime: dt);
+    final tide = TideInfo.compute(
+      cityName: vm.activeCity.name,
+      cityLocalTime: dt,
+      moonPhase: astro.moonPhase,
+    );
+    final tideCycleText = switch (tide.cycleKind) {
+      TideCycleKind.spring => s.tideSpring,
+      TideCycleKind.moderate => s.tideModerate,
+      TideCycleKind.neap => s.tideNeap,
+    };
     final reconnecting = vm.isAutoConnecting && !vm.isConnected;
     final cityLabel = vm.isDemoMode
         ? '● DEMO · ${vm.activeCity.name}'
@@ -1386,27 +1399,123 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Container(height: 0.5, color: Colors.white.withValues(alpha: 0.08)),
           const SizedBox(height: 12),
-          SolarHorizonWidget(
-            astro: astro,
-            palette: p,
-            isActive: vm.isConnected,
-            showGoldenHour: true,
+          Row(
+            children: [
+              Expanded(child: Container(height: 0.5, color: Colors.white.withValues(alpha: 0.08))),
+              const SizedBox(width: 8),
+              InkWell(
+                key: const Key('hero-solar-tide-flip-btn'),
+                borderRadius: BorderRadius.circular(999),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _heroShowTide = !_heroShowTide);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: MoserPalette.bg.withValues(alpha: 0.72),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: (_heroShowTide ? const Color(0xFF38BDF8) : p.accent).withValues(alpha: 0.34),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _heroShowTide ? Icons.waves_rounded : Icons.wb_sunny_outlined,
+                        size: 11,
+                        color: _heroShowTide ? const Color(0xFF38BDF8) : p.accent,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _heroShowTide ? 'TIDE  ⇄  SOLAR' : 'SOLAR  ⇄  TIDE',
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.9,
+                          color: _heroShowTide ? const Color(0xFF7DD3FC) : MoserPalette.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Container(height: 0.5, color: Colors.white.withValues(alpha: 0.08))),
+            ],
           ),
           const SizedBox(height: 10),
-          _buildSkyHighlightBanner(
-            astro,
-            s,
-            p,
-            showPhotoMetrics: true,
-            onSetGoldenAlarm: (vm.isConnected && astro.nextGoldenHourLeadMinutes != null)
-                ? () {
-                    HapticFeedback.lightImpact();
-                    vm.setGoldenHourAlarm(picker: _pickWatchDialog);
-                  }
-                : null,
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(() => _heroShowTide = !_heroShowTide);
+            },
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 360),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, anim) {
+                final rotate = Tween<double>(begin: math.pi * 0.45, end: 0.0).animate(anim);
+                return AnimatedBuilder(
+                  animation: rotate,
+                  child: child,
+                  builder: (_, c) {
+                    final m = Matrix4.identity()
+                      ..setEntry(3, 2, 0.0012)
+                      ..rotateY(rotate.value);
+                    return Transform(
+                      alignment: Alignment.center,
+                      transform: m,
+                      child: Opacity(opacity: anim.value, child: c),
+                    );
+                  },
+                );
+              },
+              child: !_heroShowTide
+                  ? Column(
+                      key: const ValueKey('hero-solar-face'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SolarHorizonWidget(
+                          astro: astro,
+                          palette: p,
+                          isActive: vm.isConnected,
+                          showGoldenHour: true,
+                        ),
+                        const SizedBox(height: 10),
+                        _buildSkyHighlightBanner(
+                          astro,
+                          s,
+                          p,
+                          showPhotoMetrics: true,
+                          onSetGoldenAlarm: (vm.isConnected && astro.nextGoldenHourLeadMinutes != null)
+                              ? () {
+                                  HapticFeedback.lightImpact();
+                                  vm.setGoldenHourAlarm(picker: _pickWatchDialog);
+                                }
+                              : null,
+                        ),
+                      ],
+                    )
+                  : Column(
+                      key: const ValueKey('hero-tide-face'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TideHorizonWidget(
+                          tide: tide,
+                          palette: p,
+                          highLabel: tide.isCoastal ? 'HIGH TIDE' : 'FORCE',
+                          lowLabel: tide.isCoastal ? 'LOW TIDE' : 'TREND',
+                          cycleLabel: tideCycleText,
+                        ),
+                        const SizedBox(height: 10),
+                        _buildTideHighlightBanner(tide, tideCycleText, s, p),
+                      ],
+                    ),
+            ),
           ),
         ],
       ),
@@ -2572,6 +2681,87 @@ class _HomeScreenState extends State<HomeScreen>
       ),
       onPressed: onTap,
       child: Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis),
+    );
+  }
+
+  Widget _buildTideHighlightBanner(
+    TideInfo tide,
+    String cycleLabel,
+    AppStrings s,
+    MoserPalette p,
+  ) {
+    final marine = Color.lerp(const Color(0xFF38BDF8), p.accent, 0.55)!;
+    final label = tide.isCoastal
+        ? '${tide.isRising ? s.tideRising : s.tideFalling} · $cycleLabel · ${s.tideEstimate}'
+        : '${s.tideInland} · ${tide.tidalForcePercent}% · $cycleLabel';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          decoration: BoxDecoration(
+            color: MoserPalette.bg.withValues(alpha: 0.72),
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: marine.withValues(alpha: 0.36)),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                tide.isCoastal
+                    ? (tide.isRising ? Icons.north_east_rounded : Icons.south_east_rounded)
+                    : Icons.nights_stay_rounded,
+                size: 14,
+                color: marine,
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                    color: tide.isCoastal ? const Color(0xFFBAE6FD) : MoserPalette.text,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'TIDAL FORCE ${tide.tidalForcePercent}%',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.3,
+                  color: MoserPalette.muted.withValues(alpha: 0.9),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                tide.isCoastal
+                    ? 'HIGH ${tide.nextHighText} · LOW ${tide.nextLowText}'
+                    : s.tideEstimate,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.3,
+                  color: marine.withValues(alpha: 0.9),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
