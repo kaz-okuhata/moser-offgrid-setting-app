@@ -25,23 +25,14 @@ struct OffGridLiveActivity: Widget {
 
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
-          HStack(spacing: 9) {
-            OffGridPureFumeDial(
-              palette: palette,
-              targetDate: context.state.targetDate,
-              timeZone: tz,
-              expired: expired,
-              dialSize: 40
-            )
-
-            Text("OFF-GRID+")
-              .font(.system(size: 10.5, weight: .bold, design: .rounded))
-              .tracking(1.3)
-              .foregroundColor(palette.accent)
-              .lineLimit(1)
-              .minimumScaleFactor(0.8)
-          }
-          .padding(.leading, 4)
+          OffGridPureFumeDial(
+            palette: palette,
+            targetDate: context.state.targetDate,
+            timeZone: tz,
+            expired: expired,
+            dialSize: 42
+          )
+          .padding(.leading, 6)
         }
 
         DynamicIslandExpandedRegion(.trailing) {
@@ -144,17 +135,11 @@ struct OffGridLiveActivity: Widget {
             .font(.system(size: 11, weight: .bold, design: .rounded))
             .foregroundColor(OffGridFumePalette.muted)
         } else {
-          HStack(spacing: 4) {
-            Circle()
-              .fill(palette.accent)
-              .frame(width: 4, height: 4)
-              .shadow(color: palette.accent.opacity(0.9), radius: 2.5)
-            Text(timerInterval: startDate...endDate, countsDown: true)
-              .font(.system(size: 13, weight: .bold, design: .monospaced))
-              .monospacedDigit()
-              .foregroundColor(palette.accent)
-              .frame(maxWidth: 50, alignment: .trailing)
-          }
+          Text(timerInterval: startDate...endDate, countsDown: true)
+            .font(.system(size: 13, weight: .bold, design: .monospaced))
+            .monospacedDigit()
+            .foregroundColor(palette.accent)
+            .frame(maxWidth: 52, alignment: .trailing)
         }
       } minimal: {
         OffGridBezelProgressDial(
