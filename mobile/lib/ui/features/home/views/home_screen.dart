@@ -1400,6 +1400,7 @@ class _HomeScreenState extends State<HomeScreen>
             astro,
             s,
             p,
+            showPhotoMetrics: true,
             onSetGoldenAlarm: (vm.isConnected && astro.nextGoldenHourLeadMinutes != null)
                 ? () {
                     HapticFeedback.lightImpact();
