@@ -137,6 +137,15 @@ iOS・Android は同じ Flutter コードベース（`1.1.1+1`）で **アプリ
 >   - `12:00:10`（00〜29秒）にセット → 設定時刻は **`12:03:00`**（実際の待ち時間：**2分50秒**）
 >   - `12:00:40`（30〜59秒）にセット → 繰り上げで **`12:04:00`**（実際の待ち時間：**3分20秒**）
 > - このため `+3分` の実際の待ち時間は常に **2分31秒〜3分30秒（誤差 `±30秒` 以内）** になります。Dynamic Island およびアプリ内ライブカウントダウンは時計が実際に鳴る `:00` 秒（＋RTC ズレ補正）に完全同期しているため、セット直後に `2:50` や `3:20` から始まりますが、これは **時計本体の実鳴動と 1 秒もズレないための正常な仕様** です。
+>
+> **カウントダウン（Dynamic Island / Live Activity / アプリ内カウントダウン）の発動パターン（タイマー専用）**
+> | 操作・経路 | 発動 | 補足 |
+> | :--- | :---: | :--- |
+> | **Quick タブ `+N分` スライダー（`ONCE / 1回だけ`）** | ✅ 発動 | Alarm 2 に単発タイマーを設定し、カウントダウン＆Live Activity を起動 |
+> | **音声 / AI「〇〇分後に鳴らして」（`alarm_in`）** | ✅ 発動 | Quick モードが `ONCE` のときに Alarm 2 で起動 |
+> | **Golden Hour `-15m` ワンタップ `🔔` アラーム** | ✅ 発動 | 内部で `ONCE` モード＋`setAlarm2InMinutes` 経由で起動 |
+> | **時刻指定のワンタイムアラーム（AI「20時35分にワンタイム」／Alarms タブ手動 `ONCE`）** | — 非発動 | 翌朝など長時間先（2〜10時間超）になり得るため、時計本体＋ウィジェット表示のみとし Dynamic Island を占有しない（iOS Live Activity の8時間上限も回避） |
+> | **繰り返しアラーム（毎日 / 平日 / 週末）** | — 非発動 | 定時アラームとして時計本体に保存 |
 
 ---
 
@@ -468,6 +477,7 @@ sequenceDiagram
      - **純粋フュメ文字盤＋Linear Power Reserve 計（ロック画面・アプリ内 1:1 統一）**: ロック画面 Live Activity（`48pt`）・Dynamic Island 展開時（`42pt`）・アプリ内ライブカウントダウンカード（`52px`）では文字盤周囲の重複円形リングを廃止し（横バーのない Dynamic Island `compactLeading` / `minimal` のみ円形リングを維持）、進捗表示を下部の **Linear Power Reserve 計**（21本長短バトン目盛り＋`#04070D` サファイア窓の溝＋フュメ発光バー＋左端 `● 🔔 0m` / 中央 `POWER RESERVE` / 右端 `+{N}m`）に一本化する。
      - **全 37 都市非見切れ＆12H 表記折り返し防止**: ロック画面 Live Activity では中央列2行目を都市名専用（`layoutPriority(1)` + `minimumScaleFactor(0.72)`）とし、鳴動時刻（`🔔 11:57 PM`）を右側カウントダウンの真下へ1行固定配置することで、最長の `SCHAFFHAUSEN`（12文字）・`LOS ANGELES`・`MEXICO CITY`・`SINGAPORE` や 12H 表記でも一切見切れ・折り返しが起きないこと。Small / Medium ウィジェットおよびアプリ内カウントダウンカードも縮小フィット対応済み。
      - `WatchViewModel.computeWatchAlarmRingDate` で `:00` 秒境界＆`rtcDriftSec` を補正し、`startedAt` を明示送信する。鳴動 `+2秒` 後のタイマー、`sceneWillEnterForeground` / `sceneDidBecomeActive`、`staleDate`（`DONE` 表示）、Flutter `_countdownTimer`（稼働中のみ 500ms 更新・終了時自動停止）で自動終了を保証する。
+     - **発動スコープ不変条件（タイマー専用・時刻指定アラームでは起動しない）**: Live Activity およびアプリ内ライブカウントダウンは `setAlarm2InMinutes(...)`（`QuickRepeatMode.once` 時：Quick `+N分` スライダー / 音声・AI `alarm_in` / Golden Hour `-15m` ワンタップ）**のみ**で起動すること。`saveSelectedAlarm()`（AI `alarm_set` + `repeat_mask: 0` の時刻指定ワンタイムや Alarms タブ手動 `ONCE`）には連動させない（理由：時刻指定は 120 分超〜翌朝まで幅があり、iOS ActivityKit の 8 時間稼働上限に抵触するうえ Dynamic Island を長時間占有するため）。
      - 「端末にも通知（クイックアラーム）」は必ず **デフォルト OFF** を維持し、ON にした瞬間だけ通知許可を要求すること。iOS は `UNUserNotificationCenter`、Android は AlarmManager の exact alarm（`USE_EXACT_ALARM`）で予約する。途中停止（`cancelQuickOnceAlarm` / Alarm 2 OFF）時に予約通知を即キャンセルすること。鳴動後のカウントダウン終了では、届いた端末通知を消さないこと。
    - **オフライン天体コンプリケーション（Solar Horizon・季節星座・月齢）1:1 完全仕様**:
      - Swift（`OffGridAstronomyInfo` / `OffGridSolarHorizonView` in `mobile/ios/Shared/OffGridSharedState.swift`）と Dart（`AstronomyInfo` in `mobile/lib/domain/models/astronomy.dart`, `SolarHorizonWidget` in `mobile/lib/ui/core/solar_horizon.dart`）で **完全に同じ計算式・37都市緯度経度・星座座標・月齢ルール** を維持すること。
